@@ -100,6 +100,7 @@ namespace CastleOfTheD20.Tests.PlayMode
             StoryFlags.Set(TowerChallenge.RunesSolvedFlag);
             StoryFlags.Set(TowerChallenge.GuardianDefeatedFlag);
             StoryFlags.Set(TowerChallenge.CompletedFlag);
+            StoryFlags.Set(Economy.MirrorTwinQuest.WordSpokenFlag); // the elf's word opened the wall
             yield return Travel("Zone_6_Tower");
             MirrorTwinEncounter encounter = UnityEngine.Object.FindAnyObjectByType<MirrorTwinEncounter>();
             if (encounter == null)

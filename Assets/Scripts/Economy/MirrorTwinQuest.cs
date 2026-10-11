@@ -37,6 +37,32 @@ namespace CastleOfTheD20.Economy
         /// <summary>The tavern elf's warning, word for word.</summary>
         public const string WarningLine = "Beware my evil twin on top of the magic tower, traveler.";
 
+        /// <summary>
+        /// The two-part word that opens the Tower's north wall (Vili 2026-10-12). The elf teaches it after her
+        /// warning; at the wall the hero picks it from <see cref="WordChoices"/>, with one try per adventure.
+        /// </summary>
+        public const string MagicWord = "Silvar Nethune";
+
+        /// <summary>The words offered at the wall: the right one between two decoys in the same style.</summary>
+        public static readonly string[] WordChoices = { "Moravel Ishtane", MagicWord, "Talith Oraveen" };
+
+        /// <summary>The elf's second line, which teaches the word.</summary>
+        public const string WordLine =
+            "She hides behind the north wall of the tower, where the gold glitters. Speak these words to the stone: " +
+            "\"" + MagicWord + "\". Say them wrong, and the wall stays shut forever.";
+
+        /// <summary>Set when the hero spoke the right word at the wall: the mirror room opens.</summary>
+        public const string WordSpokenFlag = "MirrorWordSpoken";
+
+        /// <summary>Set when the hero spoke a wrong word: the wall stays shut for this adventure.</summary>
+        public const string WordFailedFlag = "MirrorWordFailed";
+
+        /// <summary>Whether the right word has opened the wall (saves where the twin is already beaten count too).</summary>
+        public static bool IsWordSpoken => StoryFlags.Has(WordSpokenFlag) || StoryFlags.Has(DefeatedFlag);
+
+        /// <summary>Whether the one try at the wall was spent on a wrong word.</summary>
+        public static bool IsWordFailed => !IsWordSpoken && StoryFlags.Has(WordFailedFlag);
+
         /// <summary>The quest's objective once the twin is beaten.</summary>
         public const string ReturnObjective = "Return the Black Trident to the blonde elf";
 

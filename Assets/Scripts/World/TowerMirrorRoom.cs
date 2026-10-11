@@ -8,9 +8,10 @@ namespace CastleOfTheD20.World
 {
     /// <summary>
     /// The Treasure Tower's hidden mirror room (Vili, 2026-10-07). It lies behind the tower's north wall and
-    /// stays sealed until the Tower challenge is complete (<see cref="TowerChallenge.CompletedFlag"/>): then the
+    /// stays sealed until the Tower challenge is complete (<see cref="TowerChallenge.CompletedFlag"/>) and the hero
+    /// has spoken the tavern elf's magic word to the wall (<see cref="MirrorWordGate"/>, Vili 2026-10-12): then the
     /// gold heaped against the wall fades away and the wall sinks into the floor, opening the way to the great
-    /// mirror. The flag is part of the save, so the room stays open after loading.
+    /// mirror. The flags are part of the save, so the room stays open after loading.
     /// While sealed, the room is still woken and drawn once off screen as the zone loads, then kept invisible
     /// (renderers, lights and solid colliders off). Opening only switches those back on, so the reveal does not
     /// stutter with first-time setup and shader work (Vili 2026-10-10).
@@ -55,25 +56,29 @@ namespace CastleOfTheD20.World
             set => goldHoard = value;
         }
 
-        /// <summary>Whether the room is open (the Tower challenge is done).</summary>
-        public static bool IsOpen => StoryFlags.Has(TowerChallenge.CompletedFlag);
+        /// <summary>
+        /// Whether the room is open: the Tower challenge is done and the hero spoke the elf's magic word to the
+        /// north wall (<see cref="MirrorWordGate"/>, Vili 2026-10-12).
+        /// </summary>
+        public static bool IsOpen => StoryFlags.Has(TowerChallenge.CompletedFlag) && Economy.MirrorTwinQuest.IsWordSpoken;
 
         /// <summary>Whether the room can be seen (false while it waits, loaded but invisible, behind the wall).</summary>
         public bool IsRevealed => room != null && room.activeInHierarchy && !hidden;
 
         private void OnEnable()
         {
-            TowerChallenge.Completed += HandleCompleted;
+            MirrorWordGate.Spoken += HandleCompleted;
         }
 
         private void OnDisable()
         {
-            TowerChallenge.Completed -= HandleCompleted;
+            MirrorWordGate.Spoken -= HandleCompleted;
         }
 
         private void Start()
         {
             ResolveGold();
+            if (blockingWall != null) MirrorWordGate.Attach(blockingWall.gameObject);
             if (opening != null) return; // a save from before the mimic was optional finished the challenge on load
             Apply(IsOpen);
             if (!IsOpen) Preload();

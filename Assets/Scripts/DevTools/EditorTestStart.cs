@@ -135,6 +135,12 @@ namespace CastleOfTheD20.DevTools
                 save.storyFlags.Add(TowerChallenge.GuardianDefeatedFlag);
                 save.storyFlags.Add(TowerChallenge.CompletedFlag);
             }
+            if (spawn == MirrorRoomSpawn)
+            {
+                // The room opens only after the elixir and the elf's magic word (Vili 2026-10-12)
+                save.storyFlags.Add(GiantElixirInteraction.DrunkFlag);
+                save.storyFlags.Add(MirrorTwinQuest.WordSpokenFlag);
+            }
             if (commanderHint) save.storyFlags.Add("CommanderArmorWeakened");
             if (twinWarned) save.storyFlags.Add(MirrorTwinQuest.WarnedFlag);
             if (twinDefeated) save.storyFlags.Add(MirrorTwinQuest.DefeatedFlag);
