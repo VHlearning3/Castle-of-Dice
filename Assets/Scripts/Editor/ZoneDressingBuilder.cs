@@ -89,6 +89,12 @@ namespace CastleOfTheD20.Editor
                     Debug.LogWarning("[ZoneDressingBuilder] " + sceneName + " has a " + ForestExpansionRoot + " root; skipped so the enlarged forest stays as it is.");
                     return;
                 }
+                // The Courtyard's walls, towers and keep (2026-10-11) come from CourtyardRebuild instead
+                if (go.name == CourtyardRebuild.RootName)
+                {
+                    Debug.LogWarning("[ZoneDressingBuilder] " + sceneName + " has a " + CourtyardRebuild.RootName + " root; skipped (rerun CastleOfDice/Courtyard Walls + Keep instead).");
+                    return;
+                }
             }
             foreach (GameObject go in scene.GetRootGameObjects())
             {
