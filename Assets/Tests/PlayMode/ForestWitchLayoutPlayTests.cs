@@ -155,6 +155,7 @@ namespace CastleOfTheD20.Tests.PlayMode
             menu.SelectCharacterClass(cls);
             yield return WaitForLoad();
             StoryPanelUI.CloseIfOpen();
+            GameManager.Instance.MarkRewardClaimed("room:LibraryHallCultists"); // the Hall door's cultists are beside the point here
             SceneLoader.Instance.LoadScene(sceneName);
             yield return Frames(2);
             yield return WaitForLoad();
