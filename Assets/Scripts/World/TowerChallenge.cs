@@ -127,7 +127,8 @@ namespace CastleOfTheD20.World
             {
                 Interactable reward = sealedRewards[i];
                 if (reward == null) continue;
-                reward.IsInteractable = open;
+                // A drunk elixir stays an empty pedestal that clicks pass through
+                reward.IsInteractable = open && !(reward is GiantElixirInteraction elixir && elixir.IsConsumed);
             }
             if (sealVisual != null) sealVisual.SetActive(!open);
         }

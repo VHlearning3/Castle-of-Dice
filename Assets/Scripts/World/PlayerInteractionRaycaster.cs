@@ -233,6 +233,17 @@ namespace CastleOfTheD20.World
         /// </summary>
         private bool TryPickClick(out Interactable interactable, out Vector3 point, out bool isGround)
         {
+            return TryPickAt(GameInput.GetMousePosition(), out interactable, out point, out isGround);
+        }
+
+        /// <summary>What a click at <paramref name="screenPoint"/> would use (null for the ground or nothing).</summary>
+        public Interactable PickInteractableAt(Vector2 screenPoint)
+        {
+            return TryPickAt(screenPoint, out Interactable found, out _, out _) ? found : null;
+        }
+
+        private bool TryPickAt(Vector2 screenPoint, out Interactable interactable, out Vector3 point, out bool isGround)
+        {
             interactable = null;
             point = Vector3.zero;
             isGround = false;
@@ -240,7 +251,7 @@ namespace CastleOfTheD20.World
             Camera cam = EnsureCamera();
             if (cam == null) return false;
 
-            Ray ray = cam.ScreenPointToRay(GameInput.GetMousePosition());
+            Ray ray = cam.ScreenPointToRay(screenPoint);
             int count = Physics.RaycastNonAlloc(ray, clickHits, maxRaycastDistance, interactableLayers, QueryTriggerInteraction.Collide);
             if (count == 0) return false;
 

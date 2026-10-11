@@ -60,16 +60,28 @@ namespace CastleOfTheD20.World
             s_hasFallen = true;
         }
 
-        /// <summary>After a won fight, leaves a scrap heap where the last enemy fell (the scrap is already in the purse).</summary>
+        /// <summary>
+        /// After a won fight, shows a scrap heap where the last enemy fell. The scrap is already in the purse, so
+        /// the heap shrinks away after a moment instead of lying there like loot (<see cref="ScrapRemains"/>).
+        /// </summary>
         private static void LeaveScrapRemains(int scrap)
         {
-            LootDropTableSO table = Table;
-            if (!s_hasFallen || table == null || table.scrapRemainsPrefab == null) return;
+            if (!s_hasFallen) return;
             s_hasFallen = false;
+            LeaveScrapRemainsAt(s_lastFallen);
+        }
+
+        /// <summary>Spawns the vanishing scrap heap beside <paramref name="fallen"/>. Returns it, or null without a table.</summary>
+        public static ScrapRemains LeaveScrapRemainsAt(Vector3 fallen)
+        {
+            LootDropTableSO table = Table;
+            if (table == null || table.scrapRemainsPrefab == null) return null;
 
             // Beside the coins rather than under them
-            Vector3 spot = GroundBelow(s_lastFallen + new Vector3(Random.Range(-0.6f, 0.6f), 0f, Random.Range(-0.6f, 0.6f)));
-            Object.Instantiate(table.scrapRemainsPrefab, spot, Quaternion.Euler(0f, Random.Range(0f, 360f), 0f));
+            Vector3 spot = GroundBelow(fallen + new Vector3(Random.Range(-0.6f, 0.6f), 0f, Random.Range(-0.6f, 0.6f)));
+            GameObject heap = Object.Instantiate(table.scrapRemainsPrefab, spot, Quaternion.Euler(0f, Random.Range(0f, 360f), 0f));
+            ScrapRemains remains = heap.GetComponent<ScrapRemains>();
+            return remains != null ? remains : heap.AddComponent<ScrapRemains>();
         }
 
         /// <summary>

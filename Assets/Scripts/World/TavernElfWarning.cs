@@ -11,7 +11,8 @@ namespace CastleOfTheD20.World
     /// <summary>
     /// The blonde elf in the tavern's gallery (Vili, 2026-10-08) gives the only hint of the secret boss quest:
     /// "Beware my evil twin on top of the magic tower, traveler." Talking to her starts nothing in the quest
-    /// tracker; it only sets <see cref="MirrorTwinQuest.WarnedFlag"/>. Once the twin is beaten, the hero can give
+    /// tracker; it only sets <see cref="MirrorTwinQuest.WarnedFlag"/>. After the warning she teaches the magic
+    /// word (<see cref="MirrorTwinQuest.MagicWord"/>) that opens the Tower's north wall. Once the twin is beaten, the hero can give
     /// her the twin's Black Trident, which plays the secret ending "You cleansed the tower". The tavern scene
     /// belongs to the tavern's builder, so she is made talkable here when the tavern loads.
     /// </summary>
@@ -84,12 +85,23 @@ namespace CastleOfTheD20.World
                 return;
             }
 
-            DialogueNodeSO node = NewNode(MirrorTwinQuest.WarningLine);
-            node.SetOptions(new List<DialogueOption>
+            DialogueController.Instance?.StartDialogue(BuildWarningDialogue(), player);
+        }
+
+        /// <summary>
+        /// Her warning, then the two-part word that opens the Tower's north wall (Vili 2026-10-12).
+        /// </summary>
+        public DialogueNodeSO BuildWarningDialogue()
+        {
+            DialogueNodeSO word = NewNode(MirrorTwinQuest.WordLine);
+            word.SetOptions(new List<DialogueOption>
             {
-                new DialogueOption("[Leave] ...I'll keep that in mind.", null, false, 10, "", null, "[ACTION_CLOSE_DIALOGUE]")
+                new DialogueOption("[Leave] \"" + MirrorTwinQuest.MagicWord + "\". I'll remember.", null, false, 10, "", null, "[ACTION_CLOSE_DIALOGUE]")
             });
-            DialogueController.Instance?.StartDialogue(node, player);
+
+            DialogueNodeSO warning = NewNode(MirrorTwinQuest.WarningLine);
+            warning.SetOptions(new List<DialogueOption> { new DialogueOption("Your twin? Where do I find her?", word) });
+            return warning;
         }
 
         #region The Black Trident (secret ending)

@@ -41,8 +41,19 @@ namespace CastleOfTheD20.World
         /// <summary>The prompt over a full vial.</summary>
         public const string DrinkPrompt = "Drink Giant's Elixir (+15 Max HP Permanently)";
 
+        /// <summary>Story flag set once the hero has drunk the elixir (the Tower's north wall listens after that).</summary>
+        public const string DrunkFlag = "GiantElixirDrunk";
+
+        /// <summary>The vial model and its light, children of the pedestal in the Tower scene.</summary>
+        public const string VialName = "Elixir_Vial";
+        public const string GlowName = "ElixirGlow";
+
         public int MaxHPBonus => maxHPBonus;
         public bool IsConsumed => isConsumed;
+        public GameObject VisualBottle => visualBottle;
+
+        /// <summary>Whether the hero has drunk the elixir in this adventure.</summary>
+        public static bool IsDrunk => StoryFlags.Has(DrunkFlag);
 
         #endregion
 
@@ -66,19 +77,49 @@ namespace CastleOfTheD20.World
             base.Awake();
             maxHPBonus = ElixirMaxHPBonus;
             if (!isConsumed) promptMessage = DrinkPrompt;
+            ResolveVisuals();
 
             // Zone scenes reload on every visit: once drunk, the elixir stays gone
             if (!isConsumed && GameManager.Instance != null && GameManager.Instance.IsRewardClaimed(GameManager.RewardKey(this)))
             {
                 isConsumed = true;
                 promptMessage = "Empty Vial";
-                if (visualBottle != null)
-                {
-                    visualBottle.SetActive(false);
-                }
+                StoryFlags.Set(DrunkFlag); // saves from before the flag
+            }
+            if (isConsumed)
+            {
+                HideVial();
+                isInteractable = false; // an empty pedestal no longer catches clicks meant for the ring beside it
             }
 
             PickupBeacon.Attach(transform, PickupBeacon.TreasureColor, () => !isConsumed);
+        }
+
+        private GameObject glow;
+
+        /// <summary>
+        /// The Tower scene never had the vial wired to <see cref="visualBottle"/>, so drinking left it standing
+        /// (Vili 2026-10-12). The vial and its glow are found under the pedestal by name.
+        /// </summary>
+        private void ResolveVisuals()
+        {
+            if (visualBottle == null)
+            {
+                Transform vial = transform.Find(VialName);
+                if (vial != null) visualBottle = vial.gameObject;
+            }
+            if (glow == null)
+            {
+                Transform light = transform.Find(GlowName);
+                if (light != null) glow = light.gameObject;
+            }
+        }
+
+        private void HideVial()
+        {
+            ResolveVisuals();
+            if (visualBottle != null) visualBottle.SetActive(false);
+            if (glow != null) glow.SetActive(false);
         }
 
         #endregion
@@ -117,18 +158,17 @@ namespace CastleOfTheD20.World
 
             isConsumed = true;
             promptMessage = "Empty Vial";
+            isInteractable = false;
             GameManager.Instance?.MarkRewardClaimed(GameManager.RewardKey(this));
 
             // 1. Permanently increase PlayerUnit Max HP and heal fully.
             // ApplyHeroResilience already records the new Max HP bonus in the session PlayerDataSO;
             // adding it there a second time doubled the elixir to +60 on the next zone load.
             player.ApplyHeroResilience(maxHPBonus);
+            StoryFlags.Set(DrunkFlag);
 
             // 3. Audio & Visuals
-            if (visualBottle != null)
-            {
-                visualBottle.SetActive(false);
-            }
+            HideVial();
 
             if (drinkSound != null)
             {

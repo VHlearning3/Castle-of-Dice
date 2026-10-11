@@ -103,6 +103,7 @@ namespace CastleOfTheD20.Tests.PlayMode
             StoryFlags.Set(TowerChallenge.RunesSolvedFlag);
             StoryFlags.Set(TowerChallenge.GuardianDefeatedFlag);
             StoryFlags.Set(TowerChallenge.CompletedFlag);
+            StoryFlags.Set(Economy.MirrorTwinQuest.WordSpokenFlag); // the elf's word opened the wall
             SceneLoader.Instance.LoadScene("Zone_6_Tower", "Spawn_From_Hall");
             yield return Frames(2);
             yield return WaitForLoad();

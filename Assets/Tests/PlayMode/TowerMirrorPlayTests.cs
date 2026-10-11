@@ -14,7 +14,8 @@ using CastleOfTheD20.World;
 namespace CastleOfTheD20.Tests.PlayMode
 {
     /// <summary>
-    /// Treasure Tower: the mirror room stays sealed until the Tower challenge is done, then the gold fades, the
+    /// Treasure Tower: the mirror room stays sealed until the Tower challenge is done and the tavern elf's magic
+    /// word is spoken to the wall, then the gold fades, the
     /// north wall sinks and the hero can walk up to the mirror, which reflects the room. Coming back to the
     /// Tower later finds it still open. The way out is the top of the spiral stairs down to the Castle Hall.
     /// With TOWER_SHOTS_DIR set, saves review screenshots.
@@ -110,9 +111,19 @@ namespace CastleOfTheD20.Tests.PlayMode
             // The hero has been clicking around the Tower: paths exist before the wall goes
             Assert.IsTrue(RuntimeNavMesh.EnsureCovers(new Vector3(0f, 0f, -4f), new Vector3(0f, 0f, 2f), Hero().transform));
             StoryFlags.Set(TowerChallenge.RunesSolvedFlag);
+            challenge.TryComplete();
+            yield return Frames(10);
+            CloseLevelUp();
+            Assert.IsFalse(opener.IsRevealed, "the runes alone no longer open the wall (Vili 2026-10-12)");
+            Assert.IsTrue(opener.BlockingWall.gameObject.activeInHierarchy, "the north wall still stands");
+
+            // After the elixir, the elf's magic word opens it
+            MirrorWordGate wordGate = opener.BlockingWall.GetComponent<MirrorWordGate>();
+            Assert.IsNotNull(wordGate, "the north wall listens for the word");
+            StoryFlags.Set(GiantElixirInteraction.DrunkFlag);
             float worst = 0f;
             float before = Time.realtimeSinceStartup;
-            challenge.TryComplete();
+            wordGate.Choose(Economy.MirrorTwinQuest.MagicWord);
             for (int i = 0; i < 5; i++)
             {
                 yield return null;
