@@ -47,7 +47,11 @@ namespace CastleOfTheD20.Tests.PlayMode
         public IEnumerator WitchFight_StartsOnlyInTheSquare()
         {
             yield return NewAdventureIn("Zone_4_Library");
-            DungeonRoomController room = UnityEngine.Object.FindAnyObjectByType<DungeonRoomController>();
+            DungeonRoomController room = null;
+            foreach (DungeonRoomController r in UnityEngine.Object.FindObjectsByType<DungeonRoomController>(FindObjectsSortMode.None))
+            {
+                if (r.bossIdentifier == "ShadowMageMalakor") room = r;   // not the Hall door's cultists
+            }
             Assert.IsNotNull(room);
             Rect area = room.GetGridArea();
             Assert.Less(area.width, 34f, "the fight area is the small square, not the whole hall");
@@ -155,6 +159,7 @@ namespace CastleOfTheD20.Tests.PlayMode
             menu.SelectCharacterClass(cls);
             yield return WaitForLoad();
             StoryPanelUI.CloseIfOpen();
+            GameManager.Instance.MarkRewardClaimed("room:LibraryHallCultists"); // the Hall door's cultists are beside the point here
             SceneLoader.Instance.LoadScene(sceneName);
             yield return Frames(2);
             yield return WaitForLoad();

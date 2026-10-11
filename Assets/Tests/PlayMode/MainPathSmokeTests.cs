@@ -118,6 +118,7 @@ namespace CastleOfTheD20.Tests.PlayMode
 
             // 6. Library: the Shadow Witch
             yield return Travel("Zone_4_Library");
+            yield return Fight("Hall door cultists", r => r.roomKey == "LibraryHallCultists");
             yield return Fight("Shadow Witch", r => r.bossIdentifier == "ShadowMageMalakor");
             Step("Malakor counted as defeated", GameManager.Instance != null && GameManager.Instance.IsMalakorDefeated);
 

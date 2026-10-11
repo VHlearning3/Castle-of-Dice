@@ -48,7 +48,7 @@ namespace CastleOfTheD20.Tests.PlayMode
         public IEnumerator ClickToMove_UpTheGrandStairsToBothGalleries()
         {
             yield return NewAdventureIn("Zone_4_Library");
-            DungeonRoomController room = UnityEngine.Object.FindAnyObjectByType<DungeonRoomController>();
+            DungeonRoomController room = WitchRoom();
             Assert.IsNotNull(room);
             yield return Shot("lib_arrival.png");
 
@@ -111,7 +111,7 @@ namespace CastleOfTheD20.Tests.PlayMode
             yield return Shot("lib_lectern.png");
 
             // The Witch's square: west of the stairs, free of stairs and gallery, with her people inside it
-            DungeonRoomController room = UnityEngine.Object.FindAnyObjectByType<DungeonRoomController>();
+            DungeonRoomController room = WitchRoom();
             Rect area = room.GetGridArea();
             Assert.LessOrEqual(area.xMax, 3f, "the square ends west of the landing");
             foreach (string path in new[] { "NPC_Malakor" })
@@ -119,10 +119,10 @@ namespace CastleOfTheD20.Tests.PlayMode
                 Vector3 p = GameObject.Find(path).transform.position;
                 Assert.IsTrue(area.Contains(new Vector2(p.x, p.z)), $"{path} stands in the square ({p})");
             }
-            foreach (EnemyUnit e in UnityEngine.Object.FindObjectsByType<EnemyUnit>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            foreach (GameObject enemy in room.roomEnemies)
             {
-                Vector3 p = e.transform.position;
-                Assert.IsTrue(area.Contains(new Vector2(p.x, p.z)), $"{e.name} waits in the square ({p})");
+                Vector3 p = enemy.transform.position;
+                Assert.IsTrue(area.Contains(new Vector2(p.x, p.z)), $"{enemy.name} waits in the square ({p})");
             }
 
             room.BeginEncounter(Hero());
@@ -152,11 +152,135 @@ namespace CastleOfTheD20.Tests.PlayMode
                 foreach (Vector2Int d in new[] { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right })
                 {
                     GridTile n = grid.GetTileAt(at + d);
-                    Assert.IsTrue(n != null && n.IsWalkable, $"{m.name} leaves the tile {at + d} free");
+                    Assert.IsNotNull(n);
+                    StringAssert.DoesNotContain("Standing_Mirror", Blockers(n), $"{m.name} leaves the tile {at + d} free (combat props such as barrels may stand there)");
                 }
             }
             yield return Frames(20);
             yield return Shot("lib_witch_fight.png");
+        }
+
+        [UnityTest, Timeout(300000)]
+        public IEnumerator Pentagrams_CarryTheHeroUpAndDownIntoTheWitchFight()
+        {
+            yield return NewAdventureIn("Zone_4_Library");
+            DungeonRoomController room = UnityEngine.Object.FindAnyObjectByType<DungeonRoomController>();
+            foreach (DungeonRoomController r in UnityEngine.Object.FindObjectsByType<DungeonRoomController>(FindObjectsSortMode.None))
+            {
+                if (r.bossIdentifier == "ShadowMageMalakor") room = r;
+            }
+            PentagramPortal lower = GameObject.Find("Zone_Dressing/Spell_Circle/Pentagram").GetComponent<PentagramPortal>();
+            PentagramPortal upper = GameObject.Find("Library_Rebuild/Upper_Floor_Furnishings/Upper_Spell_Circle/Pentagram").GetComponent<PentagramPortal>();
+            Assert.IsNotNull(lower);
+            Assert.IsNotNull(upper);
+            Assert.AreSame(upper, lower.partner);
+            Assert.AreSame(lower, upper.partner);
+
+            // Up: step into the lower pentagram, arrive in the upper one and stay there
+            Teleport(lower.transform.position + new Vector3(0f, 0.1f, -5.5f));
+            yield return Frames(10);
+            Hero().GetComponent<PlayerExplorationMovement>().MoveTo(lower.transform.position, false);
+            yield return WaitUntilHero(p => p.y > 6f, 15f, "the lower pentagram carries the hero up");
+            Assert.Less(Flat(Hero().transform.position - upper.transform.position), 1f, "arrives in the middle of the upper pentagram");
+            yield return Shot("lib_pentagram_up.png");
+            float stay = Time.realtimeSinceStartup + 1.5f;
+            while (Time.realtimeSinceStartup < stay)
+            {
+                Assert.Greater(Hero().transform.position.y, 6f, "no bounce straight back down");
+                yield return null;
+            }
+            Assert.AreEqual(RoomState.Unexplored, room.CurrentState, "going up starts no fight");
+
+            // Out and back in: down again, straight into the Witch's fight
+            yield return Walk(upper.transform.position + new Vector3(-4f, 0f, -3.5f), 20f, "out of the upper pentagram");
+            yield return Frames(3);
+            Assert.IsTrue(upper.IsArmed, "the pentagram works again once the hero has stepped out");
+            Hero().GetComponent<PlayerExplorationMovement>().MoveTo(upper.transform.position, false);
+            yield return WaitUntilHero(p => p.y < 1f, 15f, "the upper pentagram carries the hero down");
+            Assert.Less(Flat(Hero().transform.position - lower.transform.position), 1f, "arrives in the middle of the lower pentagram");
+            float until = Time.realtimeSinceStartup + 5f;
+            while (Time.realtimeSinceStartup < until && room.CurrentState == RoomState.Unexplored && !room.IsAwaitingBossDialogue) yield return null;
+            Assert.IsTrue(room.IsAwaitingBossDialogue || room.CurrentState == RoomState.CombatActive, "arriving below starts the Witch's fight");
+            if (room.IsAwaitingBossDialogue && DialogueController.Instance != null) DialogueController.Instance.EndDialogue();
+            yield return Frames(15);
+            Assert.AreEqual(RoomState.CombatActive, room.CurrentState);
+
+            // The Witch waits in the corner of her square nearest the lower pentagram
+            Vector3 witch = GameObject.Find("Enemies").transform.Find("Boss_ShadowMageMalakor").position;
+            Assert.Less(Flat(witch - lower.transform.position), 12f, $"the Witch stands near the lower pentagram ({witch})");
+            yield return Shot("lib_pentagram_fight.png");
+
+            // No jumps during the fight: standing in the pentagram does nothing
+            PlayerExplorationMovement move = Hero().GetComponent<PlayerExplorationMovement>();
+            move.TeleportTo(lower.transform.position + new Vector3(0f, 0.1f, 4f), Quaternion.identity);
+            yield return Frames(5);
+            move.TeleportTo(lower.transform.position + Vector3.up * 0.1f, Quaternion.identity);
+            yield return Frames(30);
+            Assert.Less(Hero().transform.position.y, 1f, "the pentagram does not carry the hero away during the fight");
+        }
+
+        [UnityTest, Timeout(300000)]
+        public IEnumerator HallCultists_AttackOnTheFirstArrivalFromTheHall()
+        {
+            yield return NewAdventureIn("Zone_4_Library", hallCultists: true, spawn: "Spawn_From_Hall");
+            DungeonRoomController room = null;
+            foreach (DungeonRoomController r in UnityEngine.Object.FindObjectsByType<DungeonRoomController>(FindObjectsSortMode.None))
+            {
+                if (r.roomKey == "LibraryHallCultists") room = r;
+            }
+            Assert.IsNotNull(room, "the Hall door's cultist encounter");
+            float until = Time.realtimeSinceStartup + 5f;
+            while (Time.realtimeSinceStartup < until && room.CurrentState != RoomState.CombatActive) yield return null;
+            Assert.AreEqual(RoomState.CombatActive, room.CurrentState, "the cultists attack as soon as the hero comes in from the Hall");
+            Assert.AreEqual(2, room.roomEnemies.Count);
+            foreach (GameObject e in room.roomEnemies) Assert.IsTrue(e.activeInHierarchy, $"{e.name} fights");
+            Assert.AreEqual(144, GridManager.Instance.Tiles.Count, "a 12x12 grid in front of the door");
+            yield return Frames(20);
+            yield return Shot("lib_hall_cultists.png");
+
+            // Once beaten they stay beaten: the next arrival from the Hall is quiet
+            GameManager.Instance.MarkRewardClaimed(HallCultistsCleared);
+            SceneLoader.Instance.LoadScene("Zone_4_Library", "Spawn_From_Hall");
+            yield return Frames(2);
+            yield return WaitForLoad();
+            yield return Frames(20);
+            foreach (DungeonRoomController r in UnityEngine.Object.FindObjectsByType<DungeonRoomController>(FindObjectsSortMode.None))
+            {
+                if (r.roomKey == "LibraryHallCultists") Assert.IsTrue(r.IsCleared, "no second ambush at the door");
+                else Assert.AreNotEqual(RoomState.CombatActive, r.CurrentState);
+            }
+        }
+
+        private static string Blockers(GridTile tile)
+        {
+            if (tile == null) return "no tile";
+            var names = new System.Text.StringBuilder();
+            foreach (Collider c in Physics.OverlapBox(tile.transform.position + Vector3.up * 1f, new Vector3(0.56f, 0.9f, 0.56f)))
+            {
+                if (c.isTrigger || c.GetComponentInParent<GridTile>() != null) continue;
+                names.Append(c.transform.parent != null ? c.transform.parent.name + "/" : "").Append(c.name).Append(' ');
+            }
+            return names.ToString();
+        }
+
+        private static DungeonRoomController WitchRoom()
+        {
+            foreach (DungeonRoomController r in UnityEngine.Object.FindObjectsByType<DungeonRoomController>(FindObjectsSortMode.None))
+            {
+                if (r.bossIdentifier == "ShadowMageMalakor") return r;
+            }
+            return null;
+        }
+
+        private IEnumerator WaitUntilHero(Predicate<Vector3> done, float seconds, string label)
+        {
+            float until = Time.realtimeSinceStartup + seconds;
+            while (Time.realtimeSinceStartup < until)
+            {
+                if (done(Hero().transform.position)) yield break;
+                yield return null;
+            }
+            Assert.Fail($"{label}: not after {seconds} s (hero at {Hero().transform.position})");
         }
 
         #region Helpers
@@ -191,7 +315,10 @@ namespace CastleOfTheD20.Tests.PlayMode
             Assert.Fail($"{label}: the hero did not get to {goal} (stopped at {end})");
         }
 
-        private IEnumerator NewAdventureIn(string sceneName)
+        /// <summary>The Hall door's cultists (round 3) count as beaten unless a test is about them.</summary>
+        private const string HallCultistsCleared = "room:LibraryHallCultists";
+
+        private IEnumerator NewAdventureIn(string sceneName, bool hallCultists = false, string spawn = "")
         {
             LogAssert.ignoreFailingMessages = true;
             SceneManager.LoadScene("Zone_1_VillageAndCellar");
@@ -202,7 +329,8 @@ namespace CastleOfTheD20.Tests.PlayMode
             menu.SelectCharacterClass(cls);
             yield return WaitForLoad();
             StoryPanelUI.CloseIfOpen();
-            SceneLoader.Instance.LoadScene(sceneName);
+            if (!hallCultists) GameManager.Instance.MarkRewardClaimed(HallCultistsCleared);
+            SceneLoader.Instance.LoadScene(sceneName, spawn);
             yield return Frames(2);
             yield return WaitForLoad();
             Assert.AreEqual(sceneName, SceneManager.GetActiveScene().name);

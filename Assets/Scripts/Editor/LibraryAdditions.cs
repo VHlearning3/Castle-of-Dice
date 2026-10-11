@@ -483,9 +483,9 @@ namespace CastleOfTheD20.Editor
             Transform grid = FindPath("CombatGrid_Library");
             if (grid != null) grid.position = new Vector3(WitchCentre.x, grid.position.y, WitchCentre.y);
 
-            // She waits at the north side of the square, her mirror image east of her, her double to the south
+            // She waits in the corner nearest the lower pentagram (round 3), her mirror image and her double beside her
             Quaternion facingDoor = Quaternion.Euler(0f, 90f, 0f);
-            Vector3 boss = WitchTileCentre(8, 16), decoy = WitchTileCentre(10, 13), npc = WitchTileCentre(8, 3);
+            Vector3 boss = WitchTileCentre(WitchSpotTile.x, WitchSpotTile.y), decoy = WitchTileCentre(DecoySpotTile.x, DecoySpotTile.y), npc = boss;
             Transform b = FindPath("Enemies/Boss_ShadowMageMalakor");
             if (b != null) b.SetPositionAndRotation(new Vector3(boss.x, b.position.y, boss.z), facingDoor);
             Transform d = FindPath("Enemies/Shadow_Decoy");
