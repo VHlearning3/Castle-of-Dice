@@ -313,11 +313,23 @@ namespace CastleOfTheD20.World
             TryStartFor(other);
         }
 
-        /// <summary>A hero who takes the Shadow Cloak off while standing in the room is noticed then.</summary>
+        /// <summary>
+        /// A hero who takes the Shadow Cloak off while standing in the room is noticed then; one who was already
+        /// standing in it when the zone finished loading is noticed once the load settles.
+        /// </summary>
         private void OnTriggerStay(Collider other)
         {
-            if (unseenNoticeShown && !Economy.MagicItems.IsUnseen) TryStartFor(other);
+            if ((unseenNoticeShown && !Economy.MagicItems.IsUnseen) || (enteredWhileLoading && Time.timeSinceLevelLoad >= LoadSettleSeconds)) TryStartFor(other);
         }
+
+        /// <summary>
+        /// A freshly loaded zone parks the hero on each of its spawn points in turn before the loader puts them on the
+        /// right one: a trigger they only flash through then starts no fight (the Castle Hall's Throne Room guards stand
+        /// on the spawn from the Throne Room, 2026-10-11).
+        /// </summary>
+        private const float LoadSettleSeconds = 0.75f;
+
+        private bool enteredWhileLoading;
 
         /// <summary>The Gargoyle King's room: the only foe who sees through the Shadow Cloak.</summary>
         public bool IsKingRoom => string.Equals(bossIdentifier, "GargoyleKing", StringComparison.OrdinalIgnoreCase);
@@ -337,6 +349,12 @@ namespace CastleOfTheD20.World
             // Check if the entering object is tagged "Player"
             if (other.CompareTag("Player") || other.GetComponent<PlayerUnit>() != null)
             {
+                if (Time.timeSinceLevelLoad < LoadSettleSeconds)
+                {
+                    enteredWhileLoading = true;
+                    return;
+                }
+
                 if (HeroGoesUnnoticed)
                 {
                     if (!unseenNoticeShown)

@@ -54,12 +54,30 @@ namespace CastleOfTheD20.World
 
         private void Start()
         {
-            if (StoryFlags.Has(TowerChallenge.GuardianDefeatedFlag))
+            if (IsBeaten())
             {
                 if (propChest != null) propChest.SetActive(false);
                 isInteractable = false;
             }
         }
+
+        /// <summary>
+        /// Whether this mimic was beaten earlier in the campaign: its guardian room's record, or for the Tower's own
+        /// mimic (room key TowerGuardian, or no room) the Tower's story flag that older saves carry.
+        /// </summary>
+        private bool IsBeaten()
+        {
+            if (guardianRoom != null && !string.IsNullOrEmpty(guardianRoom.roomKey)
+                && GameManager.Instance != null && GameManager.Instance.IsRewardClaimed(guardianRoom.ClearedKey))
+            {
+                return true;
+            }
+            bool towerMimic = guardianRoom == null || guardianRoom.roomKey == TowerGuardianRoomKey;
+            return towerMimic && StoryFlags.Has(TowerChallenge.GuardianDefeatedFlag);
+        }
+
+        /// <summary>The Tower mimic's room key (Zone_6_Tower); other mimics (the Castle Hall's) keep their own.</summary>
+        public const string TowerGuardianRoomKey = "TowerGuardian";
 
         public override void Interact(PlayerUnit player)
         {
