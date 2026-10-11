@@ -476,6 +476,10 @@ namespace CastleOfTheD20.UI
 
             abilitySubmenuPanel.SetActive(true);
 
+            // Fully opaque, so the cards behind do not show through the Rank 2 list
+            Image submenuBg = abilitySubmenuPanel.GetComponent<Image>();
+            if (submenuBg != null) submenuBg.color = new Color(0.06f, 0.08f, 0.12f, 1f);
+
             IReadOnlyList<AbilitySO> abilities = cachedPlayerUnit != null ? cachedPlayerUnit.ActiveAbilities : null;
             EnsureAbilitySlots(abilities != null ? abilities.Count : 4);
 

@@ -108,7 +108,8 @@ namespace CastleOfTheD20.Tests.PlayMode
             PlayerUnit hero = Hero();
             Assert.AreEqual(CharacterClassType.Rogue, hero.CharacterClass.ClassType);
             Assert.AreEqual(5, hero.Level);
-            Assert.AreEqual(20, hero.MaxHPBonus, "four Hero's Resilience picks");
+            Assert.AreEqual(24, hero.MaxHPBonus, "three Hero's Resilience picks (+8 each); level 4 is Tough");
+            Assert.IsTrue(hero.HasTough, "the default level 4 pick");
             Assert.IsTrue(TowerMirrorRoom.IsOpen, "the mirror room is open");
             MirrorTwinEncounter encounter = UnityEngine.Object.FindAnyObjectByType<MirrorTwinEncounter>(FindObjectsInactive.Include);
             Assert.IsNotNull(encounter, "the Mirror Twin waits in the room");
