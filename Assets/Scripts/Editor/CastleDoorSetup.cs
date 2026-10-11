@@ -322,10 +322,10 @@ namespace CastleOfTheD20.Editor
                     cube.transform.localScale = new Vector3(width, height, 2.1f);
                     cube.GetComponent<Renderer>().sharedMaterial = wallMat;
                 }
-                // The rebuilt Courtyard walls and keep close these gaps themselves (CourtyardRebuild)
+                // The rebuilt Courtyard walls/keep (CourtyardRebuild) and Throne Room walls (ThroneRoomRebuild) close these gaps themselves
                 foreach (GameObject sceneRoot in group.gameObject.scene.GetRootGameObjects())
                 {
-                    if (sceneRoot.name == CourtyardRebuild.RootName) fill.SetActive(false);
+                    if (sceneRoot.name == CourtyardRebuild.RootName || sceneRoot.name == ThroneRoomRebuild.RootName) fill.SetActive(false);
                 }
             }
 
