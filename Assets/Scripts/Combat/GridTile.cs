@@ -230,7 +230,9 @@ namespace CastleOfTheD20.Combat
                 tileRenderer.receiveShadows = false;
             }
 
-            // Ensure a thick BoxCollider exists for reliable physics raycasting
+            // Ensure a thick BoxCollider exists for reliable physics raycasting. The quad faces up along local -Z,
+            // so the slab hangs below the tile (local +Z): a slab on top lifted the hero's CharacterController 0.4 m
+            // off the grid (Vili, 2026-10-11)
             BoxCollider box = GetComponent<BoxCollider>();
             if (box == null)
             {
@@ -244,7 +246,7 @@ namespace CastleOfTheD20.Combat
                 box = gameObject.AddComponent<BoxCollider>();
             }
             box.size = new Vector3(1f, 1f, 0.4f);
-            box.center = new Vector3(0f, 0f, -0.2f);
+            box.center = new Vector3(0f, 0f, 0.2f);
             box.isTrigger = false;
 
             ApplyHighlightColor(TileHighlightType.Normal);

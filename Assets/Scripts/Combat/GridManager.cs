@@ -147,11 +147,11 @@ namespace CastleOfTheD20.Combat
             width = gridWidth;
             height = gridHeight;
 
-            // Detect exact floor elevation
+            // Detect exact floor elevation (canopy roofs, triggers and the fighters themselves are not floor)
             float floorY = centerPosition.y;
-            if (Physics.Raycast(centerPosition + Vector3.up * 3.0f, Vector3.down, out RaycastHit hit, 10.0f))
+            if (TryFindFloor(centerPosition + Vector3.up * 3.0f, 10.0f, 0f, out float hitY))
             {
-                floorY = hit.point.y + 0.05f; // Place 0.05 units above floor surface to eliminate Z-fighting
+                floorY = hitY + 0.05f; // Place 0.05 units above floor surface to eliminate Z-fighting
             }
             else
             {
@@ -206,6 +206,15 @@ namespace CastleOfTheD20.Combat
                     Vector2Int pos = new Vector2Int(x, y);
                     Vector3 localPos = GetLocalTilePosition(pos);
                     Vector3 worldPos = transform.TransformPoint(localPos);
+
+                    // A tile steps up or down onto a low floor such as the tavern terrace deck (Vili, 2026-10-11),
+                    // instead of hiding under it as an obstacle
+                    float step = FindTileStep(worldPos);
+                    if (step != 0f)
+                    {
+                        localPos.y += step / Mathf.Max(0.0001f, transform.lossyScale.y);
+                        worldPos = transform.TransformPoint(localPos);
+                    }
 
                     GameObject tileObj;
                     if (prefabToUse != null)
@@ -470,11 +479,87 @@ namespace CastleOfTheD20.Combat
         /// </summary>
         public Vector3 GetWorldPosition(Vector2Int gridPos)
         {
-            if (useTransformAsGridOrigin)
+            Vector3 world = useTransformAsGridOrigin
+                ? transform.TransformPoint(GetLocalTilePosition(gridPos))
+                : originWorldPosition + new Vector3(gridPos.x * tileSize, 0f, gridPos.y * tileSize);
+
+            // Tiles that stepped onto a low floor (a terrace deck) keep their own height
+            if (tiles.TryGetValue(gridPos, out GridTile tile) && tile != null)
             {
-                return transform.TransformPoint(GetLocalTilePosition(gridPos));
+                world.y = tile.transform.position.y;
             }
-            return originWorldPosition + new Vector3(gridPos.x * tileSize, 0f, gridPos.y * tileSize);
+            return world;
+        }
+
+        /// <summary>Highest a tile climbs above (or drops below) the grid's floor to follow a deck or step.</summary>
+        public const float MaxTileStep = 0.4f;
+
+        /// <summary>Colliders at least this wide both ways count as ground anywhere on them, not only at their top.</summary>
+        private const float WideGroundSize = 4f;
+
+        /// <summary>
+        /// How far the tile at <paramref name="tileWorldPos"/> has to move up or down to lie 0.05 above the floor
+        /// right under it, or 0 when that floor is level with the grid or out of step range.
+        /// </summary>
+        private float FindTileStep(Vector3 tileWorldPos)
+        {
+            Vector3 up = transform.up;
+            if (up.y < 0.99f) return 0f; // tilted grids stay flat
+
+            float floorY = tileWorldPos.y - 0.05f;
+            if (!TryFindFloor(tileWorldPos + Vector3.up * MaxTileStep, MaxTileStep * 2f, 0.5f, out float hitY)) return 0f;
+
+            float step = hitY - floorY;
+            if (Mathf.Abs(step) < 0.04f) return 0f;
+
+            // Most of the tile has to be on that floor: a round bush top or the very edge of a deck is not
+            float inset = tileSize * 0.35f;
+            int agree = 0;
+            for (int i = 0; i < 4; i++)
+            {
+                Vector3 corner = tileWorldPos + new Vector3((i & 1) == 0 ? -inset : inset, 0f, (i & 2) == 0 ? -inset : inset);
+                if (TryFindFloor(corner + Vector3.up * MaxTileStep, MaxTileStep * 2f, 0.5f, out float cornerY) && Mathf.Abs(cornerY - hitY) < 0.05f)
+                {
+                    agree++;
+                }
+            }
+            return agree >= 2 ? step : 0f;
+        }
+
+        /// <summary>
+        /// Casts down from <paramref name="origin"/> for the first solid floor: skips triggers, units, grid tiles,
+        /// click-through roofs and surfaces narrower than <paramref name="minArea"/> m² (a hammer, a flower).
+        /// </summary>
+        private static bool TryFindFloor(Vector3 origin, float distance, float minArea, out float floorY)
+        {
+            floorY = 0f;
+            RaycastHit[] hits = Physics.RaycastAll(origin, Vector3.down, distance, ~0, QueryTriggerInteraction.Ignore);
+            if (hits.Length == 0) return false;
+            Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+
+            for (int i = 0; i < hits.Length; i++)
+            {
+                Collider c = hits[i].collider;
+                if (c.GetComponentInParent<CombatUnit>() != null) continue;
+                if (c.CompareTag("Player") || c.CompareTag("Enemy")) continue;
+                if (c.GetComponentInParent<GridTile>() != null) continue;
+                if (c.GetComponent<CastleOfTheD20.World.ClickThrough>() != null) continue;
+                if (c.GetComponentInParent<CastleOfTheD20.World.VillageNPC>() != null) continue;
+                if (hits[i].normal.y < 0.7f) continue;
+                if (minArea > 0f)
+                {
+                    // A deck or step is walked on at its top; a bush is hit somewhere on its side.
+                    // Wide ground meshes are walked on anywhere.
+                    Bounds b = c.bounds;
+                    if (b.size.x * b.size.z < minArea) continue;
+                    bool ground = b.size.x >= WideGroundSize && b.size.z >= WideGroundSize;
+                    if (!ground && hits[i].point.y < b.max.y - 0.05f) continue;
+                }
+
+                floorY = hits[i].point.y;
+                return true;
+            }
+            return false;
         }
 
         /// <summary>
