@@ -90,8 +90,9 @@ namespace CastleOfTheD20.Tests.PlayMode
             Assert.IsNotNull(npc, "his dialogue double stands where he waits");
             Assert.Less(Flat(npc.transform.position - boss.transform.position), 0.5f);
 
-            // Exit signs hang on the keep and on the gate lintel, in front of the stone
-            foreach (string target in new[] { "Zone_5_CastleHall", "Zone_2_ForestPath" })
+            // The exit sign hangs on the keep, in front of the stone (the Forest exit moved to the south end of the
+            // approach road on 2026-10-11, see GraveyardApproachPlayTests)
+            foreach (string target in new[] { "Zone_5_CastleHall" })
             {
                 Transform gate = FindDoor(target).transform.parent;
                 ZoneExitSign sign = gate.GetComponentInChildren<ZoneExitSign>();
@@ -101,7 +102,10 @@ namespace CastleOfTheD20.Tests.PlayMode
                 Assert.Less(Mathf.Abs(sign.transform.position.z), 44.95f, target + " sign hangs in front of the stone");
             }
 
+            // The Forest arrival is out on the approach road now: start just inside the open gate
             PlayerUnit hero = Hero();
+            hero.GetComponent<PlayerExplorationMovement>().TeleportTo(new Vector3(0f, 1.2f, -40f), Quaternion.identity);
+            yield return Frames(20);
             if (takeShots) yield return Shot(Path.Combine(shots, "courtyard_arrival.png"));
 
             // Click-to-move from the gate, round the fountain, to the middle of the yard
