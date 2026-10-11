@@ -86,7 +86,11 @@ namespace CastleOfTheD20.World
                 promptMessage = "Empty Vial";
                 StoryFlags.Set(DrunkFlag); // saves from before the flag
             }
-            if (isConsumed) HideVial();
+            if (isConsumed)
+            {
+                HideVial();
+                isInteractable = false; // an empty pedestal no longer catches clicks meant for the ring beside it
+            }
 
             PickupBeacon.Attach(transform, PickupBeacon.TreasureColor, () => !isConsumed);
         }
@@ -154,6 +158,7 @@ namespace CastleOfTheD20.World
 
             isConsumed = true;
             promptMessage = "Empty Vial";
+            isInteractable = false;
             GameManager.Instance?.MarkRewardClaimed(GameManager.RewardKey(this));
 
             // 1. Permanently increase PlayerUnit Max HP and heal fully.

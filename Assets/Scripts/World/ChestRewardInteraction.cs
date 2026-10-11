@@ -164,8 +164,10 @@ namespace CastleOfTheD20.World
                 if (SFXManager.Instance != null) SFXManager.Instance.PlaySFX(openSound, transform.position);
             }
 
-            // Gold (and maybe a healing potion) pops out as collectible pickups; without a loot table it is paid directly
-            bool dropped = LootDrops.DropForChest(this, goldReward);
+            // Gold (and maybe a healing potion) pops out as collectible pickups; without a loot table it is paid directly.
+            // Loose pickups (the signet ring, the swamp blossoms) are taken whole: nothing pops out where they lay,
+            // which looked as if the taken thing had stayed (Vili 2026-10-12)
+            bool dropped = !hideWhenLooted && LootDrops.DropForChest(this, goldReward);
             if (goldReward > 0 && !dropped)
             {
                 InventoryManager inventory = InventoryManager.Instance;
