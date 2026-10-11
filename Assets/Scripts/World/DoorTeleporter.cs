@@ -43,6 +43,10 @@ namespace CastleOfTheD20.World
         [Tooltip("Audio clip played upon teleportation.")]
         [SerializeField] private AudioClip teleportSound;
 
+        [Header("Guards (Optional)")]
+        [Tooltip("A fight whose foes stand in front of this door: it stays shut until that room is cleared.")]
+        [SerializeField] private DungeonRoomController guardRoom;
+
         #endregion
 
         #region Private State
@@ -53,11 +57,24 @@ namespace CastleOfTheD20.World
         /// <summary>Shown when the knight or the mage tries the Library's secret side door to the Hidden Trail.</summary>
         public const string HiddenTrailLockedMessage = "The secret door is locked fast.\nOnly a rogue could slip through here.";
 
+        /// <summary>Shown when the hero tries a door whose guards still stand (the Castle Hall's Throne Room door).</summary>
+        public const string GuardedDoorMessage = "Skeleton guards bar the way.\nDefeat them before you open this door.";
+
         private static float s_lastGlobalTeleportTime = -10f;
 
         #endregion
 
         #region Public Properties
+
+        /// <summary>The fight guarding this door, or null; the door opens once that room is cleared.</summary>
+        public DungeonRoomController GuardRoom
+        {
+            get => guardRoom;
+            set => guardRoom = value;
+        }
+
+        /// <summary>Whether guards still stand in front of this door.</summary>
+        public bool IsGuarded => guardRoom != null && !guardRoom.IsCleared;
 
         /// <summary>Target landing destination transform.</summary>
         public Transform Destination
@@ -232,6 +249,13 @@ namespace CastleOfTheD20.World
             // Prevent teleportation during initial level load
             if (Time.timeSinceLevelLoad < 0.6f)
             {
+                return;
+            }
+
+            // A guarded door stays shut while its guards stand (they never come back once beaten)
+            if (IsGuarded)
+            {
+                CastleOfTheD20.UI.LockpickMinigameUI.ShowToast(GuardedDoorMessage);
                 return;
             }
 
