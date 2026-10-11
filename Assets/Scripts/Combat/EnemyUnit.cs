@@ -95,6 +95,12 @@ namespace CastleOfTheD20.Combat
         /// <summary>Assigned special ability or boss skill.</summary>
         public AbilitySO SpecialAbility => specialAbility;
 
+        /// <summary>
+        /// XP the hero earns for beating (or talking down) this enemy (Vili, 2026-10-12): rats 25, ordinary foes
+        /// 50; the mimic, the wolves and the bosses set their own.
+        /// </summary>
+        public virtual int ExperienceValue => ExperienceTable.ForEnemyName(unitName);
+
         #endregion
 
         #region Saving Throws

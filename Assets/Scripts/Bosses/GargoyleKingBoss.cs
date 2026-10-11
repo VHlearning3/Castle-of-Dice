@@ -107,6 +107,9 @@ namespace CastleOfTheD20.Bosses
         /// <summary>The King's saving throws.</summary>
         protected override int[] SaveProfile => KingSaves;
 
+        /// <summary>XP for beating this enemy (Vili, 2026-10-12).</summary>
+        public override int ExperienceValue => ExperienceTable.KingXP;
+
         /// <summary>Stone Form adds +3 AC unless Othelia's ring has broken it.</summary>
         public override int ArmorClass =>
             base.ArmorClass + (isStoneFormActive && ringBrokenArmorTurns <= 0 ? StoneFormArmorBonus : 0)
@@ -147,7 +150,7 @@ namespace CastleOfTheD20.Bosses
         public override void InitializeUnit()
         {
             unitName = "The Gargoyle King";
-            maxHP = 66;
+            maxHP = 100; // Vili 2026-10-12 (was 66): heroes now reach level 5 with XP
             currentHP = maxHP;
             armorClass = 15;
             attackDamage = 11;

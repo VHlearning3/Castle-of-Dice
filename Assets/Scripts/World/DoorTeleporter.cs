@@ -51,8 +51,8 @@ namespace CastleOfTheD20.World
 
         #region Private State
 
-        /// <summary>Shown when the hero tries the Throne Room gate before both wing bosses are beaten.</summary>
-        public const string SealedThroneRoomMessage = "The Throne Room gate is sealed by the curse.\nDefeat the Cursed Commander and the Shadow Witch first.";
+        /// <summary>Shown when the hero tries the Throne Room door before its guards in the Castle Hall are beaten.</summary>
+        public const string SealedThroneRoomMessage = "The Throne Room door is barred.\nDefeat the skeleton guards in the Great Hall first.";
 
         /// <summary>Shown when the knight or the mage tries the Library's secret side door to the Hidden Trail.</summary>
         public const string HiddenTrailLockedMessage = "The secret door is locked fast.\nOnly a rogue could slip through here.";
@@ -237,7 +237,14 @@ namespace CastleOfTheD20.World
         {
             if (playerObj == null) return;
 
-            // The Throne Room's gate stays sealed until both wing bosses have fallen
+            // A guarded door says why it stays shut while its guards stand (they never come back once beaten)
+            if (IsGuarded)
+            {
+                CastleOfTheD20.UI.LockpickMinigameUI.ShowToast(GuardedDoorMessage);
+                return;
+            }
+
+            // The Throne Room stays shut until its door guards have fallen (the wing bosses are optional)
             if (!string.IsNullOrEmpty(DestinationZone) && GameManager.Instance != null
                 && Enum.TryParse<GameLocation>(DestinationZone, true, out GameLocation sealedCheck)
                 && !GameManager.Instance.CanEnterLocation(sealedCheck))
@@ -249,13 +256,6 @@ namespace CastleOfTheD20.World
             // Prevent teleportation during initial level load
             if (Time.timeSinceLevelLoad < 0.6f)
             {
-                return;
-            }
-
-            // A guarded door stays shut while its guards stand (they never come back once beaten)
-            if (IsGuarded)
-            {
-                CastleOfTheD20.UI.LockpickMinigameUI.ShowToast(GuardedDoorMessage);
                 return;
             }
 

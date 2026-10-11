@@ -411,9 +411,9 @@ namespace CastleOfTheD20.UI
                         break;
 
                     case KeyCrownHall:
-                        // Same rule as the Great Hall's throne doors: sealed until both wing bosses fall
+                        // Same rule as the Great Hall's throne doors: shut until the door guards fall
                         isUnlocked = isThroneGateOpen;
-                        statusText = isCrownHallCleared ? "VANQUISHED" : (isUnlocked ? "FINAL BOSS: GARGOYLE KING" : "LOCKED - DEFEAT BOTH BOSSES");
+                        statusText = isCrownHallCleared ? "VANQUISHED" : (isUnlocked ? "FINAL BOSS: GARGOYLE KING" : "LOCKED - DEFEAT THE DOOR GUARDS");
                         statusColor = isCrownHallCleared ? "#6ee78f" : (isUnlocked ? "#ff5c5c" : "#8b8f99");
                         break;
 

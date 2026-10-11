@@ -41,7 +41,6 @@ namespace CastleOfTheD20.Tests
                 bladeTier = 2,
                 armorTier = 3,
                 heroQuestDone = true,
-                firstBattleWon = true,
                 commanderDefeated = true,
                 commanderHint = true,
                 extraFlags = "MyFlag, Other;Third",
@@ -57,8 +56,10 @@ namespace CastleOfTheD20.Tests
             Assert.AreEqual("Zone_4_Library", save.sceneName);
             Assert.IsFalse(save.hasPosition, "the hero arrives at a spawn point, not a saved spot");
             Assert.AreEqual(5, save.currentLevel);
-            Assert.AreEqual(10, save.maxHPBonus, "two Hero's Resilience picks");
-            Assert.AreEqual(1, save.attributeBonusModifier);
+            Assert.AreEqual(16, save.maxHPBonus, "two Hero's Resilience picks (+8 each)");
+            Assert.AreEqual(1, save.attributeBonusModifier, "the level 4 attribute pick");
+            Assert.IsFalse(save.hasTough);
+            Assert.AreEqual(ExperienceTable.XpForLevel(5), save.experience, "the level sets the XP");
             CollectionAssert.AreEqual(new[] { 1 }, save.upgradedAbilityIndices);
             Assert.AreEqual((int)DifficultyLevel.Hard, save.difficulty);
             Assert.AreEqual(321, save.gold);
@@ -73,8 +74,6 @@ namespace CastleOfTheD20.Tests
             CollectionAssert.DoesNotContain(save.storyFlags, ShopManager.UpgradeFlagPrefix + "Weapon:3");
             CollectionAssert.Contains(save.storyFlags, ShopManager.UpgradeFlagPrefix + "Armor:3");
             CollectionAssert.Contains(save.storyFlags, ClassQuests.Mage.RewardFlag);
-            CollectionAssert.Contains(save.storyFlags, PlayerProgressionManager.FirstVictoryFlag);
-            CollectionAssert.DoesNotContain(save.storyFlags, PlayerProgressionManager.SeasonedFlag);
             CollectionAssert.Contains(save.storyFlags, "CommanderArmorWeakened");
             CollectionAssert.Contains(save.storyFlags, "MyFlag");
             CollectionAssert.Contains(save.storyFlags, "Other");

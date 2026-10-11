@@ -62,7 +62,7 @@ namespace CastleOfTheD20.Tests
 
             StringAssert.DoesNotContain("LOCKED", Status(canvasGo, DungeonMapUIController.KeyHall));
             StringAssert.DoesNotContain("LOCKED", Status(canvasGo, DungeonMapUIController.KeyTower));
-            StringAssert.Contains("LOCKED - DEFEAT BOTH BOSSES", Status(canvasGo, DungeonMapUIController.KeyCrownHall));
+            StringAssert.Contains("LOCKED - DEFEAT THE DOOR GUARDS", Status(canvasGo, DungeonMapUIController.KeyCrownHall));
         }
 
         [Test]

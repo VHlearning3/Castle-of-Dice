@@ -31,7 +31,7 @@ namespace CastleOfTheD20.UI
             "The ritual worked, after a fashion: he, his castle and everyone sworn to him turned to living stone.",
 
             "Three guardians still keep the castle: the Cursed Commander at the gates, the Shadow Witch among her books, " +
-            "and the Gargoyle King on his throne. Break all three and the curse breaks with them.",
+            "and the Gargoyle King on his throne. Break the King and the curse breaks with him; his two servants you may face or leave behind.",
 
             "Talk to the villagers first. Baldur the smith, Barnaby at the tavern, Mirabel the healer and Elder Othelia all need help, " +
             "and every coin and potion will count. When you are ready, take the forest road north to the castle."

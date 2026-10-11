@@ -1564,15 +1564,16 @@ namespace CastleOfTheD20.UI
         private const float EconomyLineY = 57f;      // inside the tray, above the ability cards
 
         /// <summary>The basic actions and combat items on the row above the action bar.</summary>
-        public enum RowAction { Dash, Dodge, Disengage, Warding, Embers, Poison }
+        public enum RowAction { Dash, Dodge, Disengage, Warding, Embers, Poison, ClassFeature }
 
         private static readonly RowAction[] RowOrder =
         {
-            RowAction.Dash, RowAction.Dodge, RowAction.Disengage, RowAction.Warding, RowAction.Embers, RowAction.Poison
+            RowAction.Dash, RowAction.Dodge, RowAction.Disengage, RowAction.Warding, RowAction.Embers, RowAction.Poison,
+            RowAction.ClassFeature
         };
 
-        private readonly Button[] rowButtons = new Button[6];
-        private readonly TMP_Text[] rowLabels = new TMP_Text[6];
+        private readonly Button[] rowButtons = new Button[7];
+        private readonly TMP_Text[] rowLabels = new TMP_Text[7];
         private TMP_Text economyText;
 
         /// <summary>The row button for <paramref name="action"/> (null until the bar is built).</summary>
@@ -1679,6 +1680,13 @@ namespace CastleOfTheD20.UI
         public void ShowRowHint(RowAction? action)
         {
             if (rowHintText == null) return;
+            if (action == RowAction.ClassFeature && activePlayer != null)
+            {
+                rowHintText.text = activePlayer.IsArcaneRecoveryReady
+                    ? "<b>Arcane Recovery</b>: the ability with the longest cooldown is ready again (bonus action, once per fight)."
+                    : "<b>Action Surge</b>: take one more action this turn, once per fight.";
+                return;
+            }
             rowHintText.text = action.HasValue ? RowActionDescription(action.Value) : string.Empty;
         }
 
@@ -1692,6 +1700,8 @@ namespace CastleOfTheD20.UI
                 case RowAction.Disengage: return "<b>Disengage</b>: walk away from enemies this turn without giving free attacks.";
                 case RowAction.Warding: return "<b>Scroll of Warding</b>: a mana shield stops the next two blows.";
                 case RowAction.Embers: return "<b>Scroll of Embers</b>: 2d4 fire to every enemy (DEX save DC 13 for half).";
+                case RowAction.ClassFeature: return "<b>Action Surge</b> (Sir Roland): take one more action this turn, once per fight. "
+                    + "<b>Arcane Recovery</b> (Elisa): an ability on cooldown is ready again, once per fight.";
                 default: return "<b>Poison Vial</b>: coat your blade; your next hit deals extra poison damage.";
             }
         }
@@ -1752,6 +1762,7 @@ namespace CastleOfTheD20.UI
                 case RowAction.Warding: return CombatScrolls.Count(CombatScrolls.WardingScrollId) > 0;
                 case RowAction.Embers: return CombatScrolls.Count(CombatScrolls.EmbersScrollId) > 0;
                 case RowAction.Poison: return PoisonVialCount() > 0;
+                case RowAction.ClassFeature: return activePlayer != null && (activePlayer.IsActionSurgeReady || activePlayer.IsArcaneRecoveryReady);
                 default: return true;
             }
         }
@@ -1767,6 +1778,7 @@ namespace CastleOfTheD20.UI
                 case RowAction.Warding: return CombatScrolls.CanRead(activePlayer, CombatScrolls.WardingScrollId);
                 case RowAction.Embers: return CombatScrolls.CanRead(activePlayer, CombatScrolls.EmbersScrollId);
                 case RowAction.Poison: return !activePlayer.HasUsedBonusActionThisTurn && activePlayer.PoisonCoatingBonus <= 0 && PoisonVialCount() > 0;
+                case RowAction.ClassFeature: return activePlayer.CanActionSurge || activePlayer.CanArcaneRecovery;
                 default: return false;
             }
         }
@@ -1783,6 +1795,10 @@ namespace CastleOfTheD20.UI
                 case RowAction.Disengage: return "Disengage" + (cunning ? BonusTag : ActionTag);
                 case RowAction.Warding: return "Warding (" + CombatScrolls.Count(CombatScrolls.WardingScrollId) + ")" + ActionTag;
                 case RowAction.Embers: return "Embers (" + CombatScrolls.Count(CombatScrolls.EmbersScrollId) + ")" + ActionTag;
+                case RowAction.ClassFeature:
+                    return activePlayer != null && activePlayer.IsArcaneRecoveryReady
+                        ? "Arcane Recovery" + BonusTag
+                        : "Action Surge\n<size=11><color=#F6D578>Once per fight</color></size>";
                 default: return "Poison (" + PoisonVialCount() + ")" + BonusTag;
             }
         }
@@ -1823,6 +1839,9 @@ namespace CastleOfTheD20.UI
                     break;
                 case RowAction.Embers:
                     done = CombatScrolls.ReadEmbers(activePlayer, tm.ActiveUnits);
+                    break;
+                case RowAction.ClassFeature:
+                    done = activePlayer.CanActionSurge ? activePlayer.ActionSurge() : activePlayer.ArcaneRecovery() != null;
                     break;
                 case RowAction.Poison:
                     if (Economy.InventoryManager.Instance != null && Economy.InventoryManager.Instance.TryCoatWithPoisonVial(activePlayer))

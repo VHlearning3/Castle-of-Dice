@@ -120,6 +120,9 @@ namespace CastleOfTheD20.World
         private GameLocation locationBeforeCombat;
 
         private readonly List<Pose> enemyStartPoses = new List<Pose>();
+
+        // The hostiles that actually stepped onto the grid in this fight: they decide the XP of the win
+        private readonly List<EnemyUnit> encounterEnemies = new List<EnemyUnit>();
         private Pose bossDialogueNpcStartPose;
 
         #endregion
@@ -137,6 +140,34 @@ namespace CastleOfTheD20.World
 
         /// <summary>Fired when room is cleared of all hostiles: (roomController).</summary>
         public static event Action<DungeonRoomController> OnRoomCleared;
+
+        /// <summary>
+        /// XP this room's win is worth (Vili, 2026-10-12): the enemies that fought in it (a boss's reserves it
+        /// never called in add nothing). Before a fight has started, every listed enemy counts.
+        /// </summary>
+        public int ExperienceReward
+        {
+            get
+            {
+                int total = 0;
+                if (encounterEnemies.Count > 0)
+                {
+                    for (int i = 0; i < encounterEnemies.Count; i++)
+                    {
+                        if (encounterEnemies[i] != null) total += Mathf.Max(0, encounterEnemies[i].ExperienceValue);
+                    }
+                    return total;
+                }
+
+                if (roomEnemies == null) return 0;
+                for (int i = 0; i < roomEnemies.Count; i++)
+                {
+                    EnemyUnit enemy = roomEnemies[i] != null ? roomEnemies[i].GetComponent<EnemyUnit>() : null;
+                    if (enemy != null) total += Mathf.Max(0, enemy.ExperienceValue);
+                }
+                return total;
+            }
+        }
 
         #endregion
 
@@ -661,6 +692,12 @@ namespace CastleOfTheD20.World
                         }
                     }
                 }
+            }
+
+            encounterEnemies.Clear();
+            for (int i = 0; i < activeParticipants.Count; i++)
+            {
+                if (activeParticipants[i] is EnemyUnit fighter) encounterEnemies.Add(fighter);
             }
 
             // 3. Change the game state to Combat via GameManager

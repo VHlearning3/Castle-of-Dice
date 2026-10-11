@@ -52,6 +52,9 @@ namespace CastleOfTheD20.Bosses
         /// <summary>The Commander's saving throws.</summary>
         protected override int[] SaveProfile => CommanderSaves;
 
+        /// <summary>XP for beating this enemy (Vili, 2026-10-12).</summary>
+        public override int ExperienceValue => ExperienceTable.CommanderXP;
+
         /// <summary>Whether skeleton reinforcements have already been summoned.</summary>
         public bool HasSpawnedAdds => hasSpawnedAdds;
 

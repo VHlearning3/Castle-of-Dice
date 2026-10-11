@@ -222,6 +222,9 @@ namespace CastleOfTheD20.Bosses
         /// <summary>The Witch's saving throws.</summary>
         protected override int[] SaveProfile => WitchSaves;
 
+        /// <summary>XP for beating this enemy (Vili, 2026-10-12).</summary>
+        public override int ExperienceValue => ExperienceTable.WitchXP;
+
         /// <summary>The Shadow Witch can surrender (Vili, 2026-10-06).</summary>
         public override bool CanSurrender => true;
 

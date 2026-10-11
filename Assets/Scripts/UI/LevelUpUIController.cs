@@ -154,10 +154,11 @@ namespace CastleOfTheD20.UI
                 cancelSubmenuButton.onClick.AddListener(OnCancelSubmenuClicked);
             }
 
-            for (int i = 0; i < 4; i++)
+            int slotCount = abilitySlotButtons != null ? abilitySlotButtons.Length : 0;
+            for (int i = 0; i < slotCount; i++)
             {
                 int slotIndex = i;
-                if (abilitySlotButtons != null && i < abilitySlotButtons.Length && abilitySlotButtons[i] != null)
+                if (abilitySlotButtons[i] != null)
                 {
                     abilitySlotButtons[i].onClick.RemoveAllListeners();
                     abilitySlotButtons[i].onClick.AddListener(() => OnAbilitySlotSelected(slotIndex));
@@ -216,6 +217,8 @@ namespace CastleOfTheD20.UI
                 abilitySubmenuPanel.SetActive(false);
             }
 
+            LayoutChoiceCards();
+
             string milestoneName = GetMilestoneName(pendingMilestoneLevel);
 
             // Level 4 also teaches the class's fifth ability
@@ -224,6 +227,13 @@ namespace CastleOfTheD20.UI
                 && pendingMilestoneLevel == PlayerUnit.FifthAbilityLevel)
             {
                 milestoneName += $"\nNew ability: {cachedPlayerUnit.CharacterClass.Level4Ability.AbilityName}";
+            }
+
+            // The class feature this level brings (Vili, 2026-10-12)
+            if (cachedPlayerUnit != null && cachedPlayerUnit.CharacterClass != null)
+            {
+                string feature = ClassFeatures.FeatureAt(cachedPlayerUnit.CharacterClass.ClassType, pendingMilestoneLevel);
+                if (!string.IsNullOrEmpty(feature)) milestoneName += $"\nNew feature: {feature}";
             }
 
             // Every level adds hit points by itself; level 5 also raises the proficiency bonus (Vili, 2026-10-06)
@@ -243,7 +253,9 @@ namespace CastleOfTheD20.UI
 
             if (milestoneSubtitleText != null)
             {
-                milestoneSubtitleText.text = $"Milestone: {milestoneName}\nChoose one permanent hero upgrade:";
+                RectTransform subRect = milestoneSubtitleText.rectTransform;
+                subRect.sizeDelta = new Vector2(subRect.sizeDelta.x, 74f);
+                milestoneSubtitleText.text = $"{milestoneName}\nChoose one permanent hero upgrade:";
             }
 
             Debug.Log($"[LevelUpUIController] Level-up modal displayed for Level {pendingMilestoneLevel} ({milestoneName}).");
@@ -282,19 +294,120 @@ namespace CastleOfTheD20.UI
 
         #region Option Handlers
 
+        /// <summary>Max HP the level 2, 3 and 5 hit-point pick gives (Vili, 2026-10-12).</summary>
+        public const int ResilienceHitPoints = 8;
+
+        /// <summary>
+        /// Level 4 is the feat level: +1 primary attribute or Tough. Levels 2, 3 and 5 offer Rank 2 for one ability
+        /// or +8 Max HP (Vili, 2026-10-12).
+        /// </summary>
+        public static bool IsFeatLevel(int level) => level == PlayerUnit.FifthAbilityLevel;
+
+        /// <summary>The level whose choice the window shows.</summary>
+        public int PendingLevel => pendingMilestoneLevel;
+
+        /// <summary>
+        /// Shows the two picks of this level side by side and hides the third card. Works on the window built in
+        /// code and on the one saved in the village scene.
+        /// </summary>
+        private void LayoutChoiceCards()
+        {
+            bool feat = IsFeatLevel(pendingMilestoneLevel);
+
+            Button left = feat ? attributeCardButton : resilienceCardButton;
+            Button right = feat ? resilienceCardButton : abilityCardButton;
+            Button hidden = feat ? abilityCardButton : attributeCardButton;
+
+            PlaceCard(left, -150f);
+            PlaceCard(right, 150f);
+            if (hidden != null) hidden.gameObject.SetActive(false);
+
+            if (feat)
+            {
+                bool canRaise = cachedPlayerUnit == null || cachedPlayerUnit.CanRaisePrimaryAttribute;
+                SetCard(attributeTitleText, attributeDescText, "ATTRIBUTE +1",
+                    canRaise
+                        ? $"+1 Primary Attribute\n\nYour class's main attribute rises by 1 (+1 to attacks, damage, checks and save DCs). Only at this level, up to +{PlayerUnit.MaxPrimaryAttribute}."
+                        : $"+1 Primary Attribute\n\n<color=#a1a1aa>Already at +{PlayerUnit.MaxPrimaryAttribute}.</color>");
+                if (attributeCardButton != null) attributeCardButton.interactable = canRaise;
+
+                bool canTough = cachedPlayerUnit == null || !cachedPlayerUnit.HasTough;
+                SetCard(resilienceTitleText, resilienceDescText, "TOUGH",
+                    $"+{PlayerUnit.ToughHitPointsPerLevel} Max HP per level\n\n+{PlayerUnit.ToughHitPointsPerLevel * pendingMilestoneLevel} Max HP now, and +{PlayerUnit.ToughHitPointsPerLevel} more with every level to come.");
+                if (resilienceCardButton != null) resilienceCardButton.interactable = canTough;
+            }
+            else
+            {
+                SetCard(resilienceTitleText, resilienceDescText, "HERO'S RESILIENCE",
+                    $"+{ResilienceHitPoints} Max HP\n\nPermanently increases maximum Hit Points and fully restores all health immediately.");
+                if (resilienceCardButton != null) resilienceCardButton.interactable = true;
+
+                bool anyLeft = HasAbilityToUpgrade();
+                SetCard(abilityTitleText, abilityDescText, "ABILITY EMPOWERMENT",
+                    anyLeft
+                        ? "Rank 2 Upgrade\n\nChoose one of your abilities to elevate to Rank 2 (each card shows what it gains)."
+                        : "Rank 2 Upgrade\n\n<color=#a1a1aa>Every ability is already Rank 2.</color>");
+                if (abilityCardButton != null) abilityCardButton.interactable = anyLeft;
+            }
+        }
+
+        private static void PlaceCard(Button card, float x)
+        {
+            if (card == null) return;
+            card.gameObject.SetActive(true);
+            RectTransform rt = card.GetComponent<RectTransform>();
+            rt.anchoredPosition = new Vector2(x, rt.anchoredPosition.y);
+        }
+
+        private static void SetCard(TMP_Text title, TMP_Text desc, string titleText, string descText)
+        {
+            if (title != null) title.text = titleText;
+            if (desc != null) desc.text = descText;
+        }
+
+        private bool HasAbilityToUpgrade()
+        {
+            if (cachedPlayerUnit == null) return true;
+            IReadOnlyList<AbilitySO> abilities = cachedPlayerUnit.ActiveAbilities;
+            for (int i = 0; i < abilities.Count; i++)
+            {
+                if (abilities[i] != null && !abilities[i].IsRank2) return true;
+            }
+            return false;
+        }
+
         private void OnResilienceChosen()
         {
-            Debug.Log("[LevelUpUIController] Player selected: Hero's Resilience (+5 Max HP & Full Heal).");
+            if (IsFeatLevel(pendingMilestoneLevel))
+            {
+                OnToughChosen();
+                return;
+            }
+
+            Debug.Log($"[LevelUpUIController] Player selected: Hero's Resilience (+{ResilienceHitPoints} Max HP & Full Heal).");
 
             if (cachedPlayerUnit != null)
             {
                 cachedPlayerUnit.Level = pendingMilestoneLevel;
-                cachedPlayerUnit.ApplyHeroResilience(5);
+                cachedPlayerUnit.ApplyHeroResilience(ResilienceHitPoints);
             }
 
             // PlayerUnit pushes the new bonus into the session progression store itself
 
-            FinalizeLevelUpChoice("HERO'S RESILIENCE! +5 MAX HP");
+            FinalizeLevelUpChoice($"HERO'S RESILIENCE! +{ResilienceHitPoints} MAX HP");
+        }
+
+        private void OnToughChosen()
+        {
+            Debug.Log("[LevelUpUIController] Player selected: Tough (+2 Max HP per level).");
+
+            if (cachedPlayerUnit != null)
+            {
+                cachedPlayerUnit.Level = pendingMilestoneLevel;
+                if (!cachedPlayerUnit.TakeToughFeat()) return;
+            }
+
+            FinalizeLevelUpChoice($"TOUGH! +{PlayerUnit.ToughHitPointsPerLevel} MAX HP PER LEVEL");
         }
 
         private void OnAttributeChosen()
@@ -304,11 +417,57 @@ namespace CastleOfTheD20.UI
             if (cachedPlayerUnit != null)
             {
                 cachedPlayerUnit.Level = pendingMilestoneLevel;
-                cachedPlayerUnit.AddAttributeBonus(1);
+                if (!cachedPlayerUnit.RaisePrimaryAttribute()) return;
             }
 
-
             FinalizeLevelUpChoice("ATTRIBUTE BONUS +1! (D20 & DAMAGE)");
+        }
+
+        /// <summary>
+        /// Makes the Rank 2 list hold one button per ability (five once the level 4 ability is learned), in a
+        /// row that fits the window. The village scene's saved window has four; the fifth is copied from them.
+        /// </summary>
+        private void EnsureAbilitySlots(int count)
+        {
+            if (abilitySubmenuPanel == null) return;
+            count = Mathf.Max(4, count);
+
+            if (abilitySlotButtons == null || abilitySlotButtons.Length < count)
+            {
+                Button[] buttons = new Button[count];
+                TMP_Text[] texts = new TMP_Text[count];
+                for (int i = 0; i < count; i++)
+                {
+                    buttons[i] = abilitySlotButtons != null && i < abilitySlotButtons.Length ? abilitySlotButtons[i] : null;
+                    texts[i] = abilitySlotTexts != null && i < abilitySlotTexts.Length ? abilitySlotTexts[i] : null;
+                }
+                abilitySlotButtons = buttons;
+                abilitySlotTexts = texts;
+            }
+
+            for (int i = 0; i < abilitySlotButtons.Length; i++)
+            {
+                if (abilitySlotButtons[i] != null || i == 0 || abilitySlotButtons[i - 1] == null) continue;
+                Button copy = Instantiate(abilitySlotButtons[i - 1], abilitySlotButtons[i - 1].transform.parent);
+                copy.name = $"AbilitySlot_{i}";
+                abilitySlotButtons[i] = copy;
+                abilitySlotTexts[i] = copy.GetComponentInChildren<TMP_Text>(true);
+            }
+
+            // One row: four slots keep their 175 px width, five shrink to fit the 920 px window
+            int shown = Mathf.Min(count, abilitySlotButtons.Length);
+            float width = shown > 4 ? 160f : 175f;
+            float step = width + 12f;
+            float start = -(shown - 1) * step * 0.5f;
+            for (int i = 0; i < abilitySlotButtons.Length; i++)
+            {
+                if (abilitySlotButtons[i] == null) continue;
+                RectTransform rt = abilitySlotButtons[i].GetComponent<RectTransform>();
+                rt.anchoredPosition = new Vector2(start + i * step, rt.anchoredPosition.y);
+                rt.sizeDelta = new Vector2(width, rt.sizeDelta.y);
+            }
+
+            WireListeners();
         }
 
         private void OnAbilityUpgradeClicked()
@@ -317,9 +476,14 @@ namespace CastleOfTheD20.UI
 
             abilitySubmenuPanel.SetActive(true);
 
-            IReadOnlyList<AbilitySO> abilities = cachedPlayerUnit != null ? cachedPlayerUnit.ActiveAbilities : null;
+            // Fully opaque, so the cards behind do not show through the Rank 2 list
+            Image submenuBg = abilitySubmenuPanel.GetComponent<Image>();
+            if (submenuBg != null) submenuBg.color = new Color(0.06f, 0.08f, 0.12f, 1f);
 
-            for (int i = 0; i < 4; i++)
+            IReadOnlyList<AbilitySO> abilities = cachedPlayerUnit != null ? cachedPlayerUnit.ActiveAbilities : null;
+            EnsureAbilitySlots(abilities != null ? abilities.Count : 4);
+
+            for (int i = 0; i < abilitySlotButtons.Length; i++)
             {
                 if (abilitySlotButtons != null && i < abilitySlotButtons.Length && abilitySlotButtons[i] != null)
                 {

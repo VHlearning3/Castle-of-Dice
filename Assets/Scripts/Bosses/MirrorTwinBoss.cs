@@ -28,6 +28,9 @@ namespace CastleOfTheD20.Bosses
 
         protected override int[] SaveProfile => TwinSaves;
 
+        /// <summary>XP for beating this enemy (Vili, 2026-10-12).</summary>
+        public override int ExperienceValue => ExperienceTable.MirrorTwinXP;
+
         /// <summary>Whether her second phase has begun.</summary>
         public bool IsEnraged => enraged;
 

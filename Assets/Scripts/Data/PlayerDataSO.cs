@@ -53,6 +53,12 @@ namespace CastleOfTheD20.Data
         [Range(1, 5)]
         [SerializeField] private int currentLevel = 1;
 
+        [Tooltip("Experience points earned this adventure (Vili, 2026-10-12).")]
+        [SerializeField] private int experience = 0;
+
+        [Tooltip("The Tough feat (level 4 pick): +2 Max HP per level.")]
+        [SerializeField] private bool hasTough = false;
+
         [Header("Permanent Stat Bonuses")]
         [SerializeField] private int maxHPBonus = 0;
         [SerializeField] private int attributeBonusModifier = 0;
@@ -85,6 +91,20 @@ namespace CastleOfTheD20.Data
         {
             get => currentLevel;
             set => currentLevel = Mathf.Clamp(value, 1, PlayerUnit.MaxLevel);
+        }
+
+        /// <summary>Experience points earned this adventure.</summary>
+        public int Experience
+        {
+            get => experience;
+            set => experience = Mathf.Max(0, value);
+        }
+
+        /// <summary>Whether the hero took the Tough feat (+2 Max HP per level).</summary>
+        public bool HasTough
+        {
+            get => hasTough;
+            set => hasTough = value;
         }
 
         public int MaxHPBonus
@@ -142,6 +162,8 @@ namespace CastleOfTheD20.Data
         public void ResetData()
         {
             currentLevel = 1;
+            experience = 0;
+            hasTough = false;
             maxHPBonus = 0;
             attributeBonusModifier = 0;
             permanentWeaponDamageBonus = 0;
@@ -174,7 +196,7 @@ namespace CastleOfTheD20.Data
             // Read the carried HP first: applying progression reports the hero's health back to this store.
             int carriedHP = currentHP;
             player.ApplyProgression(currentLevel, maxHPBonus, attributeBonusModifier,
-                permanentWeaponDamageBonus, permanentArmorClassBonus, upgradedAbilityIndices);
+                permanentWeaponDamageBonus, permanentArmorClassBonus, upgradedAbilityIndices, hasTough);
             if (carriedHP > 0)
             {
                 player.SetCurrentHP(carriedHP);
@@ -189,6 +211,7 @@ namespace CastleOfTheD20.Data
             if (player == null) return;
 
             currentLevel = player.Level;
+            hasTough = player.HasTough;
             maxHPBonus = player.MaxHPBonus;
             attributeBonusModifier = player.AttributeBonusModifier;
             permanentWeaponDamageBonus = player.WeaponDamageBonus;

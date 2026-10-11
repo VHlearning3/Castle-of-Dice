@@ -38,6 +38,9 @@ namespace CastleOfTheD20.Combat
             StatusEffectController theirs = target != null ? target.StatusEffects : null;
             if (theirs != null && theirs.HasEffect(StatusEffectType.Dodging)) disadvantage = true;
 
+            // Sylvaine's Assassinate: Advantage against an enemy that has not acted yet this fight
+            if (ClassFeatures.AssassinateApplies(attacker, target)) advantage = true;
+
             return Combine(advantage, disadvantage);
         }
 

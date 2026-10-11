@@ -8,8 +8,8 @@ namespace CastleOfTheD20.Economy
     /// Each hero's own quest (Vili, 2026-10-06). The knight smashes the boarded-up crates in the Castle Hall,
     /// the mage puts the Witch's tomes back in order so the Library's great shelves open on a secret room, and
     /// the rogue picks the Forest Path gate and finds the smugglers' strongbox on the Hidden Trail. A village
-    /// NPC hands each one out (Baldur, Othelia, Barnaby); the reward is a weapon upgrade (+1 damage) and a
-    /// level, once per adventure, even when the hero finds it before being told about it.
+    /// NPC hands each one out (Baldur, Othelia, Barnaby); the reward is a weapon upgrade (+1 damage) and
+    /// 150 XP, once per adventure, even when the hero finds it before being told about it.
     /// </summary>
     public static class ClassQuests
     {
@@ -95,7 +95,7 @@ namespace CastleOfTheD20.Economy
         public static bool IsRewarded(Definition def) => def != null && StoryFlags.Has(def.RewardFlag);
 
         /// <summary>
-        /// Gives <paramref name="hero"/> the reward of their own quest: +1 weapon damage and a level, and marks
+        /// Gives <paramref name="hero"/> the reward of their own quest: +1 weapon damage and 150 XP, and marks
         /// the quest done (accepting it first if nobody told them about it). Returns false when the hero's
         /// class does not match <paramref name="def"/> or the reward was already given.
         /// </summary>
@@ -115,7 +115,7 @@ namespace CastleOfTheD20.Economy
                 quests.CompleteQuest(def.QuestId);
             }
 
-            PlayerProgressionManager.Instance?.GrantBonusLevel(def.Title + " completed");
+            PlayerProgressionManager.Instance?.AwardExperience(ExperienceTable.ClassQuestXP, def.Title + " completed", "ClassQuest:" + def.QuestId);
             return true;
         }
     }

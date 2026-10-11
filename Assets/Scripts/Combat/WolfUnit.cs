@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using CastleOfTheD20.Core;
 
 namespace CastleOfTheD20.Combat
 {
@@ -14,6 +15,9 @@ namespace CastleOfTheD20.Combat
 
         /// <summary>A wolf's saving throws.</summary>
         protected override int[] SaveProfile => WolfSaves;
+
+        /// <summary>XP for beating this enemy (Vili, 2026-10-12).</summary>
+        public override int ExperienceValue => ExperienceTable.VerminXP;
 
         public override void InitializeUnit()
         {

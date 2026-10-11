@@ -19,6 +19,7 @@ namespace CastleOfTheD20.Combat
             if (id.Contains("smoke_bomb")) return 2;
             if (id.Contains("war_cry")) return 2;
             if (id.Contains("blink")) return 2;
+            if (id.Contains("shadow_step") || id.Contains("shadowstep")) return 2; // every other turn (Vili, 2026-10-12)
 
             // Level 4 abilities (B8)
             if (id.Contains("retaliation")) return 3;

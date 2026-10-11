@@ -217,6 +217,7 @@ namespace CastleOfTheD20.World
             isLocked = false;
             promptMessage = "Opened";
             GameManager.Instance?.MarkRewardClaimed(GameManager.RewardKey(this));
+            PlayerProgressionManager.AwardSkillCheck("Lockpick:" + GameManager.RewardKey(this));
             ApplyOpenedState();
 
             Debug.Log($"[LockpickInteraction] SUCCESS! Lock picked. Gained {rewardGold} Gold.");

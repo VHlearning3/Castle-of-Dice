@@ -108,6 +108,7 @@ namespace CastleOfTheD20.Tests
             Assert.AreEqual(2, AbilityCooldowns.GetCooldownTurns(LoadAbility("Ability_Rogue_SmokeBomb")));
             Assert.AreEqual(2, AbilityCooldowns.GetCooldownTurns(LoadAbility("Ability_Warrior_WarCry")));
             Assert.AreEqual(2, AbilityCooldowns.GetCooldownTurns(LoadAbility("Ability_Mage_Blink")));
+            Assert.AreEqual(2, AbilityCooldowns.GetCooldownTurns(LoadAbility("Ability_Rogue_ShadowStep")), "every other turn (Vili, 2026-10-12)");
             Assert.AreEqual(0, AbilityCooldowns.GetCooldownTurns(LoadAbility("Ability_Warrior_SwordSlash")));
         }
 

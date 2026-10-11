@@ -76,7 +76,7 @@ namespace CastleOfTheD20.Tests.PlayMode
             ExecuteEvents.Execute(card, new PointerEventData(events) { position = screenPoint, button = PointerEventData.InputButton.Left }, ExecuteEvents.pointerClickHandler);
             yield return null;
             Assert.IsFalse(levelUp.IsModalOpen, "Choosing a card closes the level-up screen.");
-            Assert.AreEqual(maxHpBefore + 5, hero.MaxHP, "Hero's Resilience adds 5 max HP.");
+            Assert.AreEqual(maxHpBefore + LevelUpUIController.ResilienceHitPoints, hero.MaxHP, "Hero's Resilience adds 8 max HP.");
         }
 
         [UnityTest, Timeout(300000)]

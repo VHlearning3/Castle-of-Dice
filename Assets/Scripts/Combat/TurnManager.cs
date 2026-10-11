@@ -355,6 +355,7 @@ namespace CastleOfTheD20.Combat
             // combat item buttons when they want (Vili, 2026-10-06)
 
             // Who is caught off guard this fight (sneaking up on enemies, or walking into an ambush)
+            unitsThatTookATurn.Clear();
             surprisedUnits.Clear();
             for (int i = 0; i < pendingSurprised.Count; i++)
             {
@@ -402,6 +403,12 @@ namespace CastleOfTheD20.Combat
 
         /// <summary>Whether <paramref name="unit"/> is still surprised (it has not had its first turn yet).</summary>
         public bool IsSurprised(CombatUnit unit) => unit != null && surprisedUnits.Contains(unit);
+
+        // Units whose turn has come round at least once this fight (Assassinate)
+        private readonly HashSet<CombatUnit> unitsThatTookATurn = new HashSet<CombatUnit>();
+
+        /// <summary>Whether <paramref name="unit"/> has had a turn in this fight (a surprised unit's lost turn counts).</summary>
+        public bool HasTakenTurn(CombatUnit unit) => unit != null && unitsThatTookATurn.Contains(unit);
 
         #endregion
 
@@ -493,6 +500,7 @@ namespace CastleOfTheD20.Combat
         private void StartTurnForActiveUnit()
         {
             Debug.Log($"[TurnManager] Round {turnCounter} - Starting turn for: {currentActiveUnit.UnitName}");
+            unitsThatTookATurn.Add(currentActiveUnit);
             OnUnitTurnStarted?.Invoke(currentActiveUnit);
 
             // 1. Process turn start status effects (e.g. Poison d6 damage ticks) and the ground underfoot

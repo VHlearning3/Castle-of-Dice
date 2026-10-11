@@ -442,19 +442,19 @@ namespace CastleOfTheD20.Tests
         #region C2: the main quest
 
         [Test]
-        public void MainQuest_FollowsTheThreeBosses()
+        public void MainQuest_PointsAtTheKing_WingBossesOptional()
         {
             QuestManager quests = CreateQuestManager();
             Assert.AreEqual(QuestState.InProgress, quests.GetQuestState(MainQuest.QuestId), "The main quest is active from the start.");
-            StringAssert.Contains("Commander", quests.GetQuest(MainQuest.QuestId).ObjectiveSummary);
+            StringAssert.Contains("King", quests.GetQuest(MainQuest.QuestId).ObjectiveSummary);
+            StringAssert.Contains("Optional", MainQuest.GetLocation(gameManager, 0));
 
             gameManager.NotifyBossDefeated("CursedCommander");
             Assert.AreEqual(1, quests.GetQuestProgress(MainQuest.QuestId));
-            StringAssert.Contains("Shadow Witch", quests.GetQuest(MainQuest.QuestId).ObjectiveSummary);
+            StringAssert.Contains("Shadow Witch", MainQuest.GetLocation(gameManager, 1));
+            StringAssert.DoesNotContain("Commander", MainQuest.GetLocation(gameManager, 1));
 
-            gameManager.NotifyBossDefeated("ShadowMageMalakor");
-            StringAssert.Contains("King", quests.GetQuest(MainQuest.QuestId).ObjectiveSummary);
-
+            // Skipping the Witch: the King alone completes the quest
             gameManager.NotifyBossDefeated("GargoyleKing");
             Assert.AreEqual(QuestState.Completed, quests.GetQuestState(MainQuest.QuestId));
             Invoke(quests, "OnDisable");
