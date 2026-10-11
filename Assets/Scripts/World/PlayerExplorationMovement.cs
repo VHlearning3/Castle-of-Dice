@@ -182,8 +182,10 @@ namespace CastleOfTheD20.World
                 characterController.height = 2.0f;
             }
 
-            // Always center the controller at height * 0.5f so the base sits cleanly on the ground at local y = 0
-            characterController.center = new Vector3(0f, characterController.height * 0.5f, 0f);
+            // The controller rests a skin width above whatever it stands on, so its capsule starts one skin width
+            // above local y = 0: that way the hero's feet (the pivot) touch the floor instead of hovering 8 cm over
+            // it (Vili, 2026-10-11)
+            characterController.center = new Vector3(0f, characterController.height * 0.5f + characterController.skinWidth, 0f);
 
             playerUnit = GetComponent<PlayerUnit>();
             EnsureCameraReference();
