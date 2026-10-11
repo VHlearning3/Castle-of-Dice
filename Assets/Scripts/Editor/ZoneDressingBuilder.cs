@@ -89,6 +89,12 @@ namespace CastleOfTheD20.Editor
                     Debug.LogWarning("[ZoneDressingBuilder] " + sceneName + " has a " + ForestExpansionRoot + " root; skipped so the enlarged forest stays as it is.");
                     return;
                 }
+                // The two-storey Library (LibraryRebuild) copies and moves this dressing; redressing would undo that
+                if (go.name == LibraryRebuild.RootName)
+                {
+                    Debug.LogWarning("[ZoneDressingBuilder] " + sceneName + " has a " + LibraryRebuild.RootName + " root; skipped so the magic library stays as it is.");
+                    return;
+                }
             }
             foreach (GameObject go in scene.GetRootGameObjects())
             {
