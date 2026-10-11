@@ -138,15 +138,21 @@ namespace CastleOfTheD20.Core
         /// <summary>Whether the Crown Hall boss (The Gargoyle King) has been defeated.</summary>
         public bool IsGargoyleKingDefeated => defeatedBosses.Contains("GargoyleKing");
 
-        /// <summary>
-        /// Whether the Throne Room's sealed gate has opened: both wing bosses (the Cursed Commander and
-        /// Shadow Mage Malakor) must fall before the hero may face the Gargoyle King.
-        /// </summary>
-        public bool IsThroneRoomOpen => IsCommanderDefeated && IsMalakorDefeated;
+        /// <summary>Room key of the Castle Hall fight in front of the Throne Room door (two sword skeletons and an archer).</summary>
+        public const string ThroneGuardsRoomKey = "HallThroneGuards";
+
+        /// <summary>Whether the skeletons guarding the Throne Room door in the Castle Hall have been beaten.</summary>
+        public bool AreThroneGuardsDefeated => IsRewardClaimed("room:" + ThroneGuardsRoomKey);
 
         /// <summary>
-        /// Whether the hero may travel into <paramref name="location"/>. Only the Throne Room is sealed.
-        /// The expedition map and the Great Hall's gate both follow this rule.
+        /// Whether the Throne Room door is open. The Cursed Commander and the Shadow Witch are optional
+        /// (Vili, 2026-10-12): only the Castle Hall's door guards keep it shut.
+        /// </summary>
+        public bool IsThroneRoomOpen => AreThroneGuardsDefeated;
+
+        /// <summary>
+        /// Whether the hero may travel into <paramref name="location"/>. Only the Throne Room is shut, until its
+        /// door guards fall. The expedition map and the Great Hall's door both follow this rule.
         /// </summary>
         public bool CanEnterLocation(GameLocation location) => location != GameLocation.CrownHall || IsThroneRoomOpen;
 

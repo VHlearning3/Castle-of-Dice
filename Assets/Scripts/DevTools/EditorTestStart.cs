@@ -56,6 +56,8 @@ namespace CastleOfTheD20.DevTools
         public bool commanderDefeated;
         public bool witchDefeated;
         public bool kingDefeated;
+        /// <summary>The Castle Hall skeletons at the Throne Room door are beaten: the door opens.</summary>
+        public bool throneGuardsDefeated;
         public bool heroQuestDone;
         public bool towerChallengeDone;
         public bool commanderHint;
@@ -137,6 +139,7 @@ namespace CastleOfTheD20.DevTools
                 save.defeatedBosses.Add("GargoyleKing");
                 save.clearedWings.Add((int)GameLocation.CrownHall);
             }
+            if (throneGuardsDefeated) save.claimedRewards.Add("room:" + GameManager.ThroneGuardsRoomKey);
             if (heroQuestDone)
             {
                 ClassQuests.Definition quest = ClassQuests.For(hero);

@@ -216,16 +216,26 @@ namespace CastleOfTheD20.Tests
         #region A8: the Throne Room gate and the map agree
 
         [Test]
-        public void ThroneRoom_OpensOnlyAfterBothWingBosses()
+        public void ThroneRoom_OpensWhenTheDoorGuardsFall_TheWingBossesAreOptional()
         {
             Assert.IsFalse(gameManager.CanEnterLocation(GameLocation.CrownHall));
             Assert.IsTrue(gameManager.CanEnterLocation(GameLocation.CastleHall));
 
             gameManager.NotifyBossDefeated("CursedCommander");
-            Assert.IsFalse(gameManager.CanEnterLocation(GameLocation.CrownHall), "One wing boss is not enough.");
-
             gameManager.NotifyBossDefeated("ShadowMageMalakor");
-            Assert.IsTrue(gameManager.CanEnterLocation(GameLocation.CrownHall));
+            Assert.IsFalse(gameManager.CanEnterLocation(GameLocation.CrownHall), "The wing bosses do not open it (Vili, 2026-10-12).");
+
+            gameManager.MarkRewardClaimed("room:" + GameManager.ThroneGuardsRoomKey);
+            Assert.IsTrue(gameManager.CanEnterLocation(GameLocation.CrownHall), "Beating the Castle Hall door guards does.");
+        }
+
+        [Test]
+        public void ThroneRoom_NeedsNoWingBoss()
+        {
+            gameManager.MarkRewardClaimed("room:" + GameManager.ThroneGuardsRoomKey);
+            Assert.IsFalse(gameManager.IsCommanderDefeated);
+            Assert.IsFalse(gameManager.IsMalakorDefeated);
+            Assert.IsTrue(gameManager.IsThroneRoomOpen);
         }
 
         [Test]
@@ -238,10 +248,11 @@ namespace CastleOfTheD20.Tests
 
             gameManager.SetLocation(GameLocation.CastleHall);
             gameManager.NotifyBossDefeated("CursedCommander");
-            map.RefreshMapNodes();
-            StringAssert.Contains("LOCKED", ThroneStatus(canvasGo), "In the hall with one wing boss down, the gate is still sealed.");
-
             gameManager.NotifyBossDefeated("ShadowMageMalakor");
+            map.RefreshMapNodes();
+            StringAssert.Contains("LOCKED", ThroneStatus(canvasGo), "In the hall with the door guards standing, the door is still shut.");
+
+            gameManager.MarkRewardClaimed("room:" + GameManager.ThroneGuardsRoomKey);
             map.RefreshMapNodes();
             StringAssert.DoesNotContain("LOCKED", ThroneStatus(canvasGo));
             StringAssert.Contains("FINAL BOSS", ThroneStatus(canvasGo));
@@ -265,13 +276,12 @@ namespace CastleOfTheD20.Tests
             Assert.IsNotNull(LockpickMinigameUI.Instance, "The hero is told why the gate will not open.");
             Track(LockpickMinigameUI.Instance.gameObject);
 
-            gameManager.NotifyBossDefeated("CursedCommander");
-            gameManager.NotifyBossDefeated("ShadowMageMalakor");
+            gameManager.MarkRewardClaimed("room:" + GameManager.ThroneGuardsRoomKey);
             SetStatic(typeof(DoorTeleporter), "s_lastGlobalTeleportTime", -100f);
             door.PerformTeleport(hero);
             if (Time.timeSinceLevelLoad >= 0.6f)
             {
-                Assert.AreEqual(40f, hero.transform.position.z, 0.001f, "With both wing bosses down the gate lets the hero through.");
+                Assert.AreEqual(40f, hero.transform.position.z, 0.001f, "With the door guards beaten the door lets the hero through.");
             }
         }
 

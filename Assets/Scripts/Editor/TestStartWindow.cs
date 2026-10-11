@@ -341,6 +341,7 @@ namespace CastleOfTheD20.Editor
             EditorGUILayout.LabelField("Bosses", EditorStyles.miniBoldLabel);
             setup.commanderDefeated = EditorGUILayout.ToggleLeft("Cursed Commander defeated", setup.commanderDefeated);
             setup.witchDefeated = EditorGUILayout.ToggleLeft("Shadow Witch defeated", setup.witchDefeated);
+            setup.throneGuardsDefeated = EditorGUILayout.ToggleLeft("Throne Room door guards beaten (door open)", setup.throneGuardsDefeated);
             setup.kingDefeated = EditorGUILayout.ToggleLeft("The Gargoyle King defeated", setup.kingDefeated);
             setup.twinDefeated = EditorGUILayout.ToggleLeft("Mirror Twin defeated", setup.twinDefeated);
 
