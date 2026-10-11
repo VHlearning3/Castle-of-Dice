@@ -150,7 +150,7 @@ namespace CastleOfTheD20.Bosses
         public override void InitializeUnit()
         {
             unitName = "The Gargoyle King";
-            maxHP = 66;
+            maxHP = 100; // Vili 2026-10-12 (was 66): heroes now reach level 5 with XP
             currentHP = maxHP;
             armorClass = 15;
             attackDamage = 11;

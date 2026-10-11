@@ -201,6 +201,8 @@ namespace CastleOfTheD20.Tests
         {
             PlayerUnit rogue = CreateHero("Character_Rogue_Corvo");
             int move = rogue.MovementRange;
+            Assert.AreEqual(ActionCost.Action, rogue.GetMobilityActionCost(), "Cunning Action comes at level 2 (Vili, 2026-10-12).");
+            rogue.Level = 2;
             Assert.AreEqual(ActionCost.BonusAction, rogue.GetMobilityActionCost(), "Cunning Action: the rogue dashes as a bonus action.");
             Assert.IsTrue(rogue.Dash());
             Assert.AreEqual(move * 2, rogue.MovementRange);

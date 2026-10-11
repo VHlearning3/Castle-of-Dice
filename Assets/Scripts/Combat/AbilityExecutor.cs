@@ -363,8 +363,9 @@ namespace CastleOfTheD20.Combat
 
             int bonus = GetCasterAttributeBonus(caster);
 
-            // One damage roll for the whole blast (e.g. Fireball 2d6); a natural 20 doubles it for that target
-            int damage = ability.RollDamage(bonus);
+            // One damage roll for the whole blast (e.g. Fireball 2d6, 3d6 with Empowered Spells); a natural 20
+            // doubles it for that target
+            int damage = ability.RollDamage(bonus) + ClassFeatures.RollEmpoweredSpellDice(caster, ability);
 
             bool isFireball = ability.AbilityID.IndexOf("fireball", StringComparison.OrdinalIgnoreCase) >= 0;
             if (isFireball)
@@ -506,6 +507,7 @@ namespace CastleOfTheD20.Combat
             caster.StatusEffects?.ConsumeAdvantageNextAttack();
             RollToHit(caster, GetCasterAttackBonus(caster), target.ArmorClass, advantage, hitCheck =>
             {
+                hitCheck = ClassFeatures.AdjustHit(caster, target, hitCheck);
                 Debug.Log($"[AbilityExecutor] {caster.UnitName} executes Backstab on {target.UnitName}: {hitCheck}");
                 if (!hitCheck.isSuccess || !target.IsAlive) return;
 
@@ -671,6 +673,7 @@ namespace CastleOfTheD20.Combat
                 caster.StatusEffects?.ConsumeAdvantageNextAttack();
                 RollToHit(caster, GetCasterAttackBonus(caster), target.ArmorClass + coverBonus, advantage, hitCheck =>
                 {
+                    hitCheck = ClassFeatures.AdjustHit(caster, target, hitCheck);
                     Debug.Log($"[AbilityExecutor] {caster.UnitName} casts {ability.AbilityName} on {target.UnitName}: {hitCheck}");
 
                     if (ability.AppliedEffect == StatusEffectType.Frostbite)
@@ -685,11 +688,24 @@ namespace CastleOfTheD20.Combat
                     if (!hitCheck.isSuccess || !target.IsAlive)
                     {
                         Debug.Log($"[AbilityExecutor] {ability.AbilityName} missed {target.UnitName}!");
+
+                        // Potent Frost (Elisa, level 3): even a miss chills the target for half damage
+                        if (target.IsAlive && ClassFeatures.IsFrostbite(ability) && caster is PlayerUnit frostMage && ClassFeatures.HasPotentFrost(frostMage))
+                        {
+                            int grazed = (ability.RollDamage(bonus) + ClassFeatures.RollEmpoweredSpellDice(caster, ability)) / 2;
+                            if (grazed > 0)
+                            {
+                                UI.CombatUIController.Instance?.LogCombatMessage($"Potent Frost: the cold still bites {target.UnitName} for {grazed}.");
+                                target.TakeDamage(grazed);
+                            }
+                        }
+
+                        TryExtraAttack(caster, ability, target, bonus, grid);
                         return;
                     }
 
                     int weaponBonus = caster is PlayerUnit player ? player.WeaponDamageBonus + player.ConsumePoisonCoating() : 0;
-                    int damage = ability.RollDamage(bonus, weaponBonus);
+                    int damage = ability.RollDamage(bonus, weaponBonus) + ClassFeatures.RollEmpoweredSpellDice(caster, ability);
 
                     if (hitCheck.isCriticalSuccess)
                     {
@@ -710,6 +726,8 @@ namespace CastleOfTheD20.Combat
                     {
                         CleaveAdjacentEnemy(caster, target, damage / 2, grid);
                     }
+
+                    TryExtraAttack(caster, ability, target, bonus, grid);
                 });
             }
             else
@@ -723,6 +741,46 @@ namespace CastleOfTheD20.Combat
             }
 
             return true;
+        }
+
+        /// <summary>
+        /// Extra Attack (Sir Roland, level 5): after Sword Slash, hit or miss, a second swing at the same foe (or
+        /// another next to him when it fell) for 1d6 + STR and the blade's bonus.
+        /// </summary>
+        private void TryExtraAttack(CombatUnit caster, AbilitySO ability, CombatUnit firstTarget, int bonus, GridManager grid)
+        {
+            if (!(caster is PlayerUnit hero) || !ClassFeatures.IsSwordSlash(ability) || !ClassFeatures.HasExtraAttack(hero)) return;
+
+            CombatUnit target = firstTarget != null && firstTarget.IsAlive ? firstTarget : null;
+            if (target == null)
+            {
+                foreach (GridTile tile in grid.GetTilesInRadius(caster.GridPosition, radius: 1))
+                {
+                    CombatUnit other = tile.OccupyingUnit;
+                    if (other != null && other != caster && other.IsAlive && IsHostileTo(caster, other))
+                    {
+                        target = other;
+                        break;
+                    }
+                }
+            }
+            if (target == null || !hero.IsAlive) return;
+
+            RollToHit(caster, GetCasterAttackBonus(caster), target.ArmorClass, CombatRules.AttackAdvantage(caster, target), hitCheck =>
+            {
+                hitCheck = ClassFeatures.AdjustHit(caster, target, hitCheck);
+                if (!hitCheck.isSuccess || !target.IsAlive)
+                {
+                    UI.CombatUIController.Instance?.LogCombatMessage($"Extra Attack misses {target.UnitName}.");
+                    return;
+                }
+
+                int damage = DiceSystem.RollDamage(1, ClassFeatures.ExtraAttackDiceSides) + bonus + hero.WeaponDamageBonus;
+                if (hitCheck.isCriticalSuccess) damage *= 2;
+                UI.CombatUIController.Instance?.LogCombatMessage($"Extra Attack hits {target.UnitName} for {damage}!");
+                caster.TrySetAnimatorTrigger("Attack");
+                target.TakeDamage(damage, hitCheck.isCriticalSuccess);
+            });
         }
 
         private bool ExecuteSelfAbility(CombatUnit caster, AbilitySO ability)

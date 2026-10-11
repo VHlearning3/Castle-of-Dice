@@ -44,6 +44,10 @@ namespace CastleOfTheD20.Combat
         // Death's Door: once per fight a blow that would drop the hero gets a death save instead
         private bool deathsDoorUsedThisFight;
 
+        // Class features used up for this fight (Vili, 2026-10-12)
+        private bool actionSurgeUsedThisFight;
+        private bool arcaneRecoveryUsedThisFight;
+
         // Class baseline captured by InitializeUnit; progression bonuses are stored relative to it
         private int baseMaxHP;
         private int baseAttributeBonus;
@@ -505,6 +509,7 @@ namespace CastleOfTheD20.Combat
         /// </summary>
         public override void TakeDamage(int amount, bool isCritical = false)
         {
+            amount = ApplyUncannyDodge(amount);
             if (!ShouldUseDeathsDoor(amount))
             {
                 base.TakeDamage(amount, isCritical);
@@ -565,9 +570,101 @@ namespace CastleOfTheD20.Combat
         #region Basic Actions: Dash, Dodge, Disengage
 
         /// <summary>
-        /// Whether the rogue's Cunning Action applies: for her Dash and Disengage cost the bonus action.
+        /// Whether the rogue's Cunning Action applies (from level 2, Vili 2026-10-12): her Dash and Disengage cost
+        /// the bonus action.
         /// </summary>
-        public bool HasCunningAction => characterClass != null && characterClass.ClassType == CharacterClassType.Rogue;
+        public bool HasCunningAction => ClassFeatures.HasCunningAction(this);
+
+        #region Class Features: Action Surge, Arcane Recovery, Uncanny Dodge
+
+        /// <summary>Whether Sir Roland can Action Surge now: his action is spent and the surge is unused this fight.</summary>
+        public bool CanActionSurge => IsAlive && ClassFeatures.HasActionSurge(this) && !actionSurgeUsedThisFight && hasActedThisTurn;
+
+        /// <summary>Whether the Action Surge of this fight is still unused.</summary>
+        public bool IsActionSurgeReady => ClassFeatures.HasActionSurge(this) && !actionSurgeUsedThisFight;
+
+        /// <summary>Action Surge: the spent action comes back, once per fight.</summary>
+        public bool ActionSurge()
+        {
+            if (!CanActionSurge) return false;
+            actionSurgeUsedThisFight = true;
+            hasActedThisTurn = false;
+            UI.CombatUIController.Instance?.LogCombatMessage($"{unitName} surges forward: Action Surge gives another action!");
+            if (Application.isPlaying)
+            {
+                World.FloatingCombatText.Instance?.ShowText(transform.position + Vector3.up * 2.4f, "ACTION SURGE!", new Color(1f, 0.75f, 0.35f));
+            }
+            return true;
+        }
+
+        /// <summary>
+        /// Whether Elisa can use Arcane Recovery now: the bonus action is free, it is unused this fight and an
+        /// ability is waiting on its cooldown.
+        /// </summary>
+        public bool CanArcaneRecovery => IsAlive && ClassFeatures.HasArcaneRecovery(this) && !arcaneRecoveryUsedThisFight
+            && !hasUsedBonusActionThisTurn && cooldowns.Count > 0;
+
+        /// <summary>Whether the Arcane Recovery of this fight is still unused.</summary>
+        public bool IsArcaneRecoveryReady => ClassFeatures.HasArcaneRecovery(this) && !arcaneRecoveryUsedThisFight;
+
+        /// <summary>
+        /// Arcane Recovery (bonus action, once per fight): the ability with the longest cooldown left is ready
+        /// again. Returns its name, or null when nothing happened.
+        /// </summary>
+        public string ArcaneRecovery()
+        {
+            if (!CanArcaneRecovery) return null;
+
+            string bestKey = null;
+            int bestTurns = 0;
+            foreach (KeyValuePair<string, int> entry in cooldowns)
+            {
+                if (entry.Value > bestTurns)
+                {
+                    bestTurns = entry.Value;
+                    bestKey = entry.Key;
+                }
+            }
+            if (bestKey == null) return null;
+
+            cooldowns.Remove(bestKey);
+            arcaneRecoveryUsedThisFight = true;
+            hasUsedBonusActionThisTurn = true;
+
+            string name = bestKey;
+            for (int i = 0; i < activeAbilities.Count; i++)
+            {
+                if (activeAbilities[i] != null && activeAbilities[i].BaseAbilityID == bestKey)
+                {
+                    name = activeAbilities[i].AbilityName;
+                    break;
+                }
+            }
+            UI.CombatUIController.Instance?.LogCombatMessage($"Arcane Recovery: {name} is ready again.");
+            return name;
+        }
+
+        /// <summary>
+        /// Uncanny Dodge (Sylvaine, level 5): during an enemy's turn her reaction halves the damage of one hit per
+        /// round. Returns the damage that lands.
+        /// </summary>
+        private int ApplyUncannyDodge(int amount)
+        {
+            if (amount <= 1 || hasUsedReactionThisRound || !ClassFeatures.HasUncannyDodge(this)) return amount;
+            TurnManager tm = TurnManager.Instance;
+            if (tm == null || !tm.IsCombatActive || !(tm.CurrentActiveUnit is EnemyUnit)) return amount;
+
+            hasUsedReactionThisRound = true;
+            int halved = amount / 2;
+            UI.CombatUIController.Instance?.LogCombatMessage($"Uncanny Dodge! {unitName} rolls with the blow: {amount} damage becomes {halved}.");
+            if (Application.isPlaying)
+            {
+                World.FloatingCombatText.Instance?.ShowText(transform.position + Vector3.up * 2.4f, "UNCANNY DODGE!", new Color(0.7f, 0.9f, 1f));
+            }
+            return halved;
+        }
+
+        #endregion
 
         /// <summary>What Dash or Disengage would cost now (the rogue uses her bonus action while she has it).</summary>
         public ActionCost GetMobilityActionCost()
@@ -1039,6 +1136,8 @@ namespace CastleOfTheD20.Combat
         {
             ResetTurnFlags();
             deathsDoorUsedThisFight = false;
+            actionSurgeUsedThisFight = false;
+            arcaneRecoveryUsedThisFight = false;
         }
 
         #endregion

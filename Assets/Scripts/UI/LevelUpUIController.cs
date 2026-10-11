@@ -229,6 +229,13 @@ namespace CastleOfTheD20.UI
                 milestoneName += $"\nNew ability: {cachedPlayerUnit.CharacterClass.Level4Ability.AbilityName}";
             }
 
+            // The class feature this level brings (Vili, 2026-10-12)
+            if (cachedPlayerUnit != null && cachedPlayerUnit.CharacterClass != null)
+            {
+                string feature = ClassFeatures.FeatureAt(cachedPlayerUnit.CharacterClass.ClassType, pendingMilestoneLevel);
+                if (!string.IsNullOrEmpty(feature)) milestoneName += $"\nNew feature: {feature}";
+            }
+
             // Every level adds hit points by itself; level 5 also raises the proficiency bonus (Vili, 2026-10-06)
             if (cachedPlayerUnit != null && cachedPlayerUnit.CharacterClass != null)
             {

@@ -264,10 +264,11 @@ namespace CastleOfTheD20.UI
             sb.Append("\n<color=#F6D578><b>FEATURES</b></color>\n");
             sb.Append("Death's Door  <size=15><color=#A4B7D1>once per fight: DC 10 save to stay up at 0 HP</color></size>\n");
             sb.Append("Inspiration  ").Append(HeroicInspiration.Has ? "<color=#F6D578>ready (free reroll)</color>" : "<color=#8A93A3>none (earned by heroic deeds)</color>").Append('\n');
-            if (hero.HasCunningAction)
+            if (hero.CharacterClass != null && hero.CharacterClass.ClassType == CharacterClassType.Rogue)
             {
-                sb.Append("Expertise, Cunning Action  <size=15><color=#A4B7D1>double proficiency in Stealth and Sleight of Hand</color></size>\n");
+                sb.Append("Expertise  <size=15><color=#A4B7D1>double proficiency in Stealth and Sleight of Hand</color></size>\n");
             }
+            ClassFeatures.AppendFeatures(hero, sb, "<color=#FFF5D9>", "<color=#A4B7D1>");
             sb.Append("Sneak (V)  <size=15><color=#A4B7D1>Stealth check before a fight; success surprises the enemies</color></size>");
             return sb.ToString();
         }
