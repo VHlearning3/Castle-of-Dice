@@ -261,14 +261,17 @@ namespace CastleOfTheD20.Editor
             }
 
             CharacterClassSO cls = classes[heroIndex];
-            var labels = new List<string> { "Hero's Resilience (+5 Max HP)", $"+1 {AttributeNames[heroIndex]}" };
-            for (int slot = 0; slot < 4; slot++)
+            // Levels 2, 3 and 5: +8 Max HP or Rank 2 (the level 4 ability can be ranked at level 5)
+            var labels = new List<string> { $"Hero's Resilience (+{UI.LevelUpUIController.ResilienceHitPoints} Max HP)" };
+            for (int slot = 0; slot < 5; slot++)
             {
-                string ability = cls != null && slot < cls.StartingAbilities.Count && cls.StartingAbilities[slot] != null
-                    ? cls.StartingAbilities[slot].AbilityName : $"Ability {slot + 1}";
-                labels.Add($"Rank 2: {ability}");
+                AbilitySO ability = slot < 4
+                    ? (cls != null && slot < cls.StartingAbilities.Count ? cls.StartingAbilities[slot] : null)
+                    : cls != null ? cls.Level4Ability : null;
+                labels.Add($"Rank 2: {(ability != null ? ability.AbilityName : $"Ability {slot + 1}")}");
             }
             string[] options = labels.ToArray();
+            string[] featOptions = { $"+1 {AttributeNames[heroIndex]}", $"Tough (+{Combat.PlayerUnit.ToughHitPointsPerLevel} Max HP per level)" };
 
             var ranked = new HashSet<int>();
             bool duplicate = false;
@@ -276,9 +279,18 @@ namespace CastleOfTheD20.Editor
             for (int lvl = 2; lvl <= setup.level; lvl++)
             {
                 int pick = setup.levelPicks[lvl - 2];
-                int index = pick == EditorTestStartSetup.PickResilience ? 0 : pick == EditorTestStartSetup.PickAttribute ? 1 : Mathf.Clamp(pick + 2, 0, options.Length - 1);
-                index = EditorGUILayout.Popup($"Level {lvl} pick", index, options);
-                pick = index == 0 ? EditorTestStartSetup.PickResilience : index == 1 ? EditorTestStartSetup.PickAttribute : index - 2;
+                if (UI.LevelUpUIController.IsFeatLevel(lvl))
+                {
+                    int featIndex = pick == EditorTestStartSetup.PickAttribute ? 0 : 1;
+                    featIndex = EditorGUILayout.Popup($"Level {lvl} pick", featIndex, featOptions);
+                    setup.levelPicks[lvl - 2] = featIndex == 0 ? EditorTestStartSetup.PickAttribute : EditorTestStartSetup.PickTough;
+                    continue;
+                }
+
+                int maxSlot = lvl > Combat.PlayerUnit.FifthAbilityLevel ? 5 : 4;
+                int index = pick >= 0 && pick < maxSlot ? pick + 1 : 0;
+                index = EditorGUILayout.Popup($"Level {lvl} pick", index, maxSlot == 5 ? options : SubArray(options, 5));
+                pick = index == 0 ? EditorTestStartSetup.PickResilience : index - 1;
                 setup.levelPicks[lvl - 2] = pick;
                 if (pick >= 0 && !ranked.Add(pick)) duplicate = true;
             }
@@ -320,18 +332,10 @@ namespace CastleOfTheD20.Editor
         private void DrawStory()
         {
             EditorGUI.indentLevel++;
-            EditorGUILayout.LabelField("Level milestones (each gives +1 level once)", EditorStyles.miniBoldLabel);
-            setup.firstBattleWon = EditorGUILayout.ToggleLeft("First battle won", setup.firstBattleWon);
-            setup.seasoned = EditorGUILayout.ToggleLeft("3 battles won / Commander or Witch dealt with", setup.seasoned);
+            EditorGUILayout.LabelField("Quests (the level sets the XP)", EditorStyles.miniBoldLabel);
             setup.heroQuestDone = EditorGUILayout.ToggleLeft("Hero's own quest rewarded (+1 weapon damage)", setup.heroQuestDone);
             setup.towerChallengeDone = EditorGUILayout.ToggleLeft("Tower challenge complete (mirror room open)", setup.towerChallengeDone);
-
-            int used = (setup.firstBattleWon ? 1 : 0) + (setup.seasoned ? 1 : 0) + (setup.heroQuestDone ? 1 : 0) + (setup.towerChallengeDone ? 1 : 0);
-            if (used + 1 != setup.level)
-            {
-                EditorGUILayout.HelpBox($"{used} milestone(s) used = level {used + 1} in a normal game. With level {setup.level} the " +
-                                        "remaining milestones still give levels (up to 5).", MessageType.None);
-            }
+            EditorGUILayout.LabelField(" ", $"Starts with {ExperienceTable.XpForLevel(setup.level)} XP (level {setup.level}).", EditorStyles.miniLabel);
 
             EditorGUILayout.Space(4);
             EditorGUILayout.LabelField("Bosses", EditorStyles.miniBoldLabel);
@@ -347,6 +351,13 @@ namespace CastleOfTheD20.Editor
             EditorGUILayout.LabelField("More story flags (comma separated)");
             setup.extraFlags = EditorGUILayout.TextField(setup.extraFlags);
             EditorGUI.indentLevel--;
+        }
+
+        private static string[] SubArray(string[] source, int count)
+        {
+            var result = new string[Mathf.Min(count, source.Length)];
+            System.Array.Copy(source, result, result.Length);
+            return result;
         }
 
         private static void Section(string title)

@@ -63,6 +63,7 @@ namespace CastleOfTheD20.World
                 }
 
                 StoryFlags.Set(FoundFlag(spotId));
+                PlayerProgressionManager.AwardSkillCheck("Investigate:" + spotId);
                 if (spot.Gold > 0 && InventoryManager.Instance != null) InventoryManager.Instance.AddGold(spot.Gold);
                 string reward = spot.Gold > 0 ? $"\n\n<color=#FFD34D>+{spot.Gold} gold</color>" : string.Empty;
                 StoryPanelUI.Show(spot.Title, spot.Body + reward);

@@ -591,8 +591,8 @@ namespace CastleOfTheD20.UI
                 hpRect.anchorMin = new Vector2(0f, 1f);
                 hpRect.anchorMax = new Vector2(0f, 1f);
                 hpRect.pivot = new Vector2(0f, 1f);
-                hpRect.anchoredPosition = new Vector2(92f, -54f);
-                hpRect.sizeDelta = new Vector2(350f, 24f);
+                hpRect.anchoredPosition = new Vector2(92f, -52f);
+                hpRect.sizeDelta = new Vector2(350f, 22f); // the XP bar sits right under it
 
                 // Style slider track and fill
                 if (healthSlider != null)
@@ -640,6 +640,9 @@ namespace CastleOfTheD20.UI
                 }
             }
 
+            // 1D2. Experience bar under the HP bar (Vili, 2026-10-12)
+            HeroXpBar.Ensure(heroCardRect, barTrackSprite);
+
             // 1E. Quick Health Potion Slot Button
             Transform potionBtnTr = transform.Find("QuickPotion_Button") ?? heroCardObj.transform.Find("QuickPotion_Button");
             if (potionBtnTr != null)
@@ -649,8 +652,8 @@ namespace CastleOfTheD20.UI
                 pRect.anchorMin = new Vector2(0f, 1f);
                 pRect.anchorMax = new Vector2(0f, 1f);
                 pRect.pivot = new Vector2(0f, 1f);
-                pRect.anchoredPosition = new Vector2(92f, -86f);
-                pRect.sizeDelta = new Vector2(38f, 38f);
+                pRect.anchoredPosition = new Vector2(92f, -93f);
+                pRect.sizeDelta = new Vector2(34f, 34f);
 
                 Image btnBg = potionBtnTr.GetComponent<Image>();
                 if (btnBg != null && slotFrameSprite != null)
@@ -841,8 +844,8 @@ namespace CastleOfTheD20.UI
             scRect.anchorMin = new Vector2(0f, 1f);
             scRect.anchorMax = new Vector2(0f, 1f);
             scRect.pivot = new Vector2(0f, 1f);
-            scRect.anchoredPosition = new Vector2(296f, -86f);
-            scRect.sizeDelta = new Vector2(140f, 36f);
+            scRect.anchoredPosition = new Vector2(296f, -93f);
+            scRect.sizeDelta = new Vector2(140f, 34f);
 
             Image scBg = scrapContainer.GetComponent<Image>();
             if (scBg == null) scBg = scrapContainer.gameObject.AddComponent<Image>();

@@ -18,6 +18,9 @@ namespace CastleOfTheD20.World
     /// </summary>
     public class NpcBrawlerUnit : EnemyUnit
     {
+        /// <summary>A village fist fight gives no XP.</summary>
+        public override int ExperienceValue => 0;
+
         #region Constants
 
         /// <summary>Seconds a beaten NPC stays down before getting back up.</summary>

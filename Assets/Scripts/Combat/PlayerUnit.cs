@@ -49,6 +49,7 @@ namespace CastleOfTheD20.Combat
         private int baseAttributeBonus;
         private bool hasBaseline;
         private bool isApplyingProgression;
+        private bool hasTough;
 
         // Extra damage from a Poison Vial, added to the first hit of the current fight
         private int poisonCoatingBonus;
@@ -88,8 +89,23 @@ namespace CastleOfTheD20.Combat
             }
         }
 
-        /// <summary>Max HP the hero's levels give on top of the class's starting HP.</summary>
-        public int LevelHitPoints => characterClass != null ? HitPointsPerLevel(characterClass.ClassType) * (Mathf.Max(1, level) - 1) : 0;
+        /// <summary>
+        /// Max HP the hero's levels give on top of the class's starting HP, with the Tough feat's +2 per level.
+        /// </summary>
+        public int LevelHitPoints
+        {
+            get
+            {
+                int perLevel = characterClass != null ? HitPointsPerLevel(characterClass.ClassType) * (Mathf.Max(1, level) - 1) : 0;
+                return perLevel + (hasTough ? ToughHitPointsPerLevel * Mathf.Max(1, level) : 0);
+            }
+        }
+
+        /// <summary>Max HP the Tough feat adds for every level, the first included.</summary>
+        public const int ToughHitPointsPerLevel = 2;
+
+        /// <summary>Whether the hero took the Tough feat (a level 4 pick).</summary>
+        public bool HasTough => hasTough;
 
         /// <summary>Primary attribute points gained above the class baseline.</summary>
         public int AttributeBonusModifier => hasBaseline ? Mathf.Max(0, primaryAttributeBonus - baseAttributeBonus) : 0;
@@ -113,7 +129,7 @@ namespace CastleOfTheD20.Combat
         /// Sets progression to absolute values on top of the class baseline. Idempotent: applying the
         /// same data twice (scene load + save load) yields the same stats.
         /// </summary>
-        public void ApplyProgression(int savedLevel, int maxHpBonus, int attributeBonus, int weaponBonus, int armorBonus, IReadOnlyList<int> upgradedSlots)
+        public void ApplyProgression(int savedLevel, int maxHpBonus, int attributeBonus, int weaponBonus, int armorBonus, IReadOnlyList<int> upgradedSlots, bool tough = false)
         {
             if (!hasBaseline)
             {
@@ -123,6 +139,7 @@ namespace CastleOfTheD20.Combat
             isApplyingProgression = true;
             try
             {
+                hasTough = tough;
                 Level = savedLevel;
                 EnsureFifthAbility();
 
@@ -743,6 +760,37 @@ namespace CastleOfTheD20.Combat
             Debug.Log($"[PlayerUnit] Hero's Resilience chosen! Max HP increased by {hpIncrease} to {maxHP}.");
             PushProgressionToData();
         }
+        /// <summary>Highest primary attribute modifier a level-up can raise it to (Vili, 2026-10-12).</summary>
+        public const int MaxPrimaryAttribute = 4;
+
+        /// <summary>Whether the level 4 attribute pick can still raise the primary attribute.</summary>
+        public bool CanRaisePrimaryAttribute => primaryAttributeBonus < MaxPrimaryAttribute;
+
+        /// <summary>The level 4 pick: +1 primary attribute, up to <see cref="MaxPrimaryAttribute"/>.</summary>
+        public bool RaisePrimaryAttribute()
+        {
+            if (!CanRaisePrimaryAttribute) return false;
+            AddAttributeBonus(1);
+            return true;
+        }
+
+        /// <summary>
+        /// The Tough feat (a level 4 pick): +2 Max HP for every level, now and on each level to come. The new
+        /// hit points are healed in as well.
+        /// </summary>
+        public bool TakeToughFeat()
+        {
+            if (hasTough) return false;
+            int before = LevelHitPoints;
+            hasTough = true;
+            int gained = LevelHitPoints - before;
+            maxHP += gained;
+            if (IsAlive) currentHP = Mathf.Clamp(currentHP + gained, 1, maxHP);
+            NotifyHealthChanged();
+            PushProgressionToData();
+            return true;
+        }
+
         /// <summary>
         /// Attribute Bonus Growth: Adds permanent bonus (+1) to primary attribute (d20 checks & damage).
         /// </summary>

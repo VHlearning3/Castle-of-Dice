@@ -280,6 +280,10 @@ namespace CastleOfTheD20.Dialogue
             // 4. Branch to success or failure node and reveal dialogue UI with the NPC's response
             if (rollResult.isSuccess)
             {
+                // A talked-through check pays 10 XP once (Vili, 2026-10-12)
+                string checkKey = option.NextNodeSuccess != null ? option.NextNodeSuccess.name : option.SkillCheckDescription;
+                PlayerProgressionManager.AwardSkillCheck("Dialogue:" + checkKey);
+
                 if (!string.IsNullOrEmpty(option.CombatDebuffTag))
                 {
                     RegisterCombatDebuff(option.CombatDebuffTag);

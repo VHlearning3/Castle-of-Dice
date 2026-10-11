@@ -8,13 +8,11 @@ using CastleOfTheD20.Data;
 namespace CastleOfTheD20.Core
 {
     /// <summary>
-    /// Hero levels 1..5 from four milestones (Vili, 2026-10-06). Each gives one level, once, in any order:
-    /// - the first battle won (the cellar rats, the Forest Path, wherever it comes first);
-    /// - three battles won in all, or the Cursed Commander or the Shadow Witch dealt with;
-    /// - the hero's own quest (ClassQuests);
-    /// - the Treasure Tower challenge (TowerChallenge).
-    /// A battle is a cleared encounter room (a village fist fight is not one). The Gargoyle King gives no level.
-    /// The milestones are story flags, so they are saved with the adventure.
+    /// Hero levels 1..5 from experience points (Vili, 2026-10-12; replaced the four milestones). XP comes from
+    /// won fights (each encounter room once, <see cref="BattleWonFlag"/>), side quests, the hero's own quest, the
+    /// Tower challenge and passed skill checks; <see cref="ExperienceTable"/> holds the amounts and the level
+    /// totals 50 / 400 / 800 / 1300. Every source pays once (story flags), so the XP is saved with the adventure.
+    /// A village fist fight, or a fight the hero sneaks past, gives nothing.
     /// </summary>
     public class PlayerProgressionManager : MonoBehaviour
     {
@@ -93,31 +91,89 @@ namespace CastleOfTheD20.Core
 
         private void SubscribeToGameEvents()
         {
-            GameManager.OnBossDefeated += HandleBossDefeated;
             DungeonRoomController.OnRoomCleared += HandleRoomCleared;
+            Economy.QuestManager.OnQuestCompleted += HandleQuestCompleted;
         }
 
         private void UnsubscribeFromGameEvents()
         {
-            GameManager.OnBossDefeated -= HandleBossDefeated;
             DungeonRoomController.OnRoomCleared -= HandleRoomCleared;
+            Economy.QuestManager.OnQuestCompleted -= HandleQuestCompleted;
         }
 
         #endregion
 
-        #region Milestone Triggers
-
-        /// <summary>Story flag of the "first battle won" milestone.</summary>
-        public const string FirstVictoryFlag = "LevelMilestone_FirstVictory";
-
-        /// <summary>Story flag of the "three battles won, or a castle boss dealt with" milestone.</summary>
-        public const string SeasonedFlag = "LevelMilestone_Seasoned";
+        #region Experience
 
         /// <summary>Prefix of the story flags that record each battle won (one per encounter room).</summary>
         public const string BattleWonPrefix = "BattleWon:";
 
-        /// <summary>Battles that give the second milestone.</summary>
-        public const int SeasonedBattles = 3;
+        /// <summary>Prefix of the story flags that record every other XP source already paid out.</summary>
+        public const string XpFlagPrefix = "XP:";
+
+        /// <summary>Fired when the hero earns XP: (amount, new total).</summary>
+        public static event Action<int, int> OnExperienceGained;
+
+        /// <summary>Experience points earned this adventure.</summary>
+        public int Experience => PlayerData.Experience;
+
+        /// <summary>
+        /// Gives <paramref name="amount"/> XP and opens a level-up for every level total it passes. With a
+        /// <paramref name="onceKey"/> the source pays only the first time. Returns false when nothing was given.
+        /// </summary>
+        public bool AwardExperience(int amount, string reason, string onceKey = null, bool showModal = true)
+        {
+            if (amount <= 0) return false;
+            if (!string.IsNullOrEmpty(onceKey))
+            {
+                string flag = XpFlagPrefix + onceKey;
+                if (StoryFlags.Has(flag)) return false;
+                StoryFlags.Set(flag);
+            }
+
+            PlayerData.Experience += amount;
+            Debug.Log($"[PlayerProgressionManager] +{amount} XP ({reason}); total {PlayerData.Experience}.");
+            OnExperienceGained?.Invoke(amount, PlayerData.Experience);
+            ShowExperienceGain(amount);
+            ApplyLevelsFromExperience(reason, showModal);
+            return true;
+        }
+
+        /// <summary>A passed investigation, lockpick or dialogue skill check: 10 XP, once per check.</summary>
+        public static void AwardSkillCheck(string checkKey)
+        {
+            if (Instance == null || string.IsNullOrEmpty(checkKey)) return;
+            Instance.AwardExperience(ExperienceTable.SkillCheckXP, "Skill check", "Skill:" + checkKey);
+        }
+
+        /// <summary>Levels the hero up to what the XP total reaches, one level-up window at a time.</summary>
+        private void ApplyLevelsFromExperience(string reason, bool showModal)
+        {
+            int target = ExperienceTable.LevelForXp(PlayerData.Experience);
+            while (currentLevel < target && currentLevel < PlayerUnit.MaxLevel)
+            {
+                AdvanceToMilestone(currentLevel + 1, reason, showModal);
+            }
+        }
+
+        private static void ShowExperienceGain(int amount)
+        {
+            if (!Application.isPlaying) return;
+            CombatUIController.Instance?.LogCombatMessage($"+{amount} XP");
+            PlayerUnit hero = FindAnyObjectByType<PlayerUnit>();
+            if (hero != null && FloatingCombatText.Instance != null)
+            {
+                FloatingCombatText.Instance.ShowText(hero.transform.position + Vector3.up * 2.6f, $"+{amount} XP", new Color(0.55f, 0.85f, 1f));
+            }
+        }
+
+        /// <summary>A finished side quest pays its XP once.</summary>
+        public void HandleQuestCompleted(Economy.QuestSO quest, int goldAwarded)
+        {
+            if (quest == null) return;
+            int xp = ExperienceTable.ForQuest(quest.QuestID);
+            if (xp > 0) AwardExperience(xp, quest.QuestTitle + " completed", "Quest:" + quest.QuestID);
+        }
 
         /// <summary>Battles won so far in this adventure (each encounter counts once).</summary>
         public static int BattlesWon
@@ -139,48 +195,28 @@ namespace CastleOfTheD20.Core
             return BattleWonPrefix + room.gameObject.scene.name + "/" + room.name;
         }
 
-        /// <summary>A cleared encounter room is a battle won: the first gives a level, the third another.</summary>
+        /// <summary>
+        /// A cleared encounter room is a battle won: the first time, the hero gets the XP of the enemies that
+        /// fought there (an enemy that surrenders counts as beaten).
+        /// </summary>
         public void HandleRoomCleared(DungeonRoomController room)
         {
             if (room == null) return;
-            StoryFlags.Set(BattleWonFlag(room));
-
-            int won = BattlesWon;
-            GrantMilestone(FirstVictoryFlag, "First battle won");
-            if (won >= SeasonedBattles) GrantMilestone(SeasonedFlag, $"{SeasonedBattles} battles won");
-        }
-
-        /// <summary>The Cursed Commander or the Shadow Witch (beaten, released or spared) gives the second milestone.</summary>
-        public void HandleBossDefeated(string bossID)
-        {
-            if (string.IsNullOrWhiteSpace(bossID)) return;
-
-            if (bossID.Equals("CursedCommander", StringComparison.OrdinalIgnoreCase))
-            {
-                GrantMilestone(SeasonedFlag, "Cursed Commander overcome");
-            }
-            else if (bossID.Equals("ShadowMageMalakor", StringComparison.OrdinalIgnoreCase))
-            {
-                GrantMilestone(SeasonedFlag, "Shadow Witch overcome");
-            }
-        }
-
-        /// <summary>Gives one level for a milestone the first time it is reached.</summary>
-        public bool GrantMilestone(string flag, string reason)
-        {
-            if (StoryFlags.Has(flag)) return false;
+            string flag = BattleWonFlag(room);
+            if (StoryFlags.Has(flag)) return;
             StoryFlags.Set(flag);
-            GrantBonusLevel(reason);
-            return true;
+
+            AwardExperience(room.ExperienceReward, "Battle won");
         }
 
         /// <summary>
-        /// One more level (up to 5). Used by every milestone; the hero's own quest and the Tower challenge call
-        /// it directly. Level 4 brings the class's fifth ability.
+        /// One more level (up to 5), with the XP total raised to that level's (tests and debug starts).
+        /// Level 4 brings the class's fifth ability.
         /// </summary>
         public void GrantBonusLevel(string reason, bool showModal = true)
         {
             if (currentLevel >= PlayerUnit.MaxLevel) return;
+            PlayerData.Experience = Mathf.Max(PlayerData.Experience, ExperienceTable.XpForLevel(currentLevel + 1));
             AdvanceToMilestone(currentLevel + 1, reason, showModal);
         }
 

@@ -14,7 +14,7 @@ namespace CastleOfTheD20.Core
     public class PlayerSaveData
     {
         /// <summary>Current save format. Version 1 saves (no field) load with defaults for new fields.</summary>
-        public const int CurrentVersion = 4;
+        public const int CurrentVersion = 5;
 
         public int saveVersion = CurrentVersion;
         public int currentLevel = 1;
@@ -61,6 +61,12 @@ namespace CastleOfTheD20.Core
         public List<string> storyFlags = new List<string>();
         /// <summary>Adventure difficulty (<see cref="DifficultyLevel"/>; 1 = Normal for older saves).</summary>
         public int difficulty = (int)DifficultyLevel.Normal;
+
+        // Version 5: experience points and the Tough feat (Vili, 2026-10-12)
+        /// <summary>XP earned; older saves get the total their level needs.</summary>
+        public int experience = 0;
+        /// <summary>The Tough feat (+2 Max HP per level).</summary>
+        public bool hasTough = false;
     }
 
     /// <summary>
@@ -115,6 +121,8 @@ namespace CastleOfTheD20.Core
             if (dataSO != null)
             {
                 save.currentLevel = dataSO.CurrentLevel;
+                save.experience = dataSO.Experience;
+                save.hasTough = dataSO.HasTough;
                 save.maxHPBonus = dataSO.MaxHPBonus;
                 save.attributeBonusModifier = dataSO.AttributeBonusModifier;
                 save.permanentWeaponDamageBonus = dataSO.WeaponDamageBonus;
@@ -124,6 +132,8 @@ namespace CastleOfTheD20.Core
             else if (player != null)
             {
                 save.currentLevel = player.Level;
+                save.experience = ExperienceTable.XpForLevel(player.Level);
+                save.hasTough = player.HasTough;
                 save.maxHPBonus = player.MaxHPBonus;
                 save.attributeBonusModifier = player.AttributeBonusModifier;
                 save.permanentWeaponDamageBonus = player.WeaponDamageBonus;
@@ -212,6 +222,8 @@ namespace CastleOfTheD20.Core
             {
                 targetSO.ResetData();
                 targetSO.CurrentLevel = save.currentLevel;
+                targetSO.Experience = save.experience;
+                targetSO.HasTough = save.hasTough;
                 targetSO.MaxHPBonus = save.maxHPBonus;
                 targetSO.AttributeBonusModifier = save.attributeBonusModifier;
                 targetSO.WeaponDamageBonus = save.permanentWeaponDamageBonus;
@@ -233,7 +245,7 @@ namespace CastleOfTheD20.Core
             else if (targetPlayer != null)
             {
                 targetPlayer.ApplyProgression(save.currentLevel, save.maxHPBonus, save.attributeBonusModifier,
-                    save.permanentWeaponDamageBonus, save.permanentArmorClassBonus, save.upgradedAbilityIndices);
+                    save.permanentWeaponDamageBonus, save.permanentArmorClassBonus, save.upgradedAbilityIndices, save.hasTough);
             }
 
             if (InventoryManager.Instance != null)
@@ -312,6 +324,13 @@ namespace CastleOfTheD20.Core
             if (save.storyFlags == null) save.storyFlags = new List<string>();
             if (json.IndexOf("\"difficulty\"", StringComparison.Ordinal) < 0) save.difficulty = (int)DifficultyLevel.Normal;
             if (json.IndexOf("\"currentHP\"", StringComparison.Ordinal) < 0) save.currentHP = -1;
+
+            // Version 1-4 saves levelled by milestones: they start with the XP their level needs
+            if (json.IndexOf("\"experience\"", StringComparison.Ordinal) < 0)
+            {
+                save.experience = ExperienceTable.XpForLevel(save.currentLevel);
+            }
+            save.experience = Mathf.Max(save.experience, ExperienceTable.XpForLevel(save.currentLevel));
 
             return save;
         }

@@ -15,6 +15,9 @@ namespace CastleOfTheD20.Combat
         /// <summary>The mimic's saving throws.</summary>
         protected override int[] SaveProfile => MimicSaves;
 
+        /// <summary>XP for beating this enemy (Vili, 2026-10-12).</summary>
+        public override int ExperienceValue => ExperienceTable.MimicXP;
+
         public override void InitializeUnit()
         {
             unitName = "Mimic";

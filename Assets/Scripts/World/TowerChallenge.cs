@@ -116,7 +116,7 @@ namespace CastleOfTheD20.World
             StoryFlags.Set(CompletedFlag);
             ApplySeal();
             Notify("The runes blaze in order: SUN, MOON, STAR. The seal breaks: the Giant's Elixir and the Queen's ring are yours to take.");
-            PlayerProgressionManager.Instance?.GrantBonusLevel("Treasure Tower challenge completed");
+            PlayerProgressionManager.Instance?.AwardExperience(ExperienceTable.TowerChallengeXP, "Treasure Tower challenge completed", CompletedFlag);
             Completed?.Invoke();
         }
 

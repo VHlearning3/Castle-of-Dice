@@ -19,11 +19,14 @@ namespace CastleOfTheD20.DevTools
     [Serializable]
     public class EditorTestStartSetup
     {
-        /// <summary>Level-up pick: Hero's Resilience (+5 Max HP).</summary>
+        /// <summary>Level-up pick of levels 2, 3 and 5: Hero's Resilience (+8 Max HP).</summary>
         public const int PickResilience = -1;
 
-        /// <summary>Level-up pick: +1 primary attribute.</summary>
+        /// <summary>Level 4 pick: +1 primary attribute.</summary>
         public const int PickAttribute = -2;
+
+        /// <summary>Level 4 pick: the Tough feat (+2 Max HP per level). Any pick but the attribute means Tough at level 4.</summary>
+        public const int PickTough = -3;
 
         /// <summary>Arrival spot token: in front of the Tower's mirror (the room opens with the Tower challenge).</summary>
         public const string MirrorRoomSpawn = "@MirrorRoom";
@@ -33,8 +36,11 @@ namespace CastleOfTheD20.DevTools
         public string spawn = "";
         public CharacterClassType hero = CharacterClassType.Warrior;
         public int level = 1;
-        /// <summary>The pick of levels 2..5: <see cref="PickResilience"/>, <see cref="PickAttribute"/> or an ability slot 0-3 (Rank 2).</summary>
-        public int[] levelPicks = { PickResilience, PickResilience, PickResilience, PickResilience };
+        /// <summary>
+        /// The pick of levels 2..5: <see cref="PickResilience"/> or an ability slot 0-4 (Rank 2) at levels 2, 3 and 5;
+        /// <see cref="PickAttribute"/> or <see cref="PickTough"/> at level 4.
+        /// </summary>
+        public int[] levelPicks = { PickResilience, PickResilience, PickTough, PickResilience };
         public DifficultyLevel difficulty = DifficultyLevel.Normal;
 
         public int gold = InventoryManager.StartingGold;
@@ -47,8 +53,6 @@ namespace CastleOfTheD20.DevTools
         public List<string> itemIds = new List<string>();
         public List<int> itemCounts = new List<int>();
 
-        public bool firstBattleWon;
-        public bool seasoned;
         public bool commanderDefeated;
         public bool witchDefeated;
         public bool kingDefeated;
@@ -80,13 +84,24 @@ namespace CastleOfTheD20.DevTools
             save.hasPosition = false;
             save.currentHP = -1;
             save.difficulty = (int)difficulty;
+            save.experience = ExperienceTable.XpForLevel(save.currentLevel);
 
             for (int lvl = 2; lvl <= save.currentLevel; lvl++)
             {
                 int pick = PickForLevel(lvl);
-                if (pick == PickResilience) save.maxHPBonus += 5;
-                else if (pick == PickAttribute) save.attributeBonusModifier += 1;
-                else if (pick >= 0 && pick < 4 && !save.upgradedAbilityIndices.Contains(pick)) save.upgradedAbilityIndices.Add(pick);
+                if (UI.LevelUpUIController.IsFeatLevel(lvl))
+                {
+                    if (pick == PickAttribute) save.attributeBonusModifier += 1;
+                    else save.hasTough = true;
+                }
+                else if (pick >= 0 && pick < 5)
+                {
+                    if (!save.upgradedAbilityIndices.Contains(pick)) save.upgradedAbilityIndices.Add(pick);
+                }
+                else
+                {
+                    save.maxHPBonus += UI.LevelUpUIController.ResilienceHitPoints;
+                }
             }
 
             int blade = Mathf.Clamp(bladeTier, 0, ShopManager.MAX_UPGRADE_LEVEL);
@@ -107,8 +122,6 @@ namespace CastleOfTheD20.DevTools
                 save.itemCounts.Add(itemCounts[i]);
             }
 
-            if (firstBattleWon) save.storyFlags.Add(PlayerProgressionManager.FirstVictoryFlag);
-            if (seasoned) save.storyFlags.Add(PlayerProgressionManager.SeasonedFlag);
             if (commanderDefeated)
             {
                 save.defeatedBosses.Add("CursedCommander");

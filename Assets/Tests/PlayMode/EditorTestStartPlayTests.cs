@@ -63,7 +63,6 @@ namespace CastleOfTheD20.Tests.PlayMode
                 runesOfFate = 3,
                 bladeTier = 2,
                 armorTier = 1,
-                firstBattleWon = true,
                 commanderDefeated = true,
             };
             setup.itemIds.Add("potion_health_small");
@@ -76,7 +75,7 @@ namespace CastleOfTheD20.Tests.PlayMode
             PlayerUnit hero = Hero();
             Assert.AreEqual(CharacterClassType.Mage, hero.CharacterClass.ClassType);
             Assert.AreEqual(4, hero.Level);
-            Assert.AreEqual(5, hero.MaxHPBonus, "one Hero's Resilience pick");
+            Assert.AreEqual(8, hero.MaxHPBonus, "one Hero's Resilience pick");
             Assert.AreEqual(1, hero.AttributeBonusModifier);
             Assert.IsTrue(hero.ActiveAbilities[0].IsRank2, "level 3 pick: Rank 2 of the first ability");
             Assert.AreEqual(5, hero.ActiveAbilities.Count, "level 4 adds the fifth ability");
@@ -87,7 +86,7 @@ namespace CastleOfTheD20.Tests.PlayMode
             Assert.AreEqual(3, InventoryManager.Instance.RerollScrollCount);
             Assert.AreEqual(4, InventoryManager.Instance.GetItemCount(InventoryManager.Instance.FindItemByID("potion_health_small")));
             Assert.AreEqual(2, InventoryManager.Instance.GetItemCount(InventoryManager.Instance.FindItemByID("scroll_embers")));
-            Assert.IsTrue(StoryFlags.Has(PlayerProgressionManager.FirstVictoryFlag));
+            Assert.AreEqual(ExperienceTable.XpForLevel(4), PlayerProgressionManager.Instance.Experience, "the level sets the XP");
             Assert.IsTrue(GameManager.Instance.IsCommanderDefeated);
             AssertNear("Spawn_From_Hall");
         }

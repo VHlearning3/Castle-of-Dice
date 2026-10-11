@@ -7,7 +7,7 @@ namespace CastleOfTheD20.World
 {
     /// <summary>
     /// Sits on the chest at the end of a hero's own quest (the knight's crates, the mage's secret room, the
-    /// rogue's strongbox). Opening the chest gives that hero +1 weapon damage and a level (ClassQuests).
+    /// rogue's strongbox). Opening the chest gives that hero +1 weapon damage and 150 XP (ClassQuests).
     /// </summary>
     [RequireComponent(typeof(ChestRewardInteraction))]
     public class ClassQuestReward : MonoBehaviour

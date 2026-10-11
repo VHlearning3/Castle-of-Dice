@@ -139,6 +139,14 @@ namespace CastleOfTheD20.UI
 
         #region Content
 
+        /// <summary>"XP 120 / 400 for level 3", or the total at the top level (Vili, 2026-10-12).</summary>
+        public static string ExperienceLine(int level)
+        {
+            int xp = PlayerDataSO.Session != null ? PlayerDataSO.Session.Experience : 0;
+            if (level >= PlayerUnit.MaxLevel) return $"XP {xp} (max level)";
+            return $"XP {xp} / {ExperienceTable.XpForLevel(level + 1)} for level {level + 1}";
+        }
+
         /// <summary>Fills the sheet from <paramref name="hero"/>.</summary>
         public void Refresh(PlayerUnit hero)
         {
@@ -147,7 +155,7 @@ namespace CastleOfTheD20.UI
 
             CharacterClassType classType = hero.CharacterClass != null ? hero.CharacterClass.ClassType : CharacterClassType.Warrior;
             titleText.text = hero.UnitName;
-            subtitleText.text = $"{classType}  •  Level {hero.Level}  •  Proficiency +{HeroAttributes.GetProficiencyBonus(hero)}";
+            subtitleText.text = $"{classType}  •  Level {hero.Level}  •  {ExperienceLine(hero.Level)}  •  Proficiency +{HeroAttributes.GetProficiencyBonus(hero)}";
             statsText.text = BuildStatsLine(hero);
             attributesText.text = BuildAttributesText(hero);
             skillsText.text = BuildSkillsText(hero);
