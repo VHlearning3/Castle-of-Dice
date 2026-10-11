@@ -76,7 +76,7 @@ namespace CastleOfTheD20.Editor
         private static readonly Vector2 Plank = new Vector2(2.57f, 1.2f);
 
         private static Material wall, trim, stairStone, planks, beam, rail, carpet, carpetTrim, carpetDark, gold, circleOuter, circleInner,
-            orb, crystalMat, glass, mist, shaft;
+            orb, crystalMat, glass, mist, shaft, statue;
         private static readonly List<Mesh> meshes = new List<Mesh>();
         private static Transform root;
         private static Mesh orbMesh, crystalMesh;
@@ -668,7 +668,39 @@ namespace CastleOfTheD20.Editor
 
             // Two arcane pylons with floating blue crystals flank the circle
             for (int s = -1; s <= 1; s += 2) Pylon(circle, CircleCentre + new Vector3(-2.5f, 0f, s * 8.2f));
+
+            // Stone lions on plinths guard the foot of the grand staircase, looking toward the door
+            for (int s = -1; s <= 1; s += 2) Lion(root, new Vector3(MainBottomX + 2.6f, 0f, s * 7.7f));
         }
+
+        private const string LionModel = "Assets/Models/Library/Library_Lion.fbx";
+
+        /// <summary>The seated lion from BlenderSources/LibraryLion_build.py, faced east and stood on the floor.</summary>
+        private static void Lion(Transform parent, Vector3 at)
+        {
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(LionModel);
+            if (model == null) { Debug.LogWarning("[LibraryRebuild] Missing " + LionModel); return; }
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(model, parent);
+            go.name = "Stone_Lion";
+            go.transform.rotation = Quaternion.Euler(0f, LionYaw, 0f) * model.transform.rotation;
+            go.transform.position = Vector3.zero;
+            Bounds b = default;
+            bool any = false;
+            foreach (Renderer r in go.GetComponentsInChildren<Renderer>())
+            {
+                r.sharedMaterial = statue;
+                if (!any) { b = r.bounds; any = true; } else b.Encapsulate(r.bounds);
+            }
+            go.transform.position = new Vector3(at.x - b.center.x, at.y - b.min.y, at.z - b.center.z);
+            var box = go.AddComponent<BoxCollider>();
+            box.center = go.transform.InverseTransformPoint(new Vector3(at.x, 0.7f, at.z));
+            Vector3 size = go.transform.InverseTransformVector(new Vector3(b.size.x, 1.4f, b.size.z));
+            box.size = new Vector3(Mathf.Abs(size.x), Mathf.Abs(size.y), Mathf.Abs(size.z));
+            foreach (Transform t in go.GetComponentsInChildren<Transform>()) t.gameObject.isStatic = true;
+        }
+
+        /// <summary>Turns the Blender lion (it comes in facing -X) to face the Castle Hall door (+X in the scene).</summary>
+        private const float LionYaw = 180f;
 
         private static GameObject TexturedDisc(Transform parent, string name, float radius, float y, Material mat)
         {
@@ -1286,6 +1318,7 @@ namespace CastleOfTheD20.Editor
 
             orb = Lit("M_LB_GlassOrb", null, null, new Color(0.25f, 0.5f, 1f), 0.9f);
             Emissive(orb, new Color(0.35f, 0.75f, 2.2f));
+            statue = Lit("M_LB_Statue", null, null, new Color(0.62f, 0.6f, 0.58f), 0.15f);
             crystalMat = Lit("M_LB_Crystal", null, null, new Color(0.35f, 0.62f, 1f), 0.95f);
             Emissive(crystalMat, new Color(0.08f, 0.22f, 0.6f));
             glass = Lit("M_LB_UpperGlass", null, null, new Color(0.04f, 0.06f, 0.14f), 0.85f);
@@ -1711,6 +1744,7 @@ namespace CastleOfTheD20.Editor
             Shot(cam, new Vector3(46f, 9f, -14f), new Vector3(16f, 2.5f, 0f), dir + "/" + tag + "_stairs_from_door.png", 1920, 1080);
             Shot(cam, new Vector3(26f, 13f, 22f), new Vector3(10f, 4f, 0f), dir + "/" + tag + "_stairs_split.png", 1920, 1080);
             Shot(cam, new Vector3(CircleCentre.x - 9f, 10f, -9f), CircleCentre, dir + "/" + tag + "_circle.png", 1920, 1080);
+            Shot(cam, new Vector3(33f, 4.5f, -14f), new Vector3(MainBottomX + 2.6f, 1.8f, -7.7f), dir + "/" + tag + "_lion.png", 1920, 1080);
             Shot(cam, new Vector3(-10f, 20f, 12f), new Vector3(-12f, UpperY, 38f), dir + "/" + tag + "_upper_north.png", 1920, 1080);
             Shot(cam, new Vector3(10f, 20f, -12f), new Vector3(8f, UpperY, -38f), dir + "/" + tag + "_upper_south.png", 1920, 1080);
             Shot(cam, new Vector3(-28f, 12f, 8f), new Vector3(-42f, 3f, 22f), dir + "/" + tag + "_rogue_stair.png", 1920, 1080);
