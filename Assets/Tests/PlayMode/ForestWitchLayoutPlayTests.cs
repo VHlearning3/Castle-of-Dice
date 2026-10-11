@@ -52,8 +52,8 @@ namespace CastleOfTheD20.Tests.PlayMode
             Rect area = room.GetGridArea();
             Assert.Less(area.width, 34f, "the fight area is the small square, not the whole hall");
 
-            // Walk in from the hall door along the middle of the room
-            Teleport(new Vector3(30f, Hero().transform.position.y, area.center.y));
+            // Walk in from the east, past the foot of the grand staircase's south flight (two-storey library, 2026-10-11)
+            Teleport(new Vector3(area.xMax + 6f, Hero().transform.position.y, area.yMin + 1.5f));
             yield return Frames(5);
             bool shotOutside = false;
             float startedAtX = float.NaN;
