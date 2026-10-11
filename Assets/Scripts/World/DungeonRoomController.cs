@@ -64,6 +64,9 @@ namespace CastleOfTheD20.World
         [Tooltip("If true, the hostiles stand in the world before the fight, so the hero sees them coming (the Forest Path zombie). Otherwise they appear when it starts.")]
         public bool showEnemiesBeforeFight = false;
 
+        [Tooltip("How many of the hostiles may fight at once. 0 keeps the usual pacing (2, or 1 with an elite); the Courtyard graveyard sets 3 for its two zombies and skeleton (Vili, 2026-10-11).")]
+        public int maxEnemiesInFight = 0;
+
         [Header("Encounter Rewards & Secrets")]
         [Tooltip("Reward chest or hidden passageway revealed upon defeating all enemies. Inactive by default.")]
         public GameObject secretPassageOrChest;
@@ -565,7 +568,11 @@ namespace CastleOfTheD20.World
                 bool isRegularEncounter = string.IsNullOrEmpty(bossIdentifier);
                 int maxAllowedEnemies = isRegularEncounter ? 2 : int.MaxValue;
 
-                if (isRegularEncounter)
+                if (maxEnemiesInFight > 0)
+                {
+                    maxAllowedEnemies = maxEnemiesInFight;
+                }
+                else if (isRegularEncounter)
                 {
                     // Check if any enemy is elite (MaxHP >= 25 or AttackDamage >= 5)
                     foreach (var enemyObj in roomEnemies)

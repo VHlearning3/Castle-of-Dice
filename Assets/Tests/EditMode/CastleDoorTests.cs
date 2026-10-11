@@ -79,6 +79,7 @@ namespace CastleOfTheD20.Tests
                     Transform group = door.transform.parent;
                     Assert.IsNotNull(group, $"{scene}: {door.name} sits in a gate group");
                     if (group.Find(HallDoorsSetup.StairsModelName) != null) { exits++; continue; } // the Tower spiral stairs (Hall and Tower ends)
+                    if (group.name == CourtyardGraveyardBuild.ExitGateName) { exits++; continue; }   // the Courtyard's forest-road gate to the Forest Path
                     SwingDoor swing = group.GetComponentInChildren<SwingDoor>();
                     Assert.IsNotNull(swing, $"{scene}: {group.name} has a wooden door");
                     int expected = SecretForestPath.IsScene(door.TargetSceneName) ? 1 : 2;
