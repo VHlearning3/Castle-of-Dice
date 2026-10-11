@@ -273,6 +273,9 @@ namespace CastleOfTheD20.Editor
                 // The spiral stairs between the Castle Hall and the Tower (HallDoorsSetup, TowerMirrorSetup) are not doors
                 if (group.Find(HallDoorsSetup.StairsModelName) != null) continue;
 
+                // The Courtyard's Forest exit is a forest-road gate at the end of the approach (CourtyardGraveyardBuild)
+                if (group.name == CourtyardGraveyardBuild.ExitGateName) continue;
+
                 PlaceDoor(group, door, doublePrefab, CastleDoorScale, DoubleHalfOpening);
                 count++;
             }
