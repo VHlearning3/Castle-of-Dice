@@ -65,6 +65,16 @@ namespace CastleOfTheD20.Tests.PlayMode
             yield return Walk(new Vector3(33f, 0f, 3f), 45f, "golden circle");
             yield return Shot("lib_circle.png");
             Assert.AreEqual(RoomState.Unexplored, room.CurrentState);
+
+            // Over the landing and down the west flight to the edge of the Witch's square (2026-10-11 second round)
+            bool usedWestFlight = false;
+            yield return Walk(new Vector3(-4.6f, 0f, 0f), 45f, "foot of the west flight", p =>
+            {
+                if (p.x > -3.5f && p.x < 5.5f && Mathf.Abs(p.z) < 6f && p.y > 1f) usedWestFlight = true;
+            });
+            Assert.IsTrue(usedWestFlight, "the grand staircase also runs down westward from the landing");
+            yield return Shot("lib_west_flight.png");
+            Assert.AreEqual(RoomState.Unexplored, room.CurrentState, "the foot of the west flight is outside the Witch's square");
         }
 
         [UnityTest, Timeout(300000)]
@@ -128,6 +138,23 @@ namespace CastleOfTheD20.Tests.PlayMode
                 Assert.Less(Mathf.Abs(tile.transform.position.y), 0.5f, "every tile lies on the ground floor");
             }
             Assert.Greater(walkable, grid.Tiles.Count - 12, "the square is open floor (a few props may give cover)");
+
+            // Four standing mirrors with the Witch's image, each blocking exactly its own tile
+            Transform mirrors = GameObject.Find("Library_Additions/Witch_Mirrors").transform;
+            Assert.AreEqual(4, mirrors.childCount);
+            foreach (Transform m in mirrors)
+            {
+                Vector2Int at = grid.GetGridPosition(m.position);
+                GridTile tile = grid.GetTileAt(at);
+                Assert.IsNotNull(tile, $"{m.name} stands on the grid");
+                Assert.IsFalse(tile.IsWalkable, $"{m.name} blocks its tile");
+                Assert.Less(Flat(tile.transform.position - m.position), 0.2f, $"{m.name} stands in the middle of its tile");
+                foreach (Vector2Int d in new[] { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right })
+                {
+                    GridTile n = grid.GetTileAt(at + d);
+                    Assert.IsTrue(n != null && n.IsWalkable, $"{m.name} leaves the tile {at + d} free");
+                }
+            }
             yield return Frames(20);
             yield return Shot("lib_witch_fight.png");
         }

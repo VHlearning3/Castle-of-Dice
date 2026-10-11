@@ -21,7 +21,7 @@ namespace CastleOfTheD20.Editor
     /// Stone, planks and carpet use world-space UVs so every texture keeps one even scale.
     /// Batch: -executeMethod CastleOfTheD20.Editor.LibraryRebuild.BatchBuildAndScreenshots (shots to Screenshots/Library).
     /// </summary>
-    public static class LibraryRebuild
+    public static partial class LibraryRebuild
     {
         public const string RootName = "Library_Rebuild";
         public const string ScenePath = "Assets/Scenes/Zone_4_Library.unity";
@@ -1748,7 +1748,10 @@ namespace CastleOfTheD20.Editor
             Shot(cam, new Vector3(-10f, 20f, 12f), new Vector3(-12f, UpperY, 38f), dir + "/" + tag + "_upper_north.png", 1920, 1080);
             Shot(cam, new Vector3(10f, 20f, -12f), new Vector3(8f, UpperY, -38f), dir + "/" + tag + "_upper_south.png", 1920, 1080);
             Shot(cam, new Vector3(-28f, 12f, 8f), new Vector3(-42f, 3f, 22f), dir + "/" + tag + "_rogue_stair.png", 1920, 1080);
-            Shot(cam, new Vector3(12f, 18f, -26f), new Vector3(-13f, 0f, -3f), dir + "/" + tag + "_witch_square.png", 1920, 1080);
+            Shot(cam, new Vector3(0f, 20f, -26f), new Vector3(-19f, 0f, -3f), dir + "/" + tag + "_witch_square.png", 1920, 1080);
+            Shot(cam, new Vector3(-21f, 4f, -6f), new Vector3(-25.2f, 1.4f, -11.5f), dir + "/" + tag + "_mirror.png", 1920, 1080);
+            Shot(cam, new Vector3(-30f, 8f, -2f), new Vector3(-40f, 1f, -11f), dir + "/" + tag + "_lab.png", 1920, 1080);
+            Shot(cam, new Vector3(-16f, 10f, -14f), new Vector3(2f, 2f, 0f), dir + "/" + tag + "_west_flight.png", 1920, 1080);
             Shot(cam, new Vector3(22f, 10f, 16f), new Vector3(14f, 2f, 36f), dir + "/" + tag + "_mage_room.png", 1920, 1080);
             if (hero != null) hero.SetActive(true);
 
@@ -1758,7 +1761,7 @@ namespace CastleOfTheD20.Editor
                 (new Vector3(38f, 0f, 0f), 200f, "arrival"), (new Vector3(27f, 0f, 0f), 270f, "stair_foot"), (new Vector3(11f, LandingY, 0f), 300f, "landing"),
                 (new Vector3(SideCentreX, 6f, 11f), 0f, "north_flight"), (new Vector3(SideCentreX, UpperY, 25f), 20f, "bridge"),
                 (new Vector3(-20f, UpperY, 34.5f), 0f, "north_wing"), (new Vector3(0f, UpperY, -34.5f), 180f, "south_wing"),
-                (new Vector3(-42f, 4f, 23f), 0f, "rogue_stair"), (new Vector3(-39f, 0f, 9f), 90f, "rogue_door"), (new Vector3(-13f, 0f, -3f), 270f, "witch_square"),
+                (new Vector3(-42f, 4f, 23f), 0f, "rogue_stair"), (new Vector3(-39f, 0f, 9f), 90f, "rogue_door"), (new Vector3(-19f, 0f, -3f), 270f, "witch_square"), (new Vector3(-36f, 0f, -10f), 270f, "lab"),
             };
             for (int i = 0; i < spots.Length; i++)
             {
