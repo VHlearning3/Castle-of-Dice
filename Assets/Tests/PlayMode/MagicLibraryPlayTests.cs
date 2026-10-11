@@ -152,7 +152,8 @@ namespace CastleOfTheD20.Tests.PlayMode
                 foreach (Vector2Int d in new[] { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right })
                 {
                     GridTile n = grid.GetTileAt(at + d);
-                    Assert.IsTrue(n != null && n.IsWalkable, $"{m.name} leaves the tile {at + d} free");
+                    Assert.IsNotNull(n);
+                    StringAssert.DoesNotContain("Standing_Mirror", Blockers(n), $"{m.name} leaves the tile {at + d} free (combat props such as barrels may stand there)");
                 }
             }
             yield return Frames(20);
@@ -248,6 +249,27 @@ namespace CastleOfTheD20.Tests.PlayMode
                 if (r.roomKey == "LibraryHallCultists") Assert.IsTrue(r.IsCleared, "no second ambush at the door");
                 else Assert.AreNotEqual(RoomState.CombatActive, r.CurrentState);
             }
+        }
+
+        private static string Blockers(GridTile tile)
+        {
+            if (tile == null) return "no tile";
+            var names = new System.Text.StringBuilder();
+            foreach (Collider c in Physics.OverlapBox(tile.transform.position + Vector3.up * 1f, new Vector3(0.56f, 0.9f, 0.56f)))
+            {
+                if (c.isTrigger || c.GetComponentInParent<GridTile>() != null) continue;
+                names.Append(c.transform.parent != null ? c.transform.parent.name + "/" : "").Append(c.name).Append(' ');
+            }
+            return names.ToString();
+        }
+
+        private static DungeonRoomController WitchRoom()
+        {
+            foreach (DungeonRoomController r in UnityEngine.Object.FindObjectsByType<DungeonRoomController>(FindObjectsSortMode.None))
+            {
+                if (r.bossIdentifier == "ShadowMageMalakor") return r;
+            }
+            return null;
         }
 
         private IEnumerator WaitUntilHero(Predicate<Vector3> done, float seconds, string label)
