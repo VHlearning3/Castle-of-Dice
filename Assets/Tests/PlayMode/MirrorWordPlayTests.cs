@@ -93,9 +93,13 @@ namespace CastleOfTheD20.Tests.PlayMode
             TowerMirrorRoom opener = UnityEngine.Object.FindAnyObjectByType<TowerMirrorRoom>();
             TowerChallenge challenge = UnityEngine.Object.FindAnyObjectByType<TowerChallenge>();
             StoryFlags.Set(TowerChallenge.RunesSolvedFlag);
+            int xpBefore = PlayerProgressionManager.Instance.Experience;
             challenge.TryComplete();
             yield return Frames(10);
             CloseLevelUp();
+            // The challenge pays experience, not a level of its own
+            Assert.AreEqual(xpBefore + ExperienceTable.TowerChallengeXP, PlayerProgressionManager.Instance.Experience, "the Tower challenge gives 200 XP");
+            Assert.LessOrEqual(PlayerProgressionManager.Instance.CurrentLevel, ExperienceTable.LevelForXp(PlayerProgressionManager.Instance.Experience), "no level beyond what the XP reaches");
             yield return WaitSeconds(1f);
             Assert.IsFalse(opener.IsRevealed, "the runes alone do not open the wall");
             Assert.IsFalse(DialogueController.Instance.IsInDialogue, "the wall is silent before the elixir");
