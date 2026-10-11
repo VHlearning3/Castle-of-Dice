@@ -89,6 +89,12 @@ namespace CastleOfTheD20.Editor
                     Debug.LogWarning("[ZoneDressingBuilder] " + sceneName + " has a " + ForestExpansionRoot + " root; skipped so the enlarged forest stays as it is.");
                     return;
                 }
+                // The Throne Room hall (2026-10-11) comes from ThroneRoomRebuild instead
+                if (go.name == ThroneRoomRebuild.RootName)
+                {
+                    Debug.LogWarning("[ZoneDressingBuilder] " + sceneName + " has a " + ThroneRoomRebuild.RootName + " root; skipped so the rebuilt hall stays as it is.");
+                    return;
+                }
             }
             foreach (GameObject go in scene.GetRootGameObjects())
             {

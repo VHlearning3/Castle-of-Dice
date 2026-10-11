@@ -322,6 +322,11 @@ namespace CastleOfTheD20.Editor
                     cube.transform.localScale = new Vector3(width, height, 2.1f);
                     cube.GetComponent<Renderer>().sharedMaterial = wallMat;
                 }
+                // The rebuilt Throne Room walls close these gaps themselves (ThroneRoomRebuild)
+                foreach (GameObject sceneRoot in group.gameObject.scene.GetRootGameObjects())
+                {
+                    if (sceneRoot.name == ThroneRoomRebuild.RootName) fill.SetActive(false);
+                }
             }
 
             if (door != null)
