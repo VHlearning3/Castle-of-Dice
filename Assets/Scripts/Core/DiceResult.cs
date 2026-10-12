@@ -134,6 +134,7 @@ namespace CastleOfTheD20.Core
 
             this.firstRoll = firstRoll > 0 ? firstRoll : rawRoll;
             this.secondRoll = secondRoll > 0 ? secondRoll : rawRoll;
+            this.rolledByEnemy = false;
 
             // Core D20 Rule Evaluation:
             // 1. Natural 20 is always a critical success regardless of DC.
