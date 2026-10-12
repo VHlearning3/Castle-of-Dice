@@ -124,7 +124,7 @@ namespace CastleOfTheD20.Combat
             bool dodging = enemy != null && enemy.StatusEffects != null && enemy.StatusEffects.HasEffect(StatusEffectType.Dodging);
             AdvantageType advantage = attribute == HeroAttribute.Dexterity && dodging ? AdvantageType.Advantage : AdvantageType.None;
 
-            DiceResult save = DiceSystem.RollD20(bonus, dc, advantage);
+            DiceResult save = DiceSystem.RollD20(bonus, dc, advantage, rolledByEnemy: true);
             string name = enemy != null ? enemy.UnitName : "The enemy";
             string title = $"{name} {HeroAttributes.GetShortName(attribute)} save";
             if (Application.isPlaying && UI.DiceUIController.Instance != null)

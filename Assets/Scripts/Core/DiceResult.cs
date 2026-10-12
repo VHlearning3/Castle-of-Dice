@@ -65,6 +65,12 @@ namespace CastleOfTheD20.Core
         /// </summary>
         public int secondRoll;
 
+        /// <summary>
+        /// True when an enemy made this roll (attack or saving throw): the dice window shows a blue die
+        /// for enemy rolls and a gold die for the hero's.
+        /// </summary>
+        public bool rolledByEnemy;
+
         #endregion
 
         #region PascalCase Properties
@@ -128,6 +134,7 @@ namespace CastleOfTheD20.Core
 
             this.firstRoll = firstRoll > 0 ? firstRoll : rawRoll;
             this.secondRoll = secondRoll > 0 ? secondRoll : rawRoll;
+            this.rolledByEnemy = false;
 
             // Core D20 Rule Evaluation:
             // 1. Natural 20 is always a critical success regardless of DC.
@@ -183,7 +190,8 @@ namespace CastleOfTheD20.Core
                    isCriticalFail == other.isCriticalFail &&
                    advantageUsed == other.advantageUsed &&
                    firstRoll == other.firstRoll &&
-                   secondRoll == other.secondRoll;
+                   secondRoll == other.secondRoll &&
+                   rolledByEnemy == other.rolledByEnemy;
         }
 
         public override bool Equals(object? obj) => obj is DiceResult other && Equals(other);

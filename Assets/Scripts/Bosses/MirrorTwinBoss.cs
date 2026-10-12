@@ -169,7 +169,7 @@ namespace CastleOfTheD20.Bosses
             GridManager grid = GridManager.Instance;
             AdvantageType advantage = CombatRules.AttackAdvantage(this, target);
             int cover = lightning && grid != null ? grid.GetCoverArmorBonus(gridPosition, target.GridPosition) : 0;
-            DiceResult hit = DiceSystem.RollD20(AttackBonus, target.ArmorClass + cover, advantage);
+            DiceResult hit = DiceSystem.RollD20(AttackBonus, target.ArmorClass + cover, advantage, rolledByEnemy: true);
             Debug.Log($"[MirrorTwin] {unitName} {verb} {target.UnitName}: {hit}");
             UI.CombatUIController.LogAttackRoll(unitName, target.UnitName, hit);
 
