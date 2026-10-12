@@ -54,8 +54,9 @@ namespace CastleOfTheD20.Core
         /// <param name="bonus">The modifier added to the raw roll (e.g., +3 Strength bonus).</param>
         /// <param name="targetDC">The target Difficulty Class or enemy Armor Class to meet or exceed.</param>
         /// <param name="advantage">Specifies whether the roll has Advantage, Disadvantage, or None.</param>
+        /// <param name="rolledByEnemy">True for an enemy's attack or save (blue die in the dice window; the hero's is gold).</param>
         /// <returns>A finalized <see cref="DiceResult"/> containing the roll outcome and critical evaluation.</returns>
-        public static DiceResult RollD20(int bonus, int targetDC, AdvantageType advantage = AdvantageType.None)
+        public static DiceResult RollD20(int bonus, int targetDC, AdvantageType advantage = AdvantageType.None, bool rolledByEnemy = false)
         {
             int firstRoll = RollDice(20);
             int secondRoll = 0;
@@ -88,6 +89,7 @@ namespace CastleOfTheD20.Core
                 firstRoll: firstRoll,
                 secondRoll: secondRoll
             );
+            result.rolledByEnemy = rolledByEnemy;
 
             // Notify subscribers (UI, sound effects, combat log)
             NotifyDiceRolled(result);

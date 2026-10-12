@@ -4,7 +4,7 @@ using UnityEngine.UI;
 namespace CastleOfTheD20.UI
 {
     /// <summary>
-    /// Procedural blue D20 (icosahedron) drawn straight into the UI canvas mesh.
+    /// Procedural blue (enemy) or gold (hero) D20 (icosahedron) drawn straight into the UI canvas mesh.
     /// No camera, RenderTexture or sprite is needed: the 12 vertices are rotated by
     /// <see cref="Rotation"/>, projected with a mild perspective and flat-shaded per face.
     /// All buffers are preallocated so rebuilding the mesh every frame produces no garbage.
@@ -26,6 +26,19 @@ namespace CastleOfTheD20.UI
 
         [Tooltip("Dark silhouette outline so the die reads on any panel colour.")]
         [SerializeField] private Color outlineColor = new Color(0.02f, 0.05f, 0.18f, 1f);
+
+        [Header("Gold Palette (hero's rolls)")]
+        [Tooltip("Shadow side of the gold die, used while Gold is on.")]
+        [SerializeField] private Color goldShadowColor = new Color(0.55f, 0.27f, 0.02f, 1f);
+
+        [Tooltip("Lit side of the gold die: a warm gold like the d20 on the game icon.")]
+        [SerializeField] private Color goldLitColor = new Color(1f, 0.78f, 0.2f, 1f);
+
+        [Tooltip("Bevelled edges of the gold die.")]
+        [SerializeField] private Color goldEdgeColor = new Color(1f, 0.93f, 0.58f, 1f);
+
+        [Tooltip("Silhouette outline of the gold die.")]
+        [SerializeField] private Color goldOutlineColor = new Color(0.22f, 0.1f, 0f, 1f);
 
         [Header("Shape")]
         [Tooltip("How far each face is shrunk toward its centre to reveal the edge bevel (1 = no bevel).")]
@@ -69,6 +82,7 @@ namespace CastleOfTheD20.UI
         private Vector2 offset;
         private float scale = 1f;
         private float flash;
+        private bool gold;
 
         #endregion
 
@@ -93,6 +107,13 @@ namespace CastleOfTheD20.UI
         {
             get => scale;
             set { scale = value; SetVerticesDirty(); }
+        }
+
+        /// <summary>True paints the die gold (the hero rolling), false blue (an enemy rolling).</summary>
+        public bool Gold
+        {
+            get => gold;
+            set { if (gold == value) return; gold = value; SetVerticesDirty(); }
         }
 
         /// <summary>0..1 brightening of every face, used for the landing flash.</summary>
@@ -149,7 +170,10 @@ namespace CastleOfTheD20.UI
             }
 
             // 1. Silhouette outline: back faces pushed outward, drawn first.
-            Color32 outline = outlineColor * color;
+            Color32 outline = (gold ? goldOutlineColor : outlineColor) * color;
+            Color shadowFace = gold ? goldShadowColor : shadowColor;
+            Color litFace = gold ? goldLitColor : litColor;
+            Color edgeBase = gold ? goldEdgeColor : edgeColor;
             for (int f = 0; f < FaceCount; f++)
             {
                 int i = f * 3;
@@ -173,9 +197,9 @@ namespace CastleOfTheD20.UI
 
                 float lambert = Mathf.Clamp01(Vector3.Dot(normal, LightDirection));
                 float rim = Mathf.Pow(normal.z, 6f) * 0.15f;
-                Color face = Color.Lerp(shadowColor, litColor, lambert * 0.85f + rim);
+                Color face = Color.Lerp(shadowFace, litFace, lambert * 0.85f + rim);
                 face = Color.Lerp(face, Color.white, flash * 0.55f);
-                Color edge = Color.Lerp(edgeColor, Color.white, flash * 0.6f);
+                Color edge = Color.Lerp(edgeBase, Color.white, flash * 0.6f);
 
                 Vector2 pa = projected[FaceIndices[i]];
                 Vector2 pb = projected[FaceIndices[i + 1]];

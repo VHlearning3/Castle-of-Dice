@@ -507,7 +507,7 @@ namespace CastleOfTheD20.Combat
             AdvantageType advantage = CombatRules.AttackAdvantage(this, target);
             GridManager grid = GridManager.Instance;
             int coverBonus = grid != null ? grid.GetCoverArmorBonus(gridPosition, target.GridPosition) : 0;
-            DiceResult hitCheck = DiceSystem.RollD20(AttackBonus, target.ArmorClass + coverBonus, advantage);
+            DiceResult hitCheck = DiceSystem.RollD20(AttackBonus, target.ArmorClass + coverBonus, advantage, rolledByEnemy: true);
 
             Debug.Log($"[EnemyUnit] {unitName} {verb} {target.UnitName}: {hitCheck}");
             UI.CombatUIController.LogAttackRoll(unitName, target.UnitName, hitCheck);

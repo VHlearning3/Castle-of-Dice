@@ -9,7 +9,7 @@ namespace CastleOfTheD20.UI
     /// <summary>
     /// User Interface Controller for the D20 dice rolling overlay.
     /// Listens to DiceSystem.OnDiceRolled and presents an animated dice modal,
-    /// tumbling a blue 3D d20 (<see cref="D20DieGraphic"/>) that lands with the rolled number on top,
+    /// tumbling a 3D d20 (<see cref="D20DieGraphic"/>, gold for the hero, blue for enemies) that lands with the rolled number on top,
     /// Nat 20 critical gold glows, Nat 1 red glows,
     /// and formula breakdowns (Raw + Bonus vs DC -> SUCCESS/FAIL).
     /// </summary>
@@ -667,6 +667,9 @@ namespace CastleOfTheD20.UI
         {
             ShowPanel();
             ResetRollVisuals();
+
+            // The hero rolls a gold die, enemies a blue one (Vili, 2026-10-12)
+            if (dieGraphic != null) dieGraphic.Gold = !result.rolledByEnemy;
 
             if (rerollController != null)
             {
