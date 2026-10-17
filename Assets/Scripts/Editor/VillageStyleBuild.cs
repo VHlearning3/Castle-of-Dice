@@ -128,7 +128,7 @@ namespace CastleOfTheD20.Editor
             foreach (var m in new[] { "Courtyard/M_CY_WallStone", "Courtyard/M_CY_StoneTrim", "Graveyard/M_GY_Stone", "Graveyard/M_GY_StoneDark",
                 "Walls/M_Hall_Wall_Stone", "Walls/M_Tower_Stone", "Tavern/M_Tavern_Stone", "ThroneRoom/M_TR_WallStone",
                 "Library/M_LB_Wall", "Library/M_LB_Trim" })
-                E(m, D.Brick, Keep, 3.2f, false, 1f, 0.1f);
+                E(m, D.Brick, Keep, 4.5f, false, 1.25f, 0.1f);
             foreach (var m in new[] { "Courtyard/M_CY_Paving", "Courtyard/M_CY_Road", "Library/M_LB_StairStone", "ThroneRoom/M_TR_FloorMarble",
                 "Zones/M_Zone_Floor_Courtyard", "Zones/M_Zone_Floor_Hall", "Zones/M_Zone_Floor_Library", "Zones/M_Zone_Floor_Throne",
                 "Zones/M_Zone_Floor_Tower" })
