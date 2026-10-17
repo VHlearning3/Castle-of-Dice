@@ -2,12 +2,16 @@
 // Projects a tileable texture cut from the LowPolyVillageAll pack along the object's own axes,
 // in metres (object scale included), so a plank, a post or an awning strip never stretches it.
 // With "Grain follows long side" on, the texture's vertical grain runs along each face's longer side.
+// Textures are grey detail swatches (mean 0.5 per channel): colour = Tint x 2 x detail, Contrast scales the brush strokes.
 Shader "CastleOfDice/Village Triplanar"
 {
     Properties
     {
         _BaseMap("Texture (tileable)", 2D) = "white" {}
-        _BaseColor("Tint", Color) = (1, 1, 1, 1)
+        _BaseColor("Colour", Color) = (1, 1, 1, 1)
+        _Contrast("Detail contrast", Range(0, 2)) = 1
+        _ColorMap("Colour map on mesh UV (palette models)", 2D) = "white" {}
+        [HDR] _EmissionColor("Emission", Color) = (0, 0, 0, 1)
         _TileSize("Metres per texture repeat", Float) = 1
         [Toggle] _GrainFollowsLength("Grain follows long side", Float) = 1
         _BlendSharpness("Face blend sharpness", Range(1, 32)) = 12
@@ -30,6 +34,8 @@ Shader "CastleOfDice/Village Triplanar"
         CBUFFER_START(UnityPerMaterial)
             float4 _BaseMap_ST;
             half4 _BaseColor;
+            half4 _EmissionColor;
+            half _Contrast;
             half _Cutoff;
             half _Surface;
             float _TileSize;
@@ -40,6 +46,7 @@ Shader "CastleOfDice/Village Triplanar"
         CBUFFER_END
 
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceInput.hlsl"
+        TEXTURE2D(_ColorMap); SAMPLER(sampler_ColorMap);
         ENDHLSL
 
         Pass
@@ -78,6 +85,7 @@ Shader "CastleOfDice/Village Triplanar"
             {
                 float4 positionOS : POSITION;
                 float3 normalOS : NORMAL;
+                float2 uv : TEXCOORD0;
                 float2 staticLightmapUV : TEXCOORD1;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
@@ -95,6 +103,7 @@ Shader "CastleOfDice/Village Triplanar"
             #ifdef USE_APV_PROBE_OCCLUSION
                 float4 probeOcclusion : TEXCOORD7;
             #endif
+                float2 uv : TEXCOORD8;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
                 UNITY_VERTEX_OUTPUT_STEREO
             };
@@ -117,6 +126,7 @@ Shader "CastleOfDice/Village Triplanar"
                 float seed = frac(sin(dot(origin, float3(12.9898, 78.233, 37.719))) * 43758.5453);
                 o.positionOSm = input.positionOS.xyz * scale;
                 o.normalOS = input.normalOS;
+                o.uv = input.uv;
                 o.scaleAndSeed = float4(scale, seed);
 
                 o.fogFactor = ComputeFogFactor(vp.positionCS.z);
@@ -149,7 +159,9 @@ Shader "CastleOfDice/Village Triplanar"
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
 
                 float3 nOS = normalize(input.normalOS);
-                half3 albedo = SampleTriplanar(input.positionOSm, nOS, input.scaleAndSeed.xyz, input.scaleAndSeed.w) * _BaseColor.rgb;
+                half3 detail = SampleTriplanar(input.positionOSm, nOS, input.scaleAndSeed.xyz, input.scaleAndSeed.w);
+                half3 palette = SAMPLE_TEXTURE2D(_ColorMap, sampler_ColorMap, input.uv).rgb;
+                half3 albedo = saturate(_BaseColor.rgb * palette * 2 * lerp(0.5, detail, _Contrast));
 
                 InputData inputData = (InputData)0;
                 inputData.positionWS = input.positionWS;
@@ -176,6 +188,7 @@ Shader "CastleOfDice/Village Triplanar"
                 surface.normalTS = half3(0, 0, 1);
                 surface.occlusion = 1;
                 surface.alpha = 1;
+                surface.emission = _EmissionColor.rgb;
 
                 half4 color = UniversalFragmentPBR(inputData, surface);
                 color.rgb = MixFog(color.rgb, inputData.fogCoord);

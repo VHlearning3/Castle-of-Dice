@@ -359,9 +359,9 @@ namespace CastleOfTheD20.World
             if (s_plankMaterial != null) return;
             Shader lit = Shader.Find("Universal Render Pipeline/Lit");
             if (lit == null) lit = Shader.Find("Standard");
-            s_plankMaterial = MakeLit(lit, "ZoneExitSign_Plank", PlankColor, 0.1f);
-            s_trimMaterial = MakeLit(lit, "ZoneExitSign_Trim", TrimColor, 0.45f);
-            s_ironMaterial = MakeLit(lit, "ZoneExitSign_Iron", IronColor, 0.3f);
+            s_plankMaterial = VillageStyleMaterials.Make(VillageStyleMaterials.Kind.Wood, "ZoneExitSign_Plank", PlankColor, 0.1f) ?? MakeLit(lit, "ZoneExitSign_Plank", PlankColor, 0.1f);
+            s_trimMaterial = VillageStyleMaterials.Make(VillageStyleMaterials.Kind.Iron, "ZoneExitSign_Trim", TrimColor, 0.45f) ?? MakeLit(lit, "ZoneExitSign_Trim", TrimColor, 0.45f);
+            s_ironMaterial = VillageStyleMaterials.Make(VillageStyleMaterials.Kind.Iron, "ZoneExitSign_Iron", IronColor, 0.3f) ?? MakeLit(lit, "ZoneExitSign_Iron", IronColor, 0.3f);
         }
 
         private static Material MakeLit(Shader shader, string matName, Color color, float smoothness)

@@ -109,9 +109,9 @@ namespace CastleOfTheD20.World
             if (!Anchor(MageScrollAnchor, out spot, out rot)) { spot = MageScrollSpot; rot = Quaternion.Euler(0f, -90f, 0f); }
 
             GameObject root = Root(MageScrollId, spot, rot);
-            Material parchment = Mat("TavernFind_Parchment", new Color(0.93f, 0.85f, 0.66f));
+            Material parchment = Mat("TavernFind_Parchment", new Color(0.93f, 0.85f, 0.66f), null, VillageStyleMaterials.Kind.Plaster);
             Material ribbon = Mat("TavernFind_EmberRibbon", new Color(0.85f, 0.22f, 0.08f), new Color(1f, 0.35f, 0.08f) * 1.6f);
-            Material seal = Mat("TavernFind_Seal", new Color(0.62f, 0.08f, 0.06f));
+            Material seal = Mat("TavernFind_Seal", new Color(0.62f, 0.08f, 0.06f), null, VillageStyleMaterials.Kind.Plaster);
             // A rolled scroll standing among the books, tied with a glowing ember-red ribbon; its seal faces the room
             Part(root.transform, PrimitiveType.Cylinder, "Scroll_Roll", new Vector3(0f, 0.32f, 0f), new Vector3(0.18f, 0.32f, 0.18f), Quaternion.identity, parchment);
             Part(root.transform, PrimitiveType.Cylinder, "Scroll_Ribbon", new Vector3(0f, 0.32f, 0f), new Vector3(0.2f, 0.04f, 0.2f), Quaternion.identity, ribbon);
@@ -136,8 +136,8 @@ namespace CastleOfTheD20.World
 
             GameObject root = Root(WarriorPotionId, spot, rot);
             Material glass = Mat("TavernFind_PotionRed", new Color(0.78f, 0.06f, 0.08f), new Color(0.9f, 0.08f, 0.1f) * 0.9f);
-            Material cork = Mat("TavernFind_Cork", new Color(0.55f, 0.38f, 0.22f));
-            Material tag = Mat("TavernFind_Tag", new Color(0.92f, 0.86f, 0.7f));
+            Material cork = Mat("TavernFind_Cork", new Color(0.55f, 0.38f, 0.22f), null, VillageStyleMaterials.Kind.Wood);
+            Material tag = Mat("TavernFind_Tag", new Color(0.92f, 0.86f, 0.7f), null, VillageStyleMaterials.Kind.Plaster);
             // A big round-bellied flask, larger than the mugs beside it
             Part(root.transform, PrimitiveType.Sphere, "Potion_Belly", new Vector3(0f, 0.26f, 0f), new Vector3(0.5f, 0.5f, 0.5f), Quaternion.identity, glass);
             Part(root.transform, PrimitiveType.Cylinder, "Potion_Neck", new Vector3(0f, 0.6f, 0f), new Vector3(0.16f, 0.14f, 0.16f), Quaternion.identity, glass);
@@ -205,8 +205,13 @@ namespace CastleOfTheD20.World
 
         private static Material litTemplate;
 
-        private static Material Mat(string name, Color color, Color? emission = null)
+        private static Material Mat(string name, Color color, Color? emission = null, VillageStyleMaterials.Kind? kind = null)
         {
+            if (kind.HasValue && !emission.HasValue)
+            {
+                Material styled = VillageStyleMaterials.Make(kind.Value, name, color, 0.15f);
+                if (styled != null) return styled;
+            }
             if (litTemplate == null)
             {
                 Shader shader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");

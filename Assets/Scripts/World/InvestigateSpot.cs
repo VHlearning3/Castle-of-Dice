@@ -76,10 +76,11 @@ namespace CastleOfTheD20.World
             GameObject root = new GameObject("Investigate_" + definition.Id);
             root.transform.position = position;
 
-            Shader shader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
-            Material stone = shader != null ? new Material(shader) { name = "Investigate_Stone" } : null;
-            if (stone != null)
+            Material stone = VillageStyleMaterials.Make(VillageStyleMaterials.Kind.Plaster, "Investigate_Stone", new Color(0.46f, 0.44f, 0.42f), 0.1f);
+            Shader shader = stone == null ? Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard") : null;
+            if (shader != null)
             {
+                stone = new Material(shader) { name = "Investigate_Stone" };
                 Color grey = new Color(0.46f, 0.44f, 0.42f);
                 if (stone.HasProperty("_BaseColor")) stone.SetColor("_BaseColor", grey);
                 stone.color = grey;

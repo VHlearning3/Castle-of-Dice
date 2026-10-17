@@ -115,8 +115,8 @@ namespace CastleOfTheD20.World
 
         private static void BuildShield(Transform root)
         {
-            Material steel = Mat("Oathkeeper_Steel", new Color(0.34f, 0.42f, 0.58f));
-            Material gold = Mat("Oathkeeper_Gold", new Color(0.86f, 0.68f, 0.24f));
+            Material steel = Mat("Oathkeeper_Steel", new Color(0.34f, 0.42f, 0.58f), VillageStyleMaterials.Kind.Iron);
+            Material gold = Mat("Oathkeeper_Gold", new Color(0.86f, 0.68f, 0.24f), VillageStyleMaterials.Kind.Iron);
             // A round shield standing on its rim, leaning back a little, its face toward +Z
             Quaternion lean = Quaternion.Euler(78f, 0f, 0f);
             Part(root, PrimitiveType.Cylinder, "Shield_Rim", new Vector3(0f, 0.6f, -0.02f), new Vector3(1.04f, 0.035f, 1.04f), lean, gold);
@@ -127,10 +127,10 @@ namespace CastleOfTheD20.World
 
         private static void BuildCloak(Transform root)
         {
-            Material cloth = Mat("ShadowCloak_Cloth", new Color(0.16f, 0.10f, 0.26f));
-            Material lining = Mat("ShadowCloak_Lining", new Color(0.32f, 0.18f, 0.45f));
-            Material silver = Mat("ShadowCloak_Clasp", new Color(0.78f, 0.80f, 0.86f));
-            Material wood = Mat("ShadowCloak_Stand", new Color(0.30f, 0.20f, 0.12f));
+            Material cloth = Mat("ShadowCloak_Cloth", new Color(0.16f, 0.10f, 0.26f), VillageStyleMaterials.Kind.Plaster);
+            Material lining = Mat("ShadowCloak_Lining", new Color(0.32f, 0.18f, 0.45f), VillageStyleMaterials.Kind.Plaster);
+            Material silver = Mat("ShadowCloak_Clasp", new Color(0.78f, 0.80f, 0.86f), VillageStyleMaterials.Kind.Iron);
+            Material wood = Mat("ShadowCloak_Stand", new Color(0.30f, 0.20f, 0.12f), VillageStyleMaterials.Kind.Wood);
             Part(root, PrimitiveType.Cylinder, "Stand_Pole", new Vector3(0f, 0.8f, -0.1f), new Vector3(0.07f, 0.8f, 0.07f), Quaternion.identity, wood);
             Part(root, PrimitiveType.Cylinder, "Stand_Foot", new Vector3(0f, 0.03f, -0.1f), new Vector3(0.5f, 0.03f, 0.5f), Quaternion.identity, wood);
             Part(root, PrimitiveType.Cube, "Cloak_Body", new Vector3(0f, 0.85f, 0f), new Vector3(0.78f, 1.15f, 0.1f), Quaternion.Euler(4f, 0f, 0f), cloth);
@@ -141,8 +141,8 @@ namespace CastleOfTheD20.World
 
         private static void BuildBoots(Transform root)
         {
-            Material leather = Mat("Boots_Leather", new Color(0.38f, 0.24f, 0.13f));
-            Material gold = Mat("Boots_Gold", new Color(0.86f, 0.68f, 0.24f));
+            Material leather = Mat("Boots_Leather", new Color(0.38f, 0.24f, 0.13f), VillageStyleMaterials.Kind.Plaster);
+            Material gold = Mat("Boots_Gold", new Color(0.86f, 0.68f, 0.24f), VillageStyleMaterials.Kind.Iron);
             for (int side = -1; side <= 1; side += 2)
             {
                 float x = side * 0.18f;
@@ -168,8 +168,10 @@ namespace CastleOfTheD20.World
             return part.transform;
         }
 
-        private static Material Mat(string name, Color color)
+        private static Material Mat(string name, Color color, VillageStyleMaterials.Kind kind)
         {
+            Material styled = VillageStyleMaterials.Make(kind, name, color, kind == VillageStyleMaterials.Kind.Iron ? 0.45f : 0.1f);
+            if (styled != null) return styled;
             if (litTemplate == null)
             {
                 Shader shader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");

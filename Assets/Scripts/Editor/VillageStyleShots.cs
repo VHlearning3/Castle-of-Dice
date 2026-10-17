@@ -20,7 +20,18 @@ namespace CastleOfTheD20.Editor
             {
                 if (string.IsNullOrWhiteSpace(raw) || raw.StartsWith("#")) continue;
                 var f = raw.Split('|');
-                if (openScene != f[0]) { EditorSceneManager.OpenScene(f[0], OpenSceneMode.Single); openScene = f[0]; }
+                if (openScene != f[0])
+                {
+                    EditorSceneManager.OpenScene(f[0], OpenSceneMode.Single); openScene = f[0];
+                    if (System.Environment.GetEnvironmentVariable("SHOTS_NOFOG") == "1") RenderSettings.fog = false;
+                }
+                if (f[1].StartsWith("@"))
+                {
+                    var v = f[1].Substring(1).Split(new[] { ',' });
+                    var pos = new Vector3(P(v[0]), P(v[1]), P(v[2]));
+                    ShootAt(pos, P(f[2]), P(f[3]), P(f[4]), Path.Combine(outDir, tag + "_" + f[5] + ".png"));
+                    continue;
+                }
                 var go = Find(f[1]);
                 if (!go) { Debug.LogWarning("SHOT missing " + f[1]); continue; }
                 var b = new Bounds(go.transform.position, Vector3.zero);
@@ -35,6 +46,14 @@ namespace CastleOfTheD20.Editor
                 float mul = float.Parse(f[4], System.Globalization.CultureInfo.InvariantCulture);
                 Shoot(b, yaw, pitch, mul, Path.Combine(outDir, tag + "_" + f[5] + ".png"));
             }
+        }
+
+        static float P(string s) => float.Parse(s, System.Globalization.CultureInfo.InvariantCulture);
+
+        static void ShootAt(Vector3 pos, float yaw, float pitch, float fov, string file)
+        {
+            var rot = Quaternion.Euler(pitch, yaw, 0f);
+            Render(pos, rot, fov, file);
         }
 
         static GameObject Find(string path)
@@ -52,14 +71,19 @@ namespace CastleOfTheD20.Editor
 
         static void Shoot(Bounds b, float yaw, float pitch, float mul, string file)
         {
+            var rot = Quaternion.Euler(pitch, yaw, 0f);
+            float dist = b.extents.magnitude / Mathf.Sin(20f * Mathf.Deg2Rad) * mul;
+            Render(b.center - rot * Vector3.forward * dist, rot, 40f, file);
+        }
+
+        static void Render(Vector3 pos, Quaternion rot, float fov, string file)
+        {
             var camGo = new GameObject("ShotCam");
             var cam = camGo.AddComponent<Camera>();
-            cam.fieldOfView = 40f;
+            cam.fieldOfView = fov;
             cam.nearClipPlane = 0.1f;
             cam.farClipPlane = 600f;
-            var rot = Quaternion.Euler(pitch, yaw, 0f);
-            float dist = b.extents.magnitude / Mathf.Sin(cam.fieldOfView * 0.5f * Mathf.Deg2Rad) * mul;
-            camGo.transform.SetPositionAndRotation(b.center - rot * Vector3.forward * dist, rot);
+            camGo.transform.SetPositionAndRotation(pos, rot);
             const int w = 1600, h = 1000;
             var rt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 };
             cam.targetTexture = rt;
