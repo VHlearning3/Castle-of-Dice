@@ -227,13 +227,14 @@ namespace CastleOfTheD20.Editor
                 }
             }
             color.a = 1;
-            Color emission = m.HasProperty("_EmissionColor") && (m.shader == shader || m.IsKeywordEnabled("_EMISSION")) ? m.GetColor("_EmissionColor") : Color.black;
+            bool rerun = m.shader == shader; // a second run leaves colours alone (Get/SetColor round trips drift in the last digits)
+            Color emission = m.HasProperty("_EmissionColor") && (rerun || m.IsKeywordEnabled("_EMISSION")) ? m.GetColor("_EmissionColor") : Color.black;
             m.shader = shader;
             m.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(OutDir + DetailFile[e.detail] + ".png"));
             m.SetTextureScale("_BaseMap", Vector2.one);
             m.SetTextureOffset("_BaseMap", Vector2.zero);
-            m.SetColor("_BaseColor", color);
-            m.SetColor("_EmissionColor", emission);
+            if (!rerun || e.color.a > -1f) m.SetColor("_BaseColor", color);
+            if (!rerun) m.SetColor("_EmissionColor", emission);
             m.SetFloat("_Contrast", e.contrast);
             m.SetFloat("_TileSize", e.tile);
             m.SetFloat("_GrainFollowsLength", e.grain ? 1f : 0f);
