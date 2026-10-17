@@ -38,13 +38,20 @@ Material:
     - _Contrast: 1.1
     - _Cull: 2
     - _Cutoff: 0.5
+    - _Glow: 0
     - _GrainFollowsLength: 1
     - _RandomOffset: 1
+    - _RimPower: 3
+    - _Shine: 0
+    - _ShineSize: 0.92
     - _Smoothness: 0.1
     - _Surface: 0
     - _TileSize: 0.6
     m_Colors:
     - _BaseColor: {r: 0.47784472, g: 0.29974923, b: 0.13022482, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
+    - _RimColor: {r: 0, g: 0, b: 0, a: 1}
+    - _ScrollSpeed: {r: 0, g: 0, b: 0, a: 0}
+    - _TopColor: {r: 1, g: 1, b: 1, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

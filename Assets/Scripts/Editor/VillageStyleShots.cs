@@ -58,6 +58,14 @@ namespace CastleOfTheD20.Editor
 
         static GameObject Find(string path)
         {
+            if (path.StartsWith("*")) // "*Name": first object with that name anywhere in the scene
+            {
+                string name = path.Substring(1);
+                foreach (var root in UnityEngine.SceneManagement.SceneManager.GetActiveScene().GetRootGameObjects())
+                foreach (var t in root.GetComponentsInChildren<Transform>(true))
+                    if (t.name == name) return t.gameObject;
+                return null;
+            }
             var parts = path.Split('/');
             foreach (var root in UnityEngine.SceneManagement.SceneManager.GetActiveScene().GetRootGameObjects())
             {

@@ -18,6 +18,15 @@ Shader "CastleOfDice/Village Triplanar"
         _RandomOffset("Random offset per object", Range(0, 1)) = 1
         _Smoothness("Smoothness", Range(0, 1)) = 0.08
 
+        [Header(Glow and glass)]
+        _TopColor("Top tint (bottom to top gradient)", Color) = (1, 1, 1, 1)
+        _Glow("Glow (colour lights itself)", Float) = 0
+        [HDR] _RimColor("Rim light", Color) = (0, 0, 0, 1)
+        _RimPower("Rim power", Range(0.5, 8)) = 3
+        _Shine("Painted shine spot", Float) = 0
+        _ShineSize("Shine spot size", Range(0.7, 0.995)) = 0.92
+        _ScrollSpeed("Scroll (metres per second, xy)", Vector) = (0, 0, 0, 0)
+
         [HideInInspector] _Cutoff("Alpha cutoff", Float) = 0.5
         [HideInInspector] _Surface("Surface", Float) = 0
         [HideInInspector] _Cull("Cull", Float) = 2
@@ -43,6 +52,13 @@ Shader "CastleOfDice/Village Triplanar"
             float _BlendSharpness;
             float _RandomOffset;
             half _Smoothness;
+            half4 _TopColor;
+            half4 _RimColor;
+            half _Glow;
+            half _RimPower;
+            half _Shine;
+            half _ShineSize;
+            float4 _ScrollSpeed;
         CBUFFER_END
 
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceInput.hlsl"
@@ -145,7 +161,7 @@ Shader "CastleOfDice/Village Triplanar"
                 float2 uvX = (grain && s.z > s.y) ? p.yz : p.zy;
                 float2 uvY = (grain && s.x > s.z) ? p.zx : p.xz;
                 float2 uvZ = (grain && s.x > s.y) ? p.yx : p.xy;
-                float2 off = float2(seed, frac(seed * 7.31)) * _RandomOffset;
+                float2 off = float2(seed, frac(seed * 7.31)) * _RandomOffset + _Time.y * _ScrollSpeed.xy / max(_TileSize, 1e-3);
                 half3 c = 0;
                 c += SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uvX + off).rgb * w.x;
                 c += SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uvY + off.yx).rgb * w.y;
@@ -162,6 +178,9 @@ Shader "CastleOfDice/Village Triplanar"
                 half3 detail = SampleTriplanar(input.positionOSm, nOS, input.scaleAndSeed.xyz, input.scaleAndSeed.w);
                 half3 palette = SAMPLE_TEXTURE2D(_ColorMap, sampler_ColorMap, input.uv).rgb;
                 half3 albedo = saturate(_BaseColor.rgb * palette * 2 * lerp(0.5, detail, _Contrast));
+                // flames and lanterns: tint towards _TopColor from the mesh's bottom to its top
+                float3 posOS = input.positionOSm / max(input.scaleAndSeed.xyz, 1e-4);
+                albedo *= lerp(half3(1, 1, 1), _TopColor.rgb, saturate(posOS.y + 0.5));
 
                 InputData inputData = (InputData)0;
                 inputData.positionWS = input.positionWS;
@@ -188,7 +207,13 @@ Shader "CastleOfDice/Village Triplanar"
                 surface.normalTS = half3(0, 0, 1);
                 surface.occlusion = 1;
                 surface.alpha = 1;
-                surface.emission = _EmissionColor.rgb;
+                surface.emission = _EmissionColor.rgb + albedo * _Glow;
+                // glass, gems and water: soft rim light and a hand-painted white shine spot (fixed upper left, in view space)
+                half ndv = saturate(dot(inputData.normalWS, inputData.viewDirectionWS));
+                surface.emission += _RimColor.rgb * pow(1 - ndv, _RimPower);
+                half3 nView = TransformWorldToViewDir(inputData.normalWS, true);
+                half spot = dot(nView, half3(-0.42, 0.55, 0.72));
+                surface.emission += _Shine * smoothstep(_ShineSize, _ShineSize + (1 - _ShineSize) * 0.35, spot);
 
                 half4 color = UniversalFragmentPBR(inputData, surface);
                 color.rgb = MixFog(color.rgb, inputData.fogCoord);

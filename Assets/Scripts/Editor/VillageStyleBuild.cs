@@ -9,19 +9,21 @@ namespace CastleOfTheD20.Editor
     // pack's hand-painted textures and puts them on Claude-made materials through the
     // "CastleOfDice/Village Triplanar" shader (colour = material colour x detail). The pack's files are only read.
     // Batch only: -executeMethod CastleOfTheD20.Editor.VillageStyleBuild.Run
-    public static class VillageStyleBuild
+    public static partial class VillageStyleBuild
     {
         const string Pack = "Assets/LowPolyVillageAll/Textures Summer/";
         const string OutDir = "Assets/Materials/VillageStyle/Textures/";
         const string ShaderName = "CastleOfDice/Village Triplanar";
         const int Size = 512;
 
-        enum D { Wood, Iron, Plaster, Brick, Floor, Ground }
+        enum D { Wood, Iron, Plaster, Brick, Floor, Ground, Crystal, Water, Lava, Glass }
 
         static readonly Dictionary<D, string> DetailFile = new Dictionary<D, string>
         {
             { D.Wood, "VS_Detail_Wood" }, { D.Iron, "VS_Detail_Iron" }, { D.Plaster, "VS_Detail_Plaster" },
             { D.Brick, "VS_Detail_Brick" }, { D.Floor, "VS_Detail_Floor" }, { D.Ground, "VS_Detail_Ground" },
+            { D.Crystal, "VS_Detail_Crystal" }, { D.Water, "VS_Detail_Water" }, { D.Lava, "VS_Detail_Lava" },
+            { D.Glass, "VS_Detail_Glass" },
         };
 
         // sRGB mean colour of each swatch before it was turned grey ("native" pack colour)
@@ -134,6 +136,8 @@ namespace CastleOfTheD20.Editor
                 "Zones/M_Zone_Floor_Tower" })
                 E(m, D.Floor, Keep, 2.4f, false, 1f, 0.1f);
             E("Zones/M_Zone_Dirt", D.Ground, Keep, 2.5f, false, 1f, 0.02f);
+            // the cellar's posts used a sub-rectangle of the tavern atlas, which showed roof tiles and windows on the cubes
+            E("Cellar/M_Cellar_Beam", D.Wood, Native(D.Wood, 0.8f, 0.68f, 0.58f), 0.9f, true, 1.1f);
 
             P("Tavern/M_Tavern_Props", D.Wood, 0.6f, true, 0.8f);
             P("Assets/Models/Items/M_LowPolyItems", D.Plaster, 0.3f, false, 0.6f, 0.3f);
@@ -149,6 +153,7 @@ namespace CastleOfTheD20.Editor
             MakeDetail(D.Brick, MillBricks(cache));
             MakeDetail(D.Floor, Read("Assets/LowPolyVillageAll/Grass/Textures/Summer_textures/Stone_floor_texture.PNG", 0, 0, 512, cache));
             MakeDetail(D.Ground, Read("Assets/LowPolyVillageAll/Grass/Textures/Summer_textures/Ground_1.PNG", 0, 0, 0, cache));
+            MakeFxDetails(cache);
             AssetDatabase.Refresh();
             foreach (var d in DetailFile.Values) ImportDetail(OutDir + d + ".png");
 
@@ -156,6 +161,8 @@ namespace CastleOfTheD20.Editor
             var log = new System.Text.StringBuilder();
             foreach (var e in Entries) Apply(e, log);
             MakeTemplates();
+            ApplyFx(log);
+            PaintLeadedGlass(log);
             AssetDatabase.SaveAssets();
             File.WriteAllText(Path.Combine(Path.GetTempPath(), "villagestyle_apply.txt"), log.ToString());
         }

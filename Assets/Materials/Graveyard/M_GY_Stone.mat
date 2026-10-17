@@ -107,6 +107,7 @@ Material:
     - _GlossMapScale: 0
     - _Glossiness: 0
     - _GlossyReflections: 0
+    - _Glow: 0
     - _GrainFollowsLength: 0
     - _Metallic: 0
     - _OcclusionStrength: 1
@@ -114,6 +115,9 @@ Material:
     - _QueueOffset: 0
     - _RandomOffset: 1
     - _ReceiveShadows: 1
+    - _RimPower: 3
+    - _Shine: 0
+    - _ShineSize: 0.92
     - _Smoothness: 0.1
     - _SmoothnessTextureChannel: 0
     - _SpecularHighlights: 1
@@ -128,7 +132,10 @@ Material:
     - _BaseColor: {r: 0.45674384, g: 0.45827675, b: 0.43039986, a: 1}
     - _Color: {r: 0.7254, g: 0.7254, b: 0.6992, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
+    - _RimColor: {r: 0, g: 0, b: 0, a: 1}
+    - _ScrollSpeed: {r: 0, g: 0, b: 0, a: 0}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
+    - _TopColor: {r: 1, g: 1, b: 1, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!114 &3648500749345977421
