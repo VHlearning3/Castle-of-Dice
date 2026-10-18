@@ -124,6 +124,12 @@ namespace CastleOfTheD20.UI
 
         #region Public API
 
+        /// <summary>
+        /// False once the A+C HUD is up (Vili, 2026-10-17): the turn order list and the target card show the
+        /// enemies, so the strip of cards stays empty.
+        /// </summary>
+        public bool EnemyStripEnabled { get; set; } = true;
+
         /// <summary>The enemy card strip (null until <see cref="Build"/> ran).</summary>
         public RectTransform EnemyStrip => enemyStrip;
 
@@ -320,7 +326,7 @@ namespace CastleOfTheD20.UI
             if (enemyStrip == null) return;
 
             visibleEnemies.Clear();
-            if (combatActive && units != null)
+            if (combatActive && EnemyStripEnabled && units != null)
             {
                 for (int i = 0; i < units.Count && visibleEnemies.Count < MaxEnemyCards; i++)
                 {
@@ -607,7 +613,8 @@ namespace CastleOfTheD20.UI
             }
         }
 
-        private static long ComputeEffectSignature(StatusEffectController effects)
+        /// <summary>A number that changes whenever an effect starts, ends or ticks down.</summary>
+        public static long ComputeEffectSignature(StatusEffectController effects)
         {
             if (effects == null) return 0;
             unchecked

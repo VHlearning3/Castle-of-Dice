@@ -39,6 +39,14 @@ namespace CastleOfTheD20.UI
         /// <summary>Text currently shown in the journal body.</summary>
         public string BodyText => bodyText != null ? bodyText.text : "";
 
+        private bool disabledExplorationInput;
+
+        private static bool InFight()
+        {
+            GameManager game = GameManager.Instance;
+            return game != null && game.CurrentMode == GamePlayMode.Combat;
+        }
+
         #endregion
 
         #region Bootstrap
@@ -121,8 +129,14 @@ namespace CastleOfTheD20.UI
         {
             EnsurePanel();
             Refresh();
+            // A side panel on the right (A+C HUD): in a fight the grid and the turn order stay usable behind it
+            bool inFight = InFight();
+            Image dim = journalPanel.GetComponent<Image>();
+            dim.color = new Color(0f, 0f, 0f, inFight ? 0f : 0.35f);
+            dim.raycastTarget = !inFight;
             journalPanel.SetActive(true);
-            GameInput.SetExplorationInputEnabled(false);
+            disabledExplorationInput = !inFight;
+            if (disabledExplorationInput) GameInput.SetExplorationInputEnabled(false);
             SFXManager.Instance?.PlaySFX(SFXClipType.ButtonClick);
         }
 
@@ -133,7 +147,8 @@ namespace CastleOfTheD20.UI
         {
             if (!IsOpen) return;
             journalPanel.SetActive(false);
-            GameInput.SetExplorationInputEnabled(true);
+            if (disabledExplorationInput || !InFight()) GameInput.SetExplorationInputEnabled(true);
+            disabledExplorationInput = false;
             SFXManager.Instance?.PlaySFX(SFXClipType.ButtonClick);
         }
 
@@ -246,8 +261,9 @@ namespace CastleOfTheD20.UI
             // Only while exploring a zone (not in the main menu, a fight, a conversation, the shop or the map)
             if (FindAnyObjectByType<PlayerUnit>() == null) return false;
 
+            // Exploring or in a fight (Vili, 2026-10-13), not while talking or shopping
             GameManager game = FindAnyObjectByType<GameManager>();
-            if (game != null && game.CurrentMode != GamePlayMode.Exploration) return false;
+            if (game != null && game.CurrentMode != GamePlayMode.Exploration && game.CurrentMode != GamePlayMode.Combat) return false;
 
             DungeonMapUIController map = DungeonMapUIController.Instance;
             return map == null || !map.IsMapOpen;
@@ -282,15 +298,16 @@ namespace CastleOfTheD20.UI
 
             RectTransform panel = QuestUIBuilder.CreatePanel(dim.transform, "Journal_Panel",
                 new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1000f, 660f), new Color(0.06f, 0.07f, 0.1f, 0.97f));
+            CombatLogPanel.DockRight(panel); // the shared side panel spot (A+C HUD, Vili 2026-10-17)
 
-            TMP_Text title = QuestUIBuilder.CreateLabel(panel, "Journal_Title", 26f, FontStyles.Bold, UITheme.GoldAccent,
-                TextAlignmentOptions.TopLeft, new Vector4(36f, 24f, 36f, 600f));
-            title.text = "QUEST JOURNAL";
+            TMP_Text title = QuestUIBuilder.CreateLabel(panel, "Journal_Title", 24f, FontStyles.Bold, UITheme.GoldAccent,
+                TextAlignmentOptions.TopLeft, new Vector4(28f, 24f, 28f, 600f));
+            title.text = "QUESTS";
             title.characterSpacing = 3f;
 
             TMP_Text hint = QuestUIBuilder.CreateLabel(panel, "Journal_Close_Hint", 14f, FontStyles.Normal, UITheme.SoftText,
-                TextAlignmentOptions.TopRight, new Vector4(36f, 30f, 36f, 600f));
-            hint.text = "[J] / [ESC] Close";
+                TextAlignmentOptions.TopRight, new Vector4(28f, 30f, 28f, 600f));
+            hint.text = "[J] / [Esc] close";
 
             // Gold divider under the title
             GameObject divider = new GameObject("Journal_Divider", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
@@ -300,7 +317,7 @@ namespace CastleOfTheD20.UI
             divRect.anchorMax = new Vector2(1f, 1f);
             divRect.pivot = new Vector2(0.5f, 1f);
             divRect.anchoredPosition = new Vector2(0f, -70f);
-            divRect.sizeDelta = new Vector2(-72f, 3f);
+            divRect.sizeDelta = new Vector2(-56f, 3f);
             Image divImage = divider.GetComponent<Image>();
             Sprite divSprite = UITheme.GetSprite("Assets/UI/Sprites/UI_Fantasy_Divider_Gold.png");
             if (divSprite != null)
@@ -314,7 +331,7 @@ namespace CastleOfTheD20.UI
             }
 
             bodyText = QuestUIBuilder.CreateLabel(panel, "Journal_Body", 16f, FontStyles.Normal, UITheme.CreamText,
-                TextAlignmentOptions.TopLeft, new Vector4(36f, 88f, 36f, 24f));
+                TextAlignmentOptions.TopLeft, new Vector4(28f, 88f, 24f, 24f));
             bodyText.overflowMode = TextOverflowModes.Ellipsis;
         }
 

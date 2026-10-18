@@ -87,7 +87,7 @@ namespace CastleOfTheD20.UI
         /// </summary>
         public static bool OtherWindowUsesEscape()
         {
-            if (StoryPanelUI.IsOpen || LockpickMinigameUI.IsOpen || TomeShelfMinigameUI.IsOpen || InventoryUI.UsesEscape || RerollableRoll.IsAwaitingDecision) return true;
+            if (StoryPanelUI.IsOpen || LockpickMinigameUI.IsOpen || TomeShelfMinigameUI.IsOpen || InventoryUI.UsesEscape || CharacterSheetUI.UsesEscape || CombatLogPanel.UsesEscape || RerollableRoll.IsAwaitingDecision) return true;
             if (ShopUIController.Instance != null && ShopUIController.Instance.IsShopOpen) return true;
             if (DungeonMapUIController.Instance != null && DungeonMapUIController.Instance.IsMapOpen) return true;
             QuestJournalUI journal = FindAnyObjectByType<QuestJournalUI>();
@@ -108,10 +108,11 @@ namespace CastleOfTheD20.UI
             Time.timeScale = 0f;
             GameInput.SetExplorationInputEnabled(false);
 
-            bool inCombat = GameManager.Instance != null && GameManager.Instance.CurrentMode == GamePlayMode.Combat;
-            saveButton.interactable = !inCombat;
-            saveLabel.text = inCombat ? "Save (not in a fight)" : "Save Game";
-            saveLabel.color = inCombat ? DisabledTextColor : UITheme.CreamText;
+            // Saving is allowed in a fight too (Vili, 2026-10-13): the save keeps HP, items and progress, and the
+            // fight starts over from the zone when the game is loaded
+            saveButton.interactable = true;
+            saveLabel.text = "Save Game";
+            saveLabel.color = UITheme.CreamText;
             statusText.text = $"Difficulty: {DifficultySettings.GetLabel(DifficultySettings.Current)}";
             panel.SetActive(true);
             panel.transform.SetAsLastSibling();
@@ -222,7 +223,6 @@ namespace CastleOfTheD20.UI
 
         private static readonly Color ResumeTextColor = new Color(0.6f, 0.92f, 0.6f, 1f);
         private static readonly Color QuitTextColor = new Color(1f, 0.6f, 0.55f, 1f);
-        private static readonly Color DisabledTextColor = new Color(0.55f, 0.55f, 0.6f, 1f);
 
         private void BuildUi()
         {

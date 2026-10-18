@@ -35,9 +35,40 @@ namespace CastleOfTheD20.UI
         public const string KeyTower = "Tower";
         public const string KeyCrownHall = "CrownHall";
 
-        private static readonly Vector2 FrameSize = new Vector2(1560f, 980f);
+        // A+C HUD (Vili, 2026-10-13): the drawn expedition map covers most of the screen and leaves the turn
+        // order and the action bar showing. The art is Resources/Map/ExpeditionMap (konseptit/hud/kartta_lahde,
+        // drawn without markers); the markers are placed here in the art's own 1300 x 590 coordinates, so a new
+        // map picture only needs new numbers in MapPoints.
+        private static readonly Vector2 FrameSize = new Vector2(1606f, 827f);
+        private static readonly Vector2 FramePosition = new Vector2(137f, 58f);
+        private static readonly Vector2 MapArtSize = new Vector2(1562f, 709f);
+        private static readonly Vector2 MapArtUnits = new Vector2(1300f, 590f);
         private static readonly Vector2 CardSize = new Vector2(380f, 128f);
-        private static readonly Vector2 PinOffset = new Vector2(0f, 26f);
+        private static readonly Vector2 MarkerSize = new Vector2(46f, 46f);
+        private static readonly Vector2 PinOffset = new Vector2(0f, 24f);
+        public const string MapArtResource = "Map/ExpeditionMap";
+
+        /// <summary>Where each zone's marker sits on the map art (1300 x 590, top left is 0,0).</summary>
+        public static Vector2 MapPoint(string key)
+        {
+            switch (key)
+            {
+                case KeyVillage: return new Vector2(272f, 440f);
+                case KeyForest: return new Vector2(600f, 330f);
+                case KeyCourtyard: return new Vector2(1040f, 300f);
+                case KeyLibrary: return new Vector2(949f, 168f);
+                case KeyHall: return new Vector2(1062f, 196f);
+                case KeyTower: return new Vector2(1168f, 128f);
+                case KeyCrownHall: return new Vector2(1062f, 74f);
+                default: return new Vector2(650f, 295f);
+            }
+        }
+
+        /// <summary>A map art point as a position on the drawn map (centre origin).</summary>
+        public static Vector2 ArtToLocal(Vector2 point)
+        {
+            return new Vector2((point.x / MapArtUnits.x - 0.5f) * MapArtSize.x, (0.5f - point.y / MapArtUnits.y) * MapArtSize.y);
+        }
 
         private static readonly Color GoldText = new Color(0.98f, 0.85f, 0.45f, 1f);
         private static readonly Color HereGold = new Color(1f, 0.80f, 0.25f, 1f);
@@ -253,8 +284,9 @@ namespace CastleOfTheD20.UI
                 mapModalPanel.SetActive(true);
             }
 
-            // Suspend world exploration movement
-            GameInput.SetExplorationInputEnabled(false);
+            // Suspend world exploration movement (a fight keeps its own input; the map opens in fights too)
+            mapPausedExploration = GameManager.Instance == null || GameManager.Instance.CurrentMode != GamePlayMode.Combat;
+            if (mapPausedExploration) GameInput.SetExplorationInputEnabled(false);
 
             RefreshMapNodes();
 
@@ -275,7 +307,8 @@ namespace CastleOfTheD20.UI
             }
 
             // Restore world exploration movement
-            GameInput.SetExplorationInputEnabled(true);
+            if (mapPausedExploration || GameManager.Instance == null || GameManager.Instance.CurrentMode != GamePlayMode.Combat) GameInput.SetExplorationInputEnabled(true);
+            mapPausedExploration = false;
 
             // Play close audio
             PlaySound(SFXClipType.ButtonClick);
@@ -362,7 +395,8 @@ namespace CastleOfTheD20.UI
 
             if (subtitleText != null)
             {
-                subtitleText.text = $"You are in:  <color=#ffd34d><b>{hereName}</b></color>";
+                bool inFight = gm != null && gm.CurrentMode == GamePlayMode.Combat;
+                subtitleText.text = $"You are in:  <color=#ffd34d><b>{hereName}</b></color>" + (inFight ? "  <color=#ff8a7a>· in combat</color>" : string.Empty);
             }
 
             currentNode = null;
@@ -430,6 +464,7 @@ namespace CastleOfTheD20.UI
                 {
                     node.StatusBadge.text = $"<color={statusColor}>{statusText}</color>";
                 }
+                ColorUtility.TryParseHtmlString(statusColor, out Color markerColor);
 
                 if (node.LocationPin != null)
                 {
@@ -451,7 +486,8 @@ namespace CastleOfTheD20.UI
 
                 if (node.FillImage != null)
                 {
-                    node.FillImage.color = isCurrent ? CardFillCurrent : (isUnlocked ? CardFillNormal : CardFillLocked);
+                    // The marker shows the place's state: blue safe, green cleared, red boss, grey locked
+                    node.FillImage.color = isUnlocked ? Color.Lerp(markerColor, Color.black, 0.25f) : CardFillLocked;
                 }
 
                 if (node.BackgroundImage != null)
@@ -478,6 +514,8 @@ namespace CastleOfTheD20.UI
                     ((RectTransform)node.LocationPin.transform).anchoredPosition = PinOffset;
                 }
             }
+
+            SelectPlace(selectedPlace != null && mapModalPanel != null && mapModalPanel.activeSelf ? selectedPlace : curKey);
 
             for (int i = 0; i < paths.Count; i++)
             {
@@ -596,7 +634,7 @@ namespace CastleOfTheD20.UI
             rootRt.anchorMax = Vector2.one;
             rootRt.offsetMin = Vector2.zero;
             rootRt.offsetMax = Vector2.zero;
-            mapModalPanel.GetComponent<Image>().color = new Color(0.02f, 0.02f, 0.04f, 0.82f);
+            mapModalPanel.GetComponent<Image>().color = new Color(0.02f, 0.02f, 0.04f, 0.45f);
 
             // 2. Dark/gold frame matching the HUD cards
             GameObject frameObj = new GameObject("Map_Frame_Panel", typeof(RectTransform), typeof(Image));
@@ -605,7 +643,7 @@ namespace CastleOfTheD20.UI
             frRt.anchorMin = new Vector2(0.5f, 0.5f);
             frRt.anchorMax = new Vector2(0.5f, 0.5f);
             frRt.sizeDelta = FrameSize;
-            frRt.anchoredPosition = Vector2.zero;
+            frRt.anchoredPosition = FramePosition;
             ApplyPanelLook(frameObj.GetComponent<Image>(), panelDarkSprite, new Color(0.06f, 0.07f, 0.1f, 0.98f), 3f);
 
             // Solid backing inside the border: the themed panel sprite is see-through in the middle, which let
@@ -623,9 +661,20 @@ namespace CastleOfTheD20.UI
 
             BuildHeader(frameObj.transform);
 
-            // 3. Map area: paths first so they sit behind the cards
+            // 3. The drawn map, with the markers on it
+            GameObject artObj = new GameObject("Map_Art", typeof(RectTransform), typeof(Image));
+            artObj.transform.SetParent(frameObj.transform, false);
+            RectTransform artRt = artObj.GetComponent<RectTransform>();
+            artRt.anchorMin = artRt.anchorMax = new Vector2(0.5f, 0.5f);
+            artRt.sizeDelta = MapArtSize;
+            artRt.anchoredPosition = new Vector2(0f, -4f);
+            Image artImg = artObj.GetComponent<Image>();
+            artImg.sprite = Resources.Load<Sprite>(MapArtResource);
+            artImg.color = artImg.sprite != null ? Color.white : new Color(0.32f, 0.29f, 0.22f, 1f);
+            artImg.raycastTarget = false;
+
             GameObject nodesObj = new GameObject("Zone_Nodes_Container", typeof(RectTransform));
-            nodesObj.transform.SetParent(frameObj.transform, false);
+            nodesObj.transform.SetParent(artObj.transform, false);
             RectTransform nodesRt = nodesObj.GetComponent<RectTransform>();
             nodesRt.anchorMin = new Vector2(0.5f, 0.5f);
             nodesRt.anchorMax = new Vector2(0.5f, 0.5f);
@@ -638,6 +687,8 @@ namespace CastleOfTheD20.UI
             pathsRt.sizeDelta = Vector2.zero;
 
             BuildZoneMap(nodesObj.transform, pathsObj.transform);
+            pathsObj.SetActive(false); // the roads are drawn on the map art
+            BuildPlaceCard(artObj.transform);
 
             // 4. Legend along the bottom edge
             BuildLegend(frameObj.transform);
@@ -685,46 +736,39 @@ namespace CastleOfTheD20.UI
 
         private void BuildHeader(Transform frame)
         {
-            titleText = CreateText(frame, "Header_Title", "EXPEDITION MAP", 46f, GoldText, FontStyles.Bold, TextAlignmentOptions.Center);
+            titleText = CreateText(frame, "Header_Title", "EXPEDITION MAP", 32f, GoldText, FontStyles.Bold, TextAlignmentOptions.MidlineLeft);
             RectTransform tRt = titleText.rectTransform;
-            tRt.anchorMin = new Vector2(0f, 1f);
-            tRt.anchorMax = new Vector2(1f, 1f);
-            tRt.sizeDelta = new Vector2(-440f, 60f);
-            tRt.anchoredPosition = new Vector2(0f, -50f);
-            titleText.characterSpacing = 6f;
+            tRt.anchorMin = tRt.anchorMax = new Vector2(0f, 1f);
+            tRt.pivot = new Vector2(0f, 1f);
+            tRt.sizeDelta = new Vector2(330f, 44f);
+            tRt.anchoredPosition = new Vector2(24f, -12f);
+            titleText.characterSpacing = 3f;
 
-            subtitleText = CreateText(frame, "Header_Subtitle", "You are in:", 30f, new Color(0.93f, 0.90f, 0.85f), FontStyles.Normal, TextAlignmentOptions.Center);
+            subtitleText = CreateText(frame, "Header_Subtitle", "You are in:", 20f, new Color(0.93f, 0.90f, 0.85f), FontStyles.Normal, TextAlignmentOptions.MidlineLeft);
             RectTransform sRt = subtitleText.rectTransform;
-            sRt.anchorMin = new Vector2(0f, 1f);
-            sRt.anchorMax = new Vector2(1f, 1f);
-            sRt.sizeDelta = new Vector2(-440f, 40f);
-            sRt.anchoredPosition = new Vector2(0f, -100f);
+            sRt.anchorMin = sRt.anchorMax = new Vector2(0f, 1f);
+            sRt.pivot = new Vector2(0f, 1f);
+            sRt.sizeDelta = new Vector2(820f, 44f);
+            sRt.anchoredPosition = new Vector2(360f, -12f);
 
-            GameObject divObj = new GameObject("Divider_Gold", typeof(RectTransform), typeof(Image));
-            divObj.transform.SetParent(frame, false);
-            RectTransform dRt = divObj.GetComponent<RectTransform>();
-            dRt.anchorMin = new Vector2(0.08f, 1f);
-            dRt.anchorMax = new Vector2(0.92f, 1f);
-            dRt.sizeDelta = new Vector2(0f, 4f);
-            dRt.anchoredPosition = new Vector2(0f, -134f);
-            Image dImg = divObj.GetComponent<Image>();
-            // Plain line: the sliced divider sprite collapsed to a short dash at this height.
-            dImg.sprite = null;
-            dImg.type = Image.Type.Simple;
-            dImg.color = new Color(1f, 0.82f, 0.35f, 0.9f);
-            dImg.raycastTarget = false;
+            TMP_Text hint = CreateText(frame, "Header_Hint", "M / Esc to close", 16f, new Color(0.75f, 0.73f, 0.68f), FontStyles.Normal, TextAlignmentOptions.MidlineRight);
+            RectTransform hRt = hint.rectTransform;
+            hRt.anchorMin = hRt.anchorMax = new Vector2(1f, 1f);
+            hRt.pivot = new Vector2(1f, 1f);
+            hRt.sizeDelta = new Vector2(200f, 44f);
+            hRt.anchoredPosition = new Vector2(-76f, -12f);
 
             GameObject btnObj = new GameObject("Button_Close", typeof(RectTransform), typeof(Image), typeof(Button));
             btnObj.transform.SetParent(frame, false);
             RectTransform bRt = btnObj.GetComponent<RectTransform>();
-            bRt.anchorMin = new Vector2(1f, 1f);
-            bRt.anchorMax = new Vector2(1f, 1f);
-            bRt.sizeDelta = new Vector2(200f, 54f);
-            bRt.anchoredPosition = new Vector2(-130f, -54f);
-            ApplyPanelLook(btnObj.GetComponent<Image>(), buttonNormalSprite ?? slotFrameSprite, new Color(0.25f, 0.18f, 0.08f, 1f), 2f);
+            bRt.anchorMin = bRt.anchorMax = new Vector2(1f, 1f);
+            bRt.pivot = new Vector2(1f, 1f);
+            bRt.sizeDelta = new Vector2(40f, 40f);
+            bRt.anchoredPosition = new Vector2(-20f, -14f);
+            ApplyPanelLook(btnObj.GetComponent<Image>(), slotFrameSprite, new Color(0.25f, 0.18f, 0.08f, 1f), 2f);
             closeButton = btnObj.GetComponent<Button>();
 
-            TMP_Text lbl = CreateText(btnObj.transform, "Label", "CLOSE  [M]", 22f, Color.white, FontStyles.Bold, TextAlignmentOptions.Center);
+            TMP_Text lbl = CreateText(btnObj.transform, "Label", "X", 22f, Color.white, FontStyles.Bold, TextAlignmentOptions.Center);
             Stretch(lbl.rectTransform);
         }
 
@@ -734,13 +778,13 @@ namespace CastleOfTheD20.UI
             // Village - Forest; Forest - Courtyard; Forest - Library (secret Rogue gate);
             // Courtyard/Library - Great Hall; Great Hall - Tower; Great Hall - Throne Room.
             // Rows are 56px apart so the "YOU ARE HERE" tag fits between a card and the one above it.
-            Vector2 throne = new Vector2(0f, 245f);
-            Vector2 hall = new Vector2(0f, 61f);
-            Vector2 tower = new Vector2(480f, 61f);
-            Vector2 library = new Vector2(-400f, -123f);
-            Vector2 courtyard = new Vector2(400f, -123f);
-            Vector2 forest = new Vector2(0f, -307f);
-            Vector2 village = new Vector2(-480f, -307f);
+            Vector2 throne = ArtToLocal(MapPoint(KeyCrownHall));
+            Vector2 hall = ArtToLocal(MapPoint(KeyHall));
+            Vector2 tower = ArtToLocal(MapPoint(KeyTower));
+            Vector2 library = ArtToLocal(MapPoint(KeyLibrary));
+            Vector2 courtyard = ArtToLocal(MapPoint(KeyCourtyard));
+            Vector2 forest = ArtToLocal(MapPoint(KeyForest));
+            Vector2 village = ArtToLocal(MapPoint(KeyVillage));
 
             CreatePath(pathsRoot, KeyVillage, village, KeyForest, forest, false);
             CreatePath(pathsRoot, KeyForest, forest, KeyCourtyard, courtyard, false);
@@ -756,7 +800,8 @@ namespace CastleOfTheD20.UI
             secretObj.transform.SetParent(pathsRoot, false);
             RectTransform secRt = secretObj.GetComponent<RectTransform>();
             secRt.sizeDelta = new Vector2(170f, 32f);
-            secRt.anchoredPosition = new Vector2(-80f, -215f);
+            secRt.anchoredPosition = ArtToLocal(new Vector2(585f, 221f));
+            secretObj.SetActive(false); // the Hidden Trail is drawn and named on the map art
             Image secImg = secretObj.GetComponent<Image>();
             ApplyPanelLook(secImg, pillBadgeSprite, new Color(0.04f, 0.12f, 0.2f, 0.95f), 0f);
             secImg.color = new Color(0.1f, 0.35f, 0.55f, 1f);
@@ -826,25 +871,32 @@ namespace CastleOfTheD20.UI
 
         private void CreateNode(Transform parent, string key, string name, string desc, Vector2 pos)
         {
-            // Pulsing gold glow behind the current zone's card
+            // Pulsing gold ring behind the current zone's marker
             GameObject glowObj = new GameObject($"Glow_{key}", typeof(RectTransform), typeof(Image));
             glowObj.transform.SetParent(parent, false);
             RectTransform gRt = glowObj.GetComponent<RectTransform>();
             gRt.anchoredPosition = pos;
-            gRt.sizeDelta = CardSize + new Vector2(26f, 26f);
+            gRt.sizeDelta = MarkerSize + new Vector2(22f, 22f);
             Image glow = glowObj.GetComponent<Image>();
+            glow.sprite = HudShapes.Disc;
             glow.color = HereGold;
             glow.raycastTarget = false;
             glowObj.SetActive(false);
 
-            GameObject nodeObj = new GameObject($"Node_{key}", typeof(RectTransform), typeof(Image));
+            // The marker: a round pin, clickable to read about the place
+            GameObject nodeObj = new GameObject($"Node_{key}", typeof(RectTransform), typeof(Image), typeof(Button));
             nodeObj.transform.SetParent(parent, false);
             RectTransform nRt = nodeObj.GetComponent<RectTransform>();
             nRt.anchoredPosition = pos;
-            nRt.sizeDelta = CardSize;
+            nRt.sizeDelta = MarkerSize;
             Image bg = nodeObj.GetComponent<Image>();
-            ApplyPanelLook(bg, slotFrameSprite ?? panelDarkSprite, new Color(0.55f, 0.43f, 0.2f, 1f), 0f);
-            bg.raycastTarget = false;
+            bg.sprite = HudShapes.Disc;
+            bg.color = Color.white;
+            bg.raycastTarget = true;
+            Button pick = nodeObj.GetComponent<Button>();
+            pick.targetGraphic = bg;
+            string pickedKey = key;
+            pick.onClick.AddListener(() => SelectPlace(pickedKey));
 
             GameObject fillObj = new GameObject("Fill", typeof(RectTransform), typeof(Image));
             fillObj.transform.SetParent(nodeObj.transform, false);
@@ -854,41 +906,39 @@ namespace CastleOfTheD20.UI
             fRt.offsetMin = new Vector2(5f, 5f);
             fRt.offsetMax = new Vector2(-5f, -5f);
             Image fill = fillObj.GetComponent<Image>();
+            fill.sprite = HudShapes.Disc;
             fill.color = CardFillNormal;
             fill.raycastTarget = false;
 
+            // Name and description go to the place card; the art already names each place
             TMP_Text title = CreateText(nodeObj.transform, "Title", name, 25f, GoldText, FontStyles.Bold, TextAlignmentOptions.Left);
-            SetBand(title.rectTransform, 0.64f, 0.95f);
-            title.characterSpacing = 2f;
+            title.gameObject.SetActive(false);
+            TMP_Text dText = CreateText(nodeObj.transform, "Description", desc, 17f, new Color(0.86f, 0.87f, 0.9f), FontStyles.Normal, TextAlignmentOptions.Left);
+            dText.gameObject.SetActive(false);
 
-            TMP_Text status = CreateText(nodeObj.transform, "StatusBadge", "UNEXPLORED", 19f, Color.white, FontStyles.Bold, TextAlignmentOptions.Left);
-            SetBand(status.rectTransform, 0.38f, 0.64f);
+            // The state ("BOSS: SHADOW WITCH") is read on the place card; the marker's colour shows it on the map
+            TMP_Text status = CreateText(nodeObj.transform, "StatusBadge", "UNEXPLORED", 14f, Color.white, FontStyles.Bold, TextAlignmentOptions.Center);
+            status.gameObject.SetActive(false);
             status.textWrappingMode = TextWrappingModes.NoWrap;
             status.enableAutoSizing = true;
-            status.fontSizeMin = 14f;
-            status.fontSizeMax = 19f;
+            status.fontSizeMin = 10f;
+            status.fontSizeMax = 14f;
 
-            TMP_Text dText = CreateText(nodeObj.transform, "Description", desc, 17f, new Color(0.86f, 0.87f, 0.9f), FontStyles.Normal, TextAlignmentOptions.Left);
-            SetBand(dText.rectTransform, 0.06f, 0.38f);
-            dText.enableAutoSizing = true;
-            dText.fontSizeMin = 13f;
-            dText.fontSizeMax = 17f;
-
-            // "YOU ARE HERE" tag just above the card
+            // "YOU ARE HERE" tag just above the marker
             GameObject pinObj = new GameObject("Pin", typeof(RectTransform), typeof(Image));
             pinObj.transform.SetParent(nodeObj.transform, false);
             RectTransform pRt = pinObj.GetComponent<RectTransform>();
             pRt.anchorMin = new Vector2(0.5f, 1f);
             pRt.anchorMax = new Vector2(0.5f, 1f);
-            pRt.sizeDelta = new Vector2(250f, 34f);
+            pRt.sizeDelta = new Vector2(220f, 30f);
             pRt.anchoredPosition = PinOffset;
             Image pinImg = pinObj.GetComponent<Image>();
-            // Solid gold tag: the pill sprite is dark, which hid the dark label text.
-            pinImg.sprite = null;
+            pinImg.sprite = HudShapes.RoundedSquare;
+            pinImg.type = Image.Type.Sliced;
             pinImg.color = HereGold;
             pinImg.raycastTarget = false;
 
-            TMP_Text pinText = CreateText(pinObj.transform, "Label", "YOU ARE HERE", 20f, new Color(0.14f, 0.08f, 0.01f), FontStyles.Bold, TextAlignmentOptions.Center);
+            TMP_Text pinText = CreateText(pinObj.transform, "Label", "YOU ARE HERE", 17f, new Color(0.14f, 0.08f, 0.01f), FontStyles.Bold, TextAlignmentOptions.Center);
             Stretch(pinText.rectTransform);
             pinText.textWrappingMode = TextWrappingModes.NoWrap;
             pinObj.SetActive(false);
@@ -910,6 +960,95 @@ namespace CastleOfTheD20.UI
             });
         }
 
+        private bool mapPausedExploration;
+        private RectTransform placeCard;
+        private TMP_Text placeTitle;
+        private TMP_Text placeBody;
+        private Image placePortrait;
+        private string selectedPlace;
+
+        /// <summary>The place whose card is showing (the current zone until a marker is clicked).</summary>
+        public string SelectedPlaceKey => selectedPlace;
+
+        /// <summary>The "SELECTED PLACE" card in the map's top-left corner.</summary>
+        private void BuildPlaceCard(Transform art)
+        {
+            GameObject card = new GameObject("Selected_Place_Card", typeof(RectTransform), typeof(Image));
+            card.transform.SetParent(art, false);
+            placeCard = card.GetComponent<RectTransform>();
+            placeCard.anchorMin = placeCard.anchorMax = new Vector2(0f, 1f);
+            placeCard.pivot = new Vector2(0f, 1f);
+            placeCard.anchoredPosition = new Vector2(16f, -16f);
+            placeCard.sizeDelta = new Vector2(430f, 156f);
+            ApplyPanelLook(card.GetComponent<Image>(), panelDarkSprite, new Color(0.06f, 0.07f, 0.1f, 0.97f), 2f);
+            card.GetComponent<Image>().raycastTarget = false;
+
+            GameObject faceObj = new GameObject("Place_Portrait", typeof(RectTransform), typeof(Image));
+            faceObj.transform.SetParent(card.transform, false);
+            RectTransform faceRt = faceObj.GetComponent<RectTransform>();
+            faceRt.anchorMin = faceRt.anchorMax = new Vector2(0f, 0.5f);
+            faceRt.pivot = new Vector2(0f, 0.5f);
+            faceRt.anchoredPosition = new Vector2(14f, 0f);
+            faceRt.sizeDelta = new Vector2(110f, 110f);
+            placePortrait = faceObj.GetComponent<Image>();
+            placePortrait.preserveAspect = true;
+            placePortrait.raycastTarget = false;
+
+            TMP_Text kicker = CreateText(card.transform, "Place_Kicker", "SELECTED PLACE", 13f, new Color(0.75f, 0.73f, 0.68f), FontStyles.Bold, TextAlignmentOptions.TopLeft);
+            kicker.characterSpacing = 2f;
+            RectTransform kRt = kicker.rectTransform;
+            kRt.anchorMin = kRt.anchorMax = new Vector2(0f, 1f);
+            kRt.pivot = new Vector2(0f, 1f);
+            kRt.anchoredPosition = new Vector2(138f, -14f);
+            kRt.sizeDelta = new Vector2(280f, 20f);
+
+            placeTitle = CreateText(card.transform, "Place_Title", string.Empty, 22f, GoldText, FontStyles.Bold, TextAlignmentOptions.TopLeft);
+            RectTransform tRt = placeTitle.rectTransform;
+            tRt.anchorMin = tRt.anchorMax = new Vector2(0f, 1f);
+            tRt.pivot = new Vector2(0f, 1f);
+            tRt.anchoredPosition = new Vector2(138f, -34f);
+            tRt.sizeDelta = new Vector2(280f, 30f);
+
+            placeBody = CreateText(card.transform, "Place_Body", string.Empty, 15f, new Color(0.9f, 0.88f, 0.83f), FontStyles.Normal, TextAlignmentOptions.TopLeft);
+            placeBody.textWrappingMode = TextWrappingModes.Normal;
+            placeBody.richText = true;
+            RectTransform bRt = placeBody.rectTransform;
+            bRt.anchorMin = bRt.anchorMax = new Vector2(0f, 1f);
+            bRt.pivot = new Vector2(0f, 1f);
+            bRt.anchoredPosition = new Vector2(138f, -66f);
+            bRt.sizeDelta = new Vector2(280f, 84f);
+        }
+
+        /// <summary>Shows a place on the card (clicking its marker).</summary>
+        public void SelectPlace(string key)
+        {
+            selectedPlace = key;
+            ZoneNodeUI node = null;
+            for (int i = 0; i < zoneNodes.Count; i++) if (zoneNodes[i].ZoneKey == key) node = zoneNodes[i];
+            if (node == null || placeCard == null) return;
+            placeTitle.text = node.DisplayName;
+            placeBody.text = (node.DescLabel != null ? node.DescLabel.text : string.Empty) + "\n" + (node.StatusBadge != null ? node.StatusBadge.text : string.Empty);
+            placePortrait.sprite = PlacePortrait(key);
+            placePortrait.enabled = placePortrait.sprite != null;
+            placeTitle.rectTransform.anchoredPosition = new Vector2(placePortrait.enabled ? 138f : 20f, -34f);
+            placeBody.rectTransform.anchoredPosition = new Vector2(placePortrait.enabled ? 138f : 20f, -66f);
+            ((RectTransform)placeTitle.transform.parent.Find("Place_Kicker")).anchoredPosition = new Vector2(placePortrait.enabled ? 138f : 20f, -14f);
+        }
+
+        /// <summary>The face of who waits at a place (the bosses and Pip), or null.</summary>
+        private static Sprite PlacePortrait(string key)
+        {
+            switch (key)
+            {
+                case KeyCourtyard: return CastleOfTheD20.Dialogue.DialoguePortraits.For("Commander");
+                case KeyLibrary: return CastleOfTheD20.Dialogue.DialoguePortraits.For("Witch");
+                case KeyCrownHall: return CastleOfTheD20.Dialogue.DialoguePortraits.For("Gargoyle King");
+                case KeyHall: return CastleOfTheD20.Dialogue.DialoguePortraits.For("Pip");
+                case KeyVillage: return CastleOfTheD20.Dialogue.DialoguePortraits.For("Baldur");
+                default: return null;
+            }
+        }
+
         private void BuildLegend(Transform frame)
         {
             GameObject legObj = new GameObject("Legend_Bar", typeof(RectTransform));
@@ -917,8 +1056,8 @@ namespace CastleOfTheD20.UI
             RectTransform lRt = legObj.GetComponent<RectTransform>();
             lRt.anchorMin = new Vector2(0.5f, 0f);
             lRt.anchorMax = new Vector2(0.5f, 0f);
-            lRt.sizeDelta = new Vector2(1400f, 40f);
-            lRt.anchoredPosition = new Vector2(0f, 46f);
+            lRt.sizeDelta = new Vector2(1400f, 36f);
+            lRt.anchoredPosition = new Vector2(0f, 24f);
 
             CreateLegendItem(legObj.transform, -525f, HereGold, "You are here");
             CreateLegendItem(legObj.transform, -175f, new Color(0.43f, 0.9f, 0.56f), "Cleared");
@@ -934,10 +1073,11 @@ namespace CastleOfTheD20.UI
             sRt.sizeDelta = new Vector2(24f, 24f);
             sRt.anchoredPosition = new Vector2(x - 120f, 0f);
             Image sImg = swatch.GetComponent<Image>();
+            sImg.sprite = HudShapes.Disc;
             sImg.color = color;
             sImg.raycastTarget = false;
 
-            TMP_Text text = CreateText(parent, $"Legend_{label}", label, 21f, new Color(0.9f, 0.88f, 0.83f), FontStyles.Normal, TextAlignmentOptions.Left);
+            TMP_Text text = CreateText(parent, $"Legend_{label}", label, 18f, new Color(0.9f, 0.88f, 0.83f), FontStyles.Normal, TextAlignmentOptions.Left);
             RectTransform tRt = text.rectTransform;
             tRt.sizeDelta = new Vector2(230f, 36f);
             tRt.anchoredPosition = new Vector2(x + 13f, 0f);

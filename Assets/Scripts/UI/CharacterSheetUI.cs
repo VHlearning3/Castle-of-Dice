@@ -23,16 +23,25 @@ namespace CastleOfTheD20.UI
         /// <summary>Key that opens and closes the sheet.</summary>
         public const KeyCode SheetKey = KeyCode.C;
 
-        private const float PanelWidth = 1240f;
-        private const float PanelHeight = 800f;
+        private const float PanelWidth = CombatLogPanel.PanelWidth;
 
         private GameObject modalRoot;
         private TMP_Text titleText;
         private TMP_Text subtitleText;
-        private TMP_Text statsText;
-        private TMP_Text attributesText;
-        private TMP_Text skillsText;
-        private TMP_Text actionsText;
+        private TMP_Text bodyText;
+        private Image dimmer;
+        private readonly Image[] tabBacks = new Image[3];
+        private Tab tab = Tab.Stats;
+        private PlayerUnit shownHero;
+
+        /// <summary>The three pages of the sheet (A+C HUD, Vili 2026-10-13).</summary>
+        public enum Tab { Stats, SkillsAndLevel, Features }
+
+        /// <summary>The page on show.</summary>
+        public Tab CurrentTab => tab;
+
+        /// <summary>The text of the page on show.</summary>
+        public string BodyText => bodyText != null ? bodyText.text : string.Empty;
         private bool isBuilt;
         private int openedFrame;
         private int closedFrame = -1;
@@ -79,10 +88,13 @@ namespace CastleOfTheD20.UI
             if (hero == null || !CanOpenNow()) return false;
 
             Refresh(hero);
-            modalRoot.SetActive(true);
-            openedFrame = Time.frameCount;
             GameManager gm = GameManager.Instance;
             disabledExplorationInput = gm == null || gm.CurrentMode == GamePlayMode.Exploration;
+            // A side panel on the right: in a fight the grid, the turn order and the bar stay usable
+            dimmer.color = new Color(0f, 0f, 0f, disabledExplorationInput ? 0.35f : 0f);
+            dimmer.raycastTarget = disabledExplorationInput;
+            modalRoot.SetActive(true);
+            openedFrame = Time.frameCount;
             if (disabledExplorationInput) GameInput.SetExplorationInputEnabled(false);
             SFXManager.Instance?.PlaySFX(SFXClipType.ButtonClick, Vector3.zero);
             return true;
@@ -154,12 +166,25 @@ namespace CastleOfTheD20.UI
             if (hero == null) return;
 
             CharacterClassType classType = hero.CharacterClass != null ? hero.CharacterClass.ClassType : CharacterClassType.Warrior;
+            shownHero = hero;
             titleText.text = hero.UnitName;
-            subtitleText.text = $"{classType}  •  Level {hero.Level}  •  {ExperienceLine(hero.Level)}  •  Proficiency +{HeroAttributes.GetProficiencyBonus(hero)}";
-            statsText.text = BuildStatsLine(hero);
-            attributesText.text = BuildAttributesText(hero);
-            skillsText.text = BuildSkillsText(hero);
-            actionsText.text = BuildActionsText(hero);
+            subtitleText.text = $"{classType}  •  Level {hero.Level}  •  Proficiency +{HeroAttributes.GetProficiencyBonus(hero)}";
+            switch (tab)
+            {
+                case Tab.SkillsAndLevel:
+                    bodyText.text = BuildLevelText(hero) + "\n" + BuildSkillsText(hero);
+                    break;
+                case Tab.Features:
+                    bodyText.text = BuildFeaturesText(hero);
+                    break;
+                default:
+                    bodyText.text = BuildStatsLine(hero).Replace("     ", "\n") + "\n\n" + BuildAttributesText(hero) + "\n\n" + BuildAbilitiesText(hero);
+                    break;
+            }
+            for (int i = 0; i < tabBacks.Length; i++)
+            {
+                if (tabBacks[i] != null) tabBacks[i].color = (int)tab == i ? new Color(0.55f, 0.42f, 0.14f, 1f) : new Color(0.10f, 0.09f, 0.12f, 0.95f);
+            }
         }
 
         /// <summary>HP, AC, speed, initiative, attack bonus and save DC in one line.</summary>
@@ -217,8 +242,14 @@ namespace CastleOfTheD20.UI
             return sb.ToString();
         }
 
-        /// <summary>Abilities with their cost, worn items and features.</summary>
+        /// <summary>Abilities with their cost, worn items and features (all three tabs' worth, kept for the tests).</summary>
         public static string BuildActionsText(PlayerUnit hero)
+        {
+            return BuildAbilitiesText(hero) + "\n" + BuildFeaturesText(hero);
+        }
+
+        /// <summary>What the hero can do on a turn: each ability with its cost, then the basic actions.</summary>
+        public static string BuildAbilitiesText(PlayerUnit hero)
         {
             StringBuilder sb = new StringBuilder(1024);
             sb.Append("<color=#F6D578><b>ACTIONS</b></color>\n<size=15><color=#8A93A3>each turn: a move, an action, a bonus action; a reaction each round</color></size>\n\n");
@@ -229,7 +260,7 @@ namespace CastleOfTheD20.UI
                 ActionCost cost = ActionEconomy.GetCost(ability);
                 int cooldown = AbilityCooldowns.GetCooldownTurns(ability);
                 sb.Append("<b>").Append(ability.AbilityName).Append("</b>  <color=")
-                  .Append(cost == ActionCost.BonusAction ? "#7FD4FF" : "#8FD18F").Append('>').Append(ActionEconomy.CostLabel(cost)).Append("</color>");
+                  .Append(cost == ActionCost.BonusAction ? "#F39A33" : "#8FD18F").Append('>').Append(ActionEconomy.CostLabel(cost)).Append("</color>");
                 if (CombatRules.TryGetSave(ability, out HeroAttribute save, out _))
                 {
                     sb.Append("  <size=15><color=#A4B7D1>").Append(HeroAttributes.GetShortName(save)).Append(" save</color></size>");
@@ -237,14 +268,35 @@ namespace CastleOfTheD20.UI
                 if (cooldown > 0) sb.Append("  <size=15><color=#8A93A3>cooldown ").Append(cooldown).Append("</color></size>");
                 sb.Append('\n');
             }
+            AbilitySO fifth = hero.CharacterClass != null ? hero.CharacterClass.Level4Ability : null;
+            if (fifth != null && hero.ActiveAbilities.Count < 5)
+            {
+                sb.Append("<color=#6B7280>").Append(fifth.AbilityName).Append("  locked until level ").Append(PlayerUnit.FifthAbilityLevel).Append("</color>\n");
+            }
             ActionCost mobility = hero.HasCunningAction ? ActionCost.BonusAction : ActionCost.Action;
-            sb.Append("Dash, Disengage  <color=").Append(mobility == ActionCost.BonusAction ? "#7FD4FF" : "#8FD18F").Append('>')
+            sb.Append("Dash, Disengage  <color=").Append(mobility == ActionCost.BonusAction ? "#F39A33" : "#8FD18F").Append('>')
               .Append(ActionEconomy.CostLabel(mobility)).Append("</color>\n");
             sb.Append("Dodge  <color=#8FD18F>Action</color>\n");
-            sb.Append("Potion, Poison Blade  <color=#7FD4FF>Bonus action</color>\n");
+            sb.Append("Potion, Poison Blade  <color=#F39A33>Bonus action</color>\n");
             sb.Append(hero.ReactionWeapon != null
-                ? "Opportunity attack  <color=#E8A07A>Reaction</color>\n"
+                ? "Opportunity attack  <color=#A88CF0>Reaction</color>\n"
                 : "<color=#8A93A3>No opportunity attacks (no melee weapon)</color>\n");
+            return sb.ToString();
+        }
+
+        /// <summary>Worn magic items and the hero's features (Death's Door, Inspiration, class features).</summary>
+        public static string BuildFeaturesText(PlayerUnit hero)
+        {
+            StringBuilder sb = new StringBuilder(1024);
+            sb.Append("<color=#F6D578><b>FEATURES</b></color>\n");
+            sb.Append("Death's Door  <size=15><color=#A4B7D1>once per fight: DC 10 save to stay up at 0 HP</color></size>\n");
+            sb.Append("Inspiration  ").Append(HeroicInspiration.Has ? "<color=#F6D578>ready (free reroll)</color>" : "<color=#8A93A3>none (earned by heroic deeds)</color>").Append('\n');
+            if (hero.CharacterClass != null && hero.CharacterClass.ClassType == CharacterClassType.Rogue)
+            {
+                sb.Append("Expertise  <size=15><color=#A4B7D1>double proficiency in Stealth and Sleight of Hand</color></size>\n");
+            }
+            ClassFeatures.AppendFeatures(hero, sb, "<color=#FFF5D9>", "<color=#A4B7D1>");
+            sb.Append("Sneak (V)  <size=15><color=#A4B7D1>Stealth check before a fight; success surprises the enemies</color></size>\n");
 
             sb.Append("\n<color=#F6D578><b>WORN ITEMS</b></color>\n");
             bool any = false;
@@ -260,16 +312,26 @@ namespace CastleOfTheD20.UI
                   .Append("  <size=15><color=#A4B7D1>").Append(worn ? MagicItems.EffectText(id) : "taken off").Append("</color></size>\n");
             }
             if (!any) sb.Append("<color=#8A93A3>none yet</color>\n");
+            return sb.ToString();
+        }
 
-            sb.Append("\n<color=#F6D578><b>FEATURES</b></color>\n");
-            sb.Append("Death's Door  <size=15><color=#A4B7D1>once per fight: DC 10 save to stay up at 0 HP</color></size>\n");
-            sb.Append("Inspiration  ").Append(HeroicInspiration.Has ? "<color=#F6D578>ready (free reroll)</color>" : "<color=#8A93A3>none (earned by heroic deeds)</color>").Append('\n');
-            if (hero.CharacterClass != null && hero.CharacterClass.ClassType == CharacterClassType.Rogue)
+        /// <summary>"Level 3", the XP bar as text and what the next level brings.</summary>
+        public static string BuildLevelText(PlayerUnit hero)
+        {
+            StringBuilder sb = new StringBuilder(256);
+            sb.Append("<color=#F6D578><b>LEVEL ").Append(hero.Level).Append("</b></color>   <color=#C9CED6>").Append(ExperienceLine(hero.Level)).Append("</color>\n");
+            if (hero.Level < PlayerUnit.MaxLevel)
             {
-                sb.Append("Expertise  <size=15><color=#A4B7D1>double proficiency in Stealth and Sleight of Hand</color></size>\n");
+                int xp = PlayerDataSO.Session != null ? PlayerDataSO.Session.Experience : 0;
+                int from = ExperienceTable.XpForLevel(hero.Level), to = ExperienceTable.XpForLevel(hero.Level + 1);
+                int filled = to > from ? Mathf.Clamp(Mathf.RoundToInt(20f * (xp - from) / (to - from)), 0, 20) : 20;
+                sb.Append("<color=#F6D578>").Append('|', filled).Append("</color><color=#3A3F4B>").Append('|', 20 - filled).Append("</color>\n");
+                if (hero.Level + 1 == PlayerUnit.FifthAbilityLevel && hero.CharacterClass != null && hero.CharacterClass.Level4Ability != null)
+                {
+                    sb.Append("<size=15><color=#A4B7D1>Level ").Append(PlayerUnit.FifthAbilityLevel).Append(" brings a fifth ability: ")
+                      .Append(hero.CharacterClass.Level4Ability.AbilityName).Append("</color></size>\n");
+                }
             }
-            ClassFeatures.AppendFeatures(hero, sb, "<color=#FFF5D9>", "<color=#A4B7D1>");
-            sb.Append("Sneak (V)  <size=15><color=#A4B7D1>Stealth check before a fight; success surprises the enemies</color></size>");
             return sb.ToString();
         }
 
@@ -301,9 +363,11 @@ namespace CastleOfTheD20.UI
             dimRect.anchorMax = Vector2.one;
             dimRect.offsetMin = Vector2.zero;
             dimRect.offsetMax = Vector2.zero;
-            modalRoot.AddComponent<Image>().color = new Color(0f, 0f, 0f, 0.6f);
+            dimmer = modalRoot.AddComponent<Image>();
+            dimmer.color = new Color(0f, 0f, 0f, 0.35f);
 
-            RectTransform panel = Rect("CharacterSheetModal_Panel", modalRoot.transform, new Vector2(PanelWidth, PanelHeight), Vector2.zero);
+            RectTransform panel = Rect("CharacterSheetModal_Panel", modalRoot.transform, new Vector2(PanelWidth, 800f), Vector2.zero);
+            CombatLogPanel.DockRight(panel); // the shared side panel spot (A+C HUD)
             Image panelImage = panel.gameObject.AddComponent<Image>();
             Sprite panelSprite = UITheme.GetSprite("Assets/UI/Sprites/UI_Fantasy_Panel_Dark.png");
             if (panelSprite != null)
@@ -317,42 +381,85 @@ namespace CastleOfTheD20.UI
                 panelImage.color = UITheme.PanelSlate;
             }
 
-            titleText = Text("Title", panel, "Hero", 40f, UITheme.GoldAccent, new Vector2(0f, PanelHeight * 0.5f - 50f), new Vector2(900f, 52f));
+            titleText = Text("Title", panel, "Hero", 28f, UITheme.GoldAccent, Vector2.zero, new Vector2(PanelWidth - 90f, 36f));
             titleText.fontStyle = FontStyles.Bold;
-            subtitleText = Text("Subtitle", panel, string.Empty, 21f, UITheme.CreamText, new Vector2(0f, PanelHeight * 0.5f - 92f), new Vector2(900f, 30f));
-            statsText = Text("Stats", panel, string.Empty, 21f, UITheme.CreamText, new Vector2(0f, PanelHeight * 0.5f - 136f), new Vector2(PanelWidth - 80f, 32f));
+            TopLeft(titleText.rectTransform, new Vector2(24f, -16f));
+            titleText.alignment = TextAlignmentOptions.MidlineLeft;
+            subtitleText = Text("Subtitle", panel, string.Empty, 16f, UITheme.CreamText, Vector2.zero, new Vector2(PanelWidth - 48f, 24f));
+            TopLeft(subtitleText.rectTransform, new Vector2(24f, -54f));
+            subtitleText.alignment = TextAlignmentOptions.MidlineLeft;
 
-            float columnTop = PanelHeight * 0.5f - 172f;
-            float columnHeight = PanelHeight - 250f;
-            attributesText = Column("Attributes", panel, new Vector2(-PanelWidth * 0.5f + 40f, columnTop), new Vector2(340f, columnHeight));
-            skillsText = Column("Skills", panel, new Vector2(-PanelWidth * 0.5f + 410f, columnTop), new Vector2(330f, columnHeight));
-            actionsText = Column("Actions", panel, new Vector2(-PanelWidth * 0.5f + 770f, columnTop), new Vector2(440f, columnHeight));
+            string[] tabNames = { "Stats", "Skills & Level", "Features" };
+            float[] tabWidths = { 110f, 170f, 130f };
+            float tabX = 24f;
+            for (int i = 0; i < tabNames.Length; i++)
+            {
+                Tab target = (Tab)i;
+                RectTransform tabRect = Rect("Tab_" + target, panel, new Vector2(tabWidths[i], 32f), Vector2.zero);
+                TopLeft(tabRect, new Vector2(tabX, -88f));
+                tabX += tabWidths[i] + 8f;
+                Image back = tabRect.gameObject.AddComponent<Image>();
+                back.sprite = HudShapes.RoundedSquare;
+                back.type = Image.Type.Sliced;
+                tabBacks[i] = back;
+                Button button = tabRect.gameObject.AddComponent<Button>();
+                button.targetGraphic = back;
+                button.onClick.AddListener(() => ShowTab(target));
+                TMP_Text label = Text("Label", tabRect, tabNames[i], 16f, UITheme.CreamText, Vector2.zero, new Vector2(tabWidths[i], 32f));
+                label.fontStyle = FontStyles.Bold;
+            }
+
+            // The page, clipped to the panel
+            RectTransform view = Rect("Page", panel, Vector2.zero, Vector2.zero);
+            view.anchorMin = Vector2.zero;
+            view.anchorMax = Vector2.one;
+            view.offsetMin = new Vector2(24f, 40f);
+            view.offsetMax = new Vector2(-20f, -134f);
+            view.gameObject.AddComponent<RectMask2D>();
+            bodyText = Text("Body", view, string.Empty, 17f, UITheme.CreamText, Vector2.zero, Vector2.zero);
+            RectTransform bodyRect = bodyText.rectTransform;
+            bodyRect.anchorMin = Vector2.zero;
+            bodyRect.anchorMax = Vector2.one;
+            bodyRect.offsetMin = Vector2.zero;
+            bodyRect.offsetMax = Vector2.zero;
+            bodyText.alignment = TextAlignmentOptions.TopLeft;
+            bodyText.textWrappingMode = TextWrappingModes.Normal;
+            bodyText.lineSpacing = 2f;
 
             // Close button, top-right
-            RectTransform close = Rect("Close", panel, new Vector2(44f, 44f), new Vector2(PanelWidth * 0.5f - 40f, PanelHeight * 0.5f - 40f));
+            RectTransform close = Rect("Close", panel, new Vector2(40f, 40f), Vector2.zero);
+            close.anchorMin = close.anchorMax = new Vector2(1f, 1f);
+            close.pivot = new Vector2(1f, 1f);
+            close.anchoredPosition = new Vector2(-16f, -16f);
             Image closeImage = close.gameObject.AddComponent<Image>();
             closeImage.color = new Color(0.35f, 0.12f, 0.10f, 1f);
             Button closeButton = close.gameObject.AddComponent<Button>();
             closeButton.targetGraphic = closeImage;
             closeButton.onClick.AddListener(Close);
-            Text("X", close, "X", 24f, UITheme.CreamText, Vector2.zero, new Vector2(44f, 44f)).fontStyle = FontStyles.Bold;
+            Text("X", close, "X", 22f, UITheme.CreamText, Vector2.zero, new Vector2(40f, 40f)).fontStyle = FontStyles.Bold;
 
-            Text("Hint", panel, "[C] or [Esc]: close", 16f, UITheme.ParchmentText, new Vector2(0f, -PanelHeight * 0.5f + 26f), new Vector2(600f, 26f));
+            TMP_Text hint = Text("Hint", panel, "[C] or [Esc]: close", 15f, UITheme.ParchmentText, Vector2.zero, new Vector2(300f, 24f));
+            RectTransform hintRect = hint.rectTransform;
+            hintRect.anchorMin = hintRect.anchorMax = new Vector2(0.5f, 0f);
+            hintRect.pivot = new Vector2(0.5f, 0f);
+            hintRect.anchoredPosition = new Vector2(0f, 10f);
 
             modalRoot.SetActive(false);
         }
 
-        private static TMP_Text Column(string name, Transform parent, Vector2 topLeft, Vector2 size)
+        /// <summary>Shows a page of the sheet.</summary>
+        public void ShowTab(Tab newTab)
         {
-            TMP_Text text = Text(name, parent, string.Empty, 18f, UITheme.CreamText, Vector2.zero, size);
-            RectTransform rect = text.rectTransform;
-            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+            tab = newTab;
+            PlayerUnit hero = shownHero != null ? shownHero : FindAnyObjectByType<PlayerUnit>();
+            if (hero != null) Refresh(hero);
+        }
+
+        private static void TopLeft(RectTransform rect, Vector2 position)
+        {
+            rect.anchorMin = rect.anchorMax = new Vector2(0f, 1f);
             rect.pivot = new Vector2(0f, 1f);
-            rect.anchoredPosition = topLeft;
-            text.alignment = TextAlignmentOptions.TopLeft;
-            text.textWrappingMode = TextWrappingModes.Normal;
-            text.lineSpacing = 4f;
-            return text;
+            rect.anchoredPosition = position;
         }
 
         private static RectTransform Rect(string name, Transform parent, Vector2 size, Vector2 position)

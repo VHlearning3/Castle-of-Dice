@@ -324,8 +324,8 @@ namespace CastleOfTheD20.UI
             rt.anchorMin = Vector2.zero;
             rt.anchorMax = Vector2.one;
             rt.pivot = new Vector2(0.5f, 0.5f);
-            rt.offsetMin = new Vector2(-90f, -24f); // past the bar edges and down to the bottom of the screen
-            rt.offsetMax = new Vector2(90f, 45f);
+            rt.offsetMin = new Vector2(TrayStartX, -6f); // starts behind the hero portrait, down near the screen edge
+            rt.offsetMax = new Vector2(8f, 6f);
 
             // Visible action tray: the same riveted dark slate + gold frame plate as the HUD cards.
             // It is the first sibling of the bar, so every ability / End Turn button renders on top of it.
@@ -363,8 +363,8 @@ namespace CastleOfTheD20.UI
                 shadeRect.anchorMin = Vector2.zero;
                 shadeRect.anchorMax = Vector2.one;
                 shadeRect.pivot = new Vector2(0.5f, 0.5f);
-                shadeRect.offsetMin = new Vector2(70f, 14f);
-                shadeRect.offsetMax = new Vector2(-80f, -34f); // ability row ends 10px short of the bar edge; keep equal margins
+                shadeRect.offsetMin = new Vector2(60f, 10f); // the hero portrait covers the left end
+                shadeRect.offsetMax = new Vector2(-12f, -10f);
                 shade.transform.SetAsFirstSibling();
             }
 
@@ -403,14 +403,61 @@ namespace CastleOfTheD20.UI
             capRect.localEulerAngles = new Vector3(0f, 0f, 90f);
         }
 
+        // ---- A+C combat bar (Vili, 2026-10-17): hero portrait, square ability slots, potion, round END button,
+        // the action economy row above it and the actions pocket on its right ----
         private const string MoveButtonName = "Move_Button";
-        private const float MoveButtonX = 175f;       // End Turn is 165px wide at x = 0
-        private const float MoveButtonWidth = 145f;
-        private const float AbilityRowStartX = 330f;  // Move button ends at 320
+        public const float BarWidth = 840f;
+        public const float BarHeight = 96f;
+        private const float TrayStartX = 104f;      // the tray starts behind the hero portrait
+        public const float SlotSize = 76f;
+        public const float SlotGap = 14f;
+        private const float SlotsStartX = 160f;
+        public const int MaxAbilitySlots = 5;
+        private const float SlotsWidth = MaxAbilitySlots * SlotSize + (MaxAbilitySlots - 1) * SlotGap;
+        private const float PotionSlotX = SlotsStartX + SlotsWidth + 26f;
+        private const float EndButtonX = PotionSlotX + SlotSize + 20f;
+        public const float EndButtonSize = 104f;
+        private const float EconomyRowY = BarHeight * 0.5f + 24f;
+        private const float MoveSegmentX = 378f;
+        private const float MoveSegmentWidth = 250f;
+        public const string PotionSlotName = "Potion_Slot";
+        public const string LockedSlotName = "Ability_Slot_Locked";
+        private const string NewFifthAbilityFlag = "HudSeenFifthAbility";
+
+        public static readonly Color SlotBackColor = new Color(0.10f, 0.09f, 0.12f, 0.96f);
+        public static readonly Color DimIconColor = new Color(0.42f, 0.42f, 0.46f, 0.6f);
+        public static readonly Color ActionGreen = new Color(0.45f, 0.82f, 0.45f, 1f);
+        public static readonly Color BonusOrange = new Color(0.95f, 0.60f, 0.20f, 1f);
+        public static readonly Color ReactionViolet = new Color(0.62f, 0.48f, 0.95f, 1f);
+        public static readonly Color SpentGrey = new Color(0.36f, 0.37f, 0.41f, 1f);
+
+        private Button potionSlot;
+        private TMP_Text potionCount;
+        private Image potionIcon;
+        private GameObject lockedSlot;
+        private TMP_Text lockedLabel;
+        private TMP_Text endLabel;
+        private Image endHourglass;
+        private RectTransform moveFill;
+        private TMP_Text moveCount;
+        private TMP_Text moveLabel;
+        private Image moveBack;
+        private readonly Image[] economyIcons = new Image[3];
+        private readonly TMP_Text[] economyLabels = new TMP_Text[3];
+        private GameObject newBadge;
+
+        /// <summary>The potion slot next to END (drinks with [H] too).</summary>
+        public Button PotionSlot => potionSlot;
+
+        /// <summary>The greyed "LV 4" slot shown until the fifth ability is learned.</summary>
+        public GameObject LockedSlot => lockedSlot;
+
+        /// <summary>The END / WAIT label under the hourglass.</summary>
+        public TMP_Text EndLabel => endLabel;
 
         /// <summary>
-        /// Builds (or re-styles) the Move button between End Turn and the ability cards.
-        /// Tiles only move the hero after this button is pressed, so a stray click can't waste the move.
+        /// The Move part of the action economy row: "Move", a bar of the tiles left and the number. Pressing it
+        /// turns move mode on (tiles in reach light up), so a stray click on the grid never wastes the move.
         /// </summary>
         private void EnsureMoveButton()
         {
@@ -428,65 +475,450 @@ namespace CastleOfTheD20.UI
 
             moveButton.transform.SetParent(combatActionBar.transform, false);
             RectTransform rect = moveButton.GetComponent<RectTransform>();
+            SetLeftMiddle(rect, new Vector2(MoveSegmentX, EconomyRowY), new Vector2(MoveSegmentWidth, 30f));
+
+            moveBack = moveButton.GetComponent<Image>();
+            if (moveBack != null)
+            {
+                moveBack.sprite = HudShapes.RoundedSquare;
+                moveBack.type = Image.Type.Sliced;
+                moveBack.color = new Color(0f, 0f, 0f, 0.45f);
+                moveBack.raycastTarget = true;
+                moveButton.targetGraphic = moveBack;
+            }
+            moveButton.transition = Selectable.Transition.ColorTint;
+            moveButton.spriteState = default;
+
+            // Older builds put one centred label on the button; reuse it as the "Move" word
+            moveLabel = moveButton.GetComponentInChildren<TMP_Text>(true);
+            if (moveLabel == null || moveLabel.name == "Move_Count")
+            {
+                moveLabel = NewText("Move_Text", moveButton.transform);
+            }
+            moveLabel.name = "Move_Text";
+            RectTransform labelRect = moveLabel.rectTransform;
+            labelRect.anchorMin = new Vector2(0f, 0f);
+            labelRect.anchorMax = new Vector2(0f, 1f);
+            labelRect.pivot = new Vector2(0f, 0.5f);
+            labelRect.anchoredPosition = new Vector2(10f, 0f);
+            labelRect.sizeDelta = new Vector2(64f, 0f);
+            labelRect.localScale = Vector3.one;
+            moveLabel.text = "Move";
+            StyleRowLabel(moveLabel);
+
+            Image track = EnsureImage(moveButton.transform, "Move_Track", HudShapes.RoundedSquare, new Color(0.05f, 0.05f, 0.07f, 0.9f));
+            track.type = Image.Type.Sliced;
+            RectTransform trackRect = track.rectTransform;
+            trackRect.anchorMin = new Vector2(0f, 0.5f);
+            trackRect.anchorMax = new Vector2(1f, 0.5f);
+            trackRect.pivot = new Vector2(0f, 0.5f);
+            trackRect.offsetMin = new Vector2(76f, -5f);
+            trackRect.offsetMax = new Vector2(-40f, 5f);
+
+            Image fill = EnsureImage(track.transform, "Move_Fill", HudShapes.RoundedSquare, UITheme.GoldAccent);
+            fill.type = Image.Type.Sliced;
+            moveFill = fill.rectTransform;
+            moveFill.anchorMin = Vector2.zero;
+            moveFill.anchorMax = Vector2.one;
+            moveFill.pivot = new Vector2(0f, 0.5f);
+            moveFill.offsetMin = new Vector2(1f, 1f);
+            moveFill.offsetMax = new Vector2(-1f, -1f);
+
+            Transform countTr = moveButton.transform.Find("Move_Count");
+            moveCount = countTr != null ? countTr.GetComponent<TMP_Text>() : NewText("Move_Count", moveButton.transform);
+            RectTransform countRect = moveCount.rectTransform;
+            countRect.anchorMin = new Vector2(1f, 0f);
+            countRect.anchorMax = new Vector2(1f, 1f);
+            countRect.pivot = new Vector2(1f, 0.5f);
+            countRect.anchoredPosition = new Vector2(-8f, 0f);
+            countRect.sizeDelta = new Vector2(30f, 0f);
+            StyleRowLabel(moveCount);
+            moveCount.alignment = TextAlignmentOptions.MidlineRight;
+        }
+
+        /// <summary>"● Action  ▲ Bonus  [Move ▬▬ 4]  ◆ Reaction" above the slots: lit while still free this turn.</summary>
+        private void EnsureEconomyRow()
+        {
+            if (combatActionBar == null) return;
+            Sprite[] marks = { HudShapes.Disc, HudShapes.Triangle, HudShapes.Diamond };
+            string[] names = { "Action", "Bonus", "Reaction" };
+            float[] xs = { SlotsStartX + 8f, SlotsStartX + 118f, MoveSegmentX + MoveSegmentWidth + 18f };
+            for (int i = 0; i < 3; i++)
+            {
+                string objectName = "Economy_" + names[i];
+                Transform existing = combatActionBar.transform.Find(objectName);
+                GameObject seg = existing != null ? existing.gameObject : new GameObject(objectName, typeof(RectTransform));
+                seg.transform.SetParent(combatActionBar.transform, false);
+                SetLeftMiddle((RectTransform)seg.transform, new Vector2(xs[i], EconomyRowY), new Vector2(104f, 30f));
+
+                Image mark = EnsureImage(seg.transform, "Mark", marks[i], Color.white);
+                RectTransform markRect = mark.rectTransform;
+                SetLeftMiddle(markRect, Vector2.zero, new Vector2(20f, 20f));
+                economyIcons[i] = mark;
+
+                Transform labelTr = seg.transform.Find("Label");
+                TMP_Text label = labelTr != null ? labelTr.GetComponent<TMP_Text>() : NewText("Label", seg.transform);
+                SetLeftMiddle(label.rectTransform, new Vector2(26f, 0f), new Vector2(84f, 30f));
+                label.text = names[i];
+                StyleRowLabel(label);
+                economyLabels[i] = label;
+            }
+        }
+
+        private static void StyleRowLabel(TMP_Text label)
+        {
+            label.fontSize = 17f;
+            label.fontStyle = FontStyles.Bold;
+            label.color = UITheme.CreamText;
+            label.alignment = TextAlignmentOptions.MidlineLeft;
+            label.enableAutoSizing = false;
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            label.margin = Vector4.zero;
+            label.raycastTarget = false;
+            label.outlineWidth = 0.2f;
+            label.outlineColor = new Color32(0, 0, 0, 255);
+        }
+
+        private static TMP_Text NewText(string name, Transform parent)
+        {
+            GameObject obj = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
+            obj.transform.SetParent(parent, false);
+            return obj.GetComponent<TMP_Text>();
+        }
+
+        private static Image EnsureImage(Transform parent, string name, Sprite sprite, Color color)
+        {
+            Transform existing = parent.Find(name);
+            GameObject go = existing != null
+                ? existing.gameObject
+                : new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            go.transform.SetParent(parent, false);
+            Image image = go.GetComponent<Image>();
+            image.sprite = sprite;
+            image.color = color;
+            image.raycastTarget = false;
+            return image;
+        }
+
+        private static void SetLeftMiddle(RectTransform rect, Vector2 position, Vector2 size)
+        {
             rect.anchorMin = new Vector2(0f, 0.5f);
             rect.anchorMax = new Vector2(0f, 0.5f);
             rect.pivot = new Vector2(0f, 0.5f);
-            rect.anchoredPosition = new Vector2(MoveButtonX, 0f);
-            rect.sizeDelta = new Vector2(MoveButtonWidth, 66f);
+            rect.anchoredPosition = position;
+            rect.sizeDelta = size;
             rect.localScale = Vector3.one;
+            rect.localEulerAngles = Vector3.zero;
+        }
 
-            Image img = moveButton.GetComponent<Image>();
-            if (img != null)
+        private static void Stretch(RectTransform rect, float inset)
+        {
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.offsetMin = new Vector2(inset, inset);
+            rect.offsetMax = new Vector2(-inset, -inset);
+            rect.localScale = Vector3.one;
+        }
+
+        /// <summary>One square ability slot: dark back, the art frame, the icon, the number key and a gold
+        /// frame while it is picked. The old name / range labels stay (hidden) for the tooltip and tests.</summary>
+        private void StyleAbilitySlot(int i)
+        {
+            Button btn = abilityButtons[i];
+            Transform btnTr = btn.transform;
+
+            // Legacy ghost text children (1ButtonText, Text...) from the scene's first bar
+            for (int c = btnTr.childCount - 1; c >= 0; c--)
             {
-                if (buttonNormalSprite != null)
+                Transform child = btnTr.GetChild(c);
+                string childName = child.name;
+                if (childName == "Ability_Slot_Frame" || childName == "Ability_Text_Area" || childName == "Slot_Number"
+                    || childName == "Slot_Select" || childName == CooldownBadgeName || childName == "Slot_New") continue;
+                if (childName.Contains("ButtonText") || childName.Contains("Text (") || childName == "Text"
+                    || child.GetComponent<TMP_Text>() != null || child.GetComponent<UnityEngine.UI.Text>() != null)
                 {
-                    img.sprite = buttonNormalSprite;
-                    img.type = Image.Type.Sliced;
-                    img.color = Color.white;
+                    if (Application.isPlaying) Destroy(child.gameObject);
+                    else DestroyImmediate(child.gameObject);
                 }
-                else
-                {
-                    img.color = UITheme.PanelSlate;
-                }
-                img.raycastTarget = true;
-                moveButton.targetGraphic = img;
             }
 
-            if (buttonHoverSprite != null && buttonPressedSprite != null)
+            RectTransform bRect = btn.GetComponent<RectTransform>();
+            bRect.sizeDelta = new Vector2(SlotSize, SlotSize);
+            bRect.localScale = Vector3.one;
+
+            Image btnImg = btn.GetComponent<Image>();
+            if (btnImg != null)
             {
-                moveButton.transition = Selectable.Transition.SpriteSwap;
-                moveButton.spriteState = new SpriteState
-                {
-                    highlightedSprite = buttonHoverSprite,
-                    pressedSprite = buttonPressedSprite,
-                    selectedSprite = buttonHoverSprite,
-                    disabledSprite = buttonNormalSprite
-                };
+                btnImg.sprite = HudShapes.RoundedSquare;
+                btnImg.type = Image.Type.Sliced;
+                btnImg.color = SlotBackColor;
+                btn.targetGraphic = btnImg;
             }
+            btn.transition = Selectable.Transition.ColorTint;
+            ColorBlock colors = ColorBlock.defaultColorBlock;
+            colors.highlightedColor = new Color(1.25f, 1.2f, 1.05f, 1f);
+            colors.disabledColor = new Color(0.75f, 0.75f, 0.75f, 1f);
+            btn.colors = colors;
 
-            TMP_Text label = moveButton.GetComponentInChildren<TMP_Text>(true);
-            if (label == null)
+            Transform frameTr = btnTr.Find("Ability_Slot_Frame");
+            GameObject frameObj = frameTr != null ? frameTr.gameObject : new GameObject("Ability_Slot_Frame", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            frameObj.transform.SetParent(btnTr, false);
+            Stretch((RectTransform)frameObj.transform, 0f);
+            Image frameImg = frameObj.GetComponent<Image>();
+            frameImg.sprite = slotFrameSprite;
+            frameImg.type = slotFrameSprite != null ? Image.Type.Sliced : Image.Type.Simple;
+            frameImg.color = slotFrameSprite != null ? Color.white : new Color(0f, 0f, 0f, 0f);
+            frameImg.raycastTarget = false;
+
+            Transform iconTr = frameObj.transform.Find("Ability_Icon");
+            GameObject iconObj = iconTr != null ? iconTr.gameObject : new GameObject("Ability_Icon", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            iconObj.transform.SetParent(frameObj.transform, false);
+            Stretch((RectTransform)iconObj.transform, 7f);
+            Image iconImg = iconObj.GetComponent<Image>();
+            iconImg.preserveAspect = true;
+            iconImg.raycastTarget = false;
+            if (abilityIcons.Count > i) abilityIcons[i] = iconImg; else abilityIcons.Add(iconImg);
+
+            // Hidden name / range labels
+            Transform textAreaTr = btnTr.Find("Ability_Text_Area");
+            GameObject textAreaObj = textAreaTr != null ? textAreaTr.gameObject : new GameObject("Ability_Text_Area", typeof(RectTransform));
+            textAreaObj.transform.SetParent(btnTr, false);
+            TMP_Text nameTxt = FindOrNewChildText(textAreaObj.transform, "Ability_Name_Text");
+            TMP_Text rangeTxt = FindOrNewChildText(textAreaObj.transform, "Ability_Range_Text");
+            nameTxt.raycastTarget = false;
+            rangeTxt.raycastTarget = false;
+            if (abilityNames.Count > i) abilityNames[i] = nameTxt; else abilityNames.Add(nameTxt);
+            if (abilityRanges.Count > i) abilityRanges[i] = rangeTxt; else abilityRanges.Add(rangeTxt);
+            textAreaObj.SetActive(false);
+
+            // Number key, top-left
+            Transform numTr = btnTr.Find("Slot_Number");
+            TMP_Text num = numTr != null ? numTr.GetComponent<TMP_Text>() : NewText("Slot_Number", btnTr);
+            RectTransform numRect = num.rectTransform;
+            numRect.anchorMin = numRect.anchorMax = new Vector2(0f, 1f);
+            numRect.pivot = new Vector2(0f, 1f);
+            numRect.anchoredPosition = new Vector2(5f, -2f);
+            numRect.sizeDelta = new Vector2(20f, 20f);
+            num.text = (i + 1).ToString();
+            num.fontSize = 15f;
+            num.fontStyle = FontStyles.Bold;
+            num.color = UITheme.CreamText;
+            num.alignment = TextAlignmentOptions.TopLeft;
+            num.raycastTarget = false;
+            num.outlineWidth = 0.25f;
+            num.outlineColor = new Color32(0, 0, 0, 255);
+
+            // Gold frame while picked
+            Image select = EnsureImage(btnTr, "Slot_Select", HudShapes.RoundedFrame, UITheme.GoldAccent);
+            select.type = Image.Type.Sliced;
+            Stretch(select.rectTransform, -4f);
+            select.gameObject.SetActive(selectedAbilitySlot == i);
+        }
+
+        private static TMP_Text FindOrNewChildText(Transform parent, string name)
+        {
+            Transform tr = parent.Find(name);
+            return tr != null ? tr.GetComponent<TMP_Text>() : NewText(name, parent);
+        }
+
+        /// <summary>The greyed "LV 4" slot after the four abilities, until the hero learns the fifth.</summary>
+        private void EnsureLockedSlot(Transform container)
+        {
+            if (container == null) return;
+            Transform existing = container.Find(LockedSlotName);
+            lockedSlot = existing != null ? existing.gameObject : new GameObject(LockedSlotName, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            lockedSlot.transform.SetParent(container, false);
+            lockedSlot.transform.SetAsLastSibling();
+            RectTransform rect = (RectTransform)lockedSlot.transform;
+            rect.sizeDelta = new Vector2(SlotSize, SlotSize);
+            rect.localScale = Vector3.one;
+            Image back = lockedSlot.GetComponent<Image>();
+            back.sprite = HudShapes.RoundedSquare;
+            back.type = Image.Type.Sliced;
+            back.color = new Color(0.06f, 0.06f, 0.08f, 0.75f);
+            back.raycastTarget = true;
+
+            Image rim = EnsureImage(lockedSlot.transform, "Locked_Rim", HudShapes.RoundedFrame, new Color(0.55f, 0.50f, 0.42f, 0.7f));
+            rim.type = Image.Type.Sliced;
+            Stretch(rim.rectTransform, 0f);
+            Image padlock = EnsureImage(lockedSlot.transform, "Locked_Padlock", HudShapes.Padlock, new Color(0.62f, 0.60f, 0.56f, 0.85f));
+            RectTransform padRect = padlock.rectTransform;
+            padRect.anchorMin = padRect.anchorMax = new Vector2(0.5f, 0.5f);
+            padRect.pivot = new Vector2(0.5f, 0.5f);
+            padRect.anchoredPosition = new Vector2(0f, 9f);
+            padRect.sizeDelta = new Vector2(30f, 30f);
+
+            Transform labelTr = lockedSlot.transform.Find("Locked_Label");
+            lockedLabel = labelTr != null ? labelTr.GetComponent<TMP_Text>() : NewText("Locked_Label", lockedSlot.transform);
+            RectTransform labelRect = lockedLabel.rectTransform;
+            labelRect.anchorMin = new Vector2(0f, 0f);
+            labelRect.anchorMax = new Vector2(1f, 0f);
+            labelRect.pivot = new Vector2(0.5f, 0f);
+            labelRect.anchoredPosition = new Vector2(0f, 6f);
+            labelRect.sizeDelta = new Vector2(0f, 20f);
+            lockedLabel.text = "LV " + PlayerUnit.FifthAbilityLevel;
+            lockedLabel.fontSize = 15f;
+            lockedLabel.fontStyle = FontStyles.Bold;
+            lockedLabel.color = new Color(0.72f, 0.70f, 0.64f, 1f);
+            lockedLabel.alignment = TextAlignmentOptions.Bottom;
+            lockedLabel.raycastTarget = false;
+
+            LockedSlotHint hint = lockedSlot.GetComponent<LockedSlotHint>();
+
+            if (hint == null) hint = lockedSlot.AddComponent<LockedSlotHint>();
+            hint.Owner = this;
+        }
+
+        /// <summary>What the locked slot's tooltip says: the ability it will hold.</summary>
+        public string LockedSlotText()
+        {
+            AbilitySO next = activePlayer != null && activePlayer.CharacterClass != null ? activePlayer.CharacterClass.Level4Ability : null;
+            return next != null
+                ? $"<b>{next.AbilityName}</b>: learned at level {PlayerUnit.FifthAbilityLevel}."
+                : $"A fifth ability is learned at level {PlayerUnit.FifthAbilityLevel}.";
+        }
+
+        /// <summary>The flask slot between the abilities and END: drinks a potion like [H].</summary>
+        private void EnsurePotionSlot()
+        {
+            if (combatActionBar == null) return;
+            Transform existing = combatActionBar.transform.Find(PotionSlotName);
+            GameObject go = existing != null
+                ? existing.gameObject
+                : new GameObject(PotionSlotName, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
+            go.transform.SetParent(combatActionBar.transform, false);
+            SetLeftMiddle((RectTransform)go.transform, new Vector2(PotionSlotX, 0f), new Vector2(SlotSize, SlotSize));
+
+            Image back = go.GetComponent<Image>();
+            back.sprite = HudShapes.RoundedSquare;
+            back.type = Image.Type.Sliced;
+            back.color = SlotBackColor;
+            back.raycastTarget = true;
+            potionSlot = go.GetComponent<Button>();
+            potionSlot.targetGraphic = back;
+            potionSlot.transition = Selectable.Transition.ColorTint;
+            potionSlot.onClick.RemoveAllListeners();
+            potionSlot.onClick.AddListener(OnPotionSlotClicked);
+
+            Image frame = EnsureImage(go.transform, "Potion_Frame", slotFrameSprite, slotFrameSprite != null ? Color.white : Color.clear);
+            frame.type = slotFrameSprite != null ? Image.Type.Sliced : Image.Type.Simple;
+            Stretch(frame.rectTransform, 0f);
+            potionIcon = EnsureImage(go.transform, "Potion_Icon", UITheme.GetSprite("Assets/ICONSART/HealthPotionIcon.png"), Color.white);
+            potionIcon.preserveAspect = true;
+            Stretch(potionIcon.rectTransform, 9f);
+
+            TMP_Text key = FindOrNewChildText(go.transform, "Potion_Key");
+            RectTransform keyRect = key.rectTransform;
+            keyRect.anchorMin = keyRect.anchorMax = new Vector2(0f, 1f);
+            keyRect.pivot = new Vector2(0f, 1f);
+            keyRect.anchoredPosition = new Vector2(5f, -2f);
+            keyRect.sizeDelta = new Vector2(20f, 20f);
+            key.text = "H";
+            key.fontSize = 15f;
+            key.fontStyle = FontStyles.Bold;
+            key.color = UITheme.CreamText;
+            key.alignment = TextAlignmentOptions.TopLeft;
+            key.raycastTarget = false;
+            key.outlineWidth = 0.25f;
+            key.outlineColor = new Color32(0, 0, 0, 255);
+
+            potionCount = FindOrNewChildText(go.transform, "Potion_Count");
+            RectTransform countRect = potionCount.rectTransform;
+            countRect.anchorMin = countRect.anchorMax = new Vector2(1f, 0f);
+            countRect.pivot = new Vector2(1f, 0f);
+            countRect.anchoredPosition = new Vector2(-5f, 3f);
+            countRect.sizeDelta = new Vector2(30f, 20f);
+            potionCount.fontSize = 16f;
+            potionCount.fontStyle = FontStyles.Bold;
+            potionCount.color = UITheme.CreamText;
+            potionCount.alignment = TextAlignmentOptions.BottomRight;
+            potionCount.raycastTarget = false;
+            potionCount.outlineWidth = 0.25f;
+            potionCount.outlineColor = new Color32(0, 0, 0, 255);
+
+            // A thin gold line between the abilities and the potion
+            Image divider = EnsureImage(combatActionBar.transform, "Bar_Divider", null, new Color(0.85f, 0.68f, 0.32f, 0.55f));
+            SetLeftMiddle(divider.rectTransform, new Vector2(PotionSlotX - 14f, 0f), new Vector2(2f, SlotSize - 10f));
+        }
+
+        private void OnPotionSlotClicked()
+        {
+            LocatePlayer();
+            PotionQuickBar.TryDrinkQuick(activePlayer);
+            selectedAbilitySlot = -1;
+            RefreshAbilityBar();
+            UpdateMovementHighlights();
+        }
+
+        /// <summary>Small potions and greater potions together (the [H] slot drinks both).</summary>
+        public static int CountHealingPotions()
+        {
+            Economy.InventoryManager inventory = Economy.InventoryManager.Instance;
+            if (inventory == null) return 0;
+            int count = 0;
+            ItemSO small = inventory.FindItemByID(Economy.ShopManager.SMALL_POTION_ID);
+            if (small != null) count += inventory.GetItemCount(small);
+            ItemSO greater = inventory.FindItemByID(Economy.ShopManager.GREATER_POTION_ID);
+            if (greater != null) count += inventory.GetItemCount(greater);
+            return count;
+        }
+
+        /// <summary>The round END button: hourglass over "END", or "WAIT" while the enemies act.</summary>
+        private void StyleEndTurnButton()
+        {
+            if (endTurnButton == null) return;
+            endTurnButton.transform.SetParent(combatActionBar.transform, false);
+            RectTransform endRect = endTurnButton.GetComponent<RectTransform>();
+            SetLeftMiddle(endRect, new Vector2(EndButtonX, 0f), new Vector2(EndButtonSize, EndButtonSize));
+
+            Image endImg = endTurnButton.GetComponent<Image>();
+            if (endImg != null)
             {
-                GameObject textObj = new GameObject("Move_Text", typeof(RectTransform), typeof(TextMeshProUGUI));
-                textObj.transform.SetParent(moveButton.transform, false);
-                label = textObj.GetComponent<TMP_Text>();
+                endImg.sprite = HudShapes.Disc;
+                endImg.type = Image.Type.Simple;
+                endImg.color = new Color(0.13f, 0.11f, 0.09f, 0.98f);
+                endTurnButton.targetGraphic = endImg;
             }
-            RectTransform labelRect = label.rectTransform;
-            labelRect.anchorMin = Vector2.zero;
-            labelRect.anchorMax = Vector2.one;
-            labelRect.pivot = new Vector2(0.5f, 0.5f);
-            labelRect.offsetMin = new Vector2(8f, 0f);
-            labelRect.offsetMax = new Vector2(-8f, 0f);
-            labelRect.localScale = Vector3.one;
+            endTurnButton.transition = Selectable.Transition.ColorTint;
+            ColorBlock colors = ColorBlock.defaultColorBlock;
+            colors.highlightedColor = new Color(1.6f, 1.4f, 1.1f, 1f);
+            endTurnButton.colors = colors;
 
-            label.text = "Move";
-            label.fontSize = 15.5f;
-            label.fontStyle = FontStyles.Bold;
-            label.color = UITheme.GoldAccent;
-            label.alignment = TextAlignmentOptions.Center;
-            label.enableAutoSizing = false;
-            label.margin = Vector4.zero;
-            label.raycastTarget = false;
+            Image rim = EnsureImage(endTurnButton.transform, "End_Rim", HudShapes.Ring, UITheme.GoldAccent);
+            Stretch(rim.rectTransform, 0f);
+            rim.transform.SetAsFirstSibling();
+
+            Transform hIconTr = endTurnButton.transform.Find("Hourglass_Icon");
+            GameObject hIconObj = hIconTr != null ? hIconTr.gameObject : new GameObject("Hourglass_Icon", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            hIconObj.transform.SetParent(endTurnButton.transform, false);
+            RectTransform hiRect = (RectTransform)hIconObj.transform;
+            hiRect.anchorMin = hiRect.anchorMax = new Vector2(0.5f, 0.5f);
+            hiRect.pivot = new Vector2(0.5f, 0.5f);
+            hiRect.anchoredPosition = new Vector2(0f, 12f);
+            hiRect.sizeDelta = new Vector2(38f, 38f);
+            hiRect.localScale = Vector3.one;
+            endHourglass = hIconObj.GetComponent<Image>();
+            endHourglass.sprite = hourglassIconSprite;
+            endHourglass.preserveAspect = true;
+            endHourglass.raycastTarget = false;
+
+            endLabel = endTurnButton.GetComponentInChildren<TMP_Text>(true);
+            if (endLabel == null) endLabel = NewText("End_Text", endTurnButton.transform);
+            RectTransform etRect = endLabel.rectTransform;
+            etRect.anchorMin = etRect.anchorMax = new Vector2(0.5f, 0.5f);
+            etRect.pivot = new Vector2(0.5f, 0.5f);
+            etRect.anchoredPosition = new Vector2(0f, -24f);
+            etRect.sizeDelta = new Vector2(EndButtonSize - 16f, 24f);
+            etRect.localScale = Vector3.one;
+            endLabel.text = "END";
+            endLabel.fontSize = 17f;
+            endLabel.enableAutoSizing = false;
+            endLabel.fontStyle = FontStyles.Bold;
+            endLabel.characterSpacing = 2f;
+            endLabel.color = UITheme.GoldAccent;
+            endLabel.alignment = TextAlignmentOptions.Center;
+            endLabel.raycastTarget = false;
         }
 
         public void EnsureStyledHierarchy()
@@ -496,104 +928,27 @@ namespace CastleOfTheD20.UI
 
             if (combatActionBar == null) combatActionBar = gameObject;
 
-            // 1. Root Combat Action Bar
+            // 1. Root Combat Action Bar: bottom centre
             RectTransform barRect = combatActionBar.GetComponent<RectTransform>();
             if (barRect != null)
             {
                 barRect.anchorMin = new Vector2(0.5f, 0f);
                 barRect.anchorMax = new Vector2(0.5f, 0f);
                 barRect.pivot = new Vector2(0.5f, 0f);
-                barRect.anchoredPosition = new Vector2(0f, 20f);
-                barRect.sizeDelta = new Vector2(1210f, 76f); // End Turn + Move + 4 ability cards
+                barRect.anchoredPosition = new Vector2(0f, 24f);
+                barRect.sizeDelta = new Vector2(BarWidth, BarHeight);
                 barRect.localScale = Vector3.one;
             }
 
             EnsureClickShield();
 
-            // 2. Style End Turn Button
-            if (endTurnButton != null)
-            {
-                endTurnButton.transform.SetParent(combatActionBar.transform, false);
-                RectTransform endRect = endTurnButton.GetComponent<RectTransform>();
-                endRect.anchorMin = new Vector2(0f, 0.5f);
-                endRect.anchorMax = new Vector2(0f, 0.5f);
-                endRect.pivot = new Vector2(0f, 0.5f);
-                endRect.anchoredPosition = new Vector2(0f, 0f);
-                endRect.sizeDelta = new Vector2(165f, 66f);
-                endRect.localScale = Vector3.one; // Explicitly remove the 2x2x2 distortion!
-
-                Image endImg = endTurnButton.GetComponent<Image>();
-                if (endImg != null && buttonNormalSprite != null)
-                {
-                    endImg.sprite = buttonNormalSprite;
-                    endImg.type = Image.Type.Sliced;
-                    endImg.color = Color.white; // Explicitly remove lime-yellow color!
-                }
-
-                if (buttonHoverSprite != null && buttonPressedSprite != null)
-                {
-                    endTurnButton.transition = Selectable.Transition.SpriteSwap;
-                    SpriteState ss = new SpriteState
-                    {
-                        highlightedSprite = buttonHoverSprite,
-                        pressedSprite = buttonPressedSprite,
-                        selectedSprite = buttonHoverSprite,
-                        disabledSprite = buttonNormalSprite
-                    };
-                    endTurnButton.spriteState = ss;
-                }
-
-                // Add Hourglass Icon
-                Transform hIconTr = endTurnButton.transform.Find("Hourglass_Icon");
-                GameObject hIconObj = hIconTr != null ? hIconTr.gameObject : null;
-                if (hIconObj == null)
-                {
-                    hIconObj = new GameObject("Hourglass_Icon", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-                    hIconObj.transform.SetParent(endTurnButton.transform, false);
-                }
-                RectTransform hiRect = hIconObj.GetComponent<RectTransform>();
-                hiRect.anchorMin = new Vector2(0f, 0.5f);
-                hiRect.anchorMax = new Vector2(0f, 0.5f);
-                hiRect.pivot = new Vector2(0f, 0.5f);
-                hiRect.anchoredPosition = new Vector2(14f, 0f);
-                hiRect.sizeDelta = new Vector2(28f, 28f);
-                hiRect.localScale = Vector3.one;
-
-                Image hiImg = hIconObj.GetComponent<Image>();
-                if (hiImg != null && hourglassIconSprite != null)
-                {
-                    hiImg.sprite = hourglassIconSprite;
-                    hiImg.preserveAspect = true;
-                    hiImg.color = Color.white;
-                    hiImg.raycastTarget = false;
-                }
-
-                // Style End Turn text
-                TMP_Text endText = endTurnButton.GetComponentInChildren<TMP_Text>(true);
-                if (endText != null)
-                {
-                    RectTransform etRect = endText.GetComponent<RectTransform>();
-                    etRect.anchorMin = Vector2.zero;
-                    etRect.anchorMax = Vector2.one;
-                    etRect.pivot = new Vector2(0.5f, 0.5f);
-                    etRect.offsetMin = new Vector2(44f, 0f);
-                    etRect.offsetMax = new Vector2(-8f, 0f);
-                    etRect.localScale = Vector3.one;
-
-                    endText.text = "End Turn";
-                    endText.fontSize = 15.5f;
-                    endText.fontStyle = FontStyles.Bold;
-                    endText.color = UITheme.GoldAccent; // #F6D578
-                    endText.alignment = TextAlignmentOptions.Center;
-                    endText.enableAutoSizing = false;
-                    endText.raycastTarget = false;
-                }
-            }
-
-            // 3. Move button, right of End Turn
+            // 2. Round END button, the Move part of the economy row and the potion slot
+            StyleEndTurnButton();
             EnsureMoveButton();
+            EnsureEconomyRow();
+            EnsurePotionSlot();
 
-            // 4. Style Abilities Container
+            // 3. Abilities: square slots in a row after the hero portrait
             Transform containerTr = combatActionBar.transform.Find("AblilitiesContainer")
                 ?? combatActionBar.transform.Find("AbilitiesContainer")
                 ?? combatActionBar.transform.Find("AbilityContainer");
@@ -601,16 +956,12 @@ namespace CastleOfTheD20.UI
             if (containerTr != null)
             {
                 RectTransform contRect = containerTr.GetComponent<RectTransform>();
-                contRect.anchorMin = new Vector2(0f, 0.5f);
-                contRect.anchorMax = new Vector2(1f, 0.5f);
-                contRect.pivot = new Vector2(0f, 0.5f);
-                contRect.anchoredPosition = new Vector2(AbilityRowStartX, 0f);
-                contRect.sizeDelta = new Vector2(-AbilityRowStartX, 76f);
-                contRect.localScale = Vector3.one;
+                SetLeftMiddle(contRect, new Vector2(SlotsStartX, 0f), new Vector2(SlotsWidth, SlotSize));
 
                 HorizontalLayoutGroup hlg = containerTr.GetComponent<HorizontalLayoutGroup>();
                 if (hlg == null) hlg = containerTr.gameObject.AddComponent<HorizontalLayoutGroup>();
-                hlg.spacing = 10f;
+                hlg.spacing = SlotGap;
+                hlg.padding = new RectOffset(0, 0, 0, 0);
                 hlg.childAlignment = TextAnchor.MiddleLeft;
                 hlg.childControlWidth = false;
                 hlg.childControlHeight = false;
@@ -618,218 +969,25 @@ namespace CastleOfTheD20.UI
                 hlg.childForceExpandHeight = false;
             }
 
-            // 5. Style each of the 4 Ability Buttons
             for (int i = 0; i < abilityButtons.Count; i++)
             {
                 if (abilityButtons[i] == null) continue;
-                Button btn = abilityButtons[i];
-                Transform btnTr = btn.transform;
-
-                RectTransform bRect = btn.GetComponent<RectTransform>();
-                bRect.sizeDelta = new Vector2(210f, 66f);
-                bRect.localScale = Vector3.one;
-
-                // Button Sprite
-                Image btnImg = btn.GetComponent<Image>();
-                if (btnImg != null && buttonNormalSprite != null)
-                {
-                    btnImg.sprite = buttonNormalSprite;
-                    btnImg.type = Image.Type.Sliced;
-                    btnImg.color = Color.white;
-                }
-
-                if (buttonHoverSprite != null && buttonPressedSprite != null)
-                {
-                    btn.transition = Selectable.Transition.SpriteSwap;
-                    SpriteState ss = new SpriteState
-                    {
-                        highlightedSprite = buttonHoverSprite,
-                        pressedSprite = buttonPressedSprite,
-                        selectedSprite = buttonHoverSprite,
-                        disabledSprite = buttonNormalSprite
-                    };
-                    btn.spriteState = ss;
-                }
-
-                // Framed Ability Icon Slot
-                Transform frameTr = btnTr.Find("Ability_Slot_Frame");
-                GameObject frameObj = frameTr != null ? frameTr.gameObject : null;
-                if (frameObj == null)
-                {
-                    frameObj = new GameObject("Ability_Slot_Frame", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-                    frameObj.transform.SetParent(btnTr, false);
-                }
-                RectTransform fRect = frameObj.GetComponent<RectTransform>();
-                fRect.anchorMin = new Vector2(0f, 0.5f);
-                fRect.anchorMax = new Vector2(0f, 0.5f);
-                fRect.pivot = new Vector2(0f, 0.5f);
-                fRect.anchoredPosition = new Vector2(8f, 0f);
-                fRect.sizeDelta = new Vector2(48f, 48f);
-                fRect.localScale = Vector3.one;
-
-                Image frameImg = frameObj.GetComponent<Image>();
-                if (frameImg != null && slotFrameSprite != null)
-                {
-                    frameImg.sprite = slotFrameSprite;
-                    frameImg.type = Image.Type.Sliced;
-                    frameImg.color = Color.white;
-                    frameImg.raycastTarget = false;
-                }
-
-                // Child Icon Image inside Frame
-                Transform iconTr = frameObj.transform.Find("Ability_Icon");
-                GameObject iconObj = iconTr != null ? iconTr.gameObject : null;
-                if (iconObj == null)
-                {
-                    iconObj = new GameObject("Ability_Icon", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-                    iconObj.transform.SetParent(frameObj.transform, false);
-                }
-                RectTransform iRect = iconObj.GetComponent<RectTransform>();
-                iRect.anchorMin = Vector2.zero;
-                iRect.anchorMax = Vector2.one;
-                iRect.pivot = new Vector2(0.5f, 0.5f);
-                iRect.anchoredPosition = Vector2.zero;
-                iRect.sizeDelta = new Vector2(-10f, -10f);
-                iRect.localScale = Vector3.one;
-
-                Image iconImg = iconObj.GetComponent<Image>();
-                if (iconImg != null)
-                {
-                    iconImg.preserveAspect = true;
-                    iconImg.color = Color.white;
-                    iconImg.raycastTarget = false;
-                    if (abilityIcons.Count > i)
-                    {
-                        abilityIcons[i] = iconImg;
-                    }
-                    else
-                    {
-                        abilityIcons.Add(iconImg);
-                    }
-                }
-
-                // Text Container Area (Right side)
-                Transform textAreaTr = btnTr.Find("Ability_Text_Area");
-                GameObject textAreaObj = textAreaTr != null ? textAreaTr.gameObject : null;
-                if (textAreaObj == null)
-                {
-                    textAreaObj = new GameObject("Ability_Text_Area", typeof(RectTransform));
-                    textAreaObj.transform.SetParent(btnTr, false);
-                }
-                RectTransform taRect = textAreaObj.GetComponent<RectTransform>();
-                taRect.anchorMin = new Vector2(0f, 0f);
-                taRect.anchorMax = new Vector2(1f, 1f);
-                taRect.pivot = new Vector2(0f, 0.5f);
-                taRect.offsetMin = new Vector2(62f, 4f);
-                taRect.offsetMax = new Vector2(-6f, -4f);
-                taRect.localScale = Vector3.one;
-
-                // Move original text child if it was directly under button
-                Transform oldText = btnTr.Find("Text (TMP)");
-                if (oldText != null && oldText.parent != textAreaObj.transform)
-                {
-                    oldText.SetParent(textAreaObj.transform, false);
-                    oldText.name = "Ability_Name_Text";
-                }
-
-                // Ability Name Text
-                Transform nameTr = textAreaObj.transform.Find("Ability_Name_Text");
-                GameObject nameObj = nameTr != null ? nameTr.gameObject : null;
-                if (nameObj == null)
-                {
-                    nameObj = new GameObject("Ability_Name_Text", typeof(RectTransform), typeof(TextMeshProUGUI));
-                    nameObj.transform.SetParent(textAreaObj.transform, false);
-                }
-                RectTransform nameRect = nameObj.GetComponent<RectTransform>();
-                nameRect.anchorMin = new Vector2(0f, 0.5f);
-                nameRect.anchorMax = new Vector2(1f, 1f);
-                nameRect.pivot = new Vector2(0f, 0.5f);
-                nameRect.offsetMin = Vector2.zero;
-                nameRect.offsetMax = Vector2.zero;
-                nameRect.localScale = Vector3.one;
-
-                TMP_Text nameTxt = nameObj.GetComponent<TMP_Text>();
-                if (nameTxt != null)
-                {
-                    nameTxt.fontSize = 14f;
-                    nameTxt.fontStyle = FontStyles.Bold;
-                    nameTxt.color = UITheme.GoldAccent; // #F6D578
-                    nameTxt.alignment = TextAlignmentOptions.MidlineLeft;
-                    nameTxt.enableAutoSizing = false;
-                    nameTxt.raycastTarget = false;
-                    if (abilityNames.Count > i)
-                    {
-                        abilityNames[i] = nameTxt;
-                    }
-                    else
-                    {
-                        abilityNames.Add(nameTxt);
-                    }
-                }
-
-                // Ability Range / Type Text
-                Transform rangeTr = textAreaObj.transform.Find("Ability_Range_Text");
-                GameObject rangeObj = rangeTr != null ? rangeTr.gameObject : null;
-                if (rangeObj == null)
-                {
-                    rangeObj = new GameObject("Ability_Range_Text", typeof(RectTransform), typeof(TextMeshProUGUI));
-                    rangeObj.transform.SetParent(textAreaObj.transform, false);
-                }
-                RectTransform rangeRect = rangeObj.GetComponent<RectTransform>();
-                rangeRect.anchorMin = new Vector2(0f, 0f);
-                rangeRect.anchorMax = new Vector2(1f, 0.5f);
-                rangeRect.pivot = new Vector2(0f, 0.5f);
-                rangeRect.offsetMin = Vector2.zero;
-                rangeRect.offsetMax = Vector2.zero;
-                rangeRect.localScale = Vector3.one;
-
-                TMP_Text rangeTxt = rangeObj.GetComponent<TMP_Text>();
-                if (rangeTxt != null)
-                {
-                    rangeTxt.fontSize = 11.5f;
-                    rangeTxt.color = new Color(0.65f, 0.72f, 0.82f, 1f); // #A4B7D1
-                    rangeTxt.alignment = TextAlignmentOptions.MidlineLeft;
-                    rangeTxt.enableAutoSizing = false;
-                    rangeTxt.raycastTarget = false;
-                    if (abilityRanges.Count > i)
-                    {
-                        abilityRanges[i] = rangeTxt;
-                    }
-                    else
-                    {
-                        abilityRanges.Add(rangeTxt);
-                    }
-                }
-
-                // Destroy legacy ghost text children (1ButtonText, 2ButtonText, Text, etc.)
-                for (int c = btnTr.childCount - 1; c >= 0; c--)
-                {
-                    Transform child = btnTr.GetChild(c);
-                    string childName = child.name;
-                    if (childName != "Ability_Slot_Frame" && childName != "Ability_Text_Area" && childName != "Hourglass_Icon")
-                    {
-                        if (childName.Contains("ButtonText") || childName.Contains("Text (") || childName == "Text" || child.GetComponent<TMP_Text>() != null || child.GetComponent<UnityEngine.UI.Text>() != null)
-                        {
-                            if (Application.isPlaying)
-                                Destroy(child.gameObject);
-                            else
-                                DestroyImmediate(child.gameObject);
-                        }
-                    }
-                }
+                StyleAbilitySlot(i);
             }
+            EnsureLockedSlot(containerTr);
+
+            // 4. Hero portrait with the HP ring and AC badge, left end of the bar
+            HeroOrbUI.Ensure(combatActionBar.transform);
+
+            // 5. Basic actions and combat items in the pocket right of the bar
+            EnsureActionRow();
 
             AbilityTooltipUI.SetThemeSprites(panelDarkSprite, slotFrameSprite, dividerGoldSprite, defaultAbilityIconSprite);
 
-            // 6. Combat log history on the right edge, parented to the canvas so it stays up on enemy turns
+            // 6. The full log (L) is a side panel on the canvas; it reads LogHistory itself and filters it
             Canvas canvas = GetComponentInParent<Canvas>(true);
             RectTransform canvasRect = canvas != null ? canvas.rootCanvas.transform as RectTransform : null;
-            CombatLogPanel logPanel = CombatLogPanel.Ensure(canvasRect, panelDarkSprite, dividerGoldSprite);
-            if (logPanel != null && logPanel.LogText != null)
-            {
-                combatLogText = logPanel.LogText;
-                combatLogText.text = string.Join("\n", logHistory);
-            }
+            CombatLogPanel.Ensure(canvasRect, panelDarkSprite, dividerGoldSprite);
 
             EnsureEndTurnGlow();
         }
@@ -908,17 +1066,10 @@ namespace CastleOfTheD20.UI
                 roundCounterText.raycastTarget = false;
             }
 
-            if (endTurnButton != null)
+            if (endLabel != null)
             {
-                TMP_Text endText = endTurnButton.GetComponentInChildren<TMP_Text>(true);
-                if (endText != null)
-                {
-                    endText.margin = Vector4.zero;
-                    endText.enableAutoSizing = true;
-                    endText.fontSizeMin = 12f;
-                    endText.fontSizeMax = 24f;
-                    endText.raycastTarget = false;
-                }
+                endLabel.margin = Vector4.zero;
+                endLabel.raycastTarget = false;
             }
 
             // combatLogText is styled by CombatLogPanel (fixed size, newest line at the bottom)
@@ -1009,7 +1160,23 @@ namespace CastleOfTheD20.UI
                 return;
             }
 
+            HandleAbilityHotkeys();
             HandleCombatTileRaycast();
+        }
+
+        private static readonly KeyCode[] SlotKeys = { KeyCode.Alpha1, KeyCode.Alpha2, KeyCode.Alpha3, KeyCode.Alpha4, KeyCode.Alpha5 };
+
+        /// <summary>Number keys 1-5 pick the ability in that slot, like clicking it.</summary>
+        private void HandleAbilityHotkeys()
+        {
+            if (PauseMenuUI.IsPaused) return;
+            for (int i = 0; i < SlotKeys.Length && i < abilityButtons.Count; i++)
+            {
+                if (!GameInput.GetKeyDown(SlotKeys[i])) continue;
+                Button button = abilityButtons[i];
+                if (button != null && button.gameObject.activeInHierarchy && button.interactable) OnAbilitySlotClicked(i);
+                return;
+            }
         }
 
         #region Hit Chance Preview (Vili, 2026-10-06)
@@ -1018,96 +1185,154 @@ namespace CastleOfTheD20.UI
         private EnemyUnit hitChanceTarget;
         private int hitChanceSlot = -2;
         private int hitChanceSignature;
+        private RectTransform targetCard;
+        private TMP_Text targetName;
+        private TMP_Text targetVitals;
+        private RectTransform targetHpFill;
+        private int targetHpShown = -1;
 
-        /// <summary>The label over the hovered enemy that tells the roll needed and the chance.</summary>
+        public const string TargetCardName = "Target_Card";
+        private const float TargetCardWidth = 340f;
+
+        /// <summary>The ability line of the target card: the roll needed and the chance, or the enemy's save.</summary>
         public TMP_Text HitChanceText => hitChanceText;
 
+        /// <summary>The card next to the enemy under the mouse (null until first shown).</summary>
+        public RectTransform TargetCard => targetCard;
+
         /// <summary>
-        /// While the hero aims at an enemy, a label over it shows what the selected ability (or the main attack)
-        /// needs on the d20 and the chance, or the enemy's saving throw against it.
+        /// While the hero aims at an enemy, a card beside it shows its name, HP and AC and what the picked
+        /// ability (or the main attack) needs on the d20 and the chance, or the enemy's saving throw against it.
         /// </summary>
         private void UpdateHitChancePreview(EnemyUnit enemy)
         {
             if (enemy == null || activePlayer == null || !enemy.IsAlive)
             {
-                if (hitChanceText != null && hitChanceText.gameObject.activeSelf) hitChanceText.gameObject.SetActive(false);
+                if (targetCard != null && targetCard.gameObject.activeSelf) targetCard.gameObject.SetActive(false);
                 hitChanceTarget = null;
                 return;
             }
 
+            EnsureHitChanceLabel();
+            if (targetCard == null) return;
+
             int slot = selectedAbilitySlot >= 0 ? selectedAbilitySlot : 0;
             AbilitySO ability = activePlayer.GetAbility(slot);
-            if (ability == null || ability.TargetType == AbilityTargetType.Self || ability.TargetsEmptyTile)
-            {
-                UpdateHitChancePreview(null);
-                return;
-            }
-
-            EnsureHitChanceLabel();
-            if (hitChanceText == null) return;
+            bool aimed = ability != null && ability.TargetType != AbilityTargetType.Self && !ability.TargetsEmptyTile;
 
             // Rebuild the text only when what it depends on changes (no per-frame strings)
             int signature = enemy.ArmorClass * 397 ^ HeroAttributes.GetAttackBonus(activePlayer) * 31
                 ^ (int)CombatRules.AttackAdvantage(activePlayer, enemy) * 7 ^ activePlayer.GridPosition.GetHashCode();
-            if (enemy != hitChanceTarget || slot != hitChanceSlot || signature != hitChanceSignature)
+            if (enemy != hitChanceTarget || slot != hitChanceSlot || signature != hitChanceSignature || enemy.CurrentHP != targetHpShown)
             {
                 hitChanceTarget = enemy;
                 hitChanceSlot = slot;
                 hitChanceSignature = signature;
-                hitChanceText.text = BuildHitChanceText(activePlayer, ability, enemy, GridManager.Instance);
+                targetHpShown = enemy.CurrentHP;
+                targetName.text = enemy.UnitName;
+                targetVitals.text = $"HP {enemy.CurrentHP} / {enemy.MaxHP}  ·  AC {enemy.ArmorClass}";
+                targetHpFill.anchorMax = new Vector2(enemy.MaxHP > 0 ? Mathf.Clamp01((float)enemy.CurrentHP / enemy.MaxHP) : 0f, 1f);
+                hitChanceText.text = aimed ? BuildHitChanceText(activePlayer, ability, enemy, GridManager.Instance) : string.Empty;
+                hitChanceText.gameObject.SetActive(aimed);
+                targetCard.sizeDelta = new Vector2(TargetCardWidth, aimed ? 158f : 92f);
             }
-            if (!hitChanceText.gameObject.activeSelf) hitChanceText.gameObject.SetActive(true);
+            if (!targetCard.gameObject.activeSelf) targetCard.gameObject.SetActive(true);
 
             Camera cam = combatCamera != null ? combatCamera : Camera.main;
-            RectTransform canvasRect = hitChanceText.rectTransform.parent as RectTransform;
+            RectTransform canvasRect = targetCard.parent as RectTransform;
             if (cam == null || canvasRect == null) return;
             Canvas canvas = canvasRect.GetComponentInParent<Canvas>();
             Camera uiCam = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
 
-            // Over the enemy's head, or under its feet when the head is up among the HUD cards
-            Vector3 head = cam.WorldToScreenPoint(enemy.transform.position + Vector3.up * 2.7f);
+            // Up and to the left of the enemy's head, kept on screen and clear of the bottom bar
+            Vector3 head = cam.WorldToScreenPoint(enemy.transform.position + Vector3.up * 2.2f);
             if (head.z < 0f) return;
             if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, head, uiCam, out Vector2 local)) return;
-            float topLimit = canvasRect.rect.height * 0.5f - 300f;
-            RectTransform labelRect = hitChanceText.rectTransform;
-            if (local.y + labelRect.sizeDelta.y > topLimit)
-            {
-                Vector3 feet = cam.WorldToScreenPoint(enemy.transform.position - Vector3.up * 0.2f);
-                if (RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, feet, uiCam, out Vector2 below))
-                {
-                    labelRect.pivot = new Vector2(0.5f, 1f);
-                    hitChanceText.alignment = TextAlignmentOptions.Top;
-                    labelRect.anchoredPosition = below;
-                    return;
-                }
-            }
-            labelRect.pivot = new Vector2(0.5f, 0f);
-            hitChanceText.alignment = TextAlignmentOptions.Bottom;
-            labelRect.anchoredPosition = local;
+            Rect area = canvasRect.rect;
+            Vector2 size = targetCard.sizeDelta;
+            float x = local.x - 40f;
+            if (x - size.x < area.xMin + 300f) x = local.x + 40f + size.x; // flip to the right of the enemy near the turn list
+            float y = Mathf.Clamp(local.y, area.yMin + 230f, area.yMax - size.y - 90f);
+            x = Mathf.Clamp(x, area.xMin + size.x + 8f, area.xMax - 8f);
+            targetCard.anchoredPosition = new Vector2(x, y);
         }
 
         private void EnsureHitChanceLabel()
         {
-            if (hitChanceText != null) return;
+            if (targetCard != null) return;
             Canvas canvas = GetComponentInParent<Canvas>(true);
             Transform root = canvas != null ? canvas.rootCanvas.transform : transform;
 
-            GameObject obj = new GameObject("HitChance_Label", typeof(RectTransform), typeof(TextMeshProUGUI));
-            obj.transform.SetParent(root, false);
-            RectTransform rect = (RectTransform)obj.transform;
-            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
-            rect.pivot = new Vector2(0.5f, 0f);
-            rect.sizeDelta = new Vector2(520f, 60f);
+            GameObject card = new GameObject(TargetCardName, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            card.transform.SetParent(root, false);
+            targetCard = (RectTransform)card.transform;
+            targetCard.anchorMin = targetCard.anchorMax = new Vector2(0.5f, 0.5f);
+            targetCard.pivot = new Vector2(1f, 0f);
+            targetCard.sizeDelta = new Vector2(TargetCardWidth, 150f);
+            Image back = card.GetComponent<Image>();
+            if (panelDarkSprite != null)
+            {
+                back.sprite = panelDarkSprite;
+                back.type = Image.Type.Sliced;
+                back.color = Color.white;
+            }
+            else
+            {
+                back.color = UITheme.PanelSlate;
+            }
+            back.raycastTarget = false;
 
-            hitChanceText = obj.GetComponent<TMP_Text>();
-            hitChanceText.fontSize = 19f;
-            hitChanceText.alignment = TextAlignmentOptions.Bottom;
+            targetName = NewText("Target_Name", card.transform);
+            TopStrip(targetName.rectTransform, 14f, 30f);
+            targetName.fontSize = 23f;
+            targetName.enableAutoSizing = true;
+            targetName.fontSizeMin = 16f;
+            targetName.fontSizeMax = 23f;
+            targetName.fontStyle = FontStyles.Bold | FontStyles.SmallCaps;
+            targetName.color = UITheme.GoldAccent;
+            targetName.alignment = TextAlignmentOptions.MidlineLeft;
+            targetName.textWrappingMode = TextWrappingModes.NoWrap;
+            targetName.overflowMode = TextOverflowModes.Ellipsis;
+            targetName.raycastTarget = false;
+
+            Image track = EnsureImage(card.transform, "Target_HP_Track", HudShapes.RoundedSquare, new Color(0.05f, 0.04f, 0.05f, 0.95f));
+            track.type = Image.Type.Sliced;
+            TopStrip(track.rectTransform, 48f, 9f);
+            Image fill = EnsureImage(track.transform, "Target_HP_Fill", HudShapes.RoundedSquare, new Color(0.80f, 0.16f, 0.14f, 1f));
+            fill.type = Image.Type.Sliced;
+            targetHpFill = fill.rectTransform;
+            targetHpFill.anchorMin = Vector2.zero;
+            targetHpFill.anchorMax = Vector2.one;
+            targetHpFill.pivot = new Vector2(0f, 0.5f);
+            targetHpFill.offsetMin = Vector2.zero;
+            targetHpFill.offsetMax = Vector2.zero;
+
+            targetVitals = NewText("Target_Vitals", card.transform);
+            TopStrip(targetVitals.rectTransform, 62f, 24f);
+            targetVitals.fontSize = 18f;
+            targetVitals.color = UITheme.CreamText;
+            targetVitals.alignment = TextAlignmentOptions.MidlineLeft;
+            targetVitals.raycastTarget = false;
+
+            hitChanceText = NewText("HitChance_Label", card.transform);
+            TopStrip(hitChanceText.rectTransform, 92f, 50f);
+            hitChanceText.fontSize = 17f;
+            hitChanceText.alignment = TextAlignmentOptions.TopLeft;
             hitChanceText.color = UITheme.CreamText;
             hitChanceText.richText = true;
             hitChanceText.raycastTarget = false;
-            hitChanceText.outlineWidth = 0.25f;
-            hitChanceText.outlineColor = new Color32(0, 0, 0, 255);
-            obj.SetActive(false);
+            hitChanceText.textWrappingMode = TextWrappingModes.Normal;
+            card.SetActive(false);
+        }
+
+        private static void TopStrip(RectTransform rect, float top, float height)
+        {
+            rect.anchorMin = new Vector2(0f, 1f);
+            rect.anchorMax = new Vector2(1f, 1f);
+            rect.pivot = new Vector2(0.5f, 1f);
+            rect.offsetMin = new Vector2(18f, -top - height);
+            rect.offsetMax = new Vector2(-18f, -top);
+            rect.localScale = Vector3.one;
         }
 
         /// <summary>
@@ -1440,17 +1665,20 @@ namespace CastleOfTheD20.UI
                     // Enable/disable based on whether action has already been used, or the ability is cooling down
                     int cooldown = activePlayer.GetCooldownRemaining(i);
                     SetCooldownBadge(i, cooldown);
-                    abilityButtons[i].interactable = !activePlayer.IsAbilityCostSpent(i) && cooldown <= 0 && TurnManager.Instance?.CurrentState == TurnState.PlayerTurn;
+                    bool usable = !activePlayer.IsAbilityCostSpent(i) && cooldown <= 0 && TurnManager.Instance?.CurrentState == TurnState.PlayerTurn;
+                    abilityButtons[i].interactable = usable;
+                    if (abilityIcons.Count > i && abilityIcons[i] != null) abilityIcons[i].color = usable ? Color.white : DimIconColor;
 
-                    // Highlight selected ability button state
-                    Image btnImg = abilityButtons[i].GetComponent<Image>();
-                    if (btnImg != null && buttonNormalSprite != null)
-                    {
-                        btnImg.sprite = (selectedAbilitySlot == i && buttonHoverSprite != null) ? buttonHoverSprite : buttonNormalSprite;
-                    }
+                    // Gold frame on the picked slot
+                    Transform select = abilityButtons[i].transform.Find("Slot_Select");
+                    if (select != null && select.gameObject.activeSelf != (selectedAbilitySlot == i)) select.gameObject.SetActive(selectedAbilitySlot == i);
+
+                    // "NEW" on the fifth slot until the hero first uses it (level 4, Vili 2026-10-17)
+                    if (i == MaxAbilitySlots - 1) SetNewBadge(abilityButtons[i].transform, !StoryFlags.Has(NewFifthAbilityFlag));
 
                     // Attach tooltip listener for rich ability card on hover
-                    var tooltip = abilityButtons[i].GetComponent<AbilityTooltipUI>() ?? abilityButtons[i].gameObject.AddComponent<AbilityTooltipUI>();
+                    AbilityTooltipUI tooltip = abilityButtons[i].GetComponent<AbilityTooltipUI>();
+                    if (tooltip == null) tooltip = abilityButtons[i].gameObject.AddComponent<AbilityTooltipUI>();
                     tooltip.SlotIndex = i;
                 }
                 else
@@ -1459,12 +1687,24 @@ namespace CastleOfTheD20.UI
                 }
             }
 
+            bool heroTurn = TurnManager.Instance != null && TurnManager.Instance.CurrentState == TurnState.PlayerTurn;
             if (endTurnButton != null)
             {
-                bool isPlayerTurn = TurnManager.Instance != null && TurnManager.Instance.CurrentState == TurnState.PlayerTurn;
-                endTurnButton.interactable = isPlayerTurn;
+                endTurnButton.interactable = heroTurn;
+                if (endLabel != null) endLabel.text = heroTurn ? "END" : "WAIT";
+                if (endHourglass != null) endHourglass.color = heroTurn ? Color.white : DimIconColor;
             }
 
+            // Locked "LV 4" slot until the hero has a fifth ability
+            if (lockedSlot != null)
+            {
+                bool showLocked = abilities.Count < MaxAbilitySlots && activePlayer.CharacterClass != null && activePlayer.CharacterClass.Level4Ability != null;
+                if (lockedSlot.activeSelf != showLocked) lockedSlot.SetActive(showLocked);
+                if (showLocked) lockedSlot.transform.SetAsLastSibling();
+            }
+
+            RefreshPotionSlot(heroTurn);
+            RefreshEconomyRow(heroTurn);
             RefreshMoveButton();
             RefreshRingButton();
             RefreshActionRow();
@@ -1517,17 +1757,24 @@ namespace CastleOfTheD20.UI
                 return;
             }
 
-            if (ringButton == null && moveButton != null && combatActionBar != null)
+            if (ringButton == null && combatActionBar != null)
             {
-                ringButton = Instantiate(moveButton, combatActionBar.transform, false);
-                ringButton.name = RingButtonName;
-                ringButton.onClick.RemoveAllListeners();
+                GameObject go = new GameObject(RingButtonName, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
+                go.transform.SetParent(combatActionBar.transform, false);
+                SetLeftMiddle((RectTransform)go.transform, new Vector2(SlotsStartX + 90f, EconomyRowY + 46f), new Vector2(260f, 44f));
+                Image back = go.GetComponent<Image>();
+                back.sprite = HudShapes.RoundedSquare;
+                back.type = Image.Type.Sliced;
+                back.color = new Color(0.40f, 0.28f, 0.08f, 0.95f);
+                ringButton = go.GetComponent<Button>();
+                ringButton.targetGraphic = back;
                 ringButton.onClick.AddListener(OnRingClicked);
-                RectTransform rect = ringButton.GetComponent<RectTransform>();
-                rect.anchoredPosition = new Vector2(MoveButtonX, 84f);
-                rect.sizeDelta = new Vector2(MoveButtonWidth + 70f, 56f);
-                TMP_Text label = ringButton.GetComponentInChildren<TMP_Text>(true);
-                if (label != null) label.text = "Show the Queen's Ring";
+                TMP_Text label = NewText("Label", go.transform);
+                Stretch(label.rectTransform, 4f);
+                label.text = "Show the Queen's Ring";
+                StyleRowLabel(label);
+                label.alignment = TextAlignmentOptions.Center;
+                label.color = UITheme.GoldAccent;
             }
             if (ringButton != null)
             {
@@ -1556,14 +1803,13 @@ namespace CastleOfTheD20.UI
 
         #region Action Row: Dash, Dodge, Disengage, scrolls and poison (Vili, 2026-10-06)
 
-        private const float ActionRowY = 84f;
-        private const float ActionRowStartX = 420f;   // right of the Queen's Ring button (ends at 390)
-        private const float ActionButtonWidth = 128f;
-        private const float ActionButtonHeight = 48f;
-        private const float ActionButtonGap = 8f;
-        private const float EconomyLineY = 57f;      // inside the tray, above the ability cards
+        private const float PocketX = BarWidth + 18f;
+        private const float PocketCell = 52f;
+        private const float PocketGap = 6f;
+        private const int PocketColumns = 3;
+        public const string PocketName = "Actions_Pocket";
 
-        /// <summary>The basic actions and combat items on the row above the action bar.</summary>
+        /// <summary>The basic actions and combat items in the pocket right of the action bar.</summary>
         public enum RowAction { Dash, Dodge, Disengage, Warding, Embers, Poison, ClassFeature }
 
         private static readonly RowAction[] RowOrder =
@@ -1574,79 +1820,136 @@ namespace CastleOfTheD20.UI
 
         private readonly Button[] rowButtons = new Button[7];
         private readonly TMP_Text[] rowLabels = new TMP_Text[7];
+        private readonly Image[] rowIcons = new Image[7];
+        private readonly Image[] rowMarks = new Image[7];
         private TMP_Text economyText;
+        private RectTransform pocket;
+        private GameObject hintCard;
 
         /// <summary>The row button for <paramref name="action"/> (null until the bar is built).</summary>
         public Button GetRowButton(RowAction action) => rowButtons[(int)action];
 
-        /// <summary>The "Action ● Bonus ● Move ● Reaction" line.</summary>
+        /// <summary>The old one-line "Action ● Bonus ● Move ● Reaction" text (kept hidden; the row of marks shows it).</summary>
         public TMP_Text EconomyText => economyText;
+
+        /// <summary>The "ACTIONS" pocket right of the bar (null until built).</summary>
+        public RectTransform ActionsPocket => pocket;
 
         private void EnsureActionRow()
         {
-            if (moveButton == null || combatActionBar == null) return;
+            if (combatActionBar == null) return;
+
+            Transform pocketTr = combatActionBar.transform.Find(PocketName);
+            GameObject pocketObj = pocketTr != null ? pocketTr.gameObject : new GameObject(PocketName, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            pocketObj.transform.SetParent(combatActionBar.transform, false);
+            pocket = (RectTransform)pocketObj.transform;
+            pocket.anchorMin = pocket.anchorMax = new Vector2(0f, 0.5f);
+            pocket.pivot = new Vector2(0f, 0f);
+            pocket.anchoredPosition = new Vector2(PocketX, -BarHeight * 0.5f - 6f);
+            pocket.localScale = Vector3.one;
+            Image pocketBack = pocketObj.GetComponent<Image>();
+            if (panelDarkSprite != null)
+            {
+                pocketBack.sprite = panelDarkSprite;
+                pocketBack.type = Image.Type.Sliced;
+                pocketBack.color = new Color(1f, 1f, 1f, 0.93f);
+            }
+            else
+            {
+                pocketBack.color = UITheme.PanelSlate;
+            }
+            pocketBack.raycastTarget = true; // clicks between the buttons never reach the grid
+
+            Image tab = EnsureImage(pocket, "Pocket_Tab", HudShapes.RoundedSquare, new Color(0.10f, 0.09f, 0.12f, 0.96f));
+            tab.type = Image.Type.Sliced;
+            RectTransform tabRect = tab.rectTransform;
+            tabRect.anchorMin = tabRect.anchorMax = new Vector2(0.5f, 1f);
+            tabRect.pivot = new Vector2(0.5f, 0.5f);
+            tabRect.anchoredPosition = new Vector2(0f, 2f);
+            tabRect.sizeDelta = new Vector2(96f, 20f);
+            TMP_Text tabText = FindOrNewChildText(tab.transform, "Label");
+            Stretch(tabText.rectTransform, 0f);
+            tabText.text = "ACTIONS";
+            tabText.fontSize = 12f;
+            tabText.fontStyle = FontStyles.Bold;
+            tabText.characterSpacing = 2f;
+            tabText.color = UITheme.GoldAccent;
+            tabText.alignment = TextAlignmentOptions.Center;
+            tabText.raycastTarget = false;
 
             for (int i = 0; i < RowOrder.Length; i++)
             {
                 if (rowButtons[i] != null) continue;
                 RowAction action = RowOrder[i];
                 string objectName = "ActionRow_" + action;
-                Transform existing = combatActionBar.transform.Find(objectName);
-                Button button = existing != null ? existing.GetComponent<Button>() : Instantiate(moveButton, combatActionBar.transform, false);
-                if (button == null) continue;
+                Transform existing = pocket.Find(objectName) ?? combatActionBar.transform.Find(objectName);
+                if (existing != null && existing.Find("Pocket_Icon") == null)
+                {
+                    // A button from the old text row: rebuild it as a pocket square
+                    if (Application.isPlaying) Destroy(existing.gameObject); else DestroyImmediate(existing.gameObject);
+                    existing = null;
+                }
+                GameObject go = existing != null
+                    ? existing.gameObject
+                    : new GameObject(objectName, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
+                go.transform.SetParent(pocket, false);
+                RectTransform rect = (RectTransform)go.transform;
+                rect.anchorMin = rect.anchorMax = new Vector2(0f, 0f);
+                rect.pivot = new Vector2(0f, 0f);
+                rect.sizeDelta = new Vector2(PocketCell, PocketCell);
 
-                button.name = objectName;
+                Image back = go.GetComponent<Image>();
+                back.sprite = HudShapes.RoundedSquare;
+                back.type = Image.Type.Sliced;
+                back.color = SlotBackColor;
+                back.raycastTarget = true;
+                Button button = go.GetComponent<Button>();
+                button.targetGraphic = back;
+                button.transition = Selectable.Transition.ColorTint;
                 button.onClick.RemoveAllListeners();
                 button.onClick.AddListener(() => OnRowActionClicked(action));
 
-                RectTransform rect = button.GetComponent<RectTransform>();
-                rect.anchorMin = new Vector2(0f, 0.5f);
-                rect.anchorMax = new Vector2(0f, 0.5f);
-                rect.pivot = new Vector2(0f, 0.5f);
-                rect.sizeDelta = new Vector2(ActionButtonWidth, ActionButtonHeight);
+                Image frame = EnsureImage(go.transform, "Pocket_Frame", slotFrameSprite, slotFrameSprite != null ? Color.white : Color.clear);
+                frame.type = slotFrameSprite != null ? Image.Type.Sliced : Image.Type.Simple;
+                Stretch(frame.rectTransform, 0f);
+                Image icon = EnsureImage(go.transform, "Pocket_Icon", RowActionIcon(action), Color.white);
+                icon.preserveAspect = true;
+                Stretch(icon.rectTransform, 6f);
+                Image mark = EnsureImage(go.transform, "Pocket_Mark", HudShapes.Disc, ActionGreen);
+                RectTransform markRect = mark.rectTransform;
+                markRect.anchorMin = markRect.anchorMax = new Vector2(0f, 1f);
+                markRect.pivot = new Vector2(0.5f, 0.5f);
+                markRect.anchoredPosition = new Vector2(4f, -4f);
+                markRect.sizeDelta = new Vector2(13f, 13f);
 
-                TMP_Text label = button.GetComponentInChildren<TMP_Text>(true);
-                if (label != null)
-                {
-                    label.fontSize = 14f;
-                    label.richText = true;
-                    label.lineSpacing = -8f;
-                }
+                TMP_Text count = FindOrNewChildText(go.transform, "Pocket_Count");
+                RectTransform countRect = count.rectTransform;
+                countRect.anchorMin = countRect.anchorMax = new Vector2(1f, 0f);
+                countRect.pivot = new Vector2(1f, 0f);
+                countRect.anchoredPosition = new Vector2(-3f, 1f);
+                countRect.sizeDelta = new Vector2(26f, 18f);
+                count.fontSize = 14f;
+                count.fontStyle = FontStyles.Bold;
+                count.color = UITheme.CreamText;
+                count.alignment = TextAlignmentOptions.BottomRight;
+                count.raycastTarget = false;
+                count.outlineWidth = 0.25f;
+                count.outlineColor = new Color32(0, 0, 0, 255);
 
-                // Hovering a row button explains it on the hint line above the row
-                RowActionHint hint = button.GetComponent<RowActionHint>() ?? button.gameObject.AddComponent<RowActionHint>();
+                // Hovering a pocket button shows its card above the pocket
+                RowActionHint hint = go.GetComponent<RowActionHint>();
+                if (hint == null) hint = go.AddComponent<RowActionHint>();
                 hint.Owner = this;
                 hint.Action = action;
 
                 rowButtons[i] = button;
-                rowLabels[i] = label;
-                button.gameObject.SetActive(false);
+                rowLabels[i] = count;
+                rowIcons[i] = icon;
+                rowMarks[i] = mark;
+                go.SetActive(false);
             }
 
-            if (rowHintText == null)
-            {
-                Transform existing = combatActionBar.transform.Find("Action_Row_Hint");
-                GameObject hintObj = existing != null
-                    ? existing.gameObject
-                    : new GameObject("Action_Row_Hint", typeof(RectTransform), typeof(TextMeshProUGUI));
-                hintObj.transform.SetParent(combatActionBar.transform, false);
-                RectTransform hintRect = (RectTransform)hintObj.transform;
-                hintRect.anchorMin = new Vector2(0f, 0.5f);
-                hintRect.anchorMax = new Vector2(0f, 0.5f);
-                hintRect.pivot = new Vector2(0f, 0.5f);
-                hintRect.anchoredPosition = new Vector2(ActionRowStartX, ActionRowY + ActionButtonHeight * 0.5f + 16f);
-                hintRect.sizeDelta = new Vector2(820f, 26f);
-                rowHintText = hintObj.GetComponent<TMP_Text>();
-                rowHintText.fontSize = 15f;
-                rowHintText.alignment = TextAlignmentOptions.MidlineLeft;
-                rowHintText.color = UITheme.CreamText;
-                rowHintText.richText = true;
-                rowHintText.raycastTarget = false;
-                rowHintText.outlineWidth = 0.25f;
-                rowHintText.outlineColor = new Color32(0, 0, 0, 255);
-                rowHintText.textWrappingMode = TextWrappingModes.NoWrap;
-                rowHintText.text = string.Empty;
-            }
+            EnsureHintCard();
 
             if (economyText == null)
             {
@@ -1655,39 +1958,142 @@ namespace CastleOfTheD20.UI
                     ? existing.gameObject
                     : new GameObject("Action_Economy", typeof(RectTransform), typeof(TextMeshProUGUI));
                 textObj.transform.SetParent(combatActionBar.transform, false);
-                RectTransform rect = (RectTransform)textObj.transform;
-                rect.anchorMin = new Vector2(0f, 0.5f);
-                rect.anchorMax = new Vector2(0f, 0.5f);
-                rect.pivot = new Vector2(0f, 0.5f);
-                rect.anchoredPosition = new Vector2(14f, EconomyLineY);
-                rect.sizeDelta = new Vector2(620f, 24f);
                 economyText = textObj.GetComponent<TMP_Text>();
-                economyText.fontSize = 14f;
-                economyText.fontStyle = FontStyles.Bold;
-                economyText.alignment = TextAlignmentOptions.MidlineLeft;
-                economyText.richText = true;
                 economyText.raycastTarget = false;
-                economyText.textWrappingMode = TextWrappingModes.NoWrap;
+                textObj.SetActive(false);
             }
+        }
+
+        /// <summary>The icon of a pocket button: the item's own icon for scrolls and poison.</summary>
+        private Sprite RowActionIcon(RowAction action)
+        {
+            switch (action)
+            {
+                case RowAction.Warding: return ItemIcon(CombatScrolls.WardingScrollId);
+                case RowAction.Embers: return ItemIcon(CombatScrolls.EmbersScrollId);
+                case RowAction.Poison: return ItemIcon(Economy.ShopManager.POISON_VIAL_ID);
+                case RowAction.ClassFeature:
+                    return activePlayer != null && activePlayer.IsArcaneRecoveryReady ? HudIcon("ArcaneRecovery") : HudIcon("ActionSurge");
+                default: return HudIcon(action.ToString());
+            }
+        }
+
+        private static Sprite ItemIcon(string itemId)
+        {
+            Economy.InventoryManager inventory = Economy.InventoryManager.Instance;
+            ItemSO item = inventory != null ? inventory.FindItemByID(itemId) : null;
+            return item != null ? item.ItemIcon : null;
+        }
+
+        /// <summary>A HUD icon from Resources/HudIcons (made with Tools/Icons/gen_hud.js).</summary>
+        public static Sprite HudIcon(string name) => Resources.Load<Sprite>("HudIcons/" + name);
+
+        private void EnsureHintCard()
+        {
+            Transform existing = combatActionBar.transform.Find("Action_Row_Hint");
+            if (existing != null && existing.GetComponent<Image>() == null)
+            {
+                if (Application.isPlaying) Destroy(existing.gameObject); else DestroyImmediate(existing.gameObject);
+                existing = null;
+            }
+            hintCard = existing != null ? existing.gameObject : new GameObject("Action_Row_Hint", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            hintCard.transform.SetParent(combatActionBar.transform, false);
+            RectTransform rect = (RectTransform)hintCard.transform;
+            rect.anchorMin = rect.anchorMax = new Vector2(0f, 0.5f);
+            rect.pivot = new Vector2(1f, 0f);
+            rect.anchoredPosition = new Vector2(PocketX + 8f + PocketColumns * (PocketCell + PocketGap) + 2f, BarHeight * 0.5f + 82f);
+            rect.sizeDelta = new Vector2(400f, 150f);
+            Image back = hintCard.GetComponent<Image>();
+            if (panelDarkSprite != null)
+            {
+                back.sprite = panelDarkSprite;
+                back.type = Image.Type.Sliced;
+                back.color = Color.white;
+            }
+            else
+            {
+                back.color = UITheme.PanelSlate;
+            }
+            back.raycastTarget = false;
+
+            rowHintText = FindOrNewChildText(hintCard.transform, "Hint_Text");
+            Stretch(rowHintText.rectTransform, 18f);
+            rowHintText.fontSize = 18f;
+            rowHintText.alignment = TextAlignmentOptions.TopLeft;
+            rowHintText.color = UITheme.CreamText;
+            rowHintText.richText = true;
+            rowHintText.raycastTarget = false;
+            rowHintText.textWrappingMode = TextWrappingModes.Normal;
+            rowHintText.text = string.Empty;
+            hintCard.SetActive(false);
         }
 
         private TMP_Text rowHintText;
 
-        /// <summary>The line above the action row that explains the hovered button.</summary>
+        /// <summary>The text of the card above the pocket that explains the hovered button.</summary>
         public TMP_Text RowHintText => rowHintText;
 
-        /// <summary>Shows (or with null, clears) the explanation of a row button.</summary>
+        /// <summary>Shows (or with null, hides) the card explaining a pocket button.</summary>
         public void ShowRowHint(RowAction? action)
         {
             if (rowHintText == null) return;
-            if (action == RowAction.ClassFeature && activePlayer != null)
+            if (!action.HasValue)
             {
-                rowHintText.text = activePlayer.IsArcaneRecoveryReady
-                    ? "<b>Arcane Recovery</b>: the ability with the longest cooldown is ready again (bonus action, once per fight)."
-                    : "<b>Action Surge</b>: take one more action this turn, once per fight.";
+                rowHintText.text = string.Empty;
+                if (hintCard != null && hintCard.activeSelf) hintCard.SetActive(false);
                 return;
             }
-            rowHintText.text = action.HasValue ? RowActionDescription(action.Value) : string.Empty;
+
+            string description = action == RowAction.ClassFeature && activePlayer != null
+                ? (activePlayer.IsArcaneRecoveryReady
+                    ? "<b>Arcane Recovery</b>: the ability with the longest cooldown is ready again (once per fight)."
+                    : "<b>Action Surge</b>: take one more action this turn, once per fight.")
+                : RowActionDescription(action.Value);
+            rowHintText.text = HintCardText(description, RowCostLabel(action.Value));
+            if (hintCard != null && !hintCard.activeSelf) hintCard.SetActive(true);
+        }
+
+        /// <summary>Shows the locked slot's card ("Retaliation: learned at level 4") or hides it.</summary>
+        public void ShowLockedHint(bool show)
+        {
+            if (rowHintText == null) return;
+            if (!show)
+            {
+                ShowRowHint(null);
+                return;
+            }
+            rowHintText.text = HintCardText(LockedSlotText(), "<color=#B8B2A4>Locked</color>");
+            if (hintCard != null && !hintCard.activeSelf) hintCard.SetActive(true);
+        }
+
+        /// <summary>The ability or action name in gold on top, the cost under it, then what it does.</summary>
+        public static string HintCardText(string description, string cost)
+        {
+            string title = description, body = string.Empty;
+            int split = description.IndexOf("</b>", StringComparison.Ordinal);
+            if (description.StartsWith("<b>", StringComparison.Ordinal) && split > 0)
+            {
+                title = description.Substring(3, split - 3);
+                body = description.Substring(split + 4).TrimStart(':', ' ');
+                if (body.Length > 0) body = char.ToUpperInvariant(body[0]) + body.Substring(1);
+            }
+            return $"<size=22><color=#F6D578>{title}</color></size>\n{cost}\n<color=#E8E1CF>{body}</color>";
+        }
+
+        private bool IsBonusRowAction(RowAction action)
+        {
+            bool cunning = activePlayer != null && activePlayer.GetMobilityActionCost() == ActionCost.BonusAction;
+            return action == RowAction.Poison
+                || ((action == RowAction.Dash || action == RowAction.Disengage) && cunning)
+                || (action == RowAction.ClassFeature && activePlayer != null && activePlayer.IsArcaneRecoveryReady);
+        }
+
+        private string RowCostLabel(RowAction action)
+        {
+            string cost = IsBonusRowAction(action) ? "<color=#F39A33>Bonus action</color>" : "<color=#8FD18F>Action</color>";
+            if (action == RowAction.ClassFeature) cost += " · once per fight";
+            else if ((action == RowAction.Dash || action == RowAction.Disengage) && IsBonusRowAction(action)) cost += " · Cunning Action";
+            return cost;
         }
 
         /// <summary>What each row button does, in one line.</summary>
@@ -1711,31 +2117,63 @@ namespace CastleOfTheD20.UI
             EnsureActionRow();
 
             TurnManager tm = TurnManager.Instance;
-            bool heroTurn = activePlayer != null && tm != null && tm.IsCombatActive && tm.CurrentState == TurnState.PlayerTurn;
+            bool combat = activePlayer != null && tm != null && tm.IsCombatActive;
+            bool heroTurn = combat && tm.CurrentState == TurnState.PlayerTurn;
 
-            float x = ActionRowStartX;
+            int shown = 0;
             for (int i = 0; i < RowOrder.Length; i++)
             {
                 Button button = rowButtons[i];
                 if (button == null) continue;
 
                 RowAction action = RowOrder[i];
-                bool show = heroTurn && IsRowActionShown(action);
+                bool show = combat && IsRowActionShown(action);
                 if (button.gameObject.activeSelf != show) button.gameObject.SetActive(show);
                 if (!show) continue;
 
-                ((RectTransform)button.transform).anchoredPosition = new Vector2(x, ActionRowY);
-                x += ActionButtonWidth + ActionButtonGap;
-                button.interactable = CanDoRowAction(action);
-                if (rowLabels[i] != null) rowLabels[i].text = RowActionLabel(action);
+                int col = shown % PocketColumns, row = shown / PocketColumns;
+                ((RectTransform)button.transform).anchoredPosition = new Vector2(8f + col * (PocketCell + PocketGap), 8f + row * (PocketCell + PocketGap));
+                shown++;
+
+                bool usable = heroTurn && CanDoRowAction(action);
+                button.interactable = usable;
+                if (rowIcons[i] != null)
+                {
+                    if (action == RowAction.ClassFeature || rowIcons[i].sprite == null) rowIcons[i].sprite = RowActionIcon(action);
+                    rowIcons[i].color = usable ? Color.white : DimIconColor;
+                }
+                if (rowMarks[i] != null)
+                {
+                    bool bonus = IsBonusRowAction(action);
+                    rowMarks[i].sprite = bonus ? HudShapes.Triangle : HudShapes.Disc;
+                    rowMarks[i].color = usable ? (bonus ? BonusOrange : ActionGreen) : SpentGrey;
+                }
+                if (rowLabels[i] != null) rowLabels[i].text = RowCountText(action);
             }
 
-            if (economyText != null)
+            if (pocket != null)
             {
-                economyText.gameObject.SetActive(heroTurn);
-                if (heroTurn) economyText.text = BuildEconomyText(activePlayer);
+                bool showPocket = shown > 0;
+                if (pocket.gameObject.activeSelf != showPocket) pocket.gameObject.SetActive(showPocket);
+                int cols = Mathf.Min(PocketColumns, Mathf.Max(1, shown));
+                int rows = Mathf.Max(1, (shown + PocketColumns - 1) / PocketColumns);
+                pocket.sizeDelta = new Vector2(16f + cols * PocketCell + (cols - 1) * PocketGap, 16f + rows * PocketCell + (rows - 1) * PocketGap);
             }
+
+            if (economyText != null && heroTurn) economyText.text = BuildEconomyText(activePlayer);
             if (!heroTurn) ShowRowHint(null);
+        }
+
+        /// <summary>How many of a combat item are left ("" for the basic actions).</summary>
+        private static string RowCountText(RowAction action)
+        {
+            switch (action)
+            {
+                case RowAction.Warding: return CombatScrolls.Count(CombatScrolls.WardingScrollId).ToString();
+                case RowAction.Embers: return CombatScrolls.Count(CombatScrolls.EmbersScrollId).ToString();
+                case RowAction.Poison: return PoisonVialCount().ToString();
+                default: return string.Empty;
+            }
         }
 
         /// <summary>"● Action  ● Bonus  ● Move  ● Reaction": lit while still available this turn.</summary>
@@ -1780,26 +2218,6 @@ namespace CastleOfTheD20.UI
                 case RowAction.Poison: return !activePlayer.HasUsedBonusActionThisTurn && activePlayer.PoisonCoatingBonus <= 0 && PoisonVialCount() > 0;
                 case RowAction.ClassFeature: return activePlayer.CanActionSurge || activePlayer.CanArcaneRecovery;
                 default: return false;
-            }
-        }
-
-        private string RowActionLabel(RowAction action)
-        {
-            bool cunning = activePlayer != null && activePlayer.GetMobilityActionCost() == ActionCost.BonusAction;
-            const string ActionTag = "\n<size=11><color=#8FD18F>Action</color></size>";
-            const string BonusTag = "\n<size=11><color=#7FD4FF>Bonus action</color></size>";
-            switch (action)
-            {
-                case RowAction.Dash: return "Dash" + (cunning ? BonusTag : ActionTag);
-                case RowAction.Dodge: return "Dodge" + ActionTag;
-                case RowAction.Disengage: return "Disengage" + (cunning ? BonusTag : ActionTag);
-                case RowAction.Warding: return "Warding (" + CombatScrolls.Count(CombatScrolls.WardingScrollId) + ")" + ActionTag;
-                case RowAction.Embers: return "Embers (" + CombatScrolls.Count(CombatScrolls.EmbersScrollId) + ")" + ActionTag;
-                case RowAction.ClassFeature:
-                    return activePlayer != null && activePlayer.IsArcaneRecoveryReady
-                        ? "Arcane Recovery" + BonusTag
-                        : "Action Surge\n<size=11><color=#F6D578>Once per fight</color></size>";
-                default: return "Poison (" + PoisonVialCount() + ")" + BonusTag;
             }
         }
 
@@ -1891,15 +2309,23 @@ namespace CastleOfTheD20.UI
                 cloned = true;
             }
 
-            // Re-find the icon / name / range texts of the new card
-            if (cloned) AutoLocateComponents();
+            // Re-find the icon / name / range texts of the new slot and give it its number
+            if (cloned)
+            {
+                AutoLocateComponents();
+                for (int i = 0; i < abilityButtons.Count; i++)
+                {
+                    if (abilityButtons[i] != null) StyleAbilitySlot(i);
+                }
+                if (lockedSlot != null) lockedSlot.transform.SetAsLastSibling();
+            }
 
-            float width = count > 4 ? 170f : 210f;
+            // Every slot is the same square, four or five of them
             for (int i = 0; i < abilityButtons.Count; i++)
             {
                 if (abilityButtons[i] == null) continue;
                 RectTransform rect = abilityButtons[i].GetComponent<RectTransform>();
-                if (rect != null) rect.sizeDelta = new Vector2(width, rect.sizeDelta.y);
+                if (rect != null) rect.sizeDelta = new Vector2(SlotSize, SlotSize);
             }
         }
 
@@ -1981,20 +2407,86 @@ namespace CastleOfTheD20.UI
             if (!canMove) moveModeActive = false;
             moveButton.interactable = canMove;
 
-            TMP_Text label = moveButton.GetComponentInChildren<TMP_Text>(true);
-            if (label != null)
+            int range = activePlayer != null ? activePlayer.MovementRange : 0;
+            int left = activePlayer != null && !activePlayer.HasMovedThisTurn ? range : 0;
+            if (moveLabel != null)
             {
-                if (moveModeActive) label.text = "Cancel Move";
-                else if (activePlayer != null && activePlayer.HasMovedThisTurn) label.text = "Moved";
-                else label.text = activePlayer != null ? $"Move ({activePlayer.MovementRange})" : "Move";
+                moveLabel.text = moveModeActive ? "Cancel" : "Move";
+                moveLabel.color = canMove || moveModeActive ? UITheme.CreamText : SpentGrey;
+            }
+            if (moveCount != null) moveCount.text = left < CooldownStrings.Length ? CooldownStrings[left] : left.ToString();
+            if (moveFill != null)
+            {
+                float ratio = range > 0 ? Mathf.Clamp01((float)left / range) : 0f;
+                moveFill.anchorMax = new Vector2(ratio, 1f);
+                moveFill.gameObject.SetActive(ratio > 0f);
+                Image fillImage = moveFill.GetComponent<Image>();
+                if (fillImage != null) fillImage.color = canMove || moveModeActive ? UITheme.GoldAccent : SpentGrey;
             }
 
-            // Pressed-in look while move mode is on, same as a selected ability card
-            Image img = moveButton.GetComponent<Image>();
-            if (img != null && buttonNormalSprite != null)
+            // Lit while move mode is on, so the hero can see the next tile click moves them
+            if (moveBack != null)
             {
-                img.sprite = (moveModeActive && buttonHoverSprite != null) ? buttonHoverSprite : buttonNormalSprite;
+                moveBack.color = moveModeActive ? new Color(0.55f, 0.42f, 0.12f, 0.85f) : new Color(0f, 0f, 0f, 0.45f);
             }
+        }
+
+        private void RefreshEconomyRow(bool heroTurn)
+        {
+            if (activePlayer == null) return;
+            bool[] free =
+            {
+                heroTurn && !activePlayer.HasActedThisTurn,
+                heroTurn && !activePlayer.HasUsedBonusActionThisTurn,
+                !activePlayer.HasUsedReactionThisRound && activePlayer.ReactionWeapon != null
+            };
+            Color[] lit = { ActionGreen, BonusOrange, ReactionViolet };
+            for (int i = 0; i < 3; i++)
+            {
+                if (economyIcons[i] != null) economyIcons[i].color = free[i] ? lit[i] : SpentGrey;
+                if (economyLabels[i] != null) economyLabels[i].color = free[i] ? UITheme.CreamText : SpentGrey;
+            }
+        }
+
+        private void RefreshPotionSlot(bool heroTurn)
+        {
+            if (potionSlot == null) return;
+            int count = CountHealingPotions();
+            if (potionCount != null) potionCount.text = count < CooldownStrings.Length ? CooldownStrings[count] : count.ToString();
+            bool usable = count > 0 && heroTurn && activePlayer != null && !activePlayer.HasUsedBonusActionThisTurn;
+            potionSlot.interactable = usable;
+            if (potionIcon != null) potionIcon.color = usable ? Color.white : DimIconColor;
+        }
+
+        private void SetNewBadge(Transform slot, bool show)
+        {
+            Transform badge = slot.Find("Slot_New");
+            if (!show)
+            {
+                if (badge != null && badge.gameObject.activeSelf) badge.gameObject.SetActive(false);
+                return;
+            }
+            if (badge == null)
+            {
+                Image back = EnsureImage(slot, "Slot_New", HudShapes.RoundedSquare, UITheme.GoldAccent);
+                back.type = Image.Type.Sliced;
+                RectTransform rect = back.rectTransform;
+                rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 1f);
+                rect.pivot = new Vector2(0.5f, 0.5f);
+                rect.anchoredPosition = new Vector2(0f, 2f);
+                rect.sizeDelta = new Vector2(46f, 18f);
+                TMP_Text label = NewText("Label", back.transform);
+                Stretch(label.rectTransform, 0f);
+                label.text = "NEW";
+                label.fontSize = 12f;
+                label.fontStyle = FontStyles.Bold;
+                label.color = new Color(0.16f, 0.10f, 0.03f, 1f);
+                label.alignment = TextAlignmentOptions.Center;
+                label.raycastTarget = false;
+                badge = back.transform;
+            }
+            if (!badge.gameObject.activeSelf) badge.gameObject.SetActive(true);
+            badge.SetAsLastSibling();
         }
 
         #endregion
@@ -2047,6 +2539,7 @@ namespace CastleOfTheD20.UI
 
             activePlayer.EnsureTilePosition();
             moveModeActive = false;
+            if (slotIndex == MaxAbilitySlots - 1 && !StoryFlags.Has(NewFifthAbilityFlag)) StoryFlags.Set(NewFifthAbilityFlag);
 
             // Clicking the same slot toggles it off
             if (selectedAbilitySlot == slotIndex)
@@ -2453,11 +2946,8 @@ namespace CastleOfTheD20.UI
             glowRect.localScale = Vector3.one;
 
             endTurnGlow = glowObj.GetComponent<Image>();
-            if (buttonHoverSprite != null)
-            {
-                endTurnGlow.sprite = buttonHoverSprite;
-                endTurnGlow.type = Image.Type.Sliced;
-            }
+            endTurnGlow.sprite = HudShapes.Disc; // the END button is round
+            endTurnGlow.type = Image.Type.Simple;
             endTurnGlow.raycastTarget = false;
             endTurnGlow.color = new Color(1f, 0.80f, 0.30f, 0f);
             endTurnPulsing = false;
@@ -2506,8 +2996,8 @@ namespace CastleOfTheD20.UI
         {
             if (mode == GamePlayMode.Combat)
             {
-                bool isPlayerTurn = TurnManager.Instance != null && TurnManager.Instance.IsCombatActive && TurnManager.Instance.CurrentState == TurnState.PlayerTurn;
-                SetCombatBarVisible(isPlayerTurn);
+                // The bar stays up the whole fight; on enemy turns it is greyed out and END reads WAIT (A+C HUD)
+                SetCombatBarVisible(TurnManager.Instance != null && TurnManager.Instance.IsCombatActive);
             }
             else
             {
@@ -2517,7 +3007,8 @@ namespace CastleOfTheD20.UI
 
         private void HandleTurnStateChanged(TurnState newState)
         {
-            bool showBar = (newState == TurnState.PlayerTurn) && (TurnManager.Instance != null && TurnManager.Instance.IsCombatActive);
+            bool showBar = newState != TurnState.Victory && newState != TurnState.Defeat
+                && TurnManager.Instance != null && TurnManager.Instance.IsCombatActive;
             SetCombatBarVisible(showBar);
 
             if (turnBannerText != null)
@@ -2560,7 +3051,7 @@ namespace CastleOfTheD20.UI
 
             bool isPlayer = unit is PlayerUnit;
             moveModeActive = false; // every turn starts with move mode off
-            SetCombatBarVisible(isPlayer);
+            SetCombatBarVisible(TurnManager.Instance != null && TurnManager.Instance.IsCombatActive);
             RefreshAbilityBar();
             if (isPlayer)
             {

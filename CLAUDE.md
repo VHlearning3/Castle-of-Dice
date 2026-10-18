@@ -98,7 +98,7 @@ Päivitetty 6.10.2026 vastaamaan paikallista masteria (b065192).
    - Player Settingsissä `Both` (`activeInputHandler: 2`).
    - `EventSystem`-objektissa `InputSystemUIInputModule`.
    - Pelin syöte luetaan staattisesta `GameInput.cs`-sillasta (New Input System, Legacy-varapolku, allokaatioton pollaus). Pelitila vaihdetaan `GameManager.Instance.SetMode(GamePlayMode.Exploration / Combat)`. Erillisiä Exploration/Combat-action mapeja ei ole (assetissa vain `Player` ja `UI`).
-   - Pikanäppäimet: `H` pika-HP-juoma, `I` laukku (`InventoryUI`, vain taistelun ja keskustelun ulkopuolella), `M` kartta, `J` tehtäväpäiväkirja, `Esc` sulkee/tauko, `F3` kohtaamisten debug-overlay (`EncounterDebugOverlay`, vain Editor ja development build).
+   - Pikanäppäimet: `1`–`5` kyvyt, `H` pika-HP-juoma, `I` laukku (`InventoryUI`), `C` hahmokortti, `J` tehtävät, `M` kartta, `L` taisteluloki (`CombatLogPanel`), `Esc` sulkee/tauko, `F3` kohtaamisten debug-overlay (`EncounterDebugOverlay`, vain Editor ja development build). Kaikki valikot aukeavat myös taistelussa (keskustelun ja kaupan aikana ei), ja tallennus toimii taistelussa (17.10.2026).
    - **BG3-ohjaus (7.10.2026):** hiiren klikkaus kävelee (`PlayerInteractionRaycaster` → `PlayerExplorationMovement.MoveTo`, polut ajossa rakennetusta NavMeshistä `RuntimeNavMesh`), klikkaus esineeseen/NPC:hen kävelee viereen ja käyttää sen. Kamera (`CameraFollow`): Q/E ja keskihiiren veto kääntävät, rulla zoomaa ja kallistaa, WASD/nuolet panoroivat, Home keskittää; seinät kameran ja sankarin välissä piilotetaan (`CameraFollow.IsCutAway`). Peliohjain liikuttaa sankaria suoraan.
 2. **WebGL Air-Gap & Zero-GC Muistisäännöt:**
    - Älä koskaan tee `System.IO`-kovalevykutsuja tai ulkoisia HTTP-kutsuja pelisilmukassa.
@@ -107,12 +107,17 @@ Päivitetty 6.10.2026 vastaamaan paikallista masteria (b065192).
    - Ei LINQ-hakuja (`.Where()`, `.Select()`) eikä jatkuvaa merkkijonokonkatenaatiota `Update()`-metodeissa; HUD vertaa kokonaislukuja ja rakentaa tekstin vain muutoksessa.
 3. **Layerit:** omia layereita 6–9 ei ole määritelty (`TagManager.asset`). Ajossa rakennettavat koristeet (`ZoneExitSign`, `PickupBeacon`) laitetaan layeriin 2 (Ignore Raycast), jotta ne eivät vie klikkauksia.
 4. **Persistent Managers (`DontDestroyOnLoad`):** `GameManager`, `SceneLoader`, `MusicManager`, `SFXManager`, `PlayerProgressionManager`, `InventoryManager` sekä `PlayerHUD`, `PauseMenuUI`, `QuestJournalUI`. Jokaisessa skenessä on `Managers`-objekti; tuplat poistetaan `ManagerDuplicates`-apurilla.
-5. **UI Canvas (1920x1080 Match 0.5):**
-   - `Hero_Status_Card` (vasen ylä): crest, HP, kulta, romu, pika-HP-juoma [H], `Hero_Stats_Panel`.
-   - `Zone_Indicator_Banner` (keskellä ylhäällä) ja sen alla taistelun `Enemy_Stats_Strip` (`CombatStatsHUD`).
-   - `Quest_Tracker_Card` (oikea ylä, `QuestHUDUIController.cs`), sen alla `CombatLogPanel` (taisteluloki, näkyy hetken taistelun jälkeen).
-   - `CombatActionBar` (keskellä alhaalla): 4 kykyä (+5. tasolla 4) ja End Turn -nappi tiimalasilla; nappi sykkii, kun muuta tehtävää ei ole.
-   - `DiceModalPanel` (keskellä): D20-heittoikkuna. HUDissa myös BAG (I)- ja MAP (M) -napit.
+5. **UI Canvas (1920x1080 Match 0.5), A+C-HUD (17.10.2026, kuvat `konseptit/hud/HUD_AC_*`):**
+   - Taistelussa näkyy vain vuoro, oma HP, kyvyt ja kohde (`CombatHud` piilottaa muut CanvasGroupilla, ne päivittyvät silti):
+     - `Turn_Order` (vasen ylä): ROUND n ja elävät taistelijat vuorojärjestyksessä muotokuvin ja HP-palkein, vuorossa oleva kultaisella (sankari) tai punaisella (vihollinen) kehyksellä.
+     - `Turn_Banner` (ylhäällä): YOUR TURN / "<VIHOLLINEN>'S TURN"; pomoilla sen yllä `Boss_Bar` (Kingillä Stone Form -merkki 50 %:ssa).
+     - `CombatActionBar` (alhaalla): `Hero_Orb` (muotokuva, HP-rengas vihreä/punainen 50 %:n rajalla, AC-merkki), neliömäiset kykypaikat 1–5 (5. paikka lukittuna "LV 4" kunnes `PlayerUnit.FifthAbilityLevel`), `Potion_Slot` [H] ja pyöreä END (vihollisen vuorolla WAIT, palkki himmenee mutta pysyy). Yläpuolella toimintarivi Action ● / Bonus ▲ / Move-palkki (painike, joka käynnistää liikkeen) / Reaction ◆. Oikealla `Actions_Pocket` (Dash, Dodge, Disengage, käärö, myrkky, Action Surge / Arcane Recovery) ja hover-kortti.
+     - `Target_Card`: hiiren alla olevan vihollisen nimi, HP, AC ja osumis- tai pelastusheittotodennäköisyys. `Fading_Log`: kolme viimeistä lokiriviä palkin yllä.
+   - Tutkiessa: lyhyt `Hero_Status_Card` (vasen ylä: HP, XP, juoma [H], kulta, romu), `Zone_Indicator_Banner`, `Quest_Tracker_Card` ja vihjerivi alhaalla. `Enemy_Stats_Strip` ja `Hero_Stats_Panel` ovat yhä olemassa mutta piilossa.
+   - `Menu_Bar` (vasen ala, aina): BAG (I), HERO (C), QUESTS (J), MAP (M), LOG (L). Sivupaneelit (laukku taistelussa, hahmokortti välilehdin Stats / Skills & Level / Features, tehtävät, loki) avautuvat samaan kohtaan oikealle (`CombatLogPanel.DockRight`, 460 px). Taistelussa laukussa on ensin Combat Items -osio Use-napein.
+   - Kartta (`DungeonMapUIController`): piirretty pohja `Resources/Map/ExpeditionMap.png` (ilman merkkejä), merkit koodista `MapPoint()`-koordinaateista (1300x590). Uusi kartta = uusi kuva ja uudet koordinaatit.
+   - Ikonit: `Tools/Icons/gen_hud.js` → `Resources/HudIcons` (Dash, Dodge, Disengage, ActionSurge, ArcaneRecovery, Menu_*). Ympyrät, renkaat ja merkit piirtää `HudShapes` ajossa.
+   - `DiceModalPanel` (keskellä): D20-heittoikkuna.
 
 ---
 

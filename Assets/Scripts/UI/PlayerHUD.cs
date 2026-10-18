@@ -1076,6 +1076,12 @@ namespace CastleOfTheD20.UI
             // 7. BAG (I) BUTTON: left of the map button; opens the inventory
             // ========================================================
             InventoryUI.EnsureBagButton(transform);
+
+            // ========================================================
+            // 8. A+C HUD: turn order, turn banner, boss bar, fading log and the bottom-left menu bar
+            //    (Vili, 2026-10-17); it also tucks the exploring-only cards away during a fight
+            // ========================================================
+            if (Application.isPlaying) CombatHud.Ensure(transform, panelDarkSprite, slotFrameSprite);
         }
 
         /// <summary>Name of the ruby bar image inside the HP slider's fill area.</summary>

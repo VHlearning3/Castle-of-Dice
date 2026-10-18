@@ -567,6 +567,8 @@ namespace CastleOfTheD20.Core
                     case KeyCode.Z: pressed = k.zKey.wasPressedThisFrame; break;
                     case KeyCode.I: pressed = k.iKey.wasPressedThisFrame; break;
                     case KeyCode.M: pressed = k.mKey.wasPressedThisFrame; break;
+                    case KeyCode.L: pressed = k.lKey.wasPressedThisFrame; break;
+                    case KeyCode.J: pressed = k.jKey.wasPressedThisFrame; break;
                     case KeyCode.P: pressed = k.pKey.wasPressedThisFrame; break;
                     case KeyCode.Space: pressed = k.spaceKey.wasPressedThisFrame; break;
                     case KeyCode.Escape: pressed = k.escapeKey.wasPressedThisFrame; break;
