@@ -68,7 +68,7 @@ namespace CastleOfTheD20.Editor
                 bool any = false;
                 foreach (var r in go.GetComponentsInChildren<Renderer>())
                 {
-                    if (r is ParticleSystemRenderer) continue;
+                    if (r is ParticleSystemRenderer || !r.enabled || !r.gameObject.activeInHierarchy) continue;
                     if (isolate && !(r is SkinnedMeshRenderer) && !(r is MeshRenderer)) continue;
                     if (!any) { b = r.bounds; any = true; } else b.Encapsulate(r.bounds);
                 }
@@ -81,6 +81,11 @@ namespace CastleOfTheD20.Editor
                 else yaw = float.Parse(f[2], System.Globalization.CultureInfo.InvariantCulture);
                 float pitch = float.Parse(f[3], System.Globalization.CultureInfo.InvariantCulture);
                 float mul = float.Parse(f[4], System.Globalization.CultureInfo.InvariantCulture);
+                if (f.Length > 6) // optional 7th field: look at a point this far up the bounds (1 = top), frame a box this size
+                {
+                    float up = P(f[6]);
+                    b = new Bounds(b.center + Vector3.up * b.extents.y * up, b.size * (f.Length > 7 ? P(f[7]) : 0.35f));
+                }
                 Shoot(b, yaw, pitch, mul, Path.Combine(outDir, tag + "_" + f[5] + ".png"));
                 foreach (var r in hidden) if (r) r.enabled = true;
                 if (keyLight) Object.DestroyImmediate(keyLight);
@@ -115,6 +120,7 @@ namespace CastleOfTheD20.Editor
 
                 stand.AddComponent<MeshFilter>().sharedMesh = baked;
                 stand.AddComponent<MeshRenderer>().sharedMaterials = smr.sharedMaterials;
+                stand.transform.SetParent(anim.transform, true); // so "*Name" framing sees the posed mesh
                 smr.enabled = false;
             }
         }

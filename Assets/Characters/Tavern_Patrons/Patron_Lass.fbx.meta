@@ -7,6 +7,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_Patron_Lass
+    second: {fileID: 2100000, guid: 2620296fdf992944ea6de34a6c568240, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_Tavern_Patrons
     second: {fileID: 2100000, guid: d601d3422c17efb44b228a8d18a75617, type: 2}
   materials:

@@ -166,6 +166,7 @@ namespace CastleOfTheD20.Editor
             PaintArt(log);
             ApplyPaintedCharacters(log);
             WritePropMeshes(log);
+            ApplyPaintedPatrons(log);
             BuildDetailedLass(log);
             AssetDatabase.SaveAssets();
             File.WriteAllText(Path.Combine(Path.GetTempPath(), "villagestyle_apply.txt"), log.ToString());

@@ -15,6 +15,43 @@ namespace CastleOfTheD20.Editor
         const string LassPrefab = "Assets/PREFABS/NPCs/Tavern/Patron_Lass.prefab";
         const float VillageNpcScale = 3.064f;
 
+        // The refined guests (BlenderSources/Tavern_Patrons_build.py, 2026-10-18) carry a painted atlas each
+        // (Patron_X_Painted.png) and an FBX material "M_Patron_X"; map it to a URP material with that texture.
+        static void ApplyPaintedPatrons(System.Text.StringBuilder log)
+        {
+            const string dir = "Assets/Characters/Tavern_Patrons/";
+            foreach (var name in new[] { "Patron_Farmer", "Patron_Elder", "Patron_Lass", "Patron_Sellsword" })
+            {
+                string png = dir + name + "_Painted.png";
+                if (!(AssetImporter.GetAtPath(png) is TextureImporter ti)) continue;
+                if (ti.maxTextureSize != 1024 || !ti.mipmapEnabled)
+                {
+                    ti.maxTextureSize = 1024;
+                    ti.mipmapEnabled = true;
+                    ti.SaveAndReimport();
+                }
+                string matPath = dir + "M_" + name + "_Painted.mat";
+                var mat = AssetDatabase.LoadAssetAtPath<Material>(matPath);
+                if (!mat) { mat = new Material(Shader.Find("Universal Render Pipeline/Lit")); AssetDatabase.CreateAsset(mat, matPath); }
+                var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(png);
+                mat.SetTexture("_BaseMap", tex);
+                mat.mainTexture = tex;
+                mat.SetColor("_BaseColor", Color.white);
+                mat.SetFloat("_Smoothness", 0.1f);
+                mat.SetFloat("_Metallic", 0f);
+                EditorUtility.SetDirty(mat);
+
+                var mi = (ModelImporter)AssetImporter.GetAtPath(dir + name + ".fbx");
+                var id = new AssetImporter.SourceAssetIdentifier(typeof(Material), "M_" + name);
+                if (!mi.GetExternalObjectMap().TryGetValue(id, out var cur) || cur != mat)
+                {
+                    mi.AddRemap(id, mat);
+                    mi.SaveAndReimport();
+                }
+                log.AppendLine(name + ": painted material");
+            }
+        }
+
         static void BuildDetailedLass(System.Text.StringBuilder log)
         {
             string srcFbx = "Assets/Characters/NPC_Mirabel_3dmodelFIXED/NPC_Mirabel_3dmodel.fbx";
