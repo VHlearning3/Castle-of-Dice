@@ -27,6 +27,12 @@ namespace CastleOfTheD20.Editor
                     if (System.Environment.GetEnvironmentVariable("SHOTS_HIDEHERO") == "1")
                         foreach (var root in UnityEngine.SceneManagement.SceneManager.GetActiveScene().GetRootGameObjects())
                             if (root.name == "PlayerHero") root.SetActive(false);
+                    // SHOTS_ACTIVATE=Name;Name: wake objects that only appear in combat (enemies), parents included
+                    foreach (var name in (System.Environment.GetEnvironmentVariable("SHOTS_ACTIVATE") ?? "").Split(new[] { ';' }, System.StringSplitOptions.RemoveEmptyEntries))
+                        foreach (var root in UnityEngine.SceneManagement.SceneManager.GetActiveScene().GetRootGameObjects())
+                            foreach (var t in root.GetComponentsInChildren<Transform>(true))
+                                if (t.name == name)
+                                    for (var p = t; p != null; p = p.parent) p.gameObject.SetActive(true);
                 }
                 if (f[1].StartsWith("@"))
                 {
