@@ -147,7 +147,8 @@ namespace CastleOfTheD20.Tests.PlayMode
             Assert.Less(Flat(commander.transform.position - new Vector3(0f, 0f, 36f)), 2.5f, "he fights in front of the keep door");
             int walkable = 0;
             foreach (GridTile tile in grid.Tiles.Values) if (tile.IsWalkable) walkable++;
-            Assert.Greater(walkable, 600, "the courtyard leaves plenty of open tiles");
+            // The 22x22 grid (2026-10-18) has 484 tiles: most of them stay open
+            Assert.Greater(walkable, grid.Tiles.Count * 3 / 4, "the courtyard leaves plenty of open tiles");
 
             Vector2Int front = commander.GridPosition + Vector2Int.down;
             Assert.IsNotNull(grid.FindPath(hero.GridPosition, front), "a way across the grid to the Commander");
