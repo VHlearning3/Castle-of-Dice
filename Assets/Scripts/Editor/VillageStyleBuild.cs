@@ -163,6 +163,7 @@ namespace CastleOfTheD20.Editor
             MakeTemplates();
             ApplyFx(log);
             PaintLeadedGlass(log);
+            PaintArt(log);
             AssetDatabase.SaveAssets();
             File.WriteAllText(Path.Combine(Path.GetTempPath(), "villagestyle_apply.txt"), log.ToString());
         }

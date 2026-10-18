@@ -24,6 +24,9 @@ namespace CastleOfTheD20.Editor
                 {
                     EditorSceneManager.OpenScene(f[0], OpenSceneMode.Single); openScene = f[0];
                     if (System.Environment.GetEnvironmentVariable("SHOTS_NOFOG") == "1") RenderSettings.fog = false;
+                    if (System.Environment.GetEnvironmentVariable("SHOTS_HIDEHERO") == "1")
+                        foreach (var root in UnityEngine.SceneManagement.SceneManager.GetActiveScene().GetRootGameObjects())
+                            if (root.name == "PlayerHero") root.SetActive(false);
                 }
                 if (f[1].StartsWith("@"))
                 {
@@ -92,8 +95,11 @@ namespace CastleOfTheD20.Editor
             cam.nearClipPlane = 0.1f;
             cam.farClipPlane = 600f;
             camGo.transform.SetPositionAndRotation(pos, rot);
-            const int w = 1600, h = 1000;
-            var rt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 };
+            bool key = System.Environment.GetEnvironmentVariable("SHOTS_KEY") == "1"; // magenta sky, no MSAA, for painting sources
+            if (key) { cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(1f, 0f, 1f, 1f); }
+            int w = int.TryParse(System.Environment.GetEnvironmentVariable("SHOTS_W"), out var ew) ? ew : 1600;
+            int h = int.TryParse(System.Environment.GetEnvironmentVariable("SHOTS_H"), out var eh) ? eh : 1000;
+            var rt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32) { antiAliasing = key ? 1 : 4 };
             cam.targetTexture = rt;
             cam.Render();
             RenderTexture.active = rt;
