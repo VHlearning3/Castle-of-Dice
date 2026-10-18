@@ -362,8 +362,8 @@ namespace CastleOfTheD20.Editor
             room.bossIdentifier = "CursedCommander";
             room.bossDialogueNpc = bossNpc.GetComponent<VillageNPC>();
             room.gridCenterOffset = new Vector3(0f, 0f, 9f);
-            room.gridWidth = 32;
-            room.gridHeight = 32;
+            room.gridWidth = 22; // 2026-10-18: half the tiles of the old 32x32 arena
+            room.gridHeight = 22;
             room.roomEnemies = enemyList;
             room.secretPassageOrChest = chestObj;
             room.exitBarriers = new List<GameObject> { barrierSouth, barrierNorth };

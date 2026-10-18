@@ -61453,8 +61453,8 @@ MonoBehaviour:
   stageDialogueNpcAtBoss: 1
   generateGridOnCombat: 1
   gridCenterOffset: {x: 0, y: 0, z: 9}
-  gridWidth: 32
-  gridHeight: 32
+  gridWidth: 22
+  gridHeight: 22
   fitGridAroundPlayer: 1
   gridAreaXZ:
     serializedVersion: 2
