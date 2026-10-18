@@ -97,3 +97,6 @@ unity-cli.exe
 
 # Agent working files
 /scratch/
+
+# Blender backup saves
+*.blend1
