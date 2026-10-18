@@ -7,6 +7,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_Patron_Farmer
+    second: {fileID: 2100000, guid: 45dcc707e38218544ba40e15bc6982ea, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_Tavern_Patrons
     second: {fileID: 2100000, guid: d601d3422c17efb44b228a8d18a75617, type: 2}
   materials:

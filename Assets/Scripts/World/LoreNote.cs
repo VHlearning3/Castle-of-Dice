@@ -74,8 +74,10 @@ namespace CastleOfTheD20.World
             Renderer r = paper.GetComponent<Renderer>();
             if (r != null)
             {
-                Shader shader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
-                if (shader != null)
+                Material styled = VillageStyleMaterials.Make(VillageStyleMaterials.Kind.Plaster, "Parchment_Mat", new Color(0.86f, 0.78f, 0.6f), 0.05f);
+                Shader shader = styled == null ? Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard") : null;
+                if (styled != null) r.sharedMaterial = styled;
+                else if (shader != null)
                 {
                     Material mat = new Material(shader) { name = "Parchment_Mat" };
                     Color parchment = new Color(0.86f, 0.78f, 0.6f);
