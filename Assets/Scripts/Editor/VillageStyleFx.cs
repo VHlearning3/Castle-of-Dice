@@ -111,6 +111,9 @@ namespace CastleOfTheD20.Editor
                 m.SetFloat("_ShineSize", e.shineSize);
                 m.SetColor("_TopColor", e.top);
                 m.SetVector("_ScrollSpeed", new Vector4(e.scroll.x, e.scroll.y, 0, 0));
+                // flames: tint along the mesh UV v (primitive cones run 0..1 up their sides, combined prop meshes carry it
+                // in their flame tongues); object height only suits single primitives
+                m.SetFloat("_GradientFromUV", e.mat.Contains("Flame") || e.mat.Contains("Candle_Glow") ? 1f : 0f);
                 EditorUtility.SetDirty(m);
             }
         }

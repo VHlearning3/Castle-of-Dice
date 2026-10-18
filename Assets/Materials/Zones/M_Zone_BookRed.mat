@@ -107,6 +107,7 @@ Material:
     - _Glossiness: 0
     - _GlossyReflections: 0
     - _Glow: 0
+    - _GradientFromUV: 0
     - _GrainFollowsLength: 0
     - _Metallic: 0
     - _OcclusionStrength: 1

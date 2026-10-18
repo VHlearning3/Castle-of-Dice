@@ -27,6 +27,7 @@ Material:
   m_ValidKeywords: []
   m_InvalidKeywords:
   - _EMISSION
+  - _GRADIENTFROMUV_ON
   m_LightmapFlags: 1
   m_EnableInstancingVariants: 0
   m_DoubleSidedGI: 0
@@ -121,6 +122,7 @@ Material:
     - _Glossiness: 0
     - _GlossyReflections: 0
     - _Glow: 2.6
+    - _GradientFromUV: 1
     - _GrainFollowsLength: 0
     - _Metallic: 0
     - _OcclusionStrength: 1

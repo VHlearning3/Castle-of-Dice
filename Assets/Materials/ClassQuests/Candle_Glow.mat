@@ -12,7 +12,8 @@ Material:
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
-  m_InvalidKeywords: []
+  m_InvalidKeywords:
+  - _GRADIENTFROMUV_ON
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 0
   m_DoubleSidedGI: 0
@@ -107,6 +108,7 @@ Material:
     - _Glossiness: 0
     - _GlossyReflections: 0
     - _Glow: 1
+    - _GradientFromUV: 1
     - _GrainFollowsLength: 0
     - _Metallic: 0
     - _OcclusionStrength: 1

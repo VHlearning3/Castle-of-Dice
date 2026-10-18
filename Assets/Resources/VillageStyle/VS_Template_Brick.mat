@@ -38,6 +38,7 @@ Material:
     - _Cull: 2
     - _Cutoff: 0.5
     - _Glow: 0
+    - _GradientFromUV: 0
     - _GrainFollowsLength: 0
     - _RandomOffset: 1
     - _RimPower: 3

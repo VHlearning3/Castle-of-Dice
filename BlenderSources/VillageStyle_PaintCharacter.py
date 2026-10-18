@@ -35,12 +35,24 @@ for o in list(bpy.context.scene.objects):
     if o.type != 'MESH':
         bpy.data.objects.remove(o, do_unlink=True)
 
+# every model is baked at human size (1.8 m), so the occlusion reach means the same on each of them
+zs = [(o.matrix_world @ v.co).z for o in meshes for v in o.data.vertices]
+height = max(zs) - min(zs)
+k = 1.8 / max(height, 1e-6)
+for o in meshes:
+    o.scale = (k, k, k)
+bpy.ops.object.select_all(action='DESELECT')
+for o in meshes:
+    o.select_set(True)
+bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+
 scene = bpy.context.scene
 scene.render.engine = 'CYCLES'
 scene.cycles.device = 'CPU'
 scene.cycles.samples = 48
 scene.render.bake.margin = 12
 scene.world = bpy.data.worlds.new("bake_world")
+scene.world.light_settings.distance = 0.25    # AO reach in metres: folds and joints, not the whole body
 
 
 def bake_image(name):
@@ -103,6 +115,8 @@ if base.size[0] != size or base.size[1] != size:
     base.scale(size, size)
 col = pixels(base)[:, :, :3]
 ao = pixels(ao_img)[:, :, 0:1]
+# Tripo atlases reuse UV space for hidden inner faces; their pitch-black AO would blacken the visible copy too
+ao = np.where(ao < 0.2, 1.0, ao).astype(np.float32)
 nz = pixels(nrm_img)[:, :, 2:3] * 2.0 - 1.0
 pt = pixels(pt_img)[:, :, 0:1]
 

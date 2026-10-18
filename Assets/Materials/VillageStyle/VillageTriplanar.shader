@@ -20,6 +20,7 @@ Shader "CastleOfDice/Village Triplanar"
 
         [Header(Glow and glass)]
         _TopColor("Top tint (bottom to top gradient)", Color) = (1, 1, 1, 1)
+        [Toggle] _GradientFromUV("Gradient from mesh UV v (else object height)", Float) = 0
         _Glow("Glow (colour lights itself)", Float) = 0
         [HDR] _RimColor("Rim light", Color) = (0, 0, 0, 1)
         _RimPower("Rim power", Range(0.5, 8)) = 3
@@ -53,6 +54,7 @@ Shader "CastleOfDice/Village Triplanar"
             float _RandomOffset;
             half _Smoothness;
             half4 _TopColor;
+            half _GradientFromUV;
             half4 _RimColor;
             half _Glow;
             half _RimPower;
@@ -180,7 +182,9 @@ Shader "CastleOfDice/Village Triplanar"
                 half3 albedo = saturate(_BaseColor.rgb * palette * 2 * lerp(0.5, detail, _Contrast));
                 // flames and lanterns: tint towards _TopColor from the mesh's bottom to its top
                 float3 posOS = input.positionOSm / max(input.scaleAndSeed.xyz, 1e-4);
-                albedo *= lerp(half3(1, 1, 1), _TopColor.rgb, saturate(posOS.y + 0.5));
+                // meshes without UVs (combined builder meshes) fall back to object height
+                half grad = (_GradientFromUV > 0.5 && input.uv.y > 0.001) ? saturate(input.uv.y) : saturate(posOS.y + 0.5);
+                albedo *= lerp(half3(1, 1, 1), _TopColor.rgb, grad);
 
                 InputData inputData = (InputData)0;
                 inputData.positionWS = input.positionWS;
