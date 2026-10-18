@@ -841,6 +841,8 @@ namespace CastleOfTheD20.World
             if (secretPassageOrChest != null)
             {
                 ChestRewardInteraction chestReward = RevealRewardChest();
+                // The chest has a fixed spot: a hero who ended the fight there would be stuck inside it
+                chestReward.MoveHeroClear();
                 Debug.Log($"[DungeonRoomController] Secret passage or reward chest revealed in '{roomLocation}' with {chestReward.GoldReward} gold reward.");
             }
 

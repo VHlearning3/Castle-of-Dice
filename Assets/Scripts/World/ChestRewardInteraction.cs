@@ -231,6 +231,105 @@ namespace CastleOfTheD20.World
             box.size = new Vector3(1.4f, 0.9f, 1.0f);
         }
 
+        /// <summary>
+        /// Steps the hero out of the chest when it appears on the spot where they stand (2026-10-18: after the
+        /// Cursed Commander fight the reward chest popped up around the knight and trapped him for good).
+        /// Picks the nearest clear spot just outside the chest, preferring the side the hero already stands on.
+        /// Returns true when the hero was moved.
+        /// </summary>
+        public bool MoveHeroClear()
+        {
+            bool moved = false;
+            foreach (PlayerExplorationMovement hero in FindObjectsByType<PlayerExplorationMovement>(FindObjectsSortMode.None))
+            {
+                if (MoveHeroClear(hero)) moved = true;
+            }
+            return moved;
+        }
+
+        private bool MoveHeroClear(PlayerExplorationMovement hero)
+        {
+            CharacterController cc = hero.GetComponent<CharacterController>();
+            float scale = Mathf.Max(hero.transform.lossyScale.x, hero.transform.lossyScale.z);
+            float radius = cc != null ? Mathf.Max(0.3f, cc.radius * scale) : 0.45f;
+
+            Bounds footprint = ChestFootprint();
+            Vector3 heroPos = hero.transform.position;
+            Vector3 centre = new Vector3(footprint.center.x, heroPos.y, footprint.center.z);
+            float halfX = footprint.extents.x + radius;
+            float halfZ = footprint.extents.z + radius;
+            if (Mathf.Abs(heroPos.x - centre.x) >= halfX || Mathf.Abs(heroPos.z - centre.z) >= halfZ) return false;
+
+            Vector3 away = heroPos - centre;
+            away.y = 0f;
+            if (away.sqrMagnitude < 0.0001f) away = new Vector3(transform.forward.x, 0f, transform.forward.z);
+            if (away.sqrMagnitude < 0.0001f) away = Vector3.forward;
+            away.Normalize();
+
+            float reach = Mathf.Max(halfX, halfZ) + 0.4f;
+            const int Directions = 16;
+            for (int ring = 0; ring < 3; ring++)
+            {
+                float distance = reach + ring * 0.8f;
+                for (int i = 0; i < Directions; i++)
+                {
+                    // Alternate either side of the preferred direction: 0, +1, -1, +2, -2 ...
+                    int step = (i + 1) / 2 * (i % 2 == 0 ? -1 : 1);
+                    Vector3 dir = Quaternion.Euler(0f, step * (360f / Directions), 0f) * away;
+                    if (!TryClearSpot(hero, centre + dir * distance, radius, out Vector3 ground)) continue;
+
+                    // Face the chest so the hero can open it straight away
+                    hero.TeleportTo(ground, Quaternion.LookRotation(-dir, Vector3.up));
+                    Debug.Log($"[ChestRewardInteraction] Moved the hero out of '{name}' to {ground}.");
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>World-space box of the chest's visible model (its collider when it has no renderers).</summary>
+        private Bounds ChestFootprint()
+        {
+            bool any = false;
+            Bounds bounds = new Bounds(transform.position, Vector3.zero);
+            foreach (Renderer r in GetComponentsInChildren<Renderer>())
+            {
+                if (r is ParticleSystemRenderer || r is TrailRenderer || r is LineRenderer) continue;
+                if (r.gameObject.layer == IgnoreRaycastLayer) continue; // the glow beacon, not the chest
+                if (!any) { bounds = r.bounds; any = true; }
+                else bounds.Encapsulate(r.bounds);
+            }
+            if (!any)
+            {
+                Collider col = GetComponent<Collider>();
+                if (col != null) bounds = col.bounds;
+            }
+            return bounds;
+        }
+
+        private const int IgnoreRaycastLayer = 2;
+
+        private static bool TryClearSpot(PlayerExplorationMovement hero, Vector3 spot, float radius, out Vector3 ground)
+        {
+            int mask = ~(1 << IgnoreRaycastLayer);
+            ground = spot;
+            if (Physics.Raycast(spot + Vector3.up * 2f, Vector3.down, out RaycastHit hit, 5f, mask, QueryTriggerInteraction.Ignore))
+            {
+                if (Mathf.Abs(hit.point.y - spot.y) > 1.0f) return false; // a ledge or a wall top, not the floor
+                ground = hit.point;
+            }
+
+            Vector3 bottom = ground + Vector3.up * (radius + 0.05f);
+            Vector3 top = ground + Vector3.up * 1.6f;
+            Collider[] hits = Physics.OverlapCapsule(bottom, top, radius, mask, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < hits.Length; i++)
+            {
+                if (hits[i].transform.IsChildOf(hero.transform)) continue;
+                return false;
+            }
+            return true;
+        }
+
         private Transform FindChildLid(Transform parent)
         {
             foreach (Transform child in parent)

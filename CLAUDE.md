@@ -54,7 +54,7 @@ Päivitetty 6.10.2026 vastaamaan paikallista masteria (b065192).
    - XP-palkki HP:n alla (`HeroXpBar`), "+XP" voiton jälkeen, hahmokortissa XP / seuraava taso. Tallennus v5 tallentaa XP:n ja Toughin; vanhat tallennukset saavat tasonsa kynnyksen. Test Start asettaa XP:n tasosta.
 4. **Sankarien omat tehtävät (`ClassQuests`, antajat Baldur / Othelia / Barnaby):** soturi rikkoo laatikot Castle Hallin koilliskulmassa (`BreakableCrates`), velho järjestää Libraryn kirjat ja avaa salahuoneen (`TomeShelfPuzzle` + `TomeShelfMinigameUI`), varas löytää salakuljettajien arkun Hidden Traililta. Palkkio kerran: +1 aseen vahinko ja 150 XP.
 5. **Taktinen ruudukko & taistelutempo:**
-   - Perustaistelut 12x12 (`DungeonRoomController.gridWidth/gridHeight = 12`, `GridManager.tileSize = 1.6f`). Pomoareenat ovat isompia: Commander 32x32, Shadow Witch 19x19 (alue x -15.5..15.5, z -19..12), Gargoyle King 20x20.
+   - Perustaistelut 12x12 (`DungeonRoomController.gridWidth/gridHeight = 12`, `GridManager.tileSize = 1.6f`). Pomoareenat ovat isompia: Commander 22x22 (18.10.2026, ennen 32x32), Shadow Witch 19x19 (alue x -15.5..15.5, z -19..12), Gargoyle King 20x20.
    - Taisteluissa on **1 eliitti tai max 2 vihollista**. Pomon apujoukot rajoitettu 1 yksikköön (Commanderin luuranko 50 % HP:ssa).
    - Voitetusta taistelusta 2–10 romumetallia (`TurnManager.AwardCombatVictoryScrap()`).
    - Toinen kohtaaminen samalla alueella tarvitsee `roomKey`-arvon `DungeonRoomController`-ohjaimeen.
