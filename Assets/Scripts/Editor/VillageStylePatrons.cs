@@ -105,7 +105,9 @@ namespace CastleOfTheD20.Editor
             try
             {
                 var old = root.transform.Find("Model");
+                // built once; a rerun leaves the prefab alone (set VILLAGESTYLE_REBUILD_LASS=1 to rebuild it)
                 var stale = root.transform.Find("Model_Detailed");
+                if (stale && System.Environment.GetEnvironmentVariable("VILLAGESTYLE_REBUILD_LASS") != "1") return;
                 if (stale) Object.DestroyImmediate(stale.gameObject);
                 var oldAnim = old.GetComponent<Animator>();
                 // match the blocky guest's real standing height (its renderers, not the nominal scale)
