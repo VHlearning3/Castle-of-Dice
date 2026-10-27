@@ -37,6 +37,21 @@ namespace CastleOfTheD20.Core
         /// <summary>The tavern inside Oakhaven, entered through the village tavern door (Zone_Tavern).</summary>
         Tavern = 8,
 
+        /// <summary>Blackfen Marsh, west of the Whispering Woods (A Rose for Vargrave).</summary>
+        Swamp = 9,
+
+        /// <summary>Vargrave Manor, Lord Casimir's house across the marsh.</summary>
+        Manor = 10,
+
+        /// <summary>Elowen's Tower, the old alchemist's tower in the marsh.</summary>
+        AlchemistTower = 11,
+
+        /// <summary>The Skull Gate: the Vargrave tomb in the deep marsh (Skull_Cave_Entrance_area).</summary>
+        SkullCave = 12,
+
+        /// <summary>Vargrave Undercroft, the old family castle under the Skull Gate, the cult's base.</summary>
+        Undercroft = 13,
+
         /// <summary>Alias for CrownHall (Wing 3 Final Boss Chamber).</summary>
         ThroneRoom = CrownHall
     }

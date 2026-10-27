@@ -86,6 +86,8 @@ namespace CastleOfTheD20.Data
                 case GameLocation.CrownHall:
                     return crownHallTrack;
                 case GameLocation.Cellar:
+                case GameLocation.Swamp:      // Blackfen Marsh and the Skull Gate are outdoors past the woods
+                case GameLocation.SkullCave:
                     return forestTrack;
                 default:
                     return castleHallTrack;

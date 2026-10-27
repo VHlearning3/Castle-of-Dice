@@ -34,6 +34,11 @@ namespace CastleOfTheD20.Editor
             { "Zone_5_CastleHall", "The Great Hall" },
             { "Zone_6_Tower", "Treasure Tower (+ mirror room)" },
             { "Zone_7_ThroneRoom", "The Throne Room (Gargoyle King)" },
+            { "Zone_8_BlackfenMarsh", "Blackfen Marsh (A Rose for Vargrave)" },
+            { "Zone_9_VargraveManor", "Vargrave Manor" },
+            { "Zone_10_ElowensTower", "Elowen's Tower" },
+            { "Skull_Cave_Entrance_area", "The Skull Gate (mummy)" },
+            { "Zone_11_VargraveUndercroft", "Vargrave Undercroft (Mother Hollow)" },
         };
 
         private static readonly string[] HeroLabels = { "Sir Roland (Warrior)", "Elisa Star-Eye (Mage)", "Sylvaine (Rogue)" };

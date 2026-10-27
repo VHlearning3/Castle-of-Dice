@@ -255,6 +255,13 @@ namespace CastleOfTheD20.Combat
             attackBonus = bonus;
         }
 
+        /// <summary>Lowers max (and current) HP before a fight (story choices that weaken a boss, e.g. Mother Hollow).</summary>
+        public void WeakenBeforeFight(int hpLoss)
+        {
+            maxHP = Mathf.Max(1, maxHP - Mathf.Max(0, hpLoss));
+            currentHP = Mathf.Min(currentHP, maxHP);
+        }
+
         /// <summary>
         /// Makes hits roll <paramref name="count"/>d<paramref name="sides"/> + <paramref name="bonus"/> instead of
         /// flat damage (critical review B3: boss damage on dice).

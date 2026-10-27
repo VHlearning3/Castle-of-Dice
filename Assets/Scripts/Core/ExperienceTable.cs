@@ -20,6 +20,11 @@ namespace CastleOfTheD20.Core
         public const int WitchXP = 400;
         public const int MirrorTwinXP = 500;
         public const int KingXP = 600;       // the adventure ends; it only shows on the stats
+        // The vampire subplot (A Rose for Vargrave): pumpkins, the mummy and the cult's mistress
+        public const int GourdXP = 25;       // Gourdling, Bomb Gourd
+        public const int PumpkinBruteXP = 75;
+        public const int AldousXP = 200;
+        public const int MotherHollowXP = 450;
 
         // Quests
         public const int CellarPestsXP = 25;
@@ -60,6 +65,7 @@ namespace CastleOfTheD20.Core
                 case "quest_swamp_herbs": return HerbsXP;
                 case "quest_scrap_metal": return ScrapXP;
                 case "quest_lost_signet_ring": return SignetXP;
+                case Economy.VargraveQuest.QuestId: return Economy.VargraveQuest.RewardXP;
                 default: return 0;
             }
         }
@@ -76,6 +82,10 @@ namespace CastleOfTheD20.Core
                 || n.IndexOf("Mirror Image", StringComparison.OrdinalIgnoreCase) >= 0) return 0;
             if (n.IndexOf("Rat", StringComparison.Ordinal) >= 0 || n.IndexOf("Wolf", StringComparison.OrdinalIgnoreCase) >= 0) return VerminXP;
             if (n.IndexOf("Mimic", StringComparison.OrdinalIgnoreCase) >= 0) return MimicXP;
+            if (n.IndexOf("Gourd", StringComparison.OrdinalIgnoreCase) >= 0) return GourdXP;
+            if (n.IndexOf("Pumpkin Brute", StringComparison.OrdinalIgnoreCase) >= 0) return PumpkinBruteXP;
+            if (n.IndexOf("Aldous", StringComparison.OrdinalIgnoreCase) >= 0) return AldousXP;
+            if (n.IndexOf("Mother Hollow", StringComparison.OrdinalIgnoreCase) >= 0) return MotherHollowXP;
             return RegularXP;
         }
     }

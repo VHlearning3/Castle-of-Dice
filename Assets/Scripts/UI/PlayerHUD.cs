@@ -1436,6 +1436,14 @@ namespace CastleOfTheD20.UI
                     zoneTitleText.text = CastleOfTheD20.World.TavernEntrance.DisplayName;
                     if (zoneSubtitleText != null) zoneSubtitleText.text = "Oakhaven Tavern • Safe Haven";
                     break;
+                case GameLocation.Swamp:
+                case GameLocation.Manor:
+                case GameLocation.AlchemistTower:
+                case GameLocation.SkullCave:
+                case GameLocation.Undercroft:
+                    zoneTitleText.text = DungeonMapUIController.GetZoneDisplayName(location);
+                    if (zoneSubtitleText != null) zoneSubtitleText.text = CastleOfTheD20.World.VargraveZones.Subtitle(location);
+                    break;
                 default:
                     zoneTitleText.text = "Castle of Dice";
                     if (zoneSubtitleText != null) zoneSubtitleText.text = "Adventure Campaign";

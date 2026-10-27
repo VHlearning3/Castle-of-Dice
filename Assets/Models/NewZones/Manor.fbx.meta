@@ -1,0 +1,295 @@
+fileFormatVersion: 2
+guid: c605a58c49e98e543b4d23751a208bfe
+ModelImporter:
+  serializedVersion: 24200
+  internalIDToNameTable: []
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Manor_Apple
+    second: {fileID: 2100000, guid: e3bbcbd25b22a4a4388ddafabbd0569c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Manor_Book0
+    second: {fileID: 2100000, guid: 105557a7f1940914a8f8edb03013d867, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Manor_Book1
+    second: {fileID: 2100000, guid: 3181d003db7d6a545bbd548ae2553929, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Manor_Book2
+    second: {fileID: 2100000, guid: f1ca3fa6f8fc6f549af576f24eaf9506, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Manor_Book3
+    second: {fileID: 2100000, guid: 6d988bcef0abf0541ba8293eee5a04a3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Manor_Book4
+    second: {fileID: 2100000, guid: ab9f736f829d06e4ba133ee8a31fd233, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Manor_Book5
+    second: {fileID: 2100000, guid: 6bc64832462735b4a9f14b979295a884, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Manor_Brass
+    second: {fileID: 2100000, guid: 6cb43b5592db15249994213aa2642b89, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Manor_Ceramic
+    second: {fileID: 2100000, guid: 6d510778499c74f43abcffe0065c3498, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Manor_Curtain
+    second: {fileID: 2100000, guid: 03ccec7040ba45c42bb3f829f73978be, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Manor_Dark
+    second: {fileID: 2100000, guid: fabb8adf7d810854d9fa0c5271850bc7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Manor_Fire
+    second: {fileID: 2100000, guid: 60b54faa40209ab4088ee8c4e4379835, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Manor_Flame
+    second: {fileID: 2100000, guid: b532cec1127862949be125973b2d2ff2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Manor_HearthStone
+    second: {fileID: 2100000, guid: 6c085c6354ad39e4395223774a0bcc11, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Manor_Ink
+    second: {fileID: 2100000, guid: 533bfc5f29b11ab41af60b0434595895, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Manor_Iron
+    second: {fileID: 2100000, guid: 833cd255abcf86b42bda1709b0974399, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Manor_LanternGlass
+    second: {fileID: 2100000, guid: 2c9cfea0e3c7b0c4388d9c5feb6c7cc6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Manor_Leaf
+    second: {fileID: 2100000, guid: 3599c3772d85ac44f9956d93e4cf4381, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Manor_LightWood
+    second: {fileID: 2100000, guid: 77311edf668686043837e3b36ff87b71, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Manor_Linen
+    second: {fileID: 2100000, guid: 19bfad3de306a604590b117d5d5725fe, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Manor_Paper
+    second: {fileID: 2100000, guid: a89a6420127b79041a8320f4d5eee503, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Manor_Parquet
+    second: {fileID: 2100000, guid: 52472f5a34a2c2b4a9d0ef60422fbe47, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Manor_Plaster
+    second: {fileID: 2100000, guid: f8e262107f5065e41aba8fd575d97df6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Manor_Quill
+    second: {fileID: 2100000, guid: aaef14524f498c944a03dbc31806deff, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Manor_RedQuilt
+    second: {fileID: 2100000, guid: 2749ccdc043c7034fb110546a8edf023, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Manor_RedVelvet
+    second: {fileID: 2100000, guid: d80c1c067ecb76845bf6731e2db37df9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Manor_RugBlue
+    second: {fileID: 2100000, guid: 92002f3dbe9307f4c98f192a700560ac, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Manor_RugCream
+    second: {fileID: 2100000, guid: 880809097f4919041a33fcd269cc28c9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Manor_RugDark
+    second: {fileID: 2100000, guid: efa26220b1821634b9270062c71a58cd, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Manor_RugLight
+    second: {fileID: 2100000, guid: e0411d0fc9727c049b0cdd7e9bc4b923, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Manor_RugMid
+    second: {fileID: 2100000, guid: 03689e75f87d4ca4a98ea078249e62ef, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Manor_Steel
+    second: {fileID: 2100000, guid: 7e6da528d8519884990a4ed2768bdd9e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Manor_StoneBase
+    second: {fileID: 2100000, guid: cb58e194bdb454640979b66c4267d4d7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Manor_Timber
+    second: {fileID: 2100000, guid: 1cc427499bc7193449ae2847b3fcda2c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Manor_Wax
+    second: {fileID: 2100000, guid: 3731cd7c731be1141b944cf871024771, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Manor_WindowNight
+    second: {fileID: 2100000, guid: 6f872e6ea48f45a419ec2c112b04f1b7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Manor_Wood
+    second: {fileID: 2100000, guid: ba2041c70a2352f48b29403c32b06b2d, type: 2}
+  materials:
+    materialImportMode: 1
+    materialName: 0
+    materialSearch: 1
+    materialLocation: 1
+  animations:
+    legacyGenerateAnimations: 4
+    bakeSimulation: 0
+    resampleCurves: 1
+    optimizeGameObjects: 0
+    removeConstantScaleCurves: 0
+    motionNodeName: 
+    animationImportErrors: 
+    animationImportWarnings: 
+    animationRetargetingWarnings: 
+    animationDoRetargetingWarnings: 0
+    importAnimatedCustomProperties: 0
+    importConstraints: 0
+    animationCompression: 1
+    animationRotationError: 0.5
+    animationPositionError: 0.5
+    animationScaleError: 0.5
+    animationWrapMode: 0
+    extraExposedTransformPaths: []
+    extraUserProperties: []
+    clipAnimations: []
+    isReadable: 0
+  meshes:
+    lODScreenPercentages: []
+    globalScale: 1
+    meshCompression: 0
+    addColliders: 0
+    useSRGBMaterialColor: 1
+    sortHierarchyByName: 1
+    importPhysicalCameras: 1
+    importVisibility: 1
+    importBlendShapes: 1
+    importCameras: 0
+    importLights: 0
+    nodeNameCollisionStrategy: 1
+    fileIdsGeneration: 2
+    swapUVChannels: 0
+    generateSecondaryUV: 0
+    useFileUnits: 1
+    keepQuads: 0
+    weldVertices: 1
+    bakeAxisConversion: 1
+    preserveHierarchy: 0
+    skinWeightsMode: 0
+    maxBonesPerVertex: 4
+    minBoneWeight: 0.001
+    optimizeBones: 1
+    generateMeshLods: 0
+    meshLodGenerationFlags: 0
+    maximumMeshLod: -1
+    meshOptimizationFlags: -1
+    indexFormat: 0
+    secondaryUVAngleDistortion: 8
+    secondaryUVAreaDistortion: 15.000001
+    secondaryUVHardAngle: 88
+    secondaryUVMarginMethod: 1
+    secondaryUVMinLightmapResolution: 40
+    secondaryUVMinObjectScale: 1
+    secondaryUVPackMargin: 4
+    useFileScale: 1
+    strictVertexDataChecks: 0
+  tangentSpace:
+    normalSmoothAngle: 60
+    normalImportMode: 0
+    tangentImportMode: 3
+    normalCalculationMode: 4
+    legacyComputeAllNormalsFromSmoothingGroupsWhenMeshHasBlendShapes: 0
+    blendShapeNormalImportMode: 1
+    normalSmoothingSource: 0
+  referencedClips: []
+  importAnimation: 0
+  humanDescription:
+    serializedVersion: 3
+    human: []
+    skeleton: []
+    armTwist: 0.5
+    foreArmTwist: 0.5
+    upperLegTwist: 0.5
+    legTwist: 0.5
+    armStretch: 0.05
+    legStretch: 0.05
+    feetSpacing: 0
+    globalScale: 1
+    rootMotionBoneName: 
+    hasTranslationDoF: 0
+    hasExtraRoot: 0
+    skeletonHasParents: 1
+  lastHumanDescriptionAvatarSource: {instanceID: 0}
+  autoGenerateAvatarMappingIfUnspecified: 1
+  animationType: 0
+  humanoidOversampling: 1
+  avatarSetup: 0
+  addHumanoidExtraRootOnlyWhenUsingAvatar: 1
+  importBlendShapeDeformPercent: 1
+  remapMaterialsIfMaterialImportModeIsNone: 0
+  additionalBone: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

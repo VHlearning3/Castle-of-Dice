@@ -1,0 +1,188 @@
+using System;
+using UnityEngine;
+using CastleOfTheD20.Core;
+
+namespace CastleOfTheD20.Economy
+{
+    /// <summary>
+    /// The vampire subplot "A Rose for Vargrave" (script Castle_of_Dice_vampyyrijuoni_v2, Vili 2026-10-27). One quest
+    /// whose steps are the script's acts: Mirabel's sleeping apprentice, the fight in Blackfen Marsh where Lord Casimir
+    /// Vargrave steps out of the fog, supper at his manor, Elowen's tower, the Skull Gate and the mummy, the cult's
+    /// Undercroft with Mother Hollow, and the last dance. Every step is a story flag, so the quest can never disagree
+    /// with the save; <see cref="Refresh"/> rewrites progress and objective from them.
+    /// </summary>
+    public static class VargraveQuest
+    {
+        public const string QuestId = "quest_rose_for_vargrave";
+        public const string Title = "A Rose for Vargrave";
+        public const string Giver = "Mirabel";
+        public const int RewardGold = 100;
+        public const int RewardXP = 250;
+
+        // Acts in order; the quest's progress is the number of these that are set
+        public const string AcceptedFlag = "Vargrave_Accepted";          // Act 1: Mirabel asks
+        public const string MetCasimirFlag = "Vargrave_MetCasimir";      // Act 2: the marsh, Casimir steps out of the fog
+        public const string SupperFlag = "Vargrave_SupperDone";          // Act 3: supper at the manor
+        public const string CasimirTakenFlag = "Vargrave_CasimirTaken";  // Act 4: Elowen's tower, the cult's note
+        public const string FamilyKeyFlag = "Vargrave_FamilyKey";        // Act 5: the mummy gives (or drops) the key
+        public const string LanternBrokenFlag = "Vargrave_TildaLantern"; // Act 6: Tilda's lantern broken, Casimir freed
+        public const string HollowDefeatedFlag = "Vargrave_HollowDefeated"; // Act 6: Mother Hollow beaten
+        public const string FateChosenFlag = "Vargrave_FateChosen";      // Act 7: the dance and the choice
+
+        private static readonly string[] Steps =
+        {
+            MetCasimirFlag, SupperFlag, CasimirTakenFlag, FamilyKeyFlag, LanternBrokenFlag, HollowDefeatedFlag, FateChosenFlag
+        };
+
+        /// <summary>Steps to finish before Mirabel takes the quest back.</summary>
+        public static int StepCount => Steps.Length;
+
+        // Side facts the conversations remember
+        public const string BurnClueFlag = "Vampire_BurnClue";
+        public const string TrustFlag = "Vampire_Trust";
+        public const string HuntedFlag = "Vargrave_HunterPath";
+        public const string BroochFlag = "Vargrave_RoseBrooch";
+        public const string FormulaHalfTowerFlag = "Vargrave_DawnlightHalf1";
+        public const string FormulaHalfLabFlag = "Vargrave_DawnlightHalf2";
+        public const string AldousCalmedFlag = "Aldous_Calmed";
+        public const string AldousDefeatedFlag = "Aldous_Defeated";
+        public const string PrisonersFreedFlag = "Vargrave_PrisonersFreed";
+        public const string CasimirFreedFlag = "Vargrave_CasimirFreed";
+        public const string MarshFightWonFlag = "Vargrave_MarshFightWon";
+        public const string AllSleepersFlag = "Vargrave_AllSleepersWoken";
+        public const string HollowShieldBrokenFlag = "Vargrave_HollowNoShield";
+        public const string HollowNoHealFlag = "Vargrave_HollowNoHeal";
+        public const string HollowNoWaveFlag = "Vargrave_HollowNoWave";
+
+        // Encounter keys (DungeonRoomController.roomKey) of the subplot's fights
+        public const string MarshRoomKey = "MarshPumpkinField";
+        public const string TowerRoomKey = "ElowenTowerCultists";
+        public const string SkullMouthRoomKey = "SkullGateCult";
+        public const string AldousRoomKey = "SkullGateAldous";
+        public const string BarracksRoomKey = "UndercroftBarracks";
+        public const string KitchenRoomKey = "UndercroftKitchen";
+        public const string HollowRoomKey = "UndercroftMotherHollow";
+        public const string ElowenMessageFlag = "Elowen_Message";
+        public const string RomanceLockedFlag = "Casimir_Romance";
+        public const string FriendFlag = "Casimir_Friend";
+        public const string HeartPrefix = "Casimir_Heart_";
+
+        // How Casimir's story ends (one of these, set with FateChosenFlag)
+        public const string FateCuredFlag = "Casimir_Cured";
+        public const string FateNightWatchFlag = "Casimir_NightWatch";
+        public const string FateDarkGiftFlag = "DarkGift_Taken";
+        public const string FateStakedFlag = "Casimir_Staked";
+
+        /// <summary>Romance points (Casimir_Heart_1..4) the hero has earned.</summary>
+        public static int Heart
+        {
+            get
+            {
+                int n = 0;
+                for (int i = 1; i <= 4; i++) if (StoryFlags.Has(HeartPrefix + i)) n++;
+                return n;
+            }
+        }
+
+        public static bool IsAccepted => StoryFlags.Has(AcceptedFlag);
+
+        public static bool HasBothFormulaHalves => StoryFlags.Has(FormulaHalfTowerFlag) && StoryFlags.Has(FormulaHalfLabFlag);
+
+        /// <summary>Steps done so far (0..StepCount), counted in order so a skipped step stops the count.</summary>
+        public static int StepsDone
+        {
+            get
+            {
+                int n = 0;
+                while (n < Steps.Length && StoryFlags.Has(Steps[n])) n++;
+                return n;
+            }
+        }
+
+        public static string GetObjective(int steps)
+        {
+            switch (steps)
+            {
+                case 0: return "Find Lord Vargrave in Blackfen Marsh";
+                case 1: return "Take the ferry to Vargrave Manor for supper";
+                case 2: return "Search Elowen's Tower for the Dawnlight formula";
+                case 3: return "Rescue Casimir: enter the Skull Gate";
+                case 4: return "Find Tilda's lantern in the Vargrave Undercroft";
+                case 5: return "Defeat Mother Hollow on the Undercroft throne";
+                case 6: return "Meet Casimir at Vargrave Manor";
+                default: return "Tell Mirabel that Tilda is safe";
+            }
+        }
+
+        public static string GetLocation(int steps)
+        {
+            switch (steps)
+            {
+                case 0: return "Blackfen Marsh, through the west gate of the Whispering Woods";
+                case 1: return "Vargrave Manor, by the ferry in Blackfen Marsh";
+                case 2: return "Elowen's Tower, east path of Blackfen Marsh";
+                case 3: return "The Skull Gate, deep in Blackfen Marsh";
+                case 4: case 5: return "Vargrave Undercroft, below the Skull Gate";
+                case 6: return "Vargrave Manor";
+                default: return "Oakhaven Village";
+            }
+        }
+
+        /// <summary>Builds the runtime quest (no asset), registered by the QuestManager like the hero quests.</summary>
+        public static QuestSO Create()
+        {
+            QuestSO quest = ScriptableObject.CreateInstance<QuestSO>();
+            quest.name = "Quest_" + QuestId + " (Runtime)";
+            quest.hideFlags = HideFlags.DontSave;
+            quest.Initialize(QuestId, Title,
+                "Mirabel's apprentice Tilda will not wake, and a black rose lay on her pillow. The village blames the vampire " +
+                "of the fen, Lord Casimir Vargrave. Find out who really put her to sleep.",
+                QuestState.NotStarted, StepCount, RewardGold, 0, null);
+            quest.ConfigureObjective(QuestObjectiveType.Manual, GetObjective(0), GetLocation(0), string.Empty); // no giver name: Mirabel already gives the herb quest by name
+            return quest;
+        }
+
+        /// <summary>Accepts the quest (Mirabel) and writes the current step.</summary>
+        public static void Accept()
+        {
+            StoryFlags.Set(AcceptedFlag);
+            QuestManager quests = QuestManager.Instance;
+            if (quests != null && quests.GetQuestState(QuestId) == QuestState.NotStarted) quests.StartQuest(QuestId);
+            Refresh();
+        }
+
+        /// <summary>Sets a step's flag, pays the step's XP once and updates the journal.</summary>
+        public static void CompleteStep(string flag, int xp = 50)
+        {
+            if (string.IsNullOrEmpty(flag)) return;
+            bool first = !StoryFlags.Has(flag);
+            StoryFlags.Set(flag);
+            if (first && xp > 0) PlayerProgressionManager.Instance?.AwardExperience(xp, Title, "Vargrave:" + flag);
+            Refresh();
+        }
+
+        /// <summary>Rewrites the quest's progress, objective and location from the story flags.</summary>
+        public static void Refresh()
+        {
+            QuestManager quests = QuestManager.Instance;
+            if (quests == null) return;
+            QuestSO quest = quests.GetQuest(QuestId);
+            if (quest == null) return;
+            if (StoryFlags.Has(AcceptedFlag) && quests.GetQuestState(QuestId) == QuestState.NotStarted) quests.StartQuest(QuestId);
+            int steps = StepsDone;
+            quest.ConfigureObjective(QuestObjectiveType.Manual, GetObjective(steps), GetLocation(steps), string.Empty);
+            if (quests.GetQuestState(QuestId) == QuestState.InProgress && quests.GetQuestProgress(QuestId) != steps)
+            {
+                quests.SetQuestProgress(QuestId, steps);
+            }
+            quests.RefreshTrackedObjectives();
+        }
+
+        /// <summary>Whether a story flag belongs to this quest (refreshes the journal when one is set).</summary>
+        public static bool IsQuestFlag(string flag)
+        {
+            return !string.IsNullOrEmpty(flag)
+                && (flag.StartsWith("Vargrave_", StringComparison.OrdinalIgnoreCase) || Array.IndexOf(Steps, flag) >= 0);
+        }
+    }
+}

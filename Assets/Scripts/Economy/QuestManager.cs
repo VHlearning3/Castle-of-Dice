@@ -184,7 +184,10 @@ namespace CastleOfTheD20.Economy
             // The secret quest: hidden until the twin in the Tower's mirror is beaten
             RegisterQuest(MirrorTwinQuest.Create());
 
-            if (registeredQuests.Count == 2 + ClassQuests.All.Length)
+            // The vampire subplot "A Rose for Vargrave" (Mirabel, Blackfen Marsh and the new zones)
+            RegisterQuest(VargraveQuest.Create());
+
+            if (registeredQuests.Count == 3 + ClassQuests.All.Length)
             {
                 // Player builds can only see quests serialized into questDatabase; flag the misconfiguration
                 // instead of silently papering over it with an editor-only AssetDatabase scan.

@@ -17,6 +17,14 @@ namespace CastleOfTheD20.Dialogue
         public static readonly string[,] Keys =
         {
             { "mirror twin", "MirrorTwin" },
+            // A Rose for Vargrave (low-poly models from BlenderSources/NewZones_npcs_build.py)
+            { "casimir", "Casimir" },
+            { "aldous", "Aldous" },
+            { "mother hollow", "MotherHollow" },
+            { "elowen", "Elowen" },
+            { "bramble", "GrannyBramble" },
+            { "tilda", "Tilda" },
+            { "prisoner", "Prisoner" },
             { "gargoyle king", "GargoyleKing" },
             { "the king", "GargoyleKing" },
             { "commander", "CursedCommander" },
