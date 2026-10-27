@@ -1,0 +1,470 @@
+fileFormatVersion: 2
+guid: 6e7e14fa47f5fa94faa85333c9154696
+ModelImporter:
+  serializedVersion: 24200
+  internalIDToNameTable: []
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Dun_Apple
+    second: {fileID: 2100000, guid: 2bfa6db6fd9395e498b2af588e56eaf1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Dun_Blanket
+    second: {fileID: 2100000, guid: 9cba92d437c27c74482596e741cf26cb, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Dun_Bone
+    second: {fileID: 2100000, guid: b8c201c8a3bf30c448d87031de45d434, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Dun_Book0
+    second: {fileID: 2100000, guid: d0dad679654eec04baec093eb1e12aac, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Dun_Book1
+    second: {fileID: 2100000, guid: bf0d5196cb86f234e8780fd56378e984, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Dun_Book2
+    second: {fileID: 2100000, guid: cb5b866b19b78be4cbbcd600850b570b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Dun_Book3
+    second: {fileID: 2100000, guid: a9747d8a1c2888544a166a7dc3c67e11, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Dun_Book4
+    second: {fileID: 2100000, guid: 1702754dcfff04a4b8f67c67778e1048, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Dun_BottleBlue
+    second: {fileID: 2100000, guid: b56dca00352c2f84cba327c3d1e30cde, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Dun_BottleGreen
+    second: {fileID: 2100000, guid: 4d974845e8f1bc641b963f8169a8c55a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Dun_BottlePurple
+    second: {fileID: 2100000, guid: cb5c0ed3496a57c459115754ae907fd0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Dun_Bread
+    second: {fileID: 2100000, guid: e951bf9fed209604f8b5c32cc8161d7f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Dun_BunkBlanket
+    second: {fileID: 2100000, guid: 1013fcdc424704042bc3eddd5a781770, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Dun_CandleFlame
+    second: {fileID: 2100000, guid: abb4e2bace14ddf4cac87c37374de3f3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Dun_Carpet
+    second: {fileID: 2100000, guid: 48e4ff57b1b441a438739e247e7b133a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Dun_Cauldron
+    second: {fileID: 2100000, guid: e753e5bb8a457a547b125c37b7a32541, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Dun_CaveRock
+    second: {fileID: 2100000, guid: c74b9db735e0b5443909a1bfcd0f0d35, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Dun_CeilingPlanks
+    second: {fileID: 2100000, guid: cfb61983828c15c4a9c40f29121d89c9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Dun_Ceramic
+    second: {fileID: 2100000, guid: 1786319c44e68964c9a53609633f9d46, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Dun_Cheese
+    second: {fileID: 2100000, guid: efa10627943ee8e4eb14cec71b7f4a99, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Dun_ClothTrim
+    second: {fileID: 2100000, guid: 13c5c5fb3a7595b4c90bebf9f861490b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Dun_Cork
+    second: {fileID: 2100000, guid: 343ba661199bcaa4ba14dc7d457448c8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Dun_Crystal
+    second: {fileID: 2100000, guid: 805dc6d567cbad84bb1572e62cc1f629, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Dun_DarkWood
+    second: {fileID: 2100000, guid: 40d56befdc55f2a4285de18805dc2827, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Dun_Darkness
+    second: {fileID: 2100000, guid: ba081aedb980529458e05fb8b01af4c4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Dun_Embers
+    second: {fileID: 2100000, guid: 5aaca9fb6af7e1e44b6e546b2d671e39, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Dun_Fire
+    second: {fileID: 2100000, guid: e2d5d54adb83cfa438e99621e8dcee2a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Dun_Flame
+    second: {fileID: 2100000, guid: 90c69eba8f66e834d960b0dc657f1778, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Dun_FloorTile
+    second: {fileID: 2100000, guid: fb59b3ce59eaec2499617419797d6fe7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Dun_Gold
+    second: {fileID: 2100000, guid: f1131fabacf4b5f4bb3087298db51d61, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Dun_GreenCloth
+    second: {fileID: 2100000, guid: 520de7330e2359d4ca16b59189bafadc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Dun_HallFloor
+    second: {fileID: 2100000, guid: 7d4cc0a29538f3346b168b74f080df55, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Dun_HallWall
+    second: {fileID: 2100000, guid: 07dcc5ffd8eee6e41a16bda29bb49d1e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Dun_Iron
+    second: {fileID: 2100000, guid: 2f1169677f6292d4c962cbc0f070003f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Dun_Label
+    second: {fileID: 2100000, guid: d63dd53d55559f846bda76a15c4beda0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Dun_Leaf
+    second: {fileID: 2100000, guid: e85f8bc29efc34740bcc28f71d3f1e10, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Dun_Map
+    second: {fileID: 2100000, guid: e958c2e5167ef71468276858b05d5047, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Dun_Meat
+    second: {fileID: 2100000, guid: a8037440e7550694d8e8cd2d4df6f4b3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Dun_NightWindow
+    second: {fileID: 2100000, guid: e26b3d5aca1917a4ea13f2f28d8599a3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Dun_PaintLand
+    second: {fileID: 2100000, guid: ea45d7024ece03641bf5092f848efe0f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Dun_PaintSea
+    second: {fileID: 2100000, guid: 4a09fabf30336b04a840af37ca118664, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Dun_PaintSky
+    second: {fileID: 2100000, guid: fdab6fea680e29e44b7e64ced4825f23, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Dun_Paper
+    second: {fileID: 2100000, guid: 5c6af3f05159c8f4c8a1dbf9660d7d02, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Dun_Pillar
+    second: {fileID: 2100000, guid: e24a2e5a119ba364895b35e3e3999cb2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Dun_Pillow
+    second: {fileID: 2100000, guid: d50676d77f573bf418e4b4786295e3fd, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Dun_PotionBlue
+    second: {fileID: 2100000, guid: e40de02147b94564b962702f0d973d56, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Dun_PotionGreen
+    second: {fileID: 2100000, guid: 8f3f1818261608743b39e0e252718180, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Dun_PotionOrange
+    second: {fileID: 2100000, guid: d860e7664de208244b8e6044b9fcea2d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Dun_PotionPink
+    second: {fileID: 2100000, guid: a3fd0de655d35fc42af3e784b829b012, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Dun_PotionPurple
+    second: {fileID: 2100000, guid: 34147c04bdc9f604f8b2f2a00f28bf9b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Dun_Pumpkin
+    second: {fileID: 2100000, guid: b86b74b09ed7c4e47b74b0c48fa0b21b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Dun_Purple
+    second: {fileID: 2100000, guid: 8a2f9bfbb3d973640b9b7efbe5a31583, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Dun_RedCloth
+    second: {fileID: 2100000, guid: 778aa46f814cae140b8f526503f319a2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Dun_RedFrame
+    second: {fileID: 2100000, guid: 90edf6d9951947b46bd67c843ebc3aa7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Dun_Roast
+    second: {fileID: 2100000, guid: 42d0a134d18973e4d80651408a9fe5df, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Dun_RugBrown
+    second: {fileID: 2100000, guid: 7e2066ecf24009a41b5a83c1442ba863, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Dun_RugNavy
+    second: {fileID: 2100000, guid: 1db52182dfd9b2a41b5a5381055163cf, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Dun_RugTan
+    second: {fileID: 2100000, guid: 5d1af2bdfa9701f4e8a79b818b70a4b0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Dun_RustIron
+    second: {fileID: 2100000, guid: 34228b22108b7a94f9f8861e60c76587, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Dun_Sack
+    second: {fileID: 2100000, guid: 4103e227c21de6546aa0827643befc1c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Dun_ShieldFace
+    second: {fileID: 2100000, guid: c33624105a3003548a267fa0d868f26f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Dun_Soup
+    second: {fileID: 2100000, guid: af45a78e99f2ccb438522fbfb2a55eec, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Dun_StainedGlass
+    second: {fileID: 2100000, guid: 4964a05d712c6924b92b0b0ca81ca35c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Dun_Statue
+    second: {fileID: 2100000, guid: 189298847cc9e004eb1cd825cdf58e8b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Dun_StoneTrim
+    second: {fileID: 2100000, guid: 04dfe89429f679445815378fb6938142, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Dun_StoneWall
+    second: {fileID: 2100000, guid: 59e4544a98133f74aa4c8ede15c25f53, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Dun_Straw
+    second: {fileID: 2100000, guid: 1f21ebaf2ac8b8647971d0d4c17b2612, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Dun_TableCloth
+    second: {fileID: 2100000, guid: 2213ceb7beb023944a5f3a300d2faaaa, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Dun_Tomato
+    second: {fileID: 2100000, guid: e5f9addba7731b94eb7f9735e1c2cf4a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Dun_Wax
+    second: {fileID: 2100000, guid: c5a2cce705478724cb7d60eb41589291, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Dun_WineJug
+    second: {fileID: 2100000, guid: 72a0e75635320514384a9ba824484952, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Dun_Wood
+    second: {fileID: 2100000, guid: acce6947a3298f4478d0d697bd1b8770, type: 2}
+  materials:
+    materialImportMode: 1
+    materialName: 0
+    materialSearch: 1
+    materialLocation: 1
+  animations:
+    legacyGenerateAnimations: 4
+    bakeSimulation: 0
+    resampleCurves: 1
+    optimizeGameObjects: 0
+    removeConstantScaleCurves: 0
+    motionNodeName: 
+    animationImportErrors: 
+    animationImportWarnings: 
+    animationRetargetingWarnings: 
+    animationDoRetargetingWarnings: 0
+    importAnimatedCustomProperties: 0
+    importConstraints: 0
+    animationCompression: 1
+    animationRotationError: 0.5
+    animationPositionError: 0.5
+    animationScaleError: 0.5
+    animationWrapMode: 0
+    extraExposedTransformPaths: []
+    extraUserProperties: []
+    clipAnimations: []
+    isReadable: 0
+  meshes:
+    lODScreenPercentages: []
+    globalScale: 1
+    meshCompression: 0
+    addColliders: 0
+    useSRGBMaterialColor: 1
+    sortHierarchyByName: 1
+    importPhysicalCameras: 1
+    importVisibility: 1
+    importBlendShapes: 1
+    importCameras: 0
+    importLights: 0
+    nodeNameCollisionStrategy: 1
+    fileIdsGeneration: 2
+    swapUVChannels: 0
+    generateSecondaryUV: 0
+    useFileUnits: 1
+    keepQuads: 0
+    weldVertices: 1
+    bakeAxisConversion: 1
+    preserveHierarchy: 0
+    skinWeightsMode: 0
+    maxBonesPerVertex: 4
+    minBoneWeight: 0.001
+    optimizeBones: 1
+    generateMeshLods: 0
+    meshLodGenerationFlags: 0
+    maximumMeshLod: -1
+    meshOptimizationFlags: -1
+    indexFormat: 0
+    secondaryUVAngleDistortion: 8
+    secondaryUVAreaDistortion: 15.000001
+    secondaryUVHardAngle: 88
+    secondaryUVMarginMethod: 1
+    secondaryUVMinLightmapResolution: 40
+    secondaryUVMinObjectScale: 1
+    secondaryUVPackMargin: 4
+    useFileScale: 1
+    strictVertexDataChecks: 0
+  tangentSpace:
+    normalSmoothAngle: 60
+    normalImportMode: 0
+    tangentImportMode: 3
+    normalCalculationMode: 4
+    legacyComputeAllNormalsFromSmoothingGroupsWhenMeshHasBlendShapes: 0
+    blendShapeNormalImportMode: 1
+    normalSmoothingSource: 0
+  referencedClips: []
+  importAnimation: 0
+  humanDescription:
+    serializedVersion: 3
+    human: []
+    skeleton: []
+    armTwist: 0.5
+    foreArmTwist: 0.5
+    upperLegTwist: 0.5
+    legTwist: 0.5
+    armStretch: 0.05
+    legStretch: 0.05
+    feetSpacing: 0
+    globalScale: 1
+    rootMotionBoneName: 
+    hasTranslationDoF: 0
+    hasExtraRoot: 0
+    skeletonHasParents: 1
+  lastHumanDescriptionAvatarSource: {instanceID: 0}
+  autoGenerateAvatarMappingIfUnspecified: 1
+  animationType: 0
+  humanoidOversampling: 1
+  avatarSetup: 0
+  addHumanoidExtraRootOnlyWhenUsingAvatar: 1
+  importBlendShapeDeformPercent: 1
+  remapMaterialsIfMaterialImportModeIsNone: 0
+  additionalBone: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

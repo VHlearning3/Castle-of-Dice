@@ -241,6 +241,14 @@ namespace CastleOfTheD20.World
                 openingNode = ClassQuestDialogues.WithOption(openingNode, classQuestOption, classQuestNodes);
             }
 
+            // Mirabel opens the vampire subplot "A Rose for Vargrave" (her sleeping apprentice Tilda)
+            DialogueOption vargraveOption = VargraveDialogues.BuildMirabelOption(npcName, player)
+                ?? VargraveDialogues.BuildMirabelOption(name, player);
+            if (vargraveOption != null)
+            {
+                openingNode = ClassQuestDialogues.WithOption(openingNode, vargraveOption, classQuestNodes);
+            }
+
             List<DialogueOption> extraOptions = null;
             if (OffersFight)
             {

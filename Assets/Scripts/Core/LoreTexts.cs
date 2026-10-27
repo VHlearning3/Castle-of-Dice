@@ -95,6 +95,30 @@ namespace CastleOfTheD20.Core
             ["throne_lastwords"] = new Note("The King's Last Entry",
                 "It is done. I feel nothing. Not the cold, not the hunger, not the grief. I thought that would be peace.\n\n" +
                 "Isolde is gone. The court stands still around me. I have forever, and nothing to fill it with."),
+
+            // A Rose for Vargrave (the vampire subplot, Vili 2026-10-27): Blackfen Marsh, Vargrave Manor,
+            // Elowen's Tower, the Skull Gate and the Vargrave Undercroft
+            ["swamp_bramble_sign"] = new Note("Sign by the Stilt Hut",
+                "NO PUMPKINS PAST THIS POST.\n\nI mean it this year.\n\n- G. Bramble"),
+            ["swamp_ferryman"] = new Note("Ferryman's Tally",
+                "Three fares to the manor this month. None for the trip back.\n\n" +
+                "Margin note: the lord pays double and never drinks the wine he serves. Suits me."),
+            ["manor_casimir_diary"] = new Note("Casimir's Diary",
+                "Day 36,412. Elowen's chair is still empty. I have started talking to it again. " +
+                "It is a good listener and never mentions that I haven't aged."),
+            ["manor_elowen_letter"] = new Note("A Letter in a Woman's Hand",
+                "Cas, you will live. That is the whole point. Not for the King, not for the castle. " +
+                "Live because the world is better with you being ridiculous in it.\n\n- E."),
+            ["elowen_tower_notes"] = new Note("Elowen's Notes",
+                "Dawnlight: one sunrise, caught at the first ray, steeped in rose and silver. Half the recipe stays here. " +
+                "The other half I gave to Sabine, who was the brightest of us. I hope I was right to."),
+            ["skull_epitaph"] = new Note("Epitaph on the Sarcophagus",
+                "Lord Aldous Vargrave, who wished to be remembered forever.\n\n" +
+                "Visitors are kindly asked to remember him from a distance."),
+            ["undercroft_ledger"] = new Note("Harvest Ledger",
+                "Sleepers harvested this moon: 14. Years gained: 2.\n\nMother says Oakhaven grows sweeter every season."),
+            ["undercroft_sabine_diary"] = new Note("Sabine's Diary",
+                "Elowen kept light. I keep time. She died at eighty with a smile. I refuse to die at all."),
         };
 
         /// <summary>Looks a note up by id. Unknown ids return a blank note.</summary>

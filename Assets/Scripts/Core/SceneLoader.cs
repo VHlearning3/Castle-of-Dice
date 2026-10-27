@@ -355,6 +355,12 @@ namespace CastleOfTheD20.Core
         {
             string lower = sceneName.ToLowerInvariant();
             if (lower.Contains("tavern")) return GameLocation.Tavern;
+            // The vampire subplot's zones come first: "Elowen's Tower" must not read as the castle's Treasure Tower
+            if (lower.Contains("blackfen") || lower.Contains("marsh")) return GameLocation.Swamp;
+            if (lower.Contains("manor")) return GameLocation.Manor;
+            if (lower.Contains("elowen")) return GameLocation.AlchemistTower;
+            if (lower.Contains("skull")) return GameLocation.SkullCave;
+            if (lower.Contains("undercroft")) return GameLocation.Undercroft;
             if (lower.Contains("village") || lower.Contains("cellar")) return GameLocation.Village;
             if (lower.Contains("forest")) return GameLocation.Forest;
             if (lower.Contains("courtyard")) return GameLocation.Courtyard;

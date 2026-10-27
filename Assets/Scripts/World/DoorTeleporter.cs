@@ -43,6 +43,13 @@ namespace CastleOfTheD20.World
         [Tooltip("Audio clip played upon teleportation.")]
         [SerializeField] private AudioClip teleportSound;
 
+        [Header("Story Lock (Optional)")]
+        [Tooltip("Story flag the door needs before it opens (A Rose for Vargrave: the Skull Gate, the Undercroft stairs).")]
+        [SerializeField] private string requiredStoryFlag = string.Empty;
+
+        [Tooltip("Shown while the required story flag is missing.")]
+        [SerializeField] private string lockedMessage = string.Empty;
+
         [Header("Guards (Optional)")]
         [Tooltip("A fight whose foes stand in front of this door: it stays shut until that room is cleared.")]
         [SerializeField] private DungeonRoomController guardRoom;
@@ -72,6 +79,23 @@ namespace CastleOfTheD20.World
             get => guardRoom;
             set => guardRoom = value;
         }
+
+        /// <summary>Story flag this door needs before it opens (empty: none).</summary>
+        public string RequiredStoryFlag
+        {
+            get => requiredStoryFlag;
+            set => requiredStoryFlag = value;
+        }
+
+        /// <summary>Message shown while <see cref="RequiredStoryFlag"/> is missing.</summary>
+        public string LockedMessage
+        {
+            get => lockedMessage;
+            set => lockedMessage = value;
+        }
+
+        /// <summary>Whether the door waits for a story flag the save does not have yet.</summary>
+        public bool IsStoryLocked => !string.IsNullOrEmpty(requiredStoryFlag) && !StoryFlags.Has(requiredStoryFlag);
 
         /// <summary>Whether guards still stand in front of this door.</summary>
         public bool IsGuarded => guardRoom != null && !guardRoom.IsCleared;
@@ -241,6 +265,13 @@ namespace CastleOfTheD20.World
             if (IsGuarded)
             {
                 CastleOfTheD20.UI.LockpickMinigameUI.ShowToast(GuardedDoorMessage);
+                return;
+            }
+
+            // A door the story has not opened yet says why (A Rose for Vargrave)
+            if (IsStoryLocked)
+            {
+                CastleOfTheD20.UI.LockpickMinigameUI.ShowToast(string.IsNullOrEmpty(lockedMessage) ? "The way is shut." : lockedMessage);
                 return;
             }
 

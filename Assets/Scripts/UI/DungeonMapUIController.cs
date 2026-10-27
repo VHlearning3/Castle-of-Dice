@@ -333,6 +333,12 @@ namespace CastleOfTheD20.UI
                 case GameLocation.Tavern:
                     return KeyVillage;
                 case GameLocation.Forest:
+                // The vampire subplot's zones lie west of the Whispering Woods, off the drawn map
+                case GameLocation.Swamp:
+                case GameLocation.Manor:
+                case GameLocation.AlchemistTower:
+                case GameLocation.SkullCave:
+                case GameLocation.Undercroft:
                     return KeyForest;
                 case GameLocation.Courtyard:
                     return KeyCourtyard;
@@ -365,6 +371,11 @@ namespace CastleOfTheD20.UI
                 case GameLocation.CastleHall: return "The Great Hall";
                 case GameLocation.Tower: return "Treasure Tower";
                 case GameLocation.CrownHall: return "The Throne Room";
+                case GameLocation.Swamp: return CastleOfTheD20.World.VargraveZones.SwampName;
+                case GameLocation.Manor: return CastleOfTheD20.World.VargraveZones.ManorName;
+                case GameLocation.AlchemistTower: return CastleOfTheD20.World.VargraveZones.TowerName;
+                case GameLocation.SkullCave: return CastleOfTheD20.World.VargraveZones.SkullName;
+                case GameLocation.Undercroft: return CastleOfTheD20.World.VargraveZones.UndercroftName;
                 default: return "Castle of Dice";
             }
         }
@@ -475,7 +486,9 @@ namespace CastleOfTheD20.UI
                 {
                     node.LocationPinLabel.text = onHiddenTrail ? "YOU ARE HERE: HIDDEN TRAIL"
                         : curLoc == GameLocation.Cellar ? "YOU ARE HERE: WINE CELLAR"
-                        : curLoc == GameLocation.Tavern ? "YOU ARE HERE: TAVERN" : "YOU ARE HERE";
+                        : curLoc == GameLocation.Tavern ? "YOU ARE HERE: TAVERN"
+                        : CastleOfTheD20.World.VargraveZones.IsVargraveLocation(curLoc) ? "YOU ARE HERE: " + GetZoneDisplayName(curLoc).ToUpperInvariant() + " (WEST)"
+                        : "YOU ARE HERE";
                     FitPinToLabel(node);
                 }
 
