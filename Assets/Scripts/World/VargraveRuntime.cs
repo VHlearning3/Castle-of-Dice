@@ -82,11 +82,22 @@ namespace CastleOfTheD20.World
             Transform mirabel = FindMirabel();
             if (mirabel == null) return null;
 
-            Vector3 pos = mirabel.position + mirabel.right * 2.6f;
+            Vector3 pos = mirabel.position + mirabel.right * 4.8f + mirabel.forward * 0.6f; // past her cauldron, on open grass
             pos.y = GroundHeight(pos, mirabel.position.y);
             var go = new GameObject(TildaName);
             go.transform.SetPositionAndRotation(pos, mirabel.rotation);
-            VargraveNpc.BuildPlaceholder(go.transform, "Tilda (asleep)", new Color(0.55f, 0.66f, 0.42f), new Color(0.9f, 0.82f, 0.6f), 2.2f);
+            GameObject model = Resources.Load<GameObject>(VargraveNpc.ResourcesVisualPath + "Tilda");
+            if (model != null)
+            {
+                // her low-poly model (BlenderSources/NewZones_npcs_build.py); the name floats over the spot, not the body
+                Object.Instantiate(model, go.transform, false).name = "Visuals";
+                var label = new GameObject("Name_Label");
+                label.layer = 2;
+                label.transform.SetParent(go.transform, false);
+                label.transform.localPosition = new Vector3(0f, 2.7f, 0f);
+                label.AddComponent<NameLabel>().SetText("Tilda (asleep)");
+            }
+            else VargraveNpc.BuildPlaceholder(go.transform, "Tilda (asleep)", new Color(0.55f, 0.66f, 0.42f), new Color(0.9f, 0.82f, 0.6f), 2.2f);
             var col = go.AddComponent<CapsuleCollider>();
             col.center = new Vector3(0f, 1.1f, 0f);
             col.height = 2.2f;

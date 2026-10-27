@@ -145,13 +145,32 @@ namespace CastleOfTheD20.Editor
             return npc;
         }
 
-        private static GameObject Figure(string name, Color robe, Color accent, float height = 2.6f, bool ghost = false)
+        /// <summary>A character's low-poly model (BlenderSources/NewZones_npcs_build.py) with the name over the head.</summary>
+        private static GameObject Person(string key, string label, float scale = 1f)
         {
-            var holder = new GameObject("tmp");
-            GameObject fig = VargraveNpc.BuildPlaceholder(holder.transform, name, robe, accent, height, ghost);
-            fig.transform.SetParent(null, false);
-            UnityEngine.Object.DestroyImmediate(holder);
-            return fig;
+            GameObject v = CreatureVisual(key, scale);
+            Bounds b = RenderBounds(v);
+            Label(v.transform, label, (b.size.y > 0.1f ? b.size.y / Mathf.Max(0.01f, scale) : 2.6f) + 0.35f);
+            return v;
+        }
+
+        /// <summary>Elowen is a ghost: her colours pale toward moonlight blue and glow softly, like Pip and Sir Aldric.</summary>
+        private static GameObject Ghost(GameObject v)
+        {
+            foreach (Renderer r in v.GetComponentsInChildren<Renderer>(true))
+            {
+                if (r.GetComponent<TMPro.TextMeshPro>() != null) continue;
+                Material[] mats = r.sharedMaterials;
+                for (int i = 0; i < mats.Length; i++)
+                {
+                    if (mats[i] == null) continue;
+                    Color c = mats[i].HasProperty("_BaseColor") ? mats[i].GetColor("_BaseColor") : Color.white;
+                    Color pale = Color.Lerp(c, new Color(0.62f, 0.8f, 1f), 0.55f);
+                    mats[i] = Lit("Ghost_" + mats[i].name, pale, pale * 0.45f);
+                }
+                r.sharedMaterials = mats;
+            }
+            return v;
         }
 
         private static void Note(Transform root, string id, Vector3 pos, float yaw)
@@ -293,7 +312,9 @@ namespace CastleOfTheD20.Editor
             public string Key;      // FBX name
             public float Height;    // target height in metres
             public string MoveTake; // Walk or Hop
-            public string PrefabPath => VisualFolder + "/Visual_" + Key + ".prefab";
+            public string Folder = VisualFolder;
+            public float Yaw;       // turns a model whose front is not +Z after import
+            public string PrefabPath => Folder + "/Visual_" + Key + ".prefab";
         }
 
         private static readonly Creature[] Creatures =
@@ -302,11 +323,21 @@ namespace CastleOfTheD20.Editor
             new Creature { Key = "Pumpkin_Grin", Height = 1.35f, MoveTake = "Hop" },
             new Creature { Key = "Pumpkin_Tall", Height = 1.45f, MoveTake = "Hop" },
             new Creature { Key = "Pumpkin_Witch", Height = 2.6f, MoveTake = "Hop" },
+            // the people of the subplot (BlenderSources/NewZones_npcs_build.py), heights with hats, collars and staffs
+            new Creature { Key = "Casimir", Yaw = 180f, Height = 2.8f, MoveTake = "Walk" },
+            new Creature { Key = "Elowen", Yaw = 180f, Height = 2.5f, MoveTake = "Walk" },
+            new Creature { Key = "GrannyBramble", Yaw = 180f, Height = 2.55f, MoveTake = "Walk" },
+            new Creature { Key = "MotherHollow", Yaw = 180f, Height = 3.25f, MoveTake = "Walk" },
+            new Creature { Key = "PrisonerA", Yaw = 180f, Height = 2.55f, MoveTake = "Walk" },
+            new Creature { Key = "PrisonerB", Yaw = 180f, Height = 2.35f, MoveTake = "Walk" },
+            // Tilda sleeps in the village, which is built at runtime: her visual lives in Resources
+            new Creature { Key = "Tilda", Yaw = 180f, Height = 2.3f, MoveTake = "Walk", Folder = VargraveNpc.ResourcesVisualFolder },
         };
 
         private static void BuildCreatureVisuals()
         {
             Directory.CreateDirectory(VisualFolder);
+            Directory.CreateDirectory(VargraveNpc.ResourcesVisualFolder);
             Directory.CreateDirectory(CharacterFolder);
             AssetDatabase.Refresh();
             foreach (Creature c in Creatures) BuildCreature(c);
@@ -414,6 +445,8 @@ namespace CastleOfTheD20.Editor
             Bounds b = RenderBounds(model);
             float scale = b.size.y > 0.01f ? c.Height / b.size.y : 1f;
             model.transform.localScale = Vector3.one * scale;
+            // the people from Low poly NPCs.blend come in facing -Z (unlike the mummy and pumpkins): turn them to +Z
+            model.transform.localRotation = Quaternion.Euler(0f, c.Yaw, 0f) * model.transform.localRotation;
             b = RenderBounds(model);
             model.transform.localPosition = new Vector3(-b.center.x, -b.min.y, -b.center.z);
             Animator anim = model.GetComponent<Animator>();
@@ -481,7 +514,7 @@ namespace CastleOfTheD20.Editor
                     visual = CreatureVisual("Mummy"); height = 2.7f; break;
                 default:
                     display = VargraveDialogues.HollowName; hp = 55; ac = 14; bonus = 5; move = 3; range = 5; dice = 2; sides = 6; dmgBonus = 0;
-                    visual = HollowVisual(); height = 3f; break;
+                    visual = CreatureVisual("MotherHollow"); height = 3.2f; break;
             }
             go.transform.SetPositionAndRotation(pos + Vector3.up * height * 0.5f, rot);
             var col = go.AddComponent<CapsuleCollider>();
@@ -540,25 +573,6 @@ namespace CastleOfTheD20.Editor
             return v;
         }
 
-        /// <summary>Mother Hollow: a tall cultist in plum and orange with a grinning pumpkin lantern for a crown.</summary>
-        private static GameObject HollowVisual()
-        {
-            GameObject v = CultistVisual(new Color(0.42f, 0.16f, 0.45f), new Color(0.9f, 0.45f, 0.05f), 1.15f);
-            GameObject crown = CreatureVisual("Pumpkin_Grin", 0.42f);
-            crown.name = "Lantern_Crown";
-            crown.transform.SetParent(v.transform, false);
-            crown.transform.localPosition = new Vector3(0f, 2.55f / Mathf.Max(0.01f, v.transform.localScale.y), 0f);
-            crown.transform.localScale = Vector3.one * 0.42f / Mathf.Max(0.01f, v.transform.localScale.y);
-            Animator a = crown.GetComponentInChildren<Animator>();
-            if (a != null) UnityEngine.Object.DestroyImmediate(a); // the crown does not hop with the cultist's animator
-            var glow = new GameObject("Crown_Glow");
-            glow.transform.SetParent(crown.transform, false);
-            glow.transform.localPosition = new Vector3(0f, 1f, 0f);
-            Light l = glow.AddComponent<Light>();
-            l.type = LightType.Point; l.color = new Color(1f, 0.55f, 0.12f); l.range = 5f; l.intensity = 2f;
-            return v;
-        }
-
         #endregion
 
         #region Blackfen Marsh
@@ -591,13 +605,13 @@ namespace CastleOfTheD20.Editor
             Spawn(root, VargraveZones.SpawnMarshFromSkull, W(10.2f, 12.2f), Yaw(180f));
 
             Vector3 granny = W(2.6f, 3.3f);
-            Npc(root, VargraveNpc.Kind.GrannyBramble, VargraveDialogues.GrannyName, granny, Facing(granny, W(1.6f, -2f)),
-                Figure(VargraveDialogues.GrannyName, new Color(0.28f, 0.34f, 0.18f), new Color(0.45f, 0.28f, 0.14f), 2.2f));
+            Npc(root, VargraveNpc.Kind.GrannyBramble, VargraveDialogues.GrannyName, granny, Facing(granny, W(3.5f, -1.5f)), // toward the bridge end
+                Person("GrannyBramble", VargraveDialogues.GrannyName));
             Note(root, "swamp_bramble_sign", W(1.3f, 1.1f) + Vector3.up * 0.05f, 10f);
 
             Vector3 casimir = W(2.0f, -10.4f);
             Npc(root, VargraveNpc.Kind.CasimirMarsh, VargraveDialogues.CasimirName, casimir, Facing(casimir, arrive),
-                Figure(VargraveDialogues.CasimirName, new Color(0.46f, 0.05f, 0.08f), new Color(0.08f, 0.07f, 0.08f), 2.7f));
+                Person("Casimir", VargraveDialogues.CasimirName));
 
             var enemies = new List<GameObject>
             {
@@ -659,7 +673,7 @@ namespace CastleOfTheD20.Editor
 
             Vector3 casimir = W(7.2f, 4.2f, 4f);
             Npc(root, VargraveNpc.Kind.CasimirManor, VargraveDialogues.CasimirName, casimir, Facing(casimir, arrive),
-                Figure(VargraveDialogues.CasimirName, new Color(0.46f, 0.05f, 0.08f), new Color(0.08f, 0.07f, 0.08f), 2.7f));
+                Person("Casimir", VargraveDialogues.CasimirName));
             Note(root, "manor_casimir_diary", W(23.5f, 15.0f, 4f) + Vector3.up * 0.05f, 0f);
             Note(root, "manor_elowen_letter", W(6.2f, 15.25f, 4f) + Vector3.up * 0.05f, 180f);
             Save(scene);
@@ -704,7 +718,7 @@ namespace CastleOfTheD20.Editor
 
             Vector3 elowen = W(-2.6f, 2.6f, upper + 2f);
             Npc(root, VargraveNpc.Kind.Elowen, VargraveDialogues.ElowenName, elowen, Facing(elowen, W(1f, -1f, upper + 2f)),
-                Figure(VargraveDialogues.ElowenName, new Color(0.55f, 0.78f, 1f), new Color(0.85f, 0.95f, 1f), 2.4f, true));
+                Ghost(Person("Elowen", VargraveDialogues.ElowenName)));
             Note(root, "elowen_tower_notes", W(-4.9f, 3.3f, upper + 2f) + Vector3.up * 0.05f, 30f);
 
             // the cult's note waits on the study table after Elowen has spoken
@@ -879,11 +893,11 @@ namespace CastleOfTheD20.Editor
             // Prison: Casimir in the hanging cage, villagers in the cells
             Vector3 cage = new Vector3(-23.6f * S, 1.25f * S, -21.4f * S);
             Npc(root, VargraveNpc.Kind.CasimirCage, VargraveDialogues.CasimirName, cage, Yaw(90f),
-                Figure(VargraveDialogues.CasimirName, new Color(0.46f, 0.05f, 0.08f), new Color(0.08f, 0.07f, 0.08f), 2.3f), 1.6f, 3f);
+                Person("Casimir", VargraveDialogues.CasimirName, 0.82f), 1.6f, 3f);
             Npc(root, VargraveNpc.Kind.Prisoner, "Prisoner", W(-18f, -27.6f, 6f), Yaw(0f),
-                Figure("Prisoner", new Color(0.45f, 0.38f, 0.3f), new Color(0.3f, 0.25f, 0.2f), 2.3f));
+                Person("PrisonerA", "Prisoner"));
             Npc(root, VargraveNpc.Kind.Prisoner, "Prisoner", W(-8f, -27.4f, 6f), Yaw(0f),
-                Figure("Prisoner", new Color(0.36f, 0.4f, 0.48f), new Color(0.3f, 0.25f, 0.2f), 2.3f));
+                Person("PrisonerB", "Prisoner"));
 
             // Great hall: Mother Hollow before the throne, a gourdling at her side
             Vector3 hollow = W(0f, 11.6f, 6f);
@@ -892,8 +906,7 @@ namespace CastleOfTheD20.Editor
             GameObject helper = Enemy(Foe.Gourdling, "Hall_Gourdling", W(2.6f, 10.4f, 6f), Facing(hollow, hallMid));
             DungeonRoomController hall = Fight(root, VargraveQuest.HollowRoomKey, "Undercroft", hollow, new Vector3(2f, 4f, 2f),
                 new Rect(-10f * S, -2f * S, 20f * S, 14.6f * S), 12, new List<GameObject> { boss, helper }, false, false, "MotherHollow");
-            GameObject talk = HollowVisual();
-            Label(talk.transform, VargraveDialogues.HollowName, 3.6f);
+            GameObject talk = Person("MotherHollow", VargraveDialogues.HollowName);
             VargraveNpc hollowNpc = Npc(root, VargraveNpc.Kind.MotherHollow, VargraveDialogues.HollowName, hollow, Facing(hollow, hallMid), talk);
             SetRef(hollowNpc, "fightRoom", hall);
 

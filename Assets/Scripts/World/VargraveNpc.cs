@@ -41,6 +41,10 @@ namespace CastleOfTheD20.World
         [Tooltip("Where the stairs take the hero (StairsUp / StairsDown).")]
         [SerializeField] private Transform destination;
 
+        /// <summary>Visuals needed by characters built at runtime (Tilda in the village), loaded from Resources.</summary>
+        public const string ResourcesVisualFolder = "Assets/Resources/VargraveCharacters";
+        public const string ResourcesVisualPath = "VargraveCharacters/Visual_";
+
         private static readonly List<VargraveNpc> active = new List<VargraveNpc>();
         private GameObject body;
 
@@ -134,8 +138,9 @@ namespace CastleOfTheD20.World
             if (kind == Kind.Tilda && body != null)
             {
                 bool awake = StoryFlags.Has(VargraveQuest.LanternBrokenFlag);
-                body.transform.localRotation = awake ? Quaternion.identity : Quaternion.Euler(0f, 0f, 90f);
-                body.transform.localPosition = awake ? Vector3.zero : new Vector3(1.2f, 0.45f, 0f);
+                // asleep she lies on her back on the ground, feet toward the hero
+                body.transform.localRotation = awake ? Quaternion.identity : Quaternion.Euler(-90f, 0f, 0f);
+                body.transform.localPosition = awake ? Vector3.zero : new Vector3(0f, 0.35f, 1.1f);
                 NameLabel label = GetComponentInChildren<NameLabel>(true);
                 if (label != null) label.SetText(awake ? "Tilda" : "Tilda (asleep)");
             }

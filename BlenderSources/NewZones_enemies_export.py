@@ -12,8 +12,10 @@ OUT = os.path.join(ROOT, "Assets", "Models", "NewZones", "Enemies")
 os.makedirs(OUT, exist_ok=True)
 scene = bpy.context.scene
 
-ENEMIES = [("Mummy", "Mummy_Rig", "Mummy"), ("Pumpkin_Tall", "Pumpkin_Tall_Rig", "Pumpkin_Tall"),
-           ("Pumpkin_Grin", "Pumpkin_Grin_Rig", "Pumpkin_Grin"), ("Pumpkin_Witch", "Pumpkin_Witch_Rig", "Pumpkin_Witch")]
+# Every "<Name>_Rig" armature with a mesh "<Name>" is exported: the mummy and pumpkins in "Low poly enemies.blend",
+# the people of the vampire subplot in "Low poly NPCs.blend" (BlenderSources/NewZones_npcs_build.py)
+ENEMIES = [(o.name[:-4], o.name, o.name[:-4]) for o in bpy.data.objects
+           if o.type == "ARMATURE" and o.name.endswith("_Rig") and o.name[:-4] in bpy.data.objects]
 
 
 def mat_info(m):
@@ -67,7 +69,7 @@ for name, rig_name, mesh_name in ENEMIES:
         json.dump({"materials": mats, "lights": []}, f, indent=1)
     print("NEWZONES_ENEMY", name, "tracks", [t.name for t in ad.nla_tracks])
 
-for prop in ("Sarcophagus_Base", "Sarcophagus_Lid"):
+for prop in [p for p in ("Sarcophagus_Base", "Sarcophagus_Lid") if p in bpy.data.objects]:
     o = bpy.data.objects[prop]
     keep = o.location.copy(); o.location = (0, 0, keep.z)
     select_only([o])

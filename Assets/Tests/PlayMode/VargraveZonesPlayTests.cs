@@ -285,13 +285,14 @@ namespace CastleOfTheD20.Tests.PlayMode
             Physics.SyncTransforms();
             if (cc != null) cc.enabled = true;
             yield return Frames(30);
+            yield return new WaitForSecondsRealtime(1.5f); // the camera glides after the hero
         }
 
         private static IEnumerator Talk(VargraveNpc.Kind kind, bool expectDialogue = true)
         {
             VargraveNpc npc = Npc(kind);
             Assert.IsTrue(npc.IsInteractable, kind + " is part of the story now");
-            if (kind != VargraveNpc.Kind.StairsUp && kind != VargraveNpc.Kind.StairsDown) yield return Stand(npc.transform, 3.5f);
+            if (kind != VargraveNpc.Kind.StairsUp && kind != VargraveNpc.Kind.StairsDown) yield return Stand(npc.transform, kind == VargraveNpc.Kind.GrannyBramble ? 2.4f : 3.5f);
             npc.Interact(Hero());
             yield return Frames(5);
             if (expectDialogue) Assert.IsTrue(DialogueController.Instance.IsInDialogue, kind + " speaks");

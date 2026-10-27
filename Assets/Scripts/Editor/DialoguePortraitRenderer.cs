@@ -46,6 +46,14 @@ namespace CastleOfTheD20.Editor
             new Def { key = "ShadowWitch", path = Visuals + "Visual_Boss_Malakor.prefab" },
             new Def { key = "GargoyleKing", path = Visuals + "Visual_Boss_Golem_Stage1.prefab", lift = 0.04f },
             new Def { key = "MirrorTwin", path = "Assets/Characters/MirrorTwin/MirrorTwin.prefab", yaw = -34f },
+            // A Rose for Vargrave
+            new Def { key = "Casimir", path = Visuals + "NewZones/Visual_Casimir.prefab" },
+            new Def { key = "Elowen", path = Visuals + "NewZones/Visual_Elowen.prefab" },
+            new Def { key = "GrannyBramble", path = Visuals + "NewZones/Visual_GrannyBramble.prefab", lift = 0.03f },
+            new Def { key = "Tilda", path = "Assets/Resources/VargraveCharacters/Visual_Tilda.prefab" },
+            new Def { key = "MotherHollow", path = Visuals + "NewZones/Visual_MotherHollow.prefab", lift = 0.02f },
+            new Def { key = "Aldous", path = Visuals + "NewZones/Visual_Mummy.prefab" },
+            new Def { key = "Prisoner", path = Visuals + "NewZones/Visual_PrisonerA.prefab" },
         };
 
         private static readonly Color BackdropCentre = new Color(0.25f, 0.18f, 0.12f);
