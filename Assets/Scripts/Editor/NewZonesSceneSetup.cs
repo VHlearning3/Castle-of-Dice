@@ -50,6 +50,7 @@ namespace CastleOfTheD20.Editor
             public float MoonIntensity;
             public string[] NoCollider;   // name prefixes that get no collider (decor, flames, ceilings)
             public string[] Hidden;       // name prefixes whose renderers only cast shadows (ceilings the camera looks through)
+            public string OuterGround;    // outdoor zones: material of a wide ground plane past the Blender terrain's edge
             public string ScenePath => "Assets/Scenes/" + Scene + ".unity";
         }
 
@@ -57,9 +58,9 @@ namespace CastleOfTheD20.Editor
         {
             new ZoneSpec
             {
-                Key = "Swamp", Scene = VargraveZones.SwampScene, Outdoor = true,
+                Key = "Swamp", Scene = VargraveZones.SwampScene, Outdoor = true, OuterGround = "M_Swamp_Ground",
                 Ambient = new Color(0.27f, 0.33f, 0.36f), Fog = new Color(0.09f, 0.14f, 0.15f), FogDensity = 0.015f, MoonIntensity = 0.85f,
-                NoCollider = new[] { "Grass", "Ferns", "Fireflies", "Lily_", "Cattails", "Leaf_Plants", "Glow_Shrooms", "Torch_", "Water", "Tree_Back", "Path_Planks" },
+                NoCollider = new[] { "Grass", "Ferns", "Fireflies", "Lily_", "Cattails", "Leaf_Plants", "Glow_Shrooms", "Torch_", "Tree_Back", "Path_Planks" }, // the pond keeps a collider: its bed has holes (Vili fell through, 2026-10-27)
                 Hidden = new string[0],
             },
             new ZoneSpec
@@ -71,7 +72,7 @@ namespace CastleOfTheD20.Editor
             },
             new ZoneSpec
             {
-                Key = "AlchemistTower", Scene = VargraveZones.TowerScene, Outdoor = true,
+                Key = "AlchemistTower", Scene = VargraveZones.TowerScene, Outdoor = true, OuterGround = "M_Tower_Ground",
                 Ambient = new Color(0.22f, 0.22f, 0.28f), Fog = new Color(0.06f, 0.07f, 0.1f), FogDensity = 0.014f, MoonIntensity = 0.65f,
                 NoCollider = new[] { "Lantern_", "Candles_", "Books_", "Rug_", "Runner_", "Roof_", "Ceiling_", "Plant_", "Shelf_Potions" },
                 Hidden = new[] { "Roof_" },
@@ -124,6 +125,8 @@ namespace CastleOfTheD20.Editor
             model.transform.position = Vector3.zero;
             model.transform.localScale = Vector3.one * ZoneScale;
             SetupColliders(model.transform, z);
+            AddSafetyFloor(scene, model.transform);
+            if (!string.IsNullOrEmpty(z.OuterGround)) AddOuterGround(scene, z.OuterGround);
             PlaceLights(scene, z, data);
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene, z.ScenePath);
@@ -252,7 +255,8 @@ namespace CastleOfTheD20.Editor
             importer.animationType = ModelImporterAnimationType.None;
             importer.importCameras = false;
             importer.importLights = false;
-            importer.isReadable = false;
+            // the click-to-move NavMesh is built at runtime from these colliders: player builds need readable meshes
+            importer.isReadable = true;
             importer.indexFormat = ModelImporterIndexFormat.Auto;
             importer.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
             foreach (KeyValuePair<string, Material> kv in mats)
@@ -297,7 +301,21 @@ namespace CastleOfTheD20.Editor
                 string n = mr.name;
                 bool hidden = StartsOrContains(n, z.Hidden);
                 bool noCollider = hidden || StartsOrContains(n, z.NoCollider);
-                if (!noCollider)
+                if (!noCollider && IsMarshTree(n))
+                {
+                    // a marsh tree blocks with its trunk only: a mesh collider of the whole tree (spread roots, hanging
+                    // moss) let the hero walk into it and drop through the ground beneath (Vili 2026-10-27)
+                    Bounds b = mr.bounds;
+                    var cap = new GameObject("Trunk_Collider");
+                    cap.transform.SetParent(mr.transform, false);
+                    cap.transform.position = new Vector3(b.center.x, b.min.y, b.center.z);
+                    var cc = cap.AddComponent<CapsuleCollider>();
+                    float s = mr.transform.lossyScale.y;
+                    cc.radius = 0.55f * ZoneScale / s;
+                    cc.height = 6f / s;
+                    cc.center = new Vector3(0f, 3f / s, 0f);
+                }
+                else if (!noCollider)
                 {
                     var mc = mr.gameObject.AddComponent<MeshCollider>();
                     mc.sharedMesh = mr.GetComponent<MeshFilter>().sharedMesh;
@@ -308,6 +326,42 @@ namespace CastleOfTheD20.Editor
                     : glow || n.StartsWith("Grass") || n.StartsWith("Fireflies") || n.StartsWith("Terrain") || n.Contains("Floor") || n.StartsWith("Rug") || n.Contains("Carpet")
                         ? ShadowCastingMode.Off : ShadowCastingMode.On;
             }
+        }
+
+        private static bool IsMarshTree(string n) => n.StartsWith("Tree_", StringComparison.Ordinal) && !n.StartsWith("Tree_Back", StringComparison.Ordinal);
+
+        /// <summary>
+        /// An invisible floor under the whole zone, just below its lowest ground: whatever gap the hero finds in the
+        /// Blender geometry, they land on it instead of falling into the void.
+        /// </summary>
+        private static void AddSafetyFloor(Scene scene, Transform model)
+        {
+            Bounds b = new Bounds(model.position, Vector3.zero);
+            bool any = false;
+            foreach (Renderer r in model.GetComponentsInChildren<Renderer>(true))
+            {
+                if (!any) { b = r.bounds; any = true; } else b.Encapsulate(r.bounds);
+            }
+            var floor = new GameObject("Safety_Floor");
+            SceneManager.MoveGameObjectToScene(floor, scene);
+            floor.transform.position = new Vector3(b.center.x, b.min.y - 0.6f, b.center.z);
+            floor.AddComponent<BoxCollider>().size = new Vector3(b.size.x + 20f, 1f, b.size.z + 20f);
+        }
+
+        /// <summary>
+        /// Ground running on past the edge of the Blender terrain (no collider: the zone's invisible walls keep the hero in),
+        /// so the camera never looks out over an empty void at the border (Vili 2026-10-27).
+        /// </summary>
+        private static void AddOuterGround(Scene scene, string materialName)
+        {
+            var plane = GameObject.CreatePrimitive(PrimitiveType.Plane);
+            plane.name = "Outer_Ground";
+            SceneManager.MoveGameObjectToScene(plane, scene);
+            UnityEngine.Object.DestroyImmediate(plane.GetComponent<Collider>());
+            plane.transform.position = new Vector3(0f, -0.35f, 0f);
+            plane.transform.localScale = new Vector3(40f, 1f, 40f); // 400 m square
+            plane.GetComponent<Renderer>().sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>(MaterialFolder + "/" + materialName + ".mat");
+            plane.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
         }
 
         private static void PlaceLights(Scene scene, ZoneSpec z, ZoneData data)

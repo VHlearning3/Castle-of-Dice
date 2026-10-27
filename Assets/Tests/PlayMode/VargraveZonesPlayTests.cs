@@ -346,7 +346,8 @@ namespace CastleOfTheD20.Tests.PlayMode
         private static IEnumerator Through(DoorTeleporter door)
         {
             Assert.IsFalse(door.IsStoryLocked, door.name + " is open");
-            yield return Frames(40); // doors ignore the first moments after a load
+            // doors ignore the first 0.6 s after a load and keep a 1 s cooldown between trips (real seconds, not frames)
+            yield return new WaitForSecondsRealtime(1.2f);
             door.PerformTeleport(Hero().gameObject);
             yield return Frames(2);
             yield return WaitForLoad();

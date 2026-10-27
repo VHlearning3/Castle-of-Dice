@@ -101,6 +101,13 @@ for o in scene.objects:
     # flat ground planes modelled facing down (the tower's ground) render black in Unity: turn them up
     if o.dimensions.z < 0.5 and bm.faces and sum(1 for f in bm.faces if f.normal.z < -0.5) > len(bm.faces) * 0.5:
         bmesh.ops.reverse_faces(bm, faces=bm.faces[:])
+    # ground meshes must face up everywhere: Unity's colliders are one-sided, and patches of Vili's swamp terrain
+    # faced down, so clicks and the hero went straight through them (2026-10-27)
+    if o.name.startswith("Terrain"):
+        flip = [f for f in bm.faces if f.normal.z < -0.2]
+        if flip:
+            bmesh.ops.reverse_faces(bm, faces=flip)
+            print("FLIPPED", o.name, len(flip), "of", len(bm.faces))
     bmesh.ops.triangulate(bm, faces=bm.faces[:])
     uv = bm.loops.layers.uv.active or bm.loops.layers.uv.new("UVMap")
     for f in bm.faces:

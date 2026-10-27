@@ -349,6 +349,7 @@ namespace CastleOfTheD20.Editor
                     RemapMaterials(mi, prop);
                     mi.importAnimation = false;
                     mi.animationType = ModelImporterAnimationType.None;
+                    mi.isReadable = true; // their mesh colliders feed the runtime NavMesh
                     mi.bakeAxisConversion = true;
                     mi.SaveAndReimport();
                 }
@@ -775,6 +776,12 @@ namespace CastleOfTheD20.Editor
 
         private static void BuildSkullGate()
         {
+            // The skull cave's colliders feed the runtime NavMesh too: player builds need its meshes readable
+            if (AssetImporter.GetAtPath("Assets/Models/SkullCave/SkullCave_Entrance.fbx") is ModelImporter skullImporter && !skullImporter.isReadable)
+            {
+                skullImporter.isReadable = true;
+                skullImporter.SaveAndReimport();
+            }
             Scene scene = Open(VargraveZones.SkullScene, out Transform root);
             Vector3 W1(float x, float z) => W(x, z, 2.5f, 1f); // below the skull's teeth and brow
 

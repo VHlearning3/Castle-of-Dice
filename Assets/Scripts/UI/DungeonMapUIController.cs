@@ -34,6 +34,13 @@ namespace CastleOfTheD20.UI
         public const string KeyHall = "Hall";
         public const string KeyTower = "Tower";
         public const string KeyCrownHall = "CrownHall";
+        // A Rose for Vargrave: the marsh and the places reached from it, west of the Whispering Woods
+        public const string KeyMarsh = "Marsh";
+        public const string KeyManor = "Manor";
+        public const string KeyElowen = "ElowenTower";
+        public const string KeySkull = "SkullGate";
+        public const string KeyUndercroft = "Undercroft";
+        public const string KeyMarshGate = "MarshGate";
 
         // A+C HUD (Vili, 2026-10-13): the drawn expedition map covers most of the screen and leaves the turn
         // order and the action bar showing. The art is Resources/Map/ExpeditionMap (konseptit/hud/kartta_lahde,
@@ -60,6 +67,15 @@ namespace CastleOfTheD20.UI
                 case KeyHall: return new Vector2(1062f, 196f);
                 case KeyTower: return new Vector2(1168f, 128f);
                 case KeyCrownHall: return new Vector2(1062f, 74f);
+                // drawn into the meadow north-west of the woods, where the art has no buildings
+                // (kept below y 160, clear of the place card in the map's top left corner)
+                case KeyMarsh: return new Vector2(240f, 285f);
+                case KeyManor: return new Vector2(90f, 305f);
+                case KeyElowen: return new Vector2(75f, 165f);
+                case KeySkull: return new Vector2(360f, 175f);
+                case KeyUndercroft: return new Vector2(220f, 165f);
+                // the gate in the woods' west wall that leads to the marsh
+                case KeyMarshGate: return new Vector2(430f, 352f);
                 default: return new Vector2(650f, 295f);
             }
         }
@@ -333,13 +349,17 @@ namespace CastleOfTheD20.UI
                 case GameLocation.Tavern:
                     return KeyVillage;
                 case GameLocation.Forest:
-                // The vampire subplot's zones lie west of the Whispering Woods, off the drawn map
-                case GameLocation.Swamp:
-                case GameLocation.Manor:
-                case GameLocation.AlchemistTower:
-                case GameLocation.SkullCave:
-                case GameLocation.Undercroft:
                     return KeyForest;
+                case GameLocation.Swamp:
+                    return KeyMarsh;
+                case GameLocation.Manor:
+                    return KeyManor;
+                case GameLocation.AlchemistTower:
+                    return KeyElowen;
+                case GameLocation.SkullCave:
+                    return KeySkull;
+                case GameLocation.Undercroft:
+                    return KeyUndercroft;
                 case GameLocation.Courtyard:
                     return KeyCourtyard;
                 case GameLocation.Library:
@@ -462,6 +482,28 @@ namespace CastleOfTheD20.UI
                         statusColor = isCrownHallCleared ? "#6ee78f" : (isUnlocked ? "#ff5c5c" : "#8b8f99");
                         break;
 
+                    case KeyMarsh:
+                        statusText = "WILDERNESS";
+                        statusColor = "#5fd49a";
+                        break;
+
+                    case KeyManor:
+                        statusText = "LORD VARGRAVE'S HOUSE";
+                        statusColor = "#7cb8ff";
+                        break;
+
+                    case KeyElowen:
+                        statusText = "ELOWEN'S LABORATORY";
+                        statusColor = "#ffc44d";
+                        break;
+
+                    case KeySkull:
+                    case KeyUndercroft:
+                        bool hollowBeaten = StoryFlags.Has(Economy.VargraveQuest.HollowDefeatedFlag);
+                        statusText = hollowBeaten ? "CLEARED" : node.ZoneKey == KeySkull ? "TOMB OF HOUSE VARGRAVE" : "BOSS: MOTHER HOLLOW";
+                        statusColor = hollowBeaten ? "#6ee78f" : "#ff7a7a";
+                        break;
+
                     default:
                         statusText = "UNEXPLORED";
                         statusColor = "#9ca3af";
@@ -487,7 +529,6 @@ namespace CastleOfTheD20.UI
                     node.LocationPinLabel.text = onHiddenTrail ? "YOU ARE HERE: HIDDEN TRAIL"
                         : curLoc == GameLocation.Cellar ? "YOU ARE HERE: WINE CELLAR"
                         : curLoc == GameLocation.Tavern ? "YOU ARE HERE: TAVERN"
-                        : CastleOfTheD20.World.VargraveZones.IsVargraveLocation(curLoc) ? "YOU ARE HERE: " + GetZoneDisplayName(curLoc).ToUpperInvariant() + " (WEST)"
                         : "YOU ARE HERE";
                     FitPinToLabel(node);
                 }
@@ -836,6 +877,54 @@ namespace CastleOfTheD20.UI
                 "Rune pillar challenge: Othelia's ring and a +15 Max HP elixir.", tower);
             CreateNode(nodesRoot, KeyCrownHall, "THE THRONE ROOM",
                 "Wing 3. The Gargoyle King waits behind sealed doors.", throne);
+
+            // A Rose for Vargrave: the art has no marsh, so these markers carry their own name tags
+            Vector2 gate = ArtToLocal(MapPoint(KeyMarshGate));
+            Vector2 marsh = ArtToLocal(MapPoint(KeyMarsh));
+            Vector2 manor = ArtToLocal(MapPoint(KeyManor));
+            Vector2 elowen = ArtToLocal(MapPoint(KeyElowen));
+            Vector2 skull = ArtToLocal(MapPoint(KeySkull));
+            Vector2 undercroft = ArtToLocal(MapPoint(KeyUndercroft));
+            CreatePath(pathsRoot, KeyForest, gate, KeyMarsh, marsh, false);
+            CreatePath(pathsRoot, KeyMarsh, marsh, KeyManor, manor, false);
+            CreatePath(pathsRoot, KeyMarsh, marsh, KeyElowen, elowen, false);
+            CreatePath(pathsRoot, KeyMarsh, marsh, KeySkull, skull, false);
+            CreatePath(pathsRoot, KeySkull, skull, KeyUndercroft, undercroft, false);
+            CreatePath(pathsRoot, KeyUndercroft, undercroft, KeyManor, manor, true);
+            CreatePlaceTag(nodesRoot, "Marsh Gate", gate + new Vector2(0f, -26f), 120f);
+            CreateNode(nodesRoot, KeyMarsh, CastleOfTheD20.World.VargraveZones.SwampName.ToUpperInvariant(),
+                "West of the woods, through the gate in the old wall. Granny Bramble's hut and the ferry.", marsh);
+            CreateNode(nodesRoot, KeyManor, CastleOfTheD20.World.VargraveZones.ManorName.ToUpperInvariant(),
+                "Lord Casimir's house across the water. Reached by the marsh ferry.", manor);
+            CreateNode(nodesRoot, KeyElowen, CastleOfTheD20.World.VargraveZones.TowerName.ToUpperInvariant(),
+                "The old alchemist's tower, east path of the marsh.", elowen);
+            CreateNode(nodesRoot, KeySkull, CastleOfTheD20.World.VargraveZones.SkullName.ToUpperInvariant(),
+                "The giant skull in the deep fen: tomb of House Vargrave.", skull);
+            CreateNode(nodesRoot, KeyUndercroft, CastleOfTheD20.World.VargraveZones.UndercroftName.ToUpperInvariant(),
+                "The old Vargrave castle under the skull, lair of the Hollow Harvest.", undercroft);
+            foreach (string key in new[] { KeyMarsh, KeyManor, KeyElowen, KeySkull, KeyUndercroft })
+            {
+                string tag = GetZoneDisplayName(CastleOfTheD20.World.VargraveZones.LocationForMapKey(key));
+                CreatePlaceTag(nodesRoot, tag, ArtToLocal(MapPoint(key)) + new Vector2(0f, -38f), 140f);
+            }
+        }
+
+        /// <summary>A small parchment name tag on the map, for places the drawn art does not name.</summary>
+        private void CreatePlaceTag(Transform parent, string text, Vector2 pos, float width)
+        {
+            GameObject tag = new GameObject("Tag_" + text, typeof(RectTransform), typeof(Image));
+            tag.transform.SetParent(parent, false);
+            RectTransform rt = tag.GetComponent<RectTransform>();
+            rt.sizeDelta = new Vector2(width, 26f);
+            rt.anchoredPosition = pos;
+            Image img = tag.GetComponent<Image>();
+            img.sprite = HudShapes.RoundedSquare;
+            img.type = Image.Type.Sliced;
+            img.color = new Color(0.93f, 0.87f, 0.7f, 0.95f);
+            img.raycastTarget = false;
+            TMP_Text label = CreateText(tag.transform, "Label", text, 14f, new Color(0.2f, 0.13f, 0.06f), FontStyles.Bold | FontStyles.SmallCaps, TextAlignmentOptions.Center);
+            Stretch(label.rectTransform);
+            label.textWrappingMode = TextWrappingModes.NoWrap;
         }
 
         private void CreatePath(Transform parent, string fromKey, Vector2 from, string toKey, Vector2 to, bool dashed)

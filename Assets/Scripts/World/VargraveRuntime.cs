@@ -30,6 +30,10 @@ namespace CastleOfTheD20.World
         {
             if (scene.name == VargraveZones.ForestScene) BuildMarshGate();
             else if (scene.name == TavernEntrance.VillageSceneName) BuildTilda();
+            if (VargraveZones.TryGetLocation(scene.name, out _) && Object.FindAnyObjectByType<FallRescue>() == null)
+            {
+                new GameObject("Fall_Rescue").AddComponent<FallRescue>();
+            }
         }
 
         /// <summary>The wooden gate in the Forest's west wall that leads to Blackfen Marsh, and the spot in front of it.</summary>
@@ -67,11 +71,104 @@ namespace CastleOfTheD20.World
             door.InitializeSceneTeleporter(VargraveZones.SwampScene, VargraveZones.SpawnMarshFromForest, "Swamp",
                 "Enter " + VargraveZones.SwampName, 4.5f, true);
 
+            BuildMarshTrail(basePos);
+
             var spawn = new GameObject(VargraveZones.SpawnForestFromMarsh);
             Vector3 spawnPos = basePos + Vector3.right * SpawnDistance;
             spawnPos.y = GroundHeight(spawnPos, basePos.y) + 0.5f;
             spawn.transform.SetPositionAndRotation(spawnPos, Quaternion.LookRotation(Vector3.right, Vector3.up));
             return group;
+        }
+
+        // The forest road the marsh trail branches off, and where its signpost stands
+        private const float RoadX = -3.5f;
+
+        /// <summary>
+        /// A dirt trail from the forest road to the marsh gate, a signpost where it leaves the road and two lanterns at the
+        /// gate, so the way west is easy to find (Vili 2026-10-27: "the entrance is too hidden").
+        /// </summary>
+        private static void BuildMarshTrail(Vector3 gateBase)
+        {
+            var root = new GameObject("Marsh_Trail");
+            Material dirt = FindPathMaterial() ?? VillageStyleMaterials.Make(VillageStyleMaterials.Kind.Floor, "MarshTrail_Dirt", new Color(0.55f, 0.42f, 0.3f));
+            float startX = gateBase.x + 1.2f;
+            const float step = 1.8f;
+            for (float x = startX; x < RoadX; x += step)
+            {
+                var p = new Vector3(x + step * 0.5f, 0f, gateBase.z + Mathf.Sin(x * 0.35f) * 0.6f);
+                p.y = GroundHeight(p, gateBase.y) + 0.03f;
+                GameObject seg = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                seg.name = "Trail";
+                Object.Destroy(seg.GetComponent<Collider>());
+                seg.transform.SetParent(root.transform, false);
+                seg.transform.SetPositionAndRotation(p, Quaternion.Euler(0f, Mathf.Sin(x) * 6f, 0f));
+                seg.transform.localScale = new Vector3(step + 0.5f, 0.04f, 3.2f);
+                if (dirt != null) seg.GetComponent<Renderer>().sharedMaterial = dirt;
+            }
+
+            Material wood = VillageStyleMaterials.Make(VillageStyleMaterials.Kind.Wood, "MarshSign_Wood", new Color(0.4f, 0.28f, 0.18f));
+            var sign = new GameObject("Marsh_Signpost");
+            sign.layer = 2;
+            sign.transform.SetParent(root.transform, false);
+            Vector3 signPos = new Vector3(RoadX + 0.5f, 0f, gateBase.z + 2.6f);
+            signPos.y = GroundHeight(signPos, gateBase.y);
+            sign.transform.SetPositionAndRotation(signPos, Quaternion.identity);
+            Post(sign.transform, wood, new Vector3(0f, 1.6f, 0f), new Vector3(0.25f, 3.2f, 0.25f));
+            Post(sign.transform, wood, new Vector3(-1.1f, 2.7f, 0f), new Vector3(2.4f, 0.7f, 0.12f));
+            Post(sign.transform, wood, new Vector3(-2.45f, 2.7f, 0f), new Vector3(0.5f, 0.5f, 0.12f)).transform.localRotation = Quaternion.Euler(0f, 0f, 45f);
+            foreach (Collider c in sign.GetComponentsInChildren<Collider>()) Object.Destroy(c);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                var textGo = new GameObject("Sign_Text");
+                textGo.layer = 2;
+                textGo.transform.SetParent(sign.transform, false);
+                textGo.transform.localPosition = new Vector3(-1.2f, 2.7f, side * 0.08f);
+                textGo.transform.localRotation = Quaternion.Euler(0f, side < 0 ? 0f : 180f, 0f);
+                var tmp = textGo.AddComponent<TMPro.TextMeshPro>();
+                tmp.text = VargraveZones.SwampName;
+                tmp.fontSize = 3f;
+                tmp.fontStyle = TMPro.FontStyles.Bold;
+                tmp.alignment = TMPro.TextAlignmentOptions.Center;
+                tmp.color = new Color(1f, 0.9f, 0.62f);
+                tmp.rectTransform.sizeDelta = new Vector2(2.3f, 0.6f);
+                tmp.enableAutoSizing = true;
+                tmp.fontSizeMin = 1.5f;
+                tmp.fontSizeMax = 3f;
+            }
+
+            // two marsh lanterns flank the gate, glowing a sickly green against the forest's daylight
+            for (int side = -1; side <= 1; side += 2)
+            {
+                Vector3 lp = gateBase + new Vector3(1.6f, 0f, side * 3.0f);
+                lp.y = GroundHeight(lp, gateBase.y);
+                var lantern = new GameObject("Marsh_Lantern");
+                lantern.layer = 2;
+                lantern.transform.SetParent(root.transform, false);
+                lantern.transform.position = lp;
+                Post(lantern.transform, wood, new Vector3(0f, 1.3f, 0f), new Vector3(0.18f, 2.6f, 0.18f));
+                GameObject glass = Post(lantern.transform, VillageStyleMaterials.Make(VillageStyleMaterials.Kind.Plaster, "MarshLantern_Glow", new Color(0.7f, 1f, 0.45f)),
+                    new Vector3(0f, 2.75f, 0f), new Vector3(0.38f, 0.45f, 0.38f));
+                Renderer gr = glass.GetComponent<Renderer>();
+                if (gr != null && gr.sharedMaterial != null && gr.sharedMaterial.HasProperty("_Glow")) gr.sharedMaterial.SetFloat("_Glow", 2.5f);
+                foreach (Collider c in lantern.GetComponentsInChildren<Collider>()) Object.Destroy(c);
+                var lightGo = new GameObject("Light");
+                lightGo.transform.SetParent(lantern.transform, false);
+                lightGo.transform.localPosition = new Vector3(0f, 2.75f, 0f);
+                Light l = lightGo.AddComponent<Light>();
+                l.type = LightType.Point;
+                l.color = new Color(0.65f, 1f, 0.4f);
+                l.range = 7f;
+                l.intensity = 2.2f;
+                lightGo.AddComponent<LightFlicker>().Amount = 0.12f;
+            }
+        }
+
+        /// <summary>The material of the Forest's own dirt road, so the trail matches it.</summary>
+        private static Material FindPathMaterial()
+        {
+            GameObject paths = GameObject.Find("Paths");
+            Renderer r = paths != null ? paths.GetComponentInChildren<Renderer>() : null;
+            return r != null ? r.sharedMaterial : null;
         }
 
         /// <summary>Tilda, asleep on a straw mat beside Mirabel until her lantern is broken in the Undercroft.</summary>
@@ -120,13 +217,14 @@ namespace CastleOfTheD20.World
             return null;
         }
 
-        private static void Post(Transform parent, Material mat, Vector3 local, Vector3 scale)
+        private static GameObject Post(Transform parent, Material mat, Vector3 local, Vector3 scale)
         {
             GameObject p = GameObject.CreatePrimitive(PrimitiveType.Cube);
             p.transform.SetParent(parent, false);
             p.transform.localPosition = local;
             p.transform.localScale = scale;
             if (mat != null) p.GetComponent<Renderer>().sharedMaterial = mat;
+            return p;
         }
 
         private static float GroundHeight(Vector3 at, float fallback)
@@ -140,6 +238,61 @@ namespace CastleOfTheD20.World
                 if (h.point.y > best && h.point.y < at.y + 3f) best = h.point.y;
             }
             return best > float.MinValue ? best : fallback;
+        }
+    }
+
+    /// <summary>
+    /// A safety net in the subplot's zones: if the hero ever drops through the ground (a gap in Vili's Blender terrain),
+    /// she is put back where she last stood on firm ground instead of falling forever into the dark.
+    /// </summary>
+    public class FallRescue : MonoBehaviour
+    {
+        private const float DropBelowSafe = 10f;
+        private const float RecordEvery = 0.25f;
+
+        private CharacterController controller;
+        private Transform hero;
+        private Vector3 lastSafe;
+        private bool hasSafe;
+        private float nextRecord;
+        private float lastRescue = -100f;
+
+        private void Update()
+        {
+            if (hero == null)
+            {
+                PlayerUnit p = FindAnyObjectByType<PlayerUnit>();
+                if (p == null) return;
+                hero = p.transform;
+                controller = p.GetComponent<CharacterController>();
+            }
+            Vector3 pos = hero.position;
+            if (controller != null && controller.enabled && controller.isGrounded && Time.time >= nextRecord)
+            {
+                lastSafe = pos;
+                hasSafe = true;
+                nextRecord = Time.time + RecordEvery;
+            }
+            if (!hasSafe || pos.y > lastSafe.y - DropBelowSafe) return;
+
+            PlayerExplorationMovement move = hero.GetComponent<PlayerExplorationMovement>();
+            if (move != null) move.StopMoving();
+            // falling again straight after a rescue: the last firm spot was not firm, so go back to the zone's arrival
+            Vector3 target = lastSafe + Vector3.up * 0.3f;
+            if (Time.time - lastRescue < 3f)
+            {
+                StartSpawnPoint start = FindAnyObjectByType<StartSpawnPoint>();
+                if (start != null) target = start.transform.position;
+            }
+            lastRescue = Time.time;
+            lastSafe = target;
+            bool was = controller != null && controller.enabled;
+            if (was) controller.enabled = false;
+            hero.position = target;
+            Physics.SyncTransforms();
+            if (was) controller.enabled = true;
+            Debug.LogWarning($"[FallRescue] The hero fell to {pos}; back to {lastSafe}.");
+            CastleOfTheD20.UI.LockpickMinigameUI.ShowToast("You haul yourself back out of the black water.");
         }
     }
 
