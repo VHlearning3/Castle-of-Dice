@@ -623,7 +623,152 @@ namespace CastleOfTheD20.Editor
             Fight(root, VargraveQuest.MarshRoomKey, "Swamp", W(1.2f, -18.5f), new Vector3(9f, 6f, 4f),
                 new Rect(-12f * S, -27.5f * S, 26f * S, 22f * S), 12, enemies, true, true);
             Bounds(root, 29.5f * S);
+            Palisade(root, 27.5f * S, -2.6f * S, 5.2f * S);
             Save(scene);
+        }
+
+        /// <summary>
+        /// A ring of pointed timber stakes round the marsh (Vili 2026-10-29: wooden walls to fence the level in and stop
+        /// the hero falling off), following the ground, with a gate gap in the south side where the path leaves for the
+        /// woods. Wing walls run from the gate posts to the zone's edge, so the strip outside the ring stays closed.
+        /// One combined mesh per side with the village pack's fence wood; the colliders are boxes on layer 2 (no clicks).
+        /// </summary>
+        private static void Palisade(Transform root, float half, float gapMinX, float gapMaxX)
+        {
+            Material wood = AssetDatabase.LoadAssetAtPath<Material>("Assets/LowPolyVillageAll/Omat Materials/M_Fence.mat");
+            var g = new GameObject("Marsh_Palisade");
+            g.transform.SetParent(root, false);
+            float edge = 29.5f * S;
+            var runs = new List<(Vector3 a, Vector3 b)>
+            {
+                (new Vector3(-half, 0f, half), new Vector3(half, 0f, half)),
+                (new Vector3(half, 0f, half), new Vector3(half, 0f, -half)),
+                (new Vector3(-half, 0f, -half), new Vector3(-half, 0f, half)),
+                (new Vector3(-half, 0f, -half), new Vector3(gapMinX, 0f, -half)),
+                (new Vector3(gapMaxX, 0f, -half), new Vector3(half, 0f, -half)),
+                (new Vector3(gapMinX, 0f, -half), new Vector3(gapMinX, 0f, -edge)),
+                (new Vector3(gapMaxX, 0f, -half), new Vector3(gapMaxX, 0f, -edge)),
+            };
+            for (int i = 0; i < runs.Count; i++) StakeRun(g.transform, "Palisade_" + i, runs[i].a, runs[i].b, wood);
+            // taller gate posts either side of the path
+            foreach (float x in new[] { gapMinX, gapMaxX })
+            {
+                var at = new Vector3(x, 0f, -half);
+                at.y = Ground(at, 40f);
+                GameObject post = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                post.name = "Palisade_GatePost";
+                post.layer = 2;
+                post.transform.SetParent(g.transform, false);
+                post.transform.position = at + Vector3.up * 2.4f;
+                post.transform.localScale = new Vector3(0.75f, 5.6f, 0.75f);
+                post.GetComponent<Renderer>().sharedMaterial = wood;
+            }
+        }
+
+        private static void StakeRun(Transform parent, string name, Vector3 a, Vector3 b, Material wood)
+        {
+            const float Spacing = 0.62f, Radius = 0.34f, ChunkLength = 4f;
+            var verts = new List<Vector3>();
+            var uvs = new List<Vector2>();
+            var tris = new List<int>();
+            var go = new GameObject(name);
+            go.layer = 2;
+            go.transform.SetParent(parent, false);
+            float length = Vector3.Distance(a, b);
+            Vector3 dir = (b - a).normalized;
+            int count = Mathf.Max(2, Mathf.CeilToInt(length / Spacing));
+            var rng = new System.Random(name.Length * 7919 + (int)(a.x * 13f + a.z * 31f));
+            for (int i = 0; i <= count; i++)
+            {
+                Vector3 p = Vector3.Lerp(a, b, i / (float)count);
+                p.y = Ground(p, 40f) - 0.4f;
+                float h = 3.6f + (float)rng.NextDouble() * 0.8f;
+                float r = Radius * (0.85f + (float)rng.NextDouble() * 0.3f);
+                float lean = ((float)rng.NextDouble() - 0.5f) * 0.12f;
+                AddStake(verts, uvs, tris, p, h, r, lean, (float)rng.NextDouble() * 60f);
+            }
+            // two rails on each face tie the stakes together
+            Vector3 inward = Vector3.Cross(Vector3.up, dir);
+            for (int i = 0; i < count; i++)
+            {
+                Vector3 p0 = Vector3.Lerp(a, b, i / (float)count), p1 = Vector3.Lerp(a, b, (i + 1) / (float)count);
+                p0.y = Ground(p0, 40f);
+                p1.y = Ground(p1, 40f);
+                foreach (float y in new[] { 0.9f, 2.4f })
+                {
+                    AddRail(verts, uvs, tris, p0 + Vector3.up * y + inward * 0.38f, p1 + Vector3.up * y + inward * 0.38f, inward);
+                    AddRail(verts, uvs, tris, p0 + Vector3.up * y - inward * 0.38f, p1 + Vector3.up * y - inward * 0.38f, inward);
+                }
+            }
+            var mesh = new Mesh { name = name + "_Mesh", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+            mesh.SetVertices(verts);
+            mesh.SetUVs(0, uvs);
+            mesh.SetTriangles(tris, 0);
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            const string Folder = "Assets/Models/NewZones/Palisade";
+            Directory.CreateDirectory(Folder);
+            string path = Folder + "/" + name + ".asset";
+            AssetDatabase.DeleteAsset(path);
+            AssetDatabase.CreateAsset(mesh, path);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            go.AddComponent<MeshRenderer>().sharedMaterial = wood;
+
+            // colliders: a 6 m tall box per 4 m chunk, standing on the chunk's lowest ground
+            int chunks = Mathf.Max(1, Mathf.CeilToInt(length / ChunkLength));
+            for (int c = 0; c < chunks; c++)
+            {
+                Vector3 c0 = Vector3.Lerp(a, b, c / (float)chunks), c1 = Vector3.Lerp(a, b, (c + 1) / (float)chunks);
+                Vector3 mid = (c0 + c1) * 0.5f;
+                float low = Mathf.Min(Ground(c0, 40f), Mathf.Min(Ground(c1, 40f), Ground(mid, 40f)));
+                var col = new GameObject("Palisade_Collider");
+                col.layer = 2;
+                col.transform.SetParent(go.transform, false);
+                col.transform.SetPositionAndRotation(new Vector3(mid.x, low + 2.5f, mid.z), Quaternion.LookRotation(dir));
+                col.AddComponent<BoxCollider>().size = new Vector3(0.9f, 7f, Vector3.Distance(c0, c1) + 0.4f);
+            }
+        }
+
+        /// <summary>A six-sided stake with a pointed top, UVs wrapped round it in metres (the fence wood tiles evenly).</summary>
+        private static void AddStake(List<Vector3> v, List<Vector2> uv, List<int> t, Vector3 foot, float height, float radius, float lean, float turn)
+        {
+            const int Sides = 6;
+            float shaft = height - radius * 1.8f;
+            var tilt = new Vector3(lean, 0f, lean * 0.5f);
+            Vector3 top = foot + tilt + Vector3.up * height;
+            for (int i = 0; i < Sides; i++)
+            {
+                float a0 = (turn + i * 60f) * Mathf.Deg2Rad, a1 = (turn + (i + 1) * 60f) * Mathf.Deg2Rad;
+                Vector3 d0 = new Vector3(Mathf.Cos(a0), 0f, Mathf.Sin(a0)) * radius, d1 = new Vector3(Mathf.Cos(a1), 0f, Mathf.Sin(a1)) * radius;
+                Vector3 sh = tilt * (shaft / height) + Vector3.up * shaft;
+                Vector3 b0 = foot + d0, b1 = foot + d1, u0 = foot + sh + d0, u1 = foot + sh + d1;
+                float w = radius;
+                int k = v.Count;
+                v.Add(b0); v.Add(b1); v.Add(u1); v.Add(u0);
+                uv.Add(new Vector2(i * w, 0f)); uv.Add(new Vector2((i + 1) * w, 0f));
+                uv.Add(new Vector2((i + 1) * w, shaft * 0.5f)); uv.Add(new Vector2(i * w, shaft * 0.5f));
+                t.Add(k); t.Add(k + 2); t.Add(k + 1); t.Add(k); t.Add(k + 3); t.Add(k + 2);
+                k = v.Count;
+                v.Add(u0); v.Add(u1); v.Add(top);
+                uv.Add(new Vector2(i * w, shaft * 0.5f)); uv.Add(new Vector2((i + 1) * w, shaft * 0.5f)); uv.Add(new Vector2((i + 0.5f) * w, height * 0.5f));
+                t.Add(k); t.Add(k + 2); t.Add(k + 1);
+            }
+        }
+
+        /// <summary>A square rail between two points.</summary>
+        private static void AddRail(List<Vector3> v, List<Vector2> uv, List<int> t, Vector3 p0, Vector3 p1, Vector3 inward)
+        {
+            Vector3 up = Vector3.up * 0.14f, side = inward * 0.12f;
+            float len = Vector3.Distance(p0, p1) * 0.5f;
+            var corners = new[] { -up - side, -up + side, up + side, up - side };
+            for (int i = 0; i < 4; i++)
+            {
+                Vector3 c0 = corners[i], c1 = corners[(i + 1) % 4];
+                int k = v.Count;
+                v.Add(p0 + c0); v.Add(p1 + c0); v.Add(p1 + c1); v.Add(p0 + c1);
+                uv.Add(new Vector2(0f, 0f)); uv.Add(new Vector2(len, 0f)); uv.Add(new Vector2(len, 0.14f)); uv.Add(new Vector2(0f, 0.14f));
+                t.Add(k); t.Add(k + 2); t.Add(k + 1); t.Add(k); t.Add(k + 3); t.Add(k + 2);
+            }
         }
 
         private static void Boat(Transform root, Vector3 at)

@@ -108,6 +108,25 @@ for o in scene.objects:
         if flip:
             bmesh.ops.reverse_faces(bm, faces=flip)
             print("FLIPPED", o.name, len(flip), "of", len(bm.faces))
+    # The marsh's arrival (Vili 2026-10-29): the south path ran in a steep trench cut into the bowl's slope, open to the
+    # void at the terrain's edge. Level the south end around the path to the path's height, easing back into the hills.
+    if KEY == "Swamp" and o.name.startswith("Terrain"):
+        PATH_Z, PATH_X = 0.1, 1.1
+        def smooth(e0, e1, v):
+            t = max(0.0, min(1.0, (v - e0) / (e1 - e0)))
+            return t * t * (3 - 2 * t)
+        inv = mw.inverted()
+        moved = 0
+        for v in bm.verts:
+            p = mw @ v.co
+            south = 1.0 - smooth(-16.0, -11.0, p.y)          # 1 south of y -16, 0 north of y -11
+            near = 1.0 - smooth(9.0, 19.0, abs(p.x - PATH_X))  # 1 within 9 m of the path, 0 past 19 m
+            w = south * near
+            if w > 0.0:
+                p.z = p.z + (PATH_Z - p.z) * w
+                v.co = inv @ p
+                moved += 1
+        print("LEVELLED", o.name, moved, "verts")
     bmesh.ops.triangulate(bm, faces=bm.faces[:])
     uv = bm.loops.layers.uv.active or bm.loops.layers.uv.new("UVMap")
     for f in bm.faces:
