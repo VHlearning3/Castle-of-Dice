@@ -114,7 +114,18 @@ namespace CastleOfTheD20.Tests
         [Test]
         public void DungeonMap_BuildsOneCardPerWorldZone()
         {
-            Assert.AreEqual(7, mapController.ZoneNodeCount, "The map needs one card for each of the seven zones.");
+            // the seven castle-road zones and the five of A Rose for Vargrave (Vili, 2026-10-27)
+            Assert.AreEqual(12, mapController.ZoneNodeCount, "The map needs one card for each of the twelve zones.");
+        }
+
+        [Test]
+        public void DungeonMap_VargraveZones_HaveTheirOwnCards()
+        {
+            Assert.AreEqual(DungeonMapUIController.KeyMarsh, DungeonMapUIController.GetNodeKeyForLocation(GameLocation.Swamp));
+            Assert.AreEqual(DungeonMapUIController.KeyManor, DungeonMapUIController.GetNodeKeyForLocation(GameLocation.Manor));
+            Assert.AreEqual(DungeonMapUIController.KeyElowen, DungeonMapUIController.GetNodeKeyForLocation(GameLocation.AlchemistTower));
+            Assert.AreEqual(DungeonMapUIController.KeySkull, DungeonMapUIController.GetNodeKeyForLocation(GameLocation.SkullCave));
+            Assert.AreEqual(DungeonMapUIController.KeyUndercroft, DungeonMapUIController.GetNodeKeyForLocation(GameLocation.Undercroft));
         }
 
         [Test]

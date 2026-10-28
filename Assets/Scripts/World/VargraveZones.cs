@@ -57,6 +57,19 @@ namespace CastleOfTheD20.World
             }
         }
 
+        /// <summary>The zone a map marker of the subplot stands for (DungeonMapUIController keys).</summary>
+        public static GameLocation LocationForMapKey(string key)
+        {
+            switch (key)
+            {
+                case "Manor": return GameLocation.Manor;
+                case "ElowenTower": return GameLocation.AlchemistTower;
+                case "SkullGate": return GameLocation.SkullCave;
+                case "Undercroft": return GameLocation.Undercroft;
+                default: return GameLocation.Swamp;
+            }
+        }
+
         /// <summary>Second line of the zone banner.</summary>
         public static string Subtitle(GameLocation location)
         {
