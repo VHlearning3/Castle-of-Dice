@@ -1,7 +1,7 @@
 {
   "name": "com.akiojin.unity-cli-bridge",
   "displayName": "Unity CLI Bridge",
-  "version": "0.18.1",
+  "version": "0.19.0",
   "unity": "2022.3",
   "description": "Unity Editor bridge package for unity-cli automation (screenshots, video capture, scene analysis, input automation).",
   "keywords": [
@@ -18,16 +18,20 @@
     "url": "https://github.com/akiojin"
   },
   "dependencies": {
+    "com.unity.inputsystem": "1.14.2",
     "com.unity.nuget.newtonsoft-json": "3.2.1",
     "com.unity.test-framework": "1.1.33",
-    "com.unity.inputsystem": "1.14.2",
     "com.unity.ugui": "1.0.0"
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/akiojin/unity-cli.git"
+    "url": "https://github.com/akiojin/unity-cli",
+    "revision": "ca07dd8bafaf46326a0de0ffc98024d67adf5555"
   },
   "homepage": "https://github.com/akiojin/unity-cli/tree/main/UnityCliBridge/Packages/unity-cli-bridge#readme",
   "license": "MIT",
-  "hideInEditor": false
+  "hideInEditor": false,
+  "publishConfig": {
+    "registry": "https://package.openupm.com"
+  }
 }
