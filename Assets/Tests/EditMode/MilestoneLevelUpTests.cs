@@ -325,7 +325,7 @@ namespace CastleOfTheD20.Tests
                 PlayerPrefs.DeleteKey(SaveSystem.EditorSaveKeyOverride);
                 SaveSystem.EditorSaveKeyOverride = previousKey;
             }
-            Assert.AreEqual(5, PlayerSaveData.CurrentVersion);
+            Assert.AreEqual(6, PlayerSaveData.CurrentVersion, "version 6 adds the party (2026-11-29)");
         }
 
         [Test]

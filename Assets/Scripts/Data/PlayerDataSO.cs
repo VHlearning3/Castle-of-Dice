@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using CastleOfTheD20.Combat;
+using CastleOfTheD20.Core;
 
 namespace CastleOfTheD20.Data
 {
@@ -41,6 +42,80 @@ namespace CastleOfTheD20.Data
             set => s_session = value;
         }
 
+        // Party (Vili, 2026-11-29): progression of the heroes travelling with the leader, by class
+        private static readonly Dictionary<CharacterClassType, PlayerDataSO> s_companions =
+            new Dictionary<CharacterClassType, PlayerDataSO>();
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetCompanionStatics()
+        {
+            s_companions.Clear();
+        }
+
+        /// <summary>
+        /// Progression store of the hero of <paramref name="classType"/>: the leader's <see cref="Session"/> when the
+        /// leader is of that class, otherwise that companion's own runtime store (created on first use).
+        /// </summary>
+        public static PlayerDataSO ForClass(CharacterClassType classType)
+        {
+            PlayerDataSO session = Session;
+            CharacterClassType? leaderType = session != null ? session.HeroClassType : null;
+            if (leaderType.HasValue && leaderType.Value == classType) return session;
+            return CompanionData(classType);
+        }
+
+        /// <summary>
+        /// The companion store of <paramref name="classType"/>, never the leader's <see cref="Session"/>. Created on
+        /// first use as a runtime-only instance.
+        /// </summary>
+        public static PlayerDataSO CompanionData(CharacterClassType classType)
+        {
+            if (!s_companions.TryGetValue(classType, out PlayerDataSO data) || data == null)
+            {
+                data = CreateInstance<PlayerDataSO>();
+                data.name = "PlayerData (" + classType + ")";
+                data.hideFlags = HideFlags.DontSave;
+                data.storedClassType = (int)classType;
+                s_companions[classType] = data;
+            }
+            return data;
+        }
+
+        /// <summary>Whether a companion store exists for <paramref name="classType"/>.</summary>
+        public static bool HasCompanionData(CharacterClassType classType)
+        {
+            return s_companions.TryGetValue(classType, out PlayerDataSO data) && data != null;
+        }
+
+        /// <summary>
+        /// Fills <paramref name="buffer"/> with the companions' stores (not the leader's), ordered by class.
+        /// A store of the leader's own class is skipped.
+        /// </summary>
+        public static void GetCompanionData(List<PlayerDataSO> buffer)
+        {
+            buffer.Clear();
+            PlayerDataSO session = Session;
+            CharacterClassType? leaderType = session != null ? session.HeroClassType : null;
+            foreach (CharacterClassType type in Enum.GetValues(typeof(CharacterClassType)))
+            {
+                if (leaderType.HasValue && leaderType.Value == type) continue;
+                if (s_companions.TryGetValue(type, out PlayerDataSO data) && data != null) buffer.Add(data);
+            }
+        }
+
+        /// <summary>Forgets every companion store (new adventure, loading a save).</summary>
+        public static void ClearCompanionData()
+        {
+            foreach (KeyValuePair<CharacterClassType, PlayerDataSO> pair in s_companions)
+            {
+                if (pair.Value != null)
+                {
+                    if (Application.isPlaying) Destroy(pair.Value); else DestroyImmediate(pair.Value);
+                }
+            }
+            s_companions.Clear();
+        }
+
         #endregion
 
         #region Progression Data
@@ -48,6 +123,9 @@ namespace CastleOfTheD20.Data
         [Header("Hero")]
         [Tooltip("Class chosen in the main menu; applied to the hero prefab in every zone scene.")]
         [SerializeField] private CharacterClassSO selectedClass;
+
+        [Tooltip("Class of a companion store whose class asset is not loaded (-1 = none).")]
+        [SerializeField] private int storedClassType = -1;
 
         [Header("Milestone Progression")]
         [Range(1, 5)]
@@ -85,6 +163,20 @@ namespace CastleOfTheD20.Data
         {
             get => selectedClass;
             set => selectedClass = value;
+        }
+
+        /// <summary>
+        /// The class this store belongs to: the class asset's type, otherwise the type a companion store was made
+        /// for, otherwise null.
+        /// </summary>
+        public CharacterClassType? HeroClassType
+        {
+            get
+            {
+                if (selectedClass != null) return selectedClass.ClassType;
+                if (storedClassType >= 0) return (CharacterClassType)storedClassType;
+                return null;
+            }
         }
 
         public int CurrentLevel

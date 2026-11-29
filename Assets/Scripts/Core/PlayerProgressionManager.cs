@@ -296,6 +296,7 @@ namespace CastleOfTheD20.Core
             PlayerData.ResetData();
             PlayerData.SelectedClass = keepClass;
             currentLevel = 1;
+            PlayerDataSO.ClearCompanionData();
 
             SaveSystem.ClearSave();
             StoryFlags.Clear();

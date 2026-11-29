@@ -512,6 +512,7 @@ namespace CastleOfTheD20.UI
             else
             {
                 PlayerDataSO.Session.ResetData();
+                PlayerDataSO.ClearCompanionData();
                 SaveSystem.ClearSave();
                 StoryFlags.Clear();
             }
