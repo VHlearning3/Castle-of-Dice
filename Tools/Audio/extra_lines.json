@@ -1,0 +1,12 @@
+[
+ {"speaker": "Lord Casimir Vargrave", "src": "VargraveDialogues.cs:498a",
+  "text": "You hold both halves of her elixir. Sunrise in a bottle. Before you decide what to do with it... would you dance with me? Once. Badly. I haven't practised since the King's wedding."},
+ {"speaker": "Lord Casimir Vargrave", "src": "VargraveDialogues.cs:498b",
+  "text": "You hold what is left of her elixir. Sunrise in a bottle. Before you decide what to do with it... would you dance with me? Once. Badly. I haven't practised since the King's wedding."},
+ {"speaker": "Lord Casimir Vargrave", "src": "VargraveDialogues.cs:510a",
+  "text": "Elowen's chair. I kept it empty for a hundred years. Tonight it finally looks like furniture."},
+ {"speaker": "Lord Casimir Vargrave", "src": "VargraveDialogues.cs:510b",
+  "text": "Elowen's chair. I kept it empty for a hundred years. Tonight it finally looks like furniture. (Her rose brooch rests on the cushion where you set it.)"},
+ {"speaker": "Blonde Elf", "src": "MirrorTwinQuest.cs:51",
+  "text": "She hides behind the north wall of the tower, where the gold glitters. Speak these words to the stone: \"Silvar Nethune\". Say them wrong, and the wall stays shut forever."}
+]
