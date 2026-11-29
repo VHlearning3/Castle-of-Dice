@@ -32,7 +32,7 @@ namespace CastleOfTheD20.Tests.PlayMode
         private bool failed;
         private string saveBackup;
 
-        private const string SaveKey = "CastleOfDice_SaveData";
+        private const string SaveKey = TestSaveIsolation.Key;
 
         [SetUp]
         public void BackupSave()

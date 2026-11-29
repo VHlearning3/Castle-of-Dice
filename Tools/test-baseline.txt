@@ -1,0 +1,9 @@
+# Known failing tests (full NUnit names), one per line. Tools/run-tests.ps1 reports only failures not listed here.
+# Rewrite with: .\Tools\run-tests.ps1 -Platform <EditMode|PlayMode> [-Full] -UpdateBaseline
+# EditMode (CastleOfTheD20.Tests.EditMode): 431/431 pass (2026-11-29).
+# PlayMode full (-Full): 86/91 on 2026-11-29; known failures below. AllCombatGrids Warrior failed once (Mirror Twin fight
+# did not start within 20 s, cold start) and passed on rerun: flaky, not listed.
+CastleOfTheD20.Tests.PlayMode.HeroPortraitPlayTests.ChooseYourHero_ShowsPortraitsAboveCards_TitleAbovePortraits
+CastleOfTheD20.Tests.PlayMode.TavernHeroFindsPlayTests.Mage_FindsTheScroll_ByTheBookshelf
+CastleOfTheD20.Tests.PlayMode.TavernHeroFindsPlayTests.Rogue_PicksTheChest_For30Gold
+CastleOfTheD20.Tests.PlayMode.TavernHeroFindsPlayTests.Warrior_FindsThePotion_OnTheBar

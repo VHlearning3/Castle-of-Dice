@@ -25,9 +25,13 @@ namespace CastleOfTheD20.Editor
 
         private static Transform root;
 
+        [MenuItem("CastleOfDice/Class Quests/Build All", true)]
+        private static bool ValidateBuildAll() => BuilderGuard.Allowed;
+
         [MenuItem("CastleOfDice/Class Quests/Build All")]
         public static void BuildAll()
         {
+            if (BuilderGuard.Refuse("ClassQuestBuilder.BuildAll")) return;
             Directory.CreateDirectory(MatDir);
             Build("Zone_5_CastleHall", BuildHall);
             Build("Zone_4_Library", BuildLibrary);
@@ -37,6 +41,7 @@ namespace CastleOfTheD20.Editor
 
         public static void BatchBuildAndScreenshots()
         {
+            if (BuilderGuard.Refuse("ClassQuestBuilder.BatchBuildAndScreenshots")) return;
             BuildAll();
             BatchScreenshots();
         }

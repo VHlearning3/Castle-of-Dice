@@ -18,7 +18,7 @@ namespace CastleOfTheD20.Tests.PlayMode
     /// </summary>
     public class HiddenTrailGatePlayTests
     {
-        private const string SaveKey = "CastleOfDice_SaveData";
+        private const string SaveKey = TestSaveIsolation.Key;
         private string saveBackup;
 
         // The editor's PlayerPrefs are shared with the main project: New Adventure clears the save slot
