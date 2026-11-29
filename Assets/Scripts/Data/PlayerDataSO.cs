@@ -103,16 +103,13 @@ namespace CastleOfTheD20.Data
             }
         }
 
-        /// <summary>Forgets every companion store (new adventure, loading a save).</summary>
+        /// <summary>
+        /// Forgets every companion store (new adventure, loading a save). The old stores are left alone, not
+        /// destroyed: a companion still standing in the scene keeps writing into its old store harmlessly until
+        /// the party rebuilds it with the new one.
+        /// </summary>
         public static void ClearCompanionData()
         {
-            foreach (KeyValuePair<CharacterClassType, PlayerDataSO> pair in s_companions)
-            {
-                if (pair.Value != null)
-                {
-                    if (Application.isPlaying) Destroy(pair.Value); else DestroyImmediate(pair.Value);
-                }
-            }
             s_companions.Clear();
         }
 

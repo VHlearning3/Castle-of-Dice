@@ -380,7 +380,8 @@ namespace CastleOfTheD20.Combat
 
             foreach (var player in players)
             {
-                if (player != null && player.IsAlive)
+                // Companions sit fights out until the whole party fights (party phase 4)
+                if (player != null && player.IsAlive && !player.IsCompanion)
                 {
                     int dist = gridManager.GetDistance(gridPosition, player.GridPosition);
                     if (dist < minDistance)

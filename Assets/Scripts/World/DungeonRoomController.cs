@@ -377,6 +377,10 @@ namespace CastleOfTheD20.World
         {
             if (isEncounterTriggered || currentState != RoomState.Unexplored) return;
 
+            // A companion trailing behind does not start a fight; the leader does (party, 2026-11-29)
+            PlayerUnit enteringHero = other.GetComponent<PlayerUnit>();
+            if (enteringHero != null && enteringHero.IsCompanion) return;
+
             // Check if the entering object is tagged "Player"
             if (other.CompareTag("Player") || other.GetComponent<PlayerUnit>() != null)
             {

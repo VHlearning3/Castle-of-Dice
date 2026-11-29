@@ -290,7 +290,7 @@ namespace CastleOfTheD20.Core
         {
             Transform targetSpawn = FindTargetSpawnTransform(spawnName);
             PlayerUnit player = Party.Leader;
-            PlayerExplorationMovement movement = FindAnyObjectByType<PlayerExplorationMovement>();
+            PlayerExplorationMovement movement = Party.LeaderMovement;
             if (targetSpawn == null || player == null) return false;
 
             Vector3 spawnPos = targetSpawn.position;

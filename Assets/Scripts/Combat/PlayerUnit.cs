@@ -76,6 +76,30 @@ namespace CastleOfTheD20.Combat
             set => PlayerDataSO.Session = value;
         }
 
+        // Party (Vili, 2026-11-29): a companion keeps its own progression store instead of the leader's session
+        private PlayerDataSO companionData;
+        private bool isCompanion;
+
+        /// <summary>
+        /// This hero's own progression store: a companion's store (even one that was thrown away, so a companion
+        /// never writes into the leader's session), otherwise the leader's session (<see cref="ProgressionData"/>).
+        /// </summary>
+        public PlayerDataSO OwnProgression => isCompanion ? companionData : ProgressionData;
+
+        /// <summary>True for a hero that travels with the leader (built by the party, not placed in the scene).</summary>
+        public bool IsCompanion => isCompanion;
+
+        /// <summary>
+        /// Turns this hero into a companion that reads and writes <paramref name="data"/> (its class comes from the
+        /// store's selected class). Call before the hero initializes.
+        /// </summary>
+        public void MakeCompanion(PlayerDataSO data)
+        {
+            companionData = data;
+            isCompanion = true;
+            if (data != null && data.SelectedClass != null) characterClass = data.SelectedClass;
+        }
+
         /// <summary>
         /// Max HP gained above the class baseline from Hero's Resilience and the Giant Elixir. The HP every level
         /// gives (<see cref="LevelHitPoints"/>) is not part of it: it follows from the level.
@@ -207,7 +231,7 @@ namespace CastleOfTheD20.Combat
         {
             if (isApplyingProgression) return;
 
-            PlayerDataSO data = ProgressionData;
+            PlayerDataSO data = OwnProgression;
             if (data != null)
             {
                 data.SyncFromPlayer(this);
@@ -331,7 +355,7 @@ namespace CastleOfTheD20.Combat
         private void ReportHealthToSession(int current, int max)
         {
             if (isApplyingProgression || !hasBaseline) return;
-            PlayerDataSO session = ProgressionData;
+            PlayerDataSO session = OwnProgression;
             if (session != null)
             {
                 session.CurrentHP = current > 0 && current < max ? current : -1;
@@ -740,7 +764,7 @@ namespace CastleOfTheD20.Combat
         public override void InitializeUnit()
         {
             // Each zone scene has its own hero prefab: adopt the class chosen for this adventure
-            PlayerDataSO session = ProgressionData;
+            PlayerDataSO session = OwnProgression;
             if (session != null && session.SelectedClass != null)
             {
                 characterClass = session.SelectedClass;
@@ -797,9 +821,10 @@ namespace CastleOfTheD20.Combat
         public void SetCharacterClass(CharacterClassSO newClass)
         {
             characterClass = newClass;
-            if (ProgressionData != null)
+            PlayerDataSO data = OwnProgression;
+            if (data != null)
             {
-                ProgressionData.SelectedClass = newClass;
+                data.SelectedClass = newClass;
             }
             InitializeUnit();
         }

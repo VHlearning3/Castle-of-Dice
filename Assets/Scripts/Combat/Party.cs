@@ -39,18 +39,43 @@ namespace CastleOfTheD20.Combat
 
         /// <summary>
         /// The hero the player controls now: the chosen leader while it is active, otherwise the first active
-        /// registered hero, otherwise any active hero in the loaded scenes.
+        /// registered hero that is not a companion (the scene's own hero). A companion leads only when chosen
+        /// with <see cref="SetLeader"/>. When no hero has registered at all, any active hero in the loaded scenes.
         /// </summary>
         public static PlayerUnit Leader
         {
             get
             {
                 if (IsActive(leader)) return leader;
+                bool anyRegistered = false;
                 for (int i = 0; i < registered.Count; i++)
                 {
-                    if (IsActive(registered[i])) return registered[i];
+                    PlayerUnit hero = registered[i];
+                    if (hero == null) continue;
+                    anyRegistered = true;
+                    if (!hero.IsCompanion && hero.gameObject.activeInHierarchy) return hero;
                 }
-                return UnityEngine.Object.FindAnyObjectByType<PlayerUnit>();
+                return anyRegistered ? null : UnityEngine.Object.FindAnyObjectByType<PlayerUnit>();
+            }
+        }
+
+        /// <summary>The leader's exploration movement (walks, teleports), or null.</summary>
+        public static World.PlayerExplorationMovement LeaderMovement
+        {
+            get
+            {
+                PlayerUnit hero = Leader;
+                return hero != null ? hero.GetComponent<World.PlayerExplorationMovement>() : null;
+            }
+        }
+
+        /// <summary>Fills <paramref name="buffer"/> with every registered hero, hidden ones included.</summary>
+        public static void GetRegistered(List<PlayerUnit> buffer)
+        {
+            buffer.Clear();
+            for (int i = 0; i < registered.Count; i++)
+            {
+                if (registered[i] != null) buffer.Add(registered[i]);
             }
         }
 
@@ -65,11 +90,15 @@ namespace CastleOfTheD20.Combat
                 PlayerUnit active = Leader;
                 if (active != null) return active;
                 if (leader != null) return leader;
+                bool anyRegistered = false;
                 for (int i = 0; i < registered.Count; i++)
                 {
-                    if (registered[i] != null) return registered[i];
+                    PlayerUnit hero = registered[i];
+                    if (hero == null) continue;
+                    anyRegistered = true;
+                    if (!hero.IsCompanion) return hero;
                 }
-                return UnityEngine.Object.FindAnyObjectByType<PlayerUnit>(FindObjectsInactive.Include);
+                return anyRegistered ? null : UnityEngine.Object.FindAnyObjectByType<PlayerUnit>(FindObjectsInactive.Include);
             }
         }
 

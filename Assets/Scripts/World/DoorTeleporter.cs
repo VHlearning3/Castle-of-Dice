@@ -243,6 +243,9 @@ namespace CastleOfTheD20.World
                 player = Party.Leader;
             }
 
+            // Only the leader walks through doors; the companions follow (party, 2026-11-29)
+            if (player != null && player.IsCompanion) return;
+
             if (player != null)
             {
                 PerformTeleport(player.gameObject);

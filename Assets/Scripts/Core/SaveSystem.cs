@@ -531,7 +531,7 @@ namespace CastleOfTheD20.Core
             hasPendingPosition = false;
 
             Quaternion rotation = Quaternion.Euler(0f, pendingRotationY, 0f);
-            World.PlayerExplorationMovement movement = UnityEngine.Object.FindAnyObjectByType<World.PlayerExplorationMovement>();
+            World.PlayerExplorationMovement movement = Party.LeaderMovement;
             if (movement != null)
             {
                 movement.TeleportTo(pendingPosition, rotation);

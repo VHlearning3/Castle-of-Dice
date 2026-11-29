@@ -162,7 +162,7 @@ namespace CastleOfTheD20.Tests
         [Test]
         public void RuntimeCode_DoesNotSearchTheSceneForTheHero()
         {
-            var search = new Regex(@"(FindAnyObjectByType|FindFirstObjectByType|FindObjectOfType)\s*<\s*PlayerUnit\s*>");
+            var search = new Regex(@"(FindAnyObjectByType|FindFirstObjectByType|FindObjectOfType)\s*<\s*([A-Za-z_]+\.)*(PlayerUnit|PlayerExplorationMovement)\s*>");
             var offenders = new List<string>();
             foreach (string path in Directory.GetFiles("Assets/Scripts", "*.cs", SearchOption.AllDirectories))
             {

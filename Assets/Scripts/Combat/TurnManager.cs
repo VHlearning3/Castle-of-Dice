@@ -178,7 +178,8 @@ namespace CastleOfTheD20.Combat
             List<EnemyUnit> enemies = new List<EnemyUnit>(FindObjectsByType<EnemyUnit>(FindObjectsSortMode.None));
 
             // Prune dead, uninitialized, or inactive units
-            players.RemoveAll(p => p == null || !p.IsAlive || !p.gameObject.activeInHierarchy);
+            // Companions sit fights out until the whole party fights (party phase 4)
+            players.RemoveAll(p => p == null || !p.IsAlive || !p.gameObject.activeInHierarchy || p.IsCompanion);
             enemies.RemoveAll(e => e == null || !e.IsAlive || !e.gameObject.activeInHierarchy);
 
             if (players.Count > 0 && enemies.Count > 0)

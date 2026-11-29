@@ -153,7 +153,7 @@ namespace CastleOfTheD20.World
         [ContextMenu("Snap Player to Spawn Position")]
         public void SpawnPlayerHere()
         {
-            PlayerExplorationMovement playerMovement = FindAnyObjectByType<PlayerExplorationMovement>();
+            PlayerExplorationMovement playerMovement = Party.LeaderMovement;
             Transform playerTransform = playerMovement != null ? playerMovement.transform : null;
 
             if (playerTransform == null)

@@ -290,7 +290,7 @@ namespace CastleOfTheD20.DevTools
         {
             TowerMirrorRoom room = FindAnyObjectByType<TowerMirrorRoom>();
             MirrorTwinEncounter encounter = FindAnyObjectByType<MirrorTwinEncounter>(FindObjectsInactive.Include);
-            PlayerExplorationMovement movement = FindAnyObjectByType<PlayerExplorationMovement>();
+            PlayerExplorationMovement movement = Party.LeaderMovement;
             if (room == null || room.BlockingWall == null || encounter == null || encounter.Mirror == null || movement == null)
             {
                 Debug.LogWarning("[EditorTestStart] The Tower's mirror room was not found; the hero stays at the zone's entrance.");
