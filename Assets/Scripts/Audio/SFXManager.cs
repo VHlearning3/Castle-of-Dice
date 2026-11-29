@@ -158,7 +158,12 @@ namespace CastleOfTheD20.Audio
                 InitializeAudioSources();
             }
 
+            // A clip set in the Inspector, else a recording from Resources/Audio/SFX, else the synthesized beep
             AudioClip clip = GetAssignedClip(clipType);
+            if (clip == null)
+            {
+                clip = AudioLibrary.Sfx(ClipName(clipType));
+            }
             if (clip == null)
             {
                 clip = GetOrCreateProceduralClip(clipType);
@@ -184,6 +189,34 @@ namespace CastleOfTheD20.Audio
             }
 
             PlayInternal(clip, position, volumeScale, randomizePitch);
+        }
+
+        /// <summary>
+        /// Plays a recorded sound by name (<c>Resources/Audio/SFX/&lt;name&gt;</c>, see <see cref="AudioLibrary"/>) through the
+        /// pool. Returns false, silently, when there is no such recording.
+        /// </summary>
+        public bool PlayNamed(string name, Vector3 position = default, float volumeScale = 1.0f, bool randomizePitch = true)
+        {
+            AudioClip clip = AudioLibrary.Sfx(name);
+            if (clip == null) return false;
+
+            if (audioSources == null || audioSources.Length == 0)
+            {
+                InitializeAudioSources();
+            }
+
+            PlayInternal(clip, position, volumeScale, randomizePitch);
+            return true;
+        }
+
+        private static string[] s_clipNames;
+
+        /// <summary>The recording name of a sound type (its enum name), without allocating on every play.</summary>
+        private static string ClipName(SFXClipType clipType)
+        {
+            if (s_clipNames == null) s_clipNames = Enum.GetNames(typeof(SFXClipType));
+            int index = (int)clipType;
+            return index >= 0 && index < s_clipNames.Length ? s_clipNames[index] : null;
         }
 
         private void PlayInternal(AudioClip clip, Vector3 position, float volumeScale, bool randomizePitch)
