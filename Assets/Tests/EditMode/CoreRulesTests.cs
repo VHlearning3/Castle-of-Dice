@@ -234,7 +234,7 @@ namespace CastleOfTheD20.Tests
         [Test]
         public void SaveAndLoad_RoundTripsItemsQuestsAndBosses()
         {
-            const string saveKey = "CastleOfDice_SaveData";
+            const string saveKey = TestSaveIsolation.Key;
             string backup = PlayerPrefs.HasKey(saveKey) ? PlayerPrefs.GetString(saveKey) : null;
 
             ItemSO potion = ScriptableObject.CreateInstance<ItemSO>();

@@ -33,9 +33,13 @@ namespace CastleOfTheD20.Editor
 
         #region Entry points
 
+        [MenuItem("CastleOfDice/Add Review Content (Zones 2-7)", true)]
+        private static bool ValidateBuildAll() => BuilderGuard.Allowed;
+
         [MenuItem("CastleOfDice/Add Review Content (Zones 2-7)", false, 13)]
         public static void BuildAll()
         {
+            if (BuilderGuard.Refuse("ReviewContentBuilder.BuildAll")) return;
             BuildAssets();
             Build("Zone_2_ForestPath", BuildForest);
             Build("Zone_3_CastleCourtyard", BuildCourtyard);
@@ -49,6 +53,7 @@ namespace CastleOfTheD20.Editor
 
         public static void BatchBuildAndScreenshots()
         {
+            if (BuilderGuard.Refuse("ReviewContentBuilder.BatchBuildAndScreenshots")) return;
             BuildAll();
             BatchScreenshots();
         }

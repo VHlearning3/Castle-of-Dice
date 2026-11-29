@@ -26,9 +26,13 @@ namespace CastleOfTheD20.Editor
         private static readonly Vector3 OffsetFromBaldur = new Vector3(-3.0f, 0f, -2.6f);
         private static readonly Vector3 FallbackPosition = new Vector3(13.8f, 0f, -8.8f);
 
+        [MenuItem("CastleOfDice/Add Lockpick Practice Chest (Village)", true)]
+        private static bool ValidateAddPracticeChestMenu() => BuilderGuard.Allowed;
+
         [MenuItem("CastleOfDice/Add Lockpick Practice Chest (Village)", false, 12)]
         public static void AddPracticeChestMenu()
         {
+            if (BuilderGuard.Refuse("LockpickPracticeChestEditor.AddPracticeChestMenu")) return;
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
 
             Scene scene = EditorSceneManager.OpenScene(Zone1Path, OpenSceneMode.Single);

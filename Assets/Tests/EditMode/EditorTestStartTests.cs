@@ -13,12 +13,12 @@ namespace CastleOfTheD20.Tests
     /// </summary>
     public class EditorTestStartTests
     {
-        private const string RealKey = "CastleOfDice_SaveData";
+        private const string RealKey = TestSaveIsolation.Key;
 
         [TearDown]
         public void ClearOverride()
         {
-            SaveSystem.EditorSaveKeyOverride = null;
+            TestSaveIsolation.Restore(); // back to the test slot, never the real one
             PlayerPrefs.DeleteKey(EditorTestStart.TestSaveKey);
             PlayerPrefs.Save();
             StoryFlags.Clear();

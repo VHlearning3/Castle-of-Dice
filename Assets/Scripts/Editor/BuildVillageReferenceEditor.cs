@@ -54,9 +54,13 @@ namespace CastleOfTheD20.Editor
         private static readonly List<Vector4> keepOut = new List<Vector4>(); // x, z, radius (tree/grass scatter avoids these)
         private static System.Random rng;
 
+        [MenuItem("CastleOfDice/Rebuild Village (Reference Layout)", true)]
+        private static bool ValidateBuildInActiveScene() => BuilderGuard.Allowed;
+
         [MenuItem("CastleOfDice/Rebuild Village (Reference Layout)", false, 11)]
         public static void BuildInActiveScene()
         {
+            if (BuilderGuard.Refuse("BuildVillageReferenceEditor.BuildInActiveScene")) return;
             Scene scene = SceneManager.GetActiveScene();
             if (scene.path != ScenePath)
             {
@@ -91,6 +95,7 @@ namespace CastleOfTheD20.Editor
         /// </summary>
         public static void BatchBuild()
         {
+            if (BuilderGuard.Refuse("BuildVillageReferenceEditor.BatchBuild")) return;
             Scene scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
             if (HasVillage() && System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-forceVillageRebuild") < 0)
             {
@@ -107,12 +112,14 @@ namespace CastleOfTheD20.Editor
         /// <summary>Batch-mode entry: rebuild, save and take the review screenshots in one editor run.</summary>
         public static void BatchBuildAndScreenshots()
         {
+            if (BuilderGuard.Refuse("BuildVillageReferenceEditor.BatchBuildAndScreenshots")) return;
             BatchBuild();
             BatchScreenshots();
         }
 
         public static void Build()
         {
+            if (BuilderGuard.Refuse("BuildVillageReferenceEditor.Build")) return;
             rng = new System.Random(1337);
             mats.Clear();
             prefabs.Clear();

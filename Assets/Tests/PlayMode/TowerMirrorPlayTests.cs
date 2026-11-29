@@ -22,7 +22,7 @@ namespace CastleOfTheD20.Tests.PlayMode
     /// </summary>
     public class TowerMirrorPlayTests
     {
-        private static readonly string[] SavedKeys = { "CastleOfDice_SaveData", "CastleOfDice_MusicVolume", "CastleOfDice_SfxVolume" };
+        private static readonly string[] SavedKeys = { TestSaveIsolation.Key, "CastleOfDice_MusicVolume", "CastleOfDice_SfxVolume" };
         private readonly string[] backup = new string[3];
         private readonly bool[] had = new bool[3];
 

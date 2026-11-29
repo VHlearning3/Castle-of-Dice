@@ -33,9 +33,13 @@ namespace CastleOfTheD20.Editor
         public const string DieClip = "Die";
         private static readonly string[] Clips = { IdleClip, WalkClip, ServeClip, AttackClip, DieClip };
 
+        [MenuItem("CastleOfDice/Setup Elf Waitress (prefab only)", true)]
+        private static bool ValidateSetup() => BuilderGuard.Allowed;
+
         [MenuItem("CastleOfDice/Setup Elf Waitress (prefab only)")]
         public static void Setup()
         {
+            if (BuilderGuard.Refuse("SetupElfWaitressEditor.Setup")) return;
             if (EditorApplication.isPlayingOrWillChangePlaymode)
             {
                 Debug.LogWarning("[SetupElfWaitressEditor] Exit Play Mode first.");

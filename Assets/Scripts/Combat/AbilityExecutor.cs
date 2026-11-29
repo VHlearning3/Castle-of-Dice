@@ -116,6 +116,9 @@ namespace CastleOfTheD20.Combat
                 }
             }
 
+            // The ability's own sound and the hero's shout (recorded clips, silent when there is none)
+            CastleOfTheD20.Audio.GameAudioHooks.AbilityUsed(caster, ability);
+
             // --- Warrior Class Abilities ---
             if (id.Contains("shield_block"))
             {

@@ -1,0 +1,1642 @@
+[
+ {
+  "key": "69fa0a69",
+  "speaker": "Baldur the Smith",
+  "slug": "baldur",
+  "voice": "Bill",
+  "mode": "all",
+  "spoken": "The Cursed Commander wears ancient plate and wields a heavy shield. But centuries in the damp courtyard have rusted the armor joints at his knees. Aim for the greaves and he won't be able to deflect your blows!",
+  "text": "The Cursed Commander wears ancient plate and wields a heavy shield. But centuries in the damp courtyard have rusted the armor joints at his knees. Aim for the greaves and he won't be able to deflect your blows! (Enemy AC reduced by 2 for the whole fight)",
+  "src": "VillageNPC.cs:392"
+ },
+ {
+  "key": "03c0237c",
+  "speaker": "Baldur the Smith",
+  "slug": "baldur",
+  "voice": "Bill",
+  "mode": "all",
+  "spoken": "The forge fires are starving for quality ore. The old watchtowers and courtyard are full of scrap metal from fallen sentries. Gather 5 pieces of Scrap Metal and bring them to me, and I'll pay you in gold and tempered steel!",
+  "text": "The forge fires are starving for quality ore. The old watchtowers and courtyard are full of scrap metal from fallen sentries. Gather 5 pieces of Scrap Metal and bring them to me, and I'll pay you in gold and tempered steel!",
+  "src": "VillageNPC.cs:406"
+ },
+ {
+  "key": "b23da96f",
+  "speaker": "Baldur the Smith",
+  "slug": "baldur",
+  "voice": "Bill",
+  "mode": "all",
+  "spoken": "Greetings, traveler. You'd be a fool to face the castle's terrors with dull iron. Bring me salvage scrap from the ruins, and I'll temper steel that cuts bone. What do you need?",
+  "text": "Greetings, traveler. You'd be a fool to face the castle's terrors with dull iron. Bring me salvage scrap from the ruins, and I'll temper steel that cuts bone. What do you need?",
+  "src": "VillageNPC.cs:384"
+ },
+ {
+  "key": "5cb2a2ee",
+  "speaker": "Innkeeper Barnaby",
+  "slug": "barnaby",
+  "voice": "Charlie",
+  "mode": "all",
+  "spoken": "Bless you! The cellar hatch is right behind the counter. Watch your step, mind the teeth, and don't break the wine bottles!",
+  "text": "Bless you! The cellar hatch is right behind the counter. Watch your step, mind the teeth, and don't break the wine bottles!",
+  "src": "Barnaby_Accepted.asset"
+ },
+ {
+  "key": "a6df3f4c",
+  "speaker": "Innkeeper Barnaby",
+  "slug": "barnaby",
+  "voice": "Charlie",
+  "mode": "all",
+  "spoken": "Rats beneath you? Well, if my cellar collapses under rat tunnels, don't expect a warm hearth or cheap ale next time you visit!",
+  "text": "Rats beneath you? Well, if my cellar collapses under rat tunnels, don't expect a warm hearth or cheap ale next time you visit!",
+  "src": "Barnaby_Declined.asset"
+ },
+ {
+  "key": "befd853a",
+  "speaker": "Innkeeper Barnaby",
+  "slug": "barnaby",
+  "voice": "Charlie",
+  "mode": "all",
+  "spoken": "Thank the gods, an adventurer! Dreadful screeching echoes from my cellar—giant rats are ruining my finest wine casks! Will you clear them out before the whole village dies of thirst?",
+  "text": "Thank the gods, an adventurer! Dreadful screeching echoes from my cellar—giant rats are ruining my finest wine casks! Will you clear them out before the whole village dies of thirst?",
+  "src": "Barnaby_Intro.asset"
+ },
+ {
+  "key": "73fb091e",
+  "speaker": "Innkeeper Barnaby",
+  "slug": "barnaby",
+  "voice": "Charlie",
+  "mode": "all",
+  "spoken": "You drive a hard bargain, stranger, but thirty gold and two healing draughts is every copper I can spare. Take it or leave my cellar to the rats!",
+  "text": "You drive a hard bargain, stranger, but thirty gold and two healing draughts is every copper I can spare. Take it or leave my cellar to the rats!",
+  "src": "Barnaby_Negotiation_Fail.asset"
+ },
+ {
+  "key": "c0d1de1b",
+  "speaker": "Innkeeper Barnaby",
+  "slug": "barnaby",
+  "voice": "Charlie",
+  "mode": "all",
+  "spoken": "Fine, fine! If it saves my vintage reserve, I'll pay 45 gold instead of 30! Just get down there and crush those vermin!",
+  "text": "Fine, fine! If it saves my vintage reserve, I'll pay 45 gold instead of 30! Just get down there and crush those vermin!",
+  "src": "Barnaby_Negotiation_Success.asset"
+ },
+ {
+  "key": "8cdb0d98",
+  "speaker": "Cursed Commander",
+  "slug": "commander",
+  "voice": "Callum",
+  "mode": "all",
+  "spoken": "Honor is dead, as am I! My blade shall taste your blood!",
+  "text": "Honor is dead, as am I! My blade shall taste your blood!",
+  "src": "Commander_Check_Fail.asset"
+ },
+ {
+  "key": "33fae0f2",
+  "speaker": "Cursed Commander",
+  "slug": "commander",
+  "voice": "Callum",
+  "mode": "all",
+  "spoken": "Who dares approach the castle gates? I have held them for centuries, and today my blade hungers for living blood once more!",
+  "text": "Who dares approach the castle gates? I have held them for centuries, and today my blade hungers for living blood once more!",
+  "src": "Commander_Intro.asset"
+ },
+ {
+  "key": "4cccfb26",
+  "speaker": "The Gargoyle King",
+  "slug": "king",
+  "voice": "Brian",
+  "mode": "all",
+  "spoken": "Insolent worm! The mountain stone and rockslides will crush you to dust!",
+  "text": "Insolent worm! The mountain stone and rockslides will crush you to dust!",
+  "src": "GargoyleKing_Check_Fail.asset"
+ },
+ {
+  "key": "b415747d",
+  "speaker": "The Gargoyle King",
+  "slug": "king",
+  "voice": "Brian",
+  "mode": "all",
+  "spoken": "P-petrified... prisoner?! Grraaaagh! My stony heart trembles!",
+  "text": "P-petrified... prisoner?! Grraaaagh! My stony heart trembles!",
+  "src": "GargoyleKing_Check_Success.asset"
+ },
+ {
+  "key": "f1a2e2bf",
+  "speaker": "The Gargoyle King",
+  "slug": "king",
+  "voice": "Brian",
+  "mode": "all",
+  "spoken": "My crown is eternal stone! This realm shall never crumble! Kneel before the Lord of Stone or become part of the fortress floor!",
+  "text": "My crown is eternal stone! This realm shall never crumble! Kneel before the Lord of Stone or become part of the fortress floor!",
+  "src": "GargoyleKing_Intro.asset"
+ },
+ {
+  "key": "fc77e97b",
+  "speaker": "Shadow Witch",
+  "slug": "witch",
+  "voice": "Rachel",
+  "mode": "all",
+  "spoken": "Blind fool! You shall never discern shadow from truth in my hall of mirrors!",
+  "text": "Blind fool! You shall never discern shadow from truth in my hall of mirrors!",
+  "src": "Malakor_Check_Fail.asset"
+ },
+ {
+  "key": "e8bbf1fa",
+  "speaker": "Shadow Witch",
+  "slug": "witch",
+  "voice": "Rachel",
+  "mode": "all",
+  "spoken": "What?! How do you know the dispel formula for that incantation?! The phantom reflection shatters!",
+  "text": "What?! How do you know the dispel formula for that incantation?! The phantom reflection shatters!",
+  "src": "Malakor_Check_Success.asset"
+ },
+ {
+  "key": "6a77ea8f",
+  "speaker": "Shadow Witch",
+  "slug": "witch",
+  "voice": "Rachel",
+  "mode": "all",
+  "spoken": "Welcome to my arcane sanctum, mortal. Do you seek ancient secrets? Or merely your doom within my labyrinth of mirrors?",
+  "text": "Welcome to my arcane sanctum, mortal. Do you seek ancient secrets? Or merely your doom within my labyrinth of mirrors?",
+  "src": "Malakor_Intro.asset"
+ },
+ {
+  "key": "21341880",
+  "speaker": "Mirabel the Herbalist",
+  "slug": "mirabel",
+  "voice": "Sarah",
+  "mode": "all",
+  "spoken": "Splendid! Rare blue blossoms thrive in the damp hollows along the Forest Path. Three flowers will suffice for a potent brew. Beware what lurks among the trees!",
+  "text": "Splendid! Rare blue blossoms thrive in the damp hollows along the Forest Path. Three flowers will suffice for a potent brew. Beware what lurks among the trees!",
+  "src": "Mirabel_Accepted.asset"
+ },
+ {
+  "key": "b51152ac",
+  "speaker": "Mirabel the Herbalist",
+  "slug": "mirabel",
+  "voice": "Sarah",
+  "mode": "all",
+  "spoken": "Hush... be quiet. Do you smell the bitter moss on the wind? I am Mirabel, herbalist of Oakhaven. I desperately need three swamp blossoms from the damp hollows along the Forest Path for my remedies, but the undead roaming there make foraging far too perilous.",
+  "text": "Hush... be quiet. Do you smell the bitter moss on the wind? I am Mirabel, herbalist of Oakhaven. I desperately need three swamp blossoms from the damp hollows along the Forest Path for my remedies, but the undead roaming there make foraging far too perilous.",
+  "src": "Mirabel_Intro.asset"
+ },
+ {
+  "key": "2af86bb5",
+  "speaker": "Mirabel the Herbalist",
+  "slug": "mirabel",
+  "voice": "Sarah",
+  "mode": "all",
+  "spoken": "Your herb lore needs practice, but steel is steel. You'll receive a poison vial, provided you return the blossoms undamaged.",
+  "text": "Your herb lore needs practice, but steel is steel. You'll receive a poison vial, provided you return the blossoms undamaged.",
+  "src": "Mirabel_NatureCheck_Fail.asset"
+ },
+ {
+  "key": "b4e6a260",
+  "speaker": "Mirabel the Herbalist",
+  "slug": "mirabel",
+  "voice": "Sarah",
+  "mode": "all",
+  "spoken": "You truly understand marsh flora! Since you possess such deep knowledge of nature, I shall brew you a Greater Health Potion instead of ordinary poison as your reward!",
+  "text": "You truly understand marsh flora! Since you possess such deep knowledge of nature, I shall brew you a Greater Health Potion instead of ordinary poison as your reward!",
+  "src": "Mirabel_NatureCheck_Success.asset"
+ },
+ {
+  "key": "473ba7e8",
+  "speaker": "Elder Othelia",
+  "slug": "othelia",
+  "voice": "Matilda",
+  "mode": "all",
+  "spoken": "Thank you, brave adventurer! My family kept Queen Isolde's ring for generations, until the castle's stone guards came down to Oakhaven and carried it off to the treasure tower. The way there is long and dangerous, so stay alive!",
+  "text": "Thank you, brave adventurer! My family kept Queen Isolde's ring for generations, until the castle's stone guards came down to Oakhaven and carried it off to the treasure tower. The way there is long and dangerous, so stay alive!",
+  "src": "Othelia_Accepted.asset"
+ },
+ {
+  "key": "b4aea0d2",
+  "speaker": "Elder Othelia",
+  "slug": "othelia",
+  "voice": "Matilda",
+  "mode": "all",
+  "spoken": "Greetings, traveler. I am Elder Othelia. Oakhaven lived in peace until the ancient stone castle stirred with evil. If you venture to the castle gates, could you search for my family's lost signet ring? It belonged to Queen Isolde, my ancestor.",
+  "text": "Greetings, traveler. I am Elder Othelia. Oakhaven lived in peace until the ancient stone castle stirred with evil. If you venture to the castle gates, could you search for my family's lost signet ring? It belonged to Queen Isolde, my ancestor.",
+  "src": "Othelia_Intro.asset"
+ },
+ {
+  "key": "ee1d33b7",
+  "speaker": "Elder Othelia",
+  "slug": "othelia",
+  "voice": "Matilda",
+  "mode": "all",
+  "spoken": "Before the curse, the Gargoyle King ruled these lands justly. But he feared death, and the Shadow Witch's ritual turned him and everyone sworn to him into living stone. Shadows consumed the fortress from within.",
+  "text": "Before the curse, the Gargoyle King ruled these lands justly. But he feared death, and the Shadow Witch's ritual turned him and everyone sworn to him into living stone. Shadows consumed the fortress from within.",
+  "src": "Othelia_Lore.asset"
+ },
+ {
+  "key": "14f6212e",
+  "speaker": "Innkeeper Barnaby",
+  "slug": "barnaby",
+  "voice": "Charlie",
+  "mode": "all",
+  "spoken": "The screeching has stopped! Did you really clear out the whole nest?",
+  "text": "The screeching has stopped! Did you really clear out the whole nest?",
+  "src": "Quest_CellarPests.asset:readyText"
+ },
+ {
+  "key": "29315c78",
+  "speaker": "Innkeeper Barnaby",
+  "slug": "barnaby",
+  "voice": "Charlie",
+  "mode": "all",
+  "spoken": "Bless you, friend! My wine is safe. Here's your pay, and a couple of healing draughts for the road.",
+  "text": "Bless you, friend! My wine is safe. Here's your pay, and a couple of healing draughts for the road.",
+  "src": "Quest_CellarPests.asset:thanksText"
+ },
+ {
+  "key": "63f72712",
+  "speaker": "Innkeeper Barnaby",
+  "slug": "barnaby",
+  "voice": "Charlie",
+  "mode": "all",
+  "spoken": "The cellar's quiet as a tomb now, and my ale has never tasted better. You're always welcome here.",
+  "text": "The cellar's quiet as a tomb now, and my ale has never tasted better. You're always welcome here.",
+  "src": "Quest_CellarPests.asset:completedText"
+ },
+ {
+  "key": "cac5f2fa",
+  "speaker": "Innkeeper Barnaby",
+  "slug": "barnaby",
+  "voice": "Charlie",
+  "mode": "all",
+  "spoken": "Those rats are still gnawing on my casks, I can hear them! The cellar hatch is right behind the counter.",
+  "text": "Those rats are still gnawing on my casks, I can hear them! The cellar hatch is right behind the counter.",
+  "src": "Quest_CellarPests.asset:inProgressText"
+ },
+ {
+  "key": "0511c35e",
+  "speaker": "Elder Othelia",
+  "slug": "othelia",
+  "voice": "Matilda",
+  "mode": "all",
+  "spoken": "Is that a glint of gold in your hand? Please, tell me you found it!",
+  "text": "Is that a glint of gold in your hand? Please, tell me you found it!",
+  "src": "Quest_LostSignetRing.asset:readyText"
+ },
+ {
+  "key": "23f42cd0",
+  "speaker": "Elder Othelia",
+  "slug": "othelia",
+  "voice": "Matilda",
+  "mode": "all",
+  "spoken": "My ancestors' seal, home at last! Take this Rune of Fate. And carry the ring back to the castle for me: our family says the Gargoyle King could refuse its wearer nothing. Show it to him when his stone is thickest.",
+  "text": "My ancestors' seal, home at last! Take this Rune of Fate. And carry the ring back to the castle for me: our family says the Gargoyle King could refuse its wearer nothing. Show it to him when his stone is thickest.",
+  "src": "Quest_LostSignetRing.asset:thanksText"
+ },
+ {
+  "key": "4a3487fa",
+  "speaker": "Elder Othelia",
+  "slug": "othelia",
+  "voice": "Matilda",
+  "mode": "all",
+  "spoken": "The ring is yours to carry until the curse is broken. Oakhaven owes you more than it can ever repay.",
+  "text": "The ring is yours to carry until the curse is broken. Oakhaven owes you more than it can ever repay.",
+  "src": "Quest_LostSignetRing.asset:completedText"
+ },
+ {
+  "key": "f21390a6",
+  "speaker": "Elder Othelia",
+  "slug": "othelia",
+  "voice": "Matilda",
+  "mode": "all",
+  "spoken": "Have you reached the castle's tower yet? The creatures serving the curse hoard their plunder up there.",
+  "text": "Have you reached the castle's tower yet? The creatures serving the curse hoard their plunder up there.",
+  "src": "Quest_LostSignetRing.asset:inProgressText"
+ },
+ {
+  "key": "1af496ca",
+  "speaker": "Baldur the Smith",
+  "slug": "baldur",
+  "voice": "Bill",
+  "mode": "all",
+  "spoken": "That clanking in your pack sounds like my scrap! Hand it over?",
+  "text": "That clanking in your pack sounds like my scrap! Hand it over?",
+  "src": "Quest_ScrapMetal.asset:readyText"
+ },
+ {
+  "key": "020c443c",
+  "speaker": "Baldur the Smith",
+  "slug": "baldur",
+  "voice": "Bill",
+  "mode": "all",
+  "spoken": "Fine salvage! Here's your gold, and a blade I sharpened myself. It bites deeper than anything else in the village.",
+  "text": "Fine salvage! Here's your gold, and a blade I sharpened myself. It bites deeper than anything else in the village.",
+  "src": "Quest_ScrapMetal.asset:thanksText"
+ },
+ {
+  "key": "21f64958",
+  "speaker": "Baldur the Smith",
+  "slug": "baldur",
+  "voice": "Bill",
+  "mode": "all",
+  "spoken": "The fires are fed and the anvil sings. Need anything else from my shop?",
+  "text": "The fires are fed and the anvil sings. Need anything else from my shop?",
+  "src": "Quest_ScrapMetal.asset:completedText"
+ },
+ {
+  "key": "be409ec4",
+  "speaker": "Baldur the Smith",
+  "slug": "baldur",
+  "voice": "Bill",
+  "mode": "all",
+  "spoken": "Still need that scrap, friend. Five pieces of good salvage. The undead sentries in the ruins carry plenty.",
+  "text": "Still need that scrap, friend. Five pieces of good salvage. The undead sentries in the ruins carry plenty.",
+  "src": "Quest_ScrapMetal.asset:inProgressText"
+ },
+ {
+  "key": "008c052f",
+  "speaker": "Mirabel the Herbalist",
+  "slug": "mirabel",
+  "voice": "Sarah",
+  "mode": "all",
+  "spoken": "I can smell the moss on you! Did you bring the blossoms?",
+  "text": "I can smell the moss on you! Did you bring the blossoms?",
+  "src": "Quest_SwampHerbs.asset:readyText"
+ },
+ {
+  "key": "d766bd86",
+  "speaker": "Mirabel the Herbalist",
+  "slug": "mirabel",
+  "voice": "Sarah",
+  "mode": "all",
+  "spoken": "Perfect specimens! As promised, here is your reward. Use it wisely.",
+  "text": "Perfect specimens! As promised, here is your reward. Use it wisely.",
+  "src": "Quest_SwampHerbs.asset:thanksText"
+ },
+ {
+  "key": "09f5ba23",
+  "speaker": "Mirabel the Herbalist",
+  "slug": "mirabel",
+  "voice": "Sarah",
+  "mode": "all",
+  "spoken": "My remedies are brewing nicely thanks to you. Come back whenever you need patching up.",
+  "text": "My remedies are brewing nicely thanks to you. Come back whenever you need patching up.",
+  "src": "Quest_SwampHerbs.asset:completedText"
+ },
+ {
+  "key": "17ec04bf",
+  "speaker": "Mirabel the Herbalist",
+  "slug": "mirabel",
+  "voice": "Sarah",
+  "mode": "all",
+  "spoken": "The blue blossoms grow in the damp hollows along the Forest Path. Three will be enough for my brew.",
+  "text": "The blue blossoms grow in the damp hollows along the Forest Path. Three will be enough for my brew.",
+  "src": "Quest_SwampHerbs.asset:inProgressText"
+ },
+ {
+  "key": "d8316d94",
+  "speaker": "Mirabel the Herbalist",
+  "slug": "mirabel",
+  "voice": "Sarah",
+  "mode": "all",
+  "spoken": "Bless you. Take this garlic charm; it's silly, but it's what my grandmother gave me. The fen is west of the Whispering Woods: there's a gate in the old wall where the path bends. Bring her back to me.",
+  "text": "Bless you. Take this garlic charm; it's silly, but it's what my grandmother gave me. The fen is west of the Whispering Woods: there's a gate in the old wall where the path bends. Bring her back to me.",
+  "src": "VargraveDialogues.cs:248"
+ },
+ {
+  "key": "8ecf9a00",
+  "speaker": "Mirabel the Herbalist",
+  "slug": "mirabel",
+  "voice": "Sarah",
+  "mode": "all",
+  "spoken": "Burns? Not teeth? Then... maybe it wasn't him at all.",
+  "text": "(You lift Tilda's hair. Two small round burns, not bites, like the touch of a hot lantern.)\n\n\"Burns? Not teeth? Then... maybe it wasn't him at all.\"",
+  "src": "VargraveDialogues.cs:254"
+ },
+ {
+  "key": "6dd6fb15",
+  "speaker": "Mirabel the Herbalist",
+  "slug": "narrator",
+  "voice": "Roger",
+  "mode": "narrate",
+  "spoken": "You see nothing but a pale girl, breathing slowly, deep asleep.",
+  "text": "(You see nothing but a pale girl, breathing slowly, deep asleep.)",
+  "src": "VargraveDialogues.cs:257"
+ },
+ {
+  "key": "c53cac32",
+  "speaker": "Mirabel the Herbalist",
+  "slug": "mirabel",
+  "voice": "Sarah",
+  "mode": "all",
+  "spoken": "Tilda has been asleep for three days. She breathes, she dreams, but she won't wake. And this was on her pillow. The village says the vampire of the fen came for her. Lord Vargrave. They want someone to drive a stake through him.",
+  "text": "Tilda has been asleep for three days. She breathes, she dreams, but she won't wake. And this was on her pillow.\n\n(She holds up a black rose.)\n\n\"The village says the vampire of the fen came for her. Lord Vargrave. They want someone to drive a stake through him.\"",
+  "src": "VargraveDialogues.cs:259"
+ },
+ {
+  "key": "abdeeb50",
+  "speaker": "Mirabel the Herbalist",
+  "slug": "mirabel",
+  "voice": "Sarah",
+  "mode": "all",
+  "spoken": "She woke this morning and asked for porridge! Whatever you did down there, it worked. But you look like there's still something unfinished. Go on, then.",
+  "text": "She woke this morning and asked for porridge! Whatever you did down there, it worked. But you look like there's still something unfinished. Go on, then.",
+  "src": "VargraveDialogues.cs:295"
+ },
+ {
+  "key": "d30958ea",
+  "speaker": "Mirabel the Herbalist",
+  "slug": "mirabel",
+  "voice": "Sarah",
+  "mode": "all",
+  "spoken": "A cult? Lanterns? Gods. And you had supper with the vampire? Never mind. Just bring her back.",
+  "text": "A cult? Lanterns? Gods. And you had supper with the vampire? Never mind. Just bring her back.",
+  "src": "VargraveDialogues.cs:298"
+ },
+ {
+  "key": "31076dc5",
+  "speaker": "Mirabel the Herbalist",
+  "slug": "mirabel",
+  "voice": "Sarah",
+  "mode": "all",
+  "spoken": "Still asleep. Paler every morning. The fen is west of the Whispering Woods, through the gate in the old wall.",
+  "text": "Still asleep. Paler every morning. The fen is west of the Whispering Woods, through the gate in the old wall.",
+  "src": "VargraveDialogues.cs:299"
+ },
+ {
+  "key": "64c84840",
+  "speaker": "Mirabel the Herbalist",
+  "slug": "mirabel",
+  "voice": "Sarah",
+  "mode": "all",
+  "spoken": "Tilda's awake and singing in the garden. But you... you don't come out in daylight any more, do you? I won't ask. Just don't ever look at Tilda like that.",
+  "text": "Tilda's awake and singing in the garden. But you... you don't come out in daylight any more, do you? I won't ask. Just don't ever look at Tilda like that.",
+  "src": "VargraveDialogues.cs:306"
+ },
+ {
+  "key": "5b93a9a1",
+  "speaker": "Mirabel the Herbalist",
+  "slug": "mirabel",
+  "voice": "Sarah",
+  "mode": "all",
+  "spoken": "Tilda is awake. The fen is quiet. I know you did what you thought was right. The black roses still grow on his grave, they say.",
+  "text": "Tilda is awake. The fen is quiet. I know you did what you thought was right. The black roses still grow on his grave, they say.",
+  "src": "VargraveDialogues.cs:309"
+ },
+ {
+  "key": "5045cf1e",
+  "speaker": "Mirabel the Herbalist",
+  "slug": "mirabel",
+  "voice": "Sarah",
+  "mode": "all",
+  "spoken": "Lord Vargrave came to the harvest market at noon, squinting at the sun like a man meeting an old friend. He asked me where you like to sit. I told him.",
+  "text": "Lord Vargrave came to the harvest market at noon, squinting at the sun like a man meeting an old friend. He asked me where you like to sit. I told him.",
+  "src": "VargraveDialogues.cs:312"
+ },
+ {
+  "key": "50cdb079",
+  "speaker": "Mirabel the Herbalist",
+  "slug": "mirabel",
+  "voice": "Sarah",
+  "mode": "all",
+  "spoken": "Lord Vargrave watched the sunrise from our church steps and cried like a child. Then he bought every pastry in the bakery. Tilda is awake and won't stop talking about him.",
+  "text": "Lord Vargrave watched the sunrise from our church steps and cried like a child. Then he bought every pastry in the bakery. Tilda is awake and won't stop talking about him.",
+  "src": "VargraveDialogues.cs:315"
+ },
+ {
+  "key": "42ae7014",
+  "speaker": "Mirabel the Herbalist",
+  "slug": "mirabel",
+  "voice": "Sarah",
+  "mode": "all",
+  "spoken": "Every night since, there's been a red cloak on the forest road, and not a single wolf has come near Oakhaven. Tilda is awake, and quite in love with the idea of a vampire.",
+  "text": "Every night since, there's been a red cloak on the forest road, and not a single wolf has come near Oakhaven. Tilda is awake, and quite in love with the idea of a vampire.",
+  "src": "VargraveDialogues.cs:317"
+ },
+ {
+  "key": "e8e125e2",
+  "speaker": "Tilda",
+  "slug": "narrator",
+  "voice": "Roger",
+  "mode": "narrate",
+  "spoken": "Tilda is fast asleep. A faint smell of candle wax hangs around her pillow.",
+  "text": "(Tilda is fast asleep. A faint smell of candle wax hangs around her pillow.)",
+  "src": "VargraveDialogues.cs:324"
+ },
+ {
+  "key": "dcb36664",
+  "speaker": "Tilda",
+  "slug": "tilda",
+  "voice": "Jessica",
+  "mode": "all",
+  "spoken": "Everyone woke on the same morning! I dreamed of lanterns, and of a man in red who apologised a lot.",
+  "text": "Everyone woke on the same morning! I dreamed of lanterns, and of a man in red who apologised a lot.",
+  "src": "VargraveDialogues.cs:326"
+ },
+ {
+  "key": "15c03005",
+  "speaker": "Tilda",
+  "slug": "tilda",
+  "voice": "Jessica",
+  "mode": "all",
+  "spoken": "I dreamed of lanterns, and of a man in red who apologised a lot. Was he real? He was, wasn't he?",
+  "text": "I dreamed of lanterns, and of a man in red who apologised a lot. Was he real? He was, wasn't he?",
+  "src": "VargraveDialogues.cs:327"
+ },
+ {
+  "key": "806c2fd5",
+  "speaker": "Lord Casimir Vargrave",
+  "slug": "casimir",
+  "voice": "Daniel",
+  "mode": "all",
+  "spoken": "Come to Vargrave Manor at moonrise. The ferry knows the way. I will answer every question you have, and I will even feed you. Not on you. Just you.",
+  "text": "Come to Vargrave Manor at moonrise. The ferry knows the way. I will answer every question you have, and I will even feed you. Not on you. Just you.",
+  "src": "VargraveDialogues.cs:345"
+ },
+ {
+  "key": "ebf05995",
+  "speaker": "Lord Casimir Vargrave",
+  "slug": "casimir",
+  "voice": "Daniel",
+  "mode": "all",
+  "spoken": "Five against one, and they call me the monster. You must be the hunter Oakhaven sent. You have the look: brave, tired, slightly underfed.",
+  "text": "Five against one, and they call me the monster. You must be the hunter Oakhaven sent. You have the look: brave, tired, slightly underfed.",
+  "src": "VargraveDialogues.cs:351"
+ },
+ {
+  "key": "0f1cbe35",
+  "speaker": "Lord Casimir Vargrave",
+  "slug": "casimir",
+  "voice": "Daniel",
+  "mode": "all",
+  "spoken": "I have not taken anyone from Oakhaven in eighty years. I am terribly proud of it. Whoever put that girl to sleep left a black rose to sign my name. Rude, and botanically inaccurate.",
+  "text": "I have not taken anyone from Oakhaven in eighty years. I am terribly proud of it. Whoever put that girl to sleep left a black rose to sign my name. Rude, and botanically inaccurate.",
+  "src": "VargraveDialogues.cs:354"
+ },
+ {
+  "key": "822ce459",
+  "speaker": "Lord Casimir Vargrave",
+  "slug": "narrator",
+  "voice": "Roger",
+  "mode": "narrate",
+  "spoken": "He isn't lying. He looks offended, and under that, worried.",
+  "text": "(He isn't lying. He looks offended, and under that, worried.)",
+  "src": "VargraveDialogues.cs:356"
+ },
+ {
+  "key": "b13866c6",
+  "speaker": "Lord Casimir Vargrave",
+  "slug": "narrator",
+  "voice": "Roger",
+  "mode": "narrate",
+  "spoken": "You can't read him. A hundred years of practice hides a great deal.",
+  "text": "(You can't read him. A hundred years of practice hides a great deal.)",
+  "src": "VargraveDialogues.cs:358"
+ },
+ {
+  "key": "ef33a763",
+  "speaker": "Lord Casimir Vargrave",
+  "slug": "casimir",
+  "voice": "Daniel",
+  "mode": "all",
+  "spoken": "One must make an effort. The frogs notice.",
+  "text": "One must make an effort. The frogs notice.",
+  "src": "VargraveDialogues.cs:359"
+ },
+ {
+  "key": "cfd54c94",
+  "speaker": "Lord Casimir Vargrave",
+  "slug": "casimir",
+  "voice": "Daniel",
+  "mode": "all",
+  "spoken": "[sighs] Pity. I so rarely get guests who arrive with their own weapons. The invitation stands, hunter!",
+  "text": "(He sighs.) Pity. I so rarely get guests who arrive with their own weapons. (He folds into a cloud of bats and swirls away over the water.) \"The invitation stands, hunter!\"",
+  "src": "VargraveDialogues.cs:362"
+ },
+ {
+  "key": "71c28c07",
+  "speaker": "Granny Bramble",
+  "slug": "granny",
+  "voice": "Laura",
+  "mode": "all",
+  "spoken": "Lanterns, dearie. Somebody's been stuffing sleeping folk into pumpkins. Smell the wax? Same wax as the cult down by the skull.",
+  "text": "Lanterns, dearie. Somebody's been stuffing sleeping folk into pumpkins. Smell the wax? Same wax as the cult down by the skull.",
+  "src": "VargraveDialogues.cs:386"
+ },
+ {
+  "key": "9e5f16b0",
+  "speaker": "Granny Bramble",
+  "slug": "granny",
+  "voice": "Laura",
+  "mode": "all",
+  "spoken": "The Hollow Harvest. Big candles, small hearts, and a mistress who never seems to get any older. They nest under the old skull in the deep fen, past my hut. That gate's sealed with cult wax: it won't open for you until they open it themselves.",
+  "text": "The Hollow Harvest. Big candles, small hearts, and a mistress who never seems to get any older. They nest under the old skull in the deep fen, past my hut. That gate's sealed with cult wax: it won't open for you until they open it themselves.",
+  "src": "VargraveDialogues.cs:389"
+ },
+ {
+  "key": "ec659d4f",
+  "speaker": "Granny Bramble",
+  "slug": "granny",
+  "voice": "Laura",
+  "mode": "all",
+  "spoken": "Vargrave? Pays his ferry fare, minds his manners, never touches my chickens. If he's a monster, he's the politest one in the fen. The ferry at the bridge takes you to his house.",
+  "text": "Vargrave? Pays his ferry fare, minds his manners, never touches my chickens. If he's a monster, he's the politest one in the fen. The ferry at the bridge takes you to his house.",
+  "src": "VargraveDialogues.cs:393"
+ },
+ {
+  "key": "d8766696",
+  "speaker": "Granny Bramble",
+  "slug": "granny",
+  "voice": "Laura",
+  "mode": "all",
+  "spoken": "Coin first, dearie. Even swamp witches have rent.",
+  "text": "Coin first, dearie. Even swamp witches have rent.",
+  "src": "VargraveDialogues.cs:395"
+ },
+ {
+  "key": "6b625c64",
+  "speaker": "Granny Bramble",
+  "slug": "granny",
+  "voice": "Laura",
+  "mode": "all",
+  "spoken": "There. Drink it before you need it, not after.",
+  "text": "There. Drink it before you need it, not after.",
+  "src": "VargraveDialogues.cs:396"
+ },
+ {
+  "key": "e083ecc4",
+  "speaker": "Lord Casimir Vargrave",
+  "slug": "casimir",
+  "voice": "Daniel",
+  "mode": "all",
+  "spoken": "Elowen's tower stands east across the marsh, past the torches. Whatever she left there, bring it to me. And mind the stairs; she never trusted railings.",
+  "text": "Elowen's tower stands east across the marsh, past the torches. Whatever she left there, bring it to me. And mind the stairs; she never trusted railings.",
+  "src": "VargraveDialogues.cs:418"
+ },
+ {
+  "key": "cdc46c27",
+  "speaker": "Lord Casimir Vargrave",
+  "slug": "casimir",
+  "voice": "Daniel",
+  "mode": "all",
+  "spoken": "Elowen kept her notes in her tower, east across the marsh. If her formula can be reversed, I want to know. I don't ask for myself. Well. Mostly not for myself.",
+  "text": "Elowen kept her notes in her tower, east across the marsh. If her formula can be reversed, I want to know. I don't ask for myself. Well. Mostly not for myself.",
+  "src": "VargraveDialogues.cs:426"
+ },
+ {
+  "key": "72180e12",
+  "speaker": "Lord Casimir Vargrave",
+  "slug": "casimir",
+  "voice": "Daniel",
+  "mode": "all",
+  "spoken": "Welcome. Sit anywhere except the chair by the fire; that one is reserved for a ghost who never visits.",
+  "text": "Welcome. Sit anywhere except the chair by the fire; that one is reserved for a ghost who never visits.",
+  "src": "VargraveDialogues.cs:432"
+ },
+ {
+  "key": "88a8110c",
+  "speaker": "Lord Casimir Vargrave",
+  "slug": "casimir",
+  "voice": "Daniel",
+  "mode": "all",
+  "spoken": "The Hollow Harvest. A little cult with big candles. They steal the light out of sleepers and keep it in carved pumpkins. Their leader has lived a very long time on other people's dreams. She would love to add mine.",
+  "text": "The Hollow Harvest. A little cult with big candles. They steal the light out of sleepers and keep it in carved pumpkins. Their leader has lived a very long time on other people's dreams. She would love to add mine.",
+  "src": "VargraveDialogues.cs:434"
+ },
+ {
+  "key": "2b16dd5b",
+  "speaker": "Lord Casimir Vargrave",
+  "slug": "casimir",
+  "voice": "Daniel",
+  "mode": "all",
+  "spoken": "A vampire's heart-blood keeps forever better than any wax. Their mistress needs one last ingredient for her lantern. I am, regrettably, an ingredient.",
+  "text": "A vampire's heart-blood keeps forever better than any wax. Their mistress needs one last ingredient for her lantern. I am, regrettably, an ingredient.",
+  "src": "VargraveDialogues.cs:437"
+ },
+ {
+  "key": "ddc0927b",
+  "speaker": "Lord Casimir Vargrave",
+  "slug": "casimir",
+  "voice": "Daniel",
+  "mode": "all",
+  "spoken": "Elowen. She brewed the draught that made me what I am, so I could outlive the King's curse and see the castle wake. She meant it as a gift. I have been opening it for a hundred years.",
+  "text": "Elowen. She brewed the draught that made me what I am, so I could outlive the King's curse and see the castle wake. She meant it as a gift. I have been opening it for a hundred years.",
+  "src": "VargraveDialogues.cs:440"
+ },
+ {
+  "key": "e9312a59",
+  "speaker": "Lord Casimir Vargrave",
+  "slug": "casimir",
+  "voice": "Daniel",
+  "mode": "all",
+  "spoken": "Burns like a lantern's touch? Then Tilda's light is in one of their pumpkins. Break the right lantern, and she wakes.",
+  "text": "(He grows serious.) Burns like a lantern's touch? Then Tilda's light is in one of their pumpkins. Break the right lantern, and she wakes.",
+  "src": "VargraveDialogues.cs:443"
+ },
+ {
+  "key": "f14fcd5a",
+  "speaker": "Lord Casimir Vargrave",
+  "slug": "narrator",
+  "voice": "Roger",
+  "mode": "narrate",
+  "spoken": "He listens politely, but your description of the sleep doesn't tell him much.",
+  "text": "(He listens politely, but your description of the sleep doesn't tell him much.)",
+  "src": "VargraveDialogues.cs:445"
+ },
+ {
+  "key": "2db38b57",
+  "speaker": "Lord Casimir Vargrave",
+  "slug": "casimir",
+  "voice": "Daniel",
+  "mode": "all",
+  "spoken": "A friend. How novel. I accept.",
+  "text": "A friend. How novel. I accept.",
+  "src": "VargraveDialogues.cs:446"
+ },
+ {
+  "key": "6efdf3c4",
+  "speaker": "Lord Casimir Vargrave",
+  "slug": "casimir",
+  "voice": "Daniel",
+  "mode": "all",
+  "spoken": "I knew all of them. I danced at two of their weddings. Sit down, Sir Roland. Let me tell you who they were.",
+  "text": "I knew all of them. I danced at two of their weddings. Sit down, Sir Roland. Let me tell you who they were.",
+  "src": "VargraveDialogues.cs:481"
+ },
+ {
+  "key": "ecb534a0",
+  "speaker": "Lord Casimir Vargrave",
+  "slug": "casimir",
+  "voice": "Daniel",
+  "mode": "all",
+  "spoken": "She said exactly that, with exactly that frown, right before it worked. You would have liked each other. I am trying very hard not to find that unsettling.",
+  "text": "She said exactly that, with exactly that frown, right before it worked. You would have liked each other. I am trying very hard not to find that unsettling.",
+  "src": "VargraveDialogues.cs:484"
+ },
+ {
+  "key": "d924ddf4",
+  "speaker": "Lord Casimir Vargrave",
+  "slug": "casimir",
+  "voice": "Daniel",
+  "mode": "all",
+  "spoken": "Then we should be careful whom we meet. And careless, now and then.",
+  "text": "Then we should be careful whom we meet. (He pours you wine.) And careless, now and then.",
+  "src": "VargraveDialogues.cs:487"
+ },
+ {
+  "key": "c23a8352",
+  "speaker": "Lord Casimir Vargrave",
+  "slug": "casimir",
+  "voice": "Daniel",
+  "mode": "all",
+  "spoken": "So. Sunrise in a bottle. What will you do with Elowen's elixir?",
+  "text": "So. Sunrise in a bottle. What will you do with Elowen's elixir?",
+  "src": "VargraveDialogues.cs:493"
+ },
+ {
+  "key": "d5858242",
+  "speaker": "Lord Casimir Vargrave",
+  "slug": "narrator",
+  "voice": "Roger",
+  "mode": "narrate",
+  "spoken": "You dance across the round red rug while the lanterns flicker. He was right: badly. Neither of you minds.",
+  "text": "(You dance across the round red rug while the lanterns flicker. He was right: badly. Neither of you minds.)",
+  "src": "VargraveDialogues.cs:495"
+ },
+ {
+  "key": "0b371d08",
+  "speaker": "Lord Casimir Vargrave",
+  "slug": "casimir",
+  "voice": "Daniel",
+  "mode": "all",
+  "spoken": "Then I can stop apologising to an empty chair.",
+  "text": "(He is quiet for a long time.) Then I can stop apologising to an empty chair.",
+  "src": "VargraveDialogues.cs:505"
+ },
+ {
+  "key": "da19cc9f",
+  "speaker": "Lord Casimir Vargrave",
+  "slug": "casimir",
+  "voice": "Daniel",
+  "mode": "all",
+  "spoken": "Well. That settles one question.",
+  "text": "(He kisses you back, very carefully, as if you might break.) \"Well. That settles one question.\"",
+  "src": "VargraveDialogues.cs:518"
+ },
+ {
+  "key": "4578d09d",
+  "speaker": "Lord Casimir Vargrave",
+  "slug": "casimir",
+  "voice": "Daniel",
+  "mode": "all",
+  "spoken": "I would like to grow old. Preferably next to you.",
+  "text": "(He drinks. Colour climbs into his face for the first time in a century.) \"I would like to grow old. Preferably next to you.\"",
+  "src": "VargraveDialogues.cs:525"
+ },
+ {
+  "key": "32b8aec6",
+  "speaker": "Lord Casimir Vargrave",
+  "slug": "casimir",
+  "voice": "Daniel",
+  "mode": "all",
+  "spoken": "I'm going to watch a sunrise. Then a hundred more.",
+  "text": "(He drinks. Colour climbs into his face for the first time in a century.) \"I'm going to watch a sunrise. Then a hundred more.\"",
+  "src": "VargraveDialogues.cs:526"
+ },
+ {
+  "key": "fcdcb79c",
+  "speaker": "Lord Casimir Vargrave",
+  "slug": "casimir",
+  "voice": "Daniel",
+  "mode": "all",
+  "spoken": "Then come back after dark. Every dark.",
+  "text": "\"Then come back after dark. Every dark.\"",
+  "src": "VargraveDialogues.cs:529"
+ },
+ {
+  "key": "1feb577c",
+  "speaker": "Lord Casimir Vargrave",
+  "slug": "casimir",
+  "voice": "Daniel",
+  "mode": "all",
+  "spoken": "A night watchman with a hundred years of practice. Oakhaven's wolves will be so disappointed.",
+  "text": "\"A night watchman with a hundred years of practice. Oakhaven's wolves will be so disappointed.\"",
+  "src": "VargraveDialogues.cs:530"
+ },
+ {
+  "key": "6f8d251b",
+  "speaker": "Lord Casimir Vargrave",
+  "slug": "casimir",
+  "voice": "Daniel",
+  "mode": "all",
+  "spoken": "Forever is a long time. Let's not spend it bored.",
+  "text": "(He hesitates for a long moment, then bends to your neck.) \"Forever is a long time. Let's not spend it bored.\"",
+  "src": "VargraveDialogues.cs:533"
+ },
+ {
+  "key": "0766bf3e",
+  "speaker": "Lord Casimir Vargrave",
+  "slug": "casimir",
+  "voice": "Daniel",
+  "mode": "all",
+  "spoken": "Tell her I kept it for her.",
+  "text": "(He doesn't defend himself. He only looks at the empty chair.) \"Tell her I kept it for her.\"",
+  "src": "VargraveDialogues.cs:535"
+ },
+ {
+  "key": "b2d303af",
+  "speaker": "Lord Casimir Vargrave",
+  "slug": "casimir",
+  "voice": "Daniel",
+  "mode": "all",
+  "spoken": "Breakfast! I had forgotten breakfast. Tell Mirabel the tea is on me.",
+  "text": "Breakfast! I had forgotten breakfast. Tell Mirabel the tea is on me.",
+  "src": "VargraveDialogues.cs:569"
+ },
+ {
+  "key": "47b5767b",
+  "speaker": "Lord Casimir Vargrave",
+  "slug": "casimir",
+  "voice": "Daniel",
+  "mode": "all",
+  "spoken": "How does the dark feel? You get used to the quiet. I'll teach you the rest.",
+  "text": "How does the dark feel? You get used to the quiet. I'll teach you the rest.",
+  "src": "VargraveDialogues.cs:571"
+ },
+ {
+  "key": "32dc80d2",
+  "speaker": "Lord Casimir Vargrave",
+  "slug": "casimir",
+  "voice": "Daniel",
+  "mode": "all",
+  "spoken": "The forest road is quiet tonight. I intend to keep it that way.",
+  "text": "The forest road is quiet tonight. I intend to keep it that way.",
+  "src": "VargraveDialogues.cs:572"
+ },
+ {
+  "key": "8962e483",
+  "speaker": "Elowen",
+  "slug": "elowen",
+  "voice": "Alice",
+  "mode": "all",
+  "spoken": "Go. He's waiting, and he is terrible at waiting quietly.",
+  "text": "Go. He's waiting, and he is terrible at waiting quietly.",
+  "src": "VargraveDialogues.cs:583"
+ },
+ {
+  "key": "42f77960",
+  "speaker": "Elowen",
+  "slug": "elowen",
+  "voice": "Alice",
+  "mode": "all",
+  "spoken": "Take my brooch, too. Cas will know it. And hurry: I heard them downstairs, rummaging for the same notes.",
+  "text": "Take my brooch, too. Cas will know it. And hurry: I heard them downstairs, rummaging for the same notes.",
+  "src": "VargraveDialogues.cs:586"
+ },
+ {
+  "key": "4a6c52d6",
+  "speaker": "Elowen",
+  "slug": "elowen",
+  "voice": "Alice",
+  "mode": "all",
+  "spoken": "You smell of roses and old wine. Then he is still alive. Of course he is. That was the point.",
+  "text": "You smell of roses and old wine. Then he is still alive. Of course he is. That was the point.",
+  "src": "VargraveDialogues.cs:597"
+ },
+ {
+  "key": "310de9e4",
+  "speaker": "Elowen",
+  "slug": "elowen",
+  "voice": "Alice",
+  "mode": "all",
+  "spoken": "I know. I made him promise to live, and he took it far too literally. A hundred years of loyalty to a woman who grew old and died happy. Tell him I did die happy. Tell him that first.",
+  "text": "I know. I made him promise to live, and he took it far too literally. A hundred years of loyalty to a woman who grew old and died happy. Tell him I did die happy. Tell him that first.",
+  "src": "VargraveDialogues.cs:599"
+ },
+ {
+  "key": "363fdc88",
+  "speaker": "Elowen",
+  "slug": "elowen",
+  "voice": "Alice",
+  "mode": "all",
+  "spoken": "The Dawnlight Elixir. Sunrise in a bottle. It makes him mortal again: one life, one heartbeat, the ordinary kind. My apprentice stole half the recipe. The other half is here.",
+  "text": "The Dawnlight Elixir. Sunrise in a bottle. It makes him mortal again: one life, one heartbeat, the ordinary kind. My apprentice stole half the recipe. The other half is here. (She points at the cauldron.)",
+  "src": "VargraveDialogues.cs:602"
+ },
+ {
+  "key": "c2bc0dcc",
+  "speaker": "Elowen",
+  "slug": "elowen",
+  "voice": "Alice",
+  "mode": "all",
+  "spoken": "And the brightest one I had. I taught her that every light can be kept. I never thought to teach her it can also be taken.",
+  "text": "And the brightest one I had. I taught her that every light can be kept. I never thought to teach her it can also be taken.",
+  "src": "VargraveDialogues.cs:605"
+ },
+ {
+  "key": "3d093034",
+  "speaker": "Elowen",
+  "slug": "narrator",
+  "voice": "Roger",
+  "mode": "narrate",
+  "spoken": "Elowen only smiles, sadly, and says nothing.",
+  "text": "(Elowen only smiles, sadly, and says nothing.)",
+  "src": "VargraveDialogues.cs:606"
+ },
+ {
+  "key": "901db4b3",
+  "speaker": "Mother Hollow",
+  "slug": "hollow",
+  "voice": "River",
+  "mode": "quoted",
+  "spoken": "Your vampire came looking for us. How gallant. Come and fetch him from Vargrave's own cellar, hunter, before the sun does.",
+  "text": "\"Your vampire came looking for us. How gallant. Come and fetch him from Vargrave's own cellar, hunter, before the sun does.\n\n- M. H.\"\n\n(The wax seal on the Skull Gate will have melted by now.)",
+  "src": "VargraveDialogues.cs:619"
+ },
+ {
+  "key": "f775456a",
+  "speaker": "Lord Aldous Vargrave",
+  "slug": "aldous",
+  "voice": "Eric",
+  "mode": "all",
+  "spoken": "...Casimir? That boy owes me forty years of letters. Take it. The Undercroft stairs are behind my teeth.",
+  "text": "...Casimir? That boy owes me forty years of letters. (He steps aside and presses an old iron key into your hand.) Take it. The Undercroft stairs are behind my teeth.",
+  "src": "VargraveDialogues.cs:639"
+ },
+ {
+  "key": "24b915aa",
+  "speaker": "Lord Aldous Vargrave",
+  "slug": "aldous",
+  "voice": "Eric",
+  "mode": "all",
+  "spoken": "Elowen's. She embalmed me, you know. Lovely girl. Terrible with knots. Go on. The stairs are behind my teeth.",
+  "text": "Elowen's. She embalmed me, you know. Lovely girl. Terrible with knots. (He gives you the family key.) Go on. The stairs are behind my teeth.",
+  "src": "VargraveDialogues.cs:643"
+ },
+ {
+  "key": "37d58f2a",
+  "speaker": "Lord Aldous Vargrave",
+  "slug": "aldous",
+  "voice": "Eric",
+  "mode": "all",
+  "spoken": "LIES!",
+  "text": "LIES! (The mummy's wrappings uncoil from the sarcophagus.)",
+  "src": "VargraveDialogues.cs:648"
+ },
+ {
+  "key": "a98b977b",
+  "speaker": "Lord Aldous Vargrave",
+  "slug": "aldous",
+  "voice": "Eric",
+  "mode": "all",
+  "spoken": "WHO... DISTURBS... the eternal rest... of House Vargrave?",
+  "text": "WHO... DISTURBS... the eternal rest... of House Vargrave?",
+  "src": "VargraveDialogues.cs:651"
+ },
+ {
+  "key": "649f7c1e",
+  "speaker": "Narrator",
+  "slug": "narrator",
+  "voice": "Roger",
+  "mode": "narrate",
+  "spoken": "The shelves are dark now. Only cold wax and carved rinds are left.",
+  "text": "(The shelves are dark now. Only cold wax and carved rinds are left.)",
+  "src": "VargraveDialogues.cs:667"
+ },
+ {
+  "key": "fa343a75",
+  "speaker": "Narrator",
+  "slug": "narrator",
+  "voice": "Roger",
+  "mode": "narrate",
+  "spoken": "A lantern with a tiny sprig of feverfew tucked behind its stem: Mirabel's apprentice. You smash it, and a warm light rushes up the chimney towards Oakhaven. Under the shelf lies the other half of the Dawnlight formula.",
+  "text": "(A lantern with a tiny sprig of feverfew tucked behind its stem: Mirabel's apprentice. You smash it, and a warm light rushes up the chimney towards Oakhaven.)\n\nUnder the shelf lies the other half of the Dawnlight formula.",
+  "src": "VargraveDialogues.cs:674"
+ },
+ {
+  "key": "981c3059",
+  "speaker": "Narrator",
+  "slug": "narrator",
+  "voice": "Roger",
+  "mode": "narrate",
+  "spoken": "Every lantern looks alike. You break them one by one until, at last, a warm light rushes up the chimney towards Oakhaven. Under the shelf lies the other half of the Dawnlight formula.",
+  "text": "(Every lantern looks alike. You break them one by one until, at last, a warm light rushes up the chimney towards Oakhaven.)\n\nUnder the shelf lies the other half of the Dawnlight formula.",
+  "src": "VargraveDialogues.cs:677"
+ },
+ {
+  "key": "7174cb6f",
+  "speaker": "Narrator",
+  "slug": "narrator",
+  "voice": "Roger",
+  "mode": "narrate",
+  "spoken": "You sweep every lantern off the shelves. Dozens of small lights rush up the chimney: every sleeper in Oakhaven will wake tomorrow. Under the shelf lies the other half of the Dawnlight formula.",
+  "text": "(You sweep every lantern off the shelves. Dozens of small lights rush up the chimney: every sleeper in Oakhaven will wake tomorrow.)\n\nUnder the shelf lies the other half of the Dawnlight formula.",
+  "src": "VargraveDialogues.cs:680"
+ },
+ {
+  "key": "ec6e5305",
+  "speaker": "Narrator",
+  "slug": "narrator",
+  "voice": "Roger",
+  "mode": "narrate",
+  "spoken": "Dozens of carved pumpkin lanterns glow on the shelves, each holding a small, sleeping light. One of them must be Tilda's.",
+  "text": "(Dozens of carved pumpkin lanterns glow on the shelves, each holding a small, sleeping light. One of them must be Tilda's.)",
+  "src": "VargraveDialogues.cs:685"
+ },
+ {
+  "key": "1c320539",
+  "speaker": "Lord Casimir Vargrave",
+  "slug": "casimir",
+  "voice": "Daniel",
+  "mode": "all",
+  "spoken": "Mother Hollow waits in the great hall, on my family's throne. Rude. I'll be at the manor when it's done; sunlight and I disagree, and she has plenty of both in her stained glass.",
+  "text": "Mother Hollow waits in the great hall, on my family's throne. Rude. I'll be at the manor when it's done; sunlight and I disagree, and she has plenty of both in her stained glass.",
+  "src": "VargraveDialogues.cs:696"
+ },
+ {
+  "key": "b40055a3",
+  "speaker": "Lord Casimir Vargrave",
+  "slug": "narrator",
+  "voice": "Roger",
+  "mode": "narrate",
+  "spoken": "The cage door and the cell locks give at once. The villagers stumble out, blinking, and Casimir lands beside you with a bow.",
+  "text": "(The cage door and the cell locks give at once. The villagers stumble out, blinking, and Casimir lands beside you with a bow.)",
+  "src": "VargraveDialogues.cs:700"
+ },
+ {
+  "key": "05f8cf65",
+  "speaker": "Lord Casimir Vargrave",
+  "slug": "casimir",
+  "voice": "Daniel",
+  "mode": "all",
+  "spoken": "Go on. I'll see them out.",
+  "text": "(The cage lock gives, but the cells hold. Casimir pulls the last bars apart himself.) \"Go on. I'll see them out.\"",
+  "src": "VargraveDialogues.cs:704"
+ },
+ {
+  "key": "513ecbae",
+  "speaker": "Lord Casimir Vargrave",
+  "slug": "casimir",
+  "voice": "Daniel",
+  "mode": "all",
+  "spoken": "I hoped. Hoping is new for me. It's awful.",
+  "text": "I hoped. Hoping is new for me. It's awful.",
+  "src": "VargraveDialogues.cs:708"
+ },
+ {
+  "key": "82ae99ed",
+  "speaker": "Lord Casimir Vargrave",
+  "slug": "casimir",
+  "voice": "Daniel",
+  "mode": "all",
+  "spoken": "Ah. My rescuer. I'd stand, but the ceiling is close and my dignity is closer.",
+  "text": "Ah. My rescuer. I'd stand, but the ceiling is close and my dignity is closer.",
+  "src": "VargraveDialogues.cs:710"
+ },
+ {
+  "key": "b26d0508",
+  "speaker": "Prisoner",
+  "slug": "prisoner",
+  "voice": "Liam",
+  "mode": "all",
+  "spoken": "Please, the cage first! The lord in the cage keeps telling us jokes. It's the only thing that's kept us sane.",
+  "text": "Please, the cage first! The lord in the cage keeps telling us jokes. It's the only thing that's kept us sane.",
+  "src": "VargraveDialogues.cs:725"
+ },
+ {
+  "key": "b2ad459b",
+  "speaker": "Mother Hollow",
+  "slug": "hollow",
+  "voice": "River",
+  "mode": "all",
+  "spoken": "[laughs wickedly] Ha ha ha ha!",
+  "text": "(She laughs, and the pumpkins at her feet laugh with her.)",
+  "src": "VargraveDialogues.cs:732"
+ },
+ {
+  "key": "d1ac4691",
+  "speaker": "Mother Hollow",
+  "slug": "hollow",
+  "voice": "River",
+  "mode": "all",
+  "spoken": "Elowen's little hero. Do you know how many sleepers it takes to buy one more year? I stopped counting at Oakhaven's grandmothers. Give me his heart, and I'll let you keep yours.",
+  "text": "Elowen's little hero. Do you know how many sleepers it takes to buy one more year? I stopped counting at Oakhaven's grandmothers. Give me his heart, and I'll let you keep yours.",
+  "src": "VargraveDialogues.cs:735"
+ },
+ {
+  "key": "cf5e5a3b",
+  "speaker": "Mother Hollow",
+  "slug": "hollow",
+  "voice": "River",
+  "mode": "all",
+  "spoken": "What did you DO?",
+  "text": "(Her crown-lantern gutters.) \"What did you DO?\"",
+  "src": "VargraveDialogues.cs:742"
+ },
+ {
+  "key": "4c41b3ac",
+  "speaker": "Mother Hollow",
+  "slug": "hollow",
+  "voice": "River",
+  "mode": "all",
+  "spoken": "Thief!",
+  "text": "(Her hand closes on an empty lantern where her crown-light used to be.) \"Thief!\"",
+  "src": "VargraveDialogues.cs:750"
+ },
+ {
+  "key": "4db44254",
+  "speaker": "Mother Hollow",
+  "slug": "narrator",
+  "voice": "Roger",
+  "mode": "narrate",
+  "spoken": "Her pumpkins hesitate and roll back into the shadows.",
+  "text": "(Her pumpkins hesitate and roll back into the shadows.)",
+  "src": "VargraveDialogues.cs:758"
+ },
+ {
+  "key": "c3556f42",
+  "speaker": "Cursed Commander",
+  "slug": "commander",
+  "voice": "Callum",
+  "mode": "all",
+  "spoken": "A duel... yes. As it was done at court. Stand back, guard! This one is mine alone.",
+  "text": "A duel... yes. As it was done at court. Stand back, guard! This one is mine alone.",
+  "src": "BossChoices.cs:43"
+ },
+ {
+  "key": "771b4f4d",
+  "speaker": "Cursed Commander",
+  "slug": "commander",
+  "voice": "Callum",
+  "mode": "all",
+  "spoken": "Duel? You are no knight. Guard, with me!",
+  "text": "Duel? You are no knight. Guard, with me!",
+  "src": "BossChoices.cs:44"
+ },
+ {
+  "key": "0f2496a5",
+  "speaker": "Cursed Commander",
+  "slug": "commander",
+  "voice": "Callum",
+  "mode": "all",
+  "spoken": "Released... I remember who I was. Thank you, stranger. Tell them the gate held until the very end.",
+  "text": "Released... I remember who I was. Thank you, stranger. Tell them the gate held until the very end.",
+  "src": "BossChoices.cs:48"
+ },
+ {
+  "key": "485bd3fd",
+  "speaker": "Cursed Commander",
+  "slug": "commander",
+  "voice": "Callum",
+  "mode": "all",
+  "spoken": "Only the Gargoyle King can release me! Draw your blade!",
+  "text": "Only the Gargoyle King can release me! Draw your blade!",
+  "src": "BossChoices.cs:49"
+ },
+ {
+  "key": "15d64dac",
+  "speaker": "Shadow Witch",
+  "slug": "witch",
+  "voice": "Rachel",
+  "mode": "all",
+  "spoken": "You... see the flaw? Then my mirrors are useless against you. Fight me as I am!",
+  "text": "You... see the flaw? Then my mirrors are useless against you. Fight me as I am!",
+  "src": "BossChoices.cs:57"
+ },
+ {
+  "key": "f3661417",
+  "speaker": "Shadow Witch",
+  "slug": "witch",
+  "voice": "Rachel",
+  "mode": "all",
+  "spoken": "Mercy... from you? Very well. I will be there when you face him. Whether I help you... we shall both find out.",
+  "text": "Mercy... from you? Very well. I will be there when you face him. Whether I help you... we shall both find out.",
+  "src": "BossChoices.cs:61"
+ },
+ {
+  "key": "47e92f66",
+  "speaker": "Shadow Witch",
+  "slug": "witch",
+  "voice": "Rachel",
+  "mode": "all",
+  "spoken": "Mercy is a word for the weak. Burn!",
+  "text": "Mercy is a word for the weak. Burn!",
+  "src": "BossChoices.cs:62"
+ },
+ {
+  "key": "42bcb93d",
+  "speaker": "The Gargoyle King",
+  "slug": "king",
+  "voice": "Brian",
+  "mode": "all",
+  "spoken": "My CROWN! Thief! Without it the stone listens to me less... no matter, you will die all the same!",
+  "text": "My CROWN! Thief! Without it the stone listens to me less... no matter, you will die all the same!",
+  "src": "BossChoices.cs:70"
+ },
+ {
+  "key": "7ed6a4bd",
+  "speaker": "The Gargoyle King",
+  "slug": "king",
+  "voice": "Brian",
+  "mode": "all",
+  "spoken": "Your fingers are clumsy, little thief. Kneel!",
+  "text": "Your fingers are clumsy, little thief. Kneel!",
+  "src": "BossChoices.cs:71"
+ },
+ {
+  "key": "bb1225d4",
+  "speaker": "Curse Cultist",
+  "slug": "cultist",
+  "voice": "Liam",
+  "mode": "quoted",
+  "spoken": "The King's stone guard pays us in old crowns to keep travellers off this road. The Witch? She tried to undo the curse once. The guard dragged the Queen's ring back from Oakhaven and sealed it in the Tower so she never could.",
+  "text": "\"The King's stone guard pays us in old crowns to keep travellers off this road. The Witch? She tried to undo the curse once. The guard dragged the Queen's ring back from Oakhaven and sealed it in the Tower so she never could.\" He empties his purse into your hand and runs.",
+  "src": "SurrenderDialogues.cs:131"
+ },
+ {
+  "key": "39fbf4a2",
+  "speaker": "Curse Cultist",
+  "slug": "cultist",
+  "voice": "Liam",
+  "mode": "quoted",
+  "spoken": "I know nothing, nothing!",
+  "text": "\"I know nothing, nothing!\" The cultist flings a thin purse at your feet and bolts into the trees.",
+  "src": "SurrenderDialogues.cs:137"
+ },
+ {
+  "key": "4cd3da5d",
+  "speaker": "Curse Cultist",
+  "slug": "cultist",
+  "voice": "Liam",
+  "mode": "quoted",
+  "spoken": "...Hunger. The cult feeds us. The Tower answers to SUN, MOON and STAR.",
+  "text": "\"...Hunger. The cult feeds us.\" Ashamed, he presses a few coins and a crumpled note into your hand: \"The Tower answers to SUN, MOON and STAR.\" Then he is gone.",
+  "src": "SurrenderDialogues.cs:141"
+ },
+ {
+  "key": "0f23fbc7",
+  "speaker": "Curse Cultist",
+  "slug": "cultist",
+  "voice": "Liam",
+  "mode": "quoted",
+  "spoken": "For the glory of the curse!",
+  "text": "\"For the glory of the curse!\" he lies, badly, and runs before you can ask again.",
+  "src": "SurrenderDialogues.cs:146"
+ },
+ {
+  "key": "fba65e99",
+  "speaker": "Curse Cultist",
+  "slug": "cultist",
+  "voice": "Liam",
+  "mode": "quoted",
+  "spoken": "I will not forget this.",
+  "text": "The cultist stares at you, then bows low. \"I will not forget this.\" He walks away down the road toward Oakhaven.",
+  "src": "SurrenderDialogues.cs:149"
+ },
+ {
+  "key": "47a5913b",
+  "speaker": "Curse Cultist",
+  "slug": "cultist",
+  "voice": "Liam",
+  "mode": "all",
+  "spoken": "Mercy! Mercy, I yield! I only chant the words they taught me. Ask me anything, just let me live.",
+  "text": "\"Mercy! Mercy, I yield! I only chant the words they taught me. Ask me anything, just let me live.\"",
+  "src": "SurrenderDialogues.cs:154"
+ },
+ {
+  "key": "7c408723",
+  "speaker": "Shadow Witch",
+  "slug": "witch",
+  "voice": "Rachel",
+  "mode": "quoted",
+  "spoken": "I swear it on her ring: when you face him, I will be there, and I will finish what I should have finished long ago.",
+  "text": "\"I swear it on her ring: when you face him, I will be there, and I will finish what I should have finished long ago.\" She folds into the shadows.",
+  "src": "SurrenderDialogues.cs:174"
+ },
+ {
+  "key": "1fca3a02",
+  "speaker": "Shadow Witch",
+  "slug": "witch",
+  "voice": "Rachel",
+  "mode": "quoted",
+  "spoken": "Then I will be there when you face him. Whether I help you... we shall both find out.",
+  "text": "\"Then I will be there when you face him. Whether I help you... we shall both find out.\" She folds into the shadows.",
+  "src": "SurrenderDialogues.cs:175"
+ },
+ {
+  "key": "ab32a6a2",
+  "speaker": "Shadow Witch",
+  "slug": "narrator",
+  "voice": "Roger",
+  "mode": "narrate",
+  "spoken": "The Witch does not raise her hands. Your blow falls, and she crumbles into shadow and dust.",
+  "text": "The Witch does not raise her hands. Your blow falls, and she crumbles into shadow and dust.",
+  "src": "SurrenderDialogues.cs:179"
+ },
+ {
+  "key": "259b4296",
+  "speaker": "Shadow Witch",
+  "slug": "witch",
+  "voice": "Rachel",
+  "mode": "all",
+  "spoken": "That ring... Isolde's ring. Put it away. I yield. She trusted me once, and I wrote the curse that took her king. Do what you came to do, or let me help undo it.",
+  "text": "\"That ring... Isolde's ring. Put it away. I yield. She trusted me once, and I wrote the curse that took her king. Do what you came to do, or let me help undo it.\"",
+  "src": "SurrenderDialogues.cs:185"
+ },
+ {
+  "key": "3d64660b",
+  "speaker": "Shadow Witch",
+  "slug": "witch",
+  "voice": "Rachel",
+  "mode": "all",
+  "spoken": "Enough... I yield. Kill me if you must, but I wrote the binding, and I am the only one who can loosen it.",
+  "text": "\"Enough... I yield. Kill me if you must, but I wrote the binding, and I am the only one who can loosen it.\"",
+  "src": "SurrenderDialogues.cs:186"
+ },
+ {
+  "key": "d306fe7f",
+  "speaker": "Baldur the Smith",
+  "slug": "baldur",
+  "voice": "Bill",
+  "mode": "all",
+  "spoken": "Ha! A real knight at my anvil. Listen: before the stone came, the King kept his finest blades in the Castle Hall, crated up in the north-east corner and nailed shut with oak a hand thick. No lock, no key. It takes a knight's shoulder to break those boards. Do it, and you'll carry an edge no forge of mine can match.",
+  "text": "Ha! A real knight at my anvil. Listen: before the stone came, the King kept his finest blades in the Castle Hall, crated up in the north-east corner and nailed shut with oak a hand thick. No lock, no key. It takes a knight's shoulder to break those boards. Do it, and you'll carry an edge no forge of mine can match.",
+  "src": "ClassQuestDialogues.cs:35"
+ },
+ {
+  "key": "946272ea",
+  "speaker": "Baldur the Smith",
+  "slug": "baldur",
+  "voice": "Bill",
+  "mode": "all",
+  "spoken": "Mind the splinters. And bring that steel back past my forge so I can look at it!",
+  "text": "Mind the splinters. And bring that steel back past my forge so I can look at it!",
+  "src": "ClassQuestDialogues.cs:39"
+ },
+ {
+  "key": "0a533ab3",
+  "speaker": "Elder Othelia",
+  "slug": "othelia",
+  "voice": "Matilda",
+  "mode": "all",
+  "spoken": "Sharp eyes, Scholar. Queen Isolde copied it the night she fled: the order the Witch kept her five great tomes in. Sun, Moon, Star, the Mountain's Bone, and the Dark last of all. Isolde wrote that the Library's great shelves open for anyone who puts those tomes back in that order... but only a true scholar can read the ward that holds them.",
+  "text": "Sharp eyes, Scholar. Queen Isolde copied it the night she fled: the order the Witch kept her five great tomes in. Sun, Moon, Star, the Mountain's Bone, and the Dark last of all. Isolde wrote that the Library's great shelves open for anyone who puts those tomes back in that order... but only a true scholar can read the ward that holds them.",
+  "src": "ClassQuestDialogues.cs:46"
+ },
+ {
+  "key": "0c3029d6",
+  "speaker": "Elder Othelia",
+  "slug": "othelia",
+  "voice": "Matilda",
+  "mode": "all",
+  "spoken": "Then may the old ink guide you, Scholar.",
+  "text": "Then may the old ink guide you, Scholar.",
+  "src": "ClassQuestDialogues.cs:50"
+ },
+ {
+  "key": "6525650e",
+  "speaker": "Innkeeper Barnaby",
+  "slug": "barnaby",
+  "voice": "Charlie",
+  "mode": "all",
+  "spoken": "Hah, an elf who listens. Smugglers used to run a trail behind the locked gate on the Forest Path, right up to the Library's back wall. When the dead started walking they dropped a strongbox somewhere on that trail and never came back for it. Nobody's had fingers nimble enough for that gate lock since. Yours look nimble.",
+  "text": "Hah, an elf who listens. Smugglers used to run a trail behind the locked gate on the Forest Path, right up to the Library's back wall. When the dead started walking they dropped a strongbox somewhere on that trail and never came back for it. Nobody's had fingers nimble enough for that gate lock since. Yours look nimble.",
+  "src": "ClassQuestDialogues.cs:57"
+ },
+ {
+  "key": "a51a7f8e",
+  "speaker": "Innkeeper Barnaby",
+  "slug": "barnaby",
+  "voice": "Charlie",
+  "mode": "all",
+  "spoken": "Keep it quiet. And buy a round when you're rich.",
+  "text": "Keep it quiet. And buy a round when you're rich.",
+  "src": "ClassQuestDialogues.cs:61"
+ },
+ {
+  "key": "92414243",
+  "speaker": "Pip the Peddler",
+  "slug": "pip",
+  "voice": "Will",
+  "mode": "all",
+  "spoken": "A customer! Do you know how long I have been stuck in this hall? Since the stone came, that is how long. The guards will not let me out and the dead do not buy anything. Scrolls, potions, runes: everything must go.",
+  "text": "A customer! Do you know how long I have been stuck in this hall? Since the stone came, that is how long. The guards will not let me out and the dead do not buy anything. Scrolls, potions, runes: everything must go.",
+  "src": "ScriptedNpc.cs:73"
+ },
+ {
+  "key": "e4caeed3",
+  "speaker": "Pip the Peddler",
+  "slug": "pip",
+  "voice": "Will",
+  "mode": "all",
+  "spoken": "Scroll of Warding: read it in a fight and a mana shield stops the next two blows. Scroll of Embers: read it in a fight and fire rains on every enemy. Reading one takes your action, and it burns up as you read. The rune lets you roll again when fate fails you.",
+  "text": "Scroll of Warding: read it in a fight and a mana shield stops the next two blows.\nScroll of Embers: read it in a fight and fire rains on every enemy.\nReading one takes your action, and it burns up as you read. The rune lets you roll again when fate fails you.",
+  "src": "ScriptedNpc.cs:76"
+ },
+ {
+  "key": "60415dd5",
+  "speaker": "Ghost of Sir Aldric",
+  "slug": "aldric",
+  "voice": "Chris",
+  "mode": "all",
+  "spoken": "The vault is yours, traveller. Spend its gold breaking the curse, and let me rest.",
+  "text": "The vault is yours, traveller. Spend its gold breaking the curse, and let me rest.",
+  "src": "ScriptedNpc.cs:97"
+ },
+ {
+  "key": "1a365d51",
+  "speaker": "Ghost of Sir Aldric",
+  "slug": "aldric",
+  "voice": "Chris",
+  "mode": "all",
+  "spoken": "Halt. I kept the Queen's treasury in life and I keep it still. Answer my riddle and the vault opens. The more of me you take, the more of me you leave behind. What am I?",
+  "text": "Halt. I kept the Queen's treasury in life and I keep it still. Answer my riddle and the vault opens.\n\n\"The more of me you take, the more of me you leave behind. What am I?\"",
+  "src": "ScriptedNpc.cs:106"
+ },
+ {
+  "key": "36c77006",
+  "speaker": "Ghost of Sir Aldric",
+  "slug": "aldric",
+  "voice": "Chris",
+  "mode": "all",
+  "spoken": "Footsteps. As the Queen's were, the night she fled. Take what is inside; she would want it used against him.",
+  "text": "Footsteps. As the Queen's were, the night she fled. Take what is inside; she would want it used against him.",
+  "src": "ScriptedNpc.cs:109"
+ },
+ {
+  "key": "0bc0b2f2",
+  "speaker": "Ghost of Sir Aldric",
+  "slug": "aldric",
+  "voice": "Chris",
+  "mode": "all",
+  "spoken": "No. Think, and come back. I have nothing but time.",
+  "text": "No. Think, and come back. I have nothing but time.",
+  "src": "ScriptedNpc.cs:110"
+ },
+ {
+  "key": "d08a84dc",
+  "speaker": "Blonde Elf",
+  "slug": "elf",
+  "voice": "Aria",
+  "mode": "all",
+  "spoken": "That trident... it is hers. Then you went up the tower, and my sister is gone. Will you give it to me, traveler?",
+  "text": "That trident... it is hers. Then you went up the tower, and my sister is gone. Will you give it to me, traveler?",
+  "src": "TavernElfWarning.cs:115"
+ },
+ {
+  "key": "3cdcc000",
+  "speaker": "Blonde Elf",
+  "slug": "elf",
+  "voice": "Aria",
+  "mode": "all",
+  "spoken": "Then Oakhaven is safe, even if the castle sleeps on under its stone. Sit, traveler. Tonight the Foaming Tankard drinks to you.",
+  "text": "Then Oakhaven is safe, even if the castle sleeps on under its stone. Sit, traveler. Tonight the Foaming Tankard drinks to you.",
+  "src": "TavernElfWarning.cs:124"
+ },
+ {
+  "key": "03a6328d",
+  "speaker": "Blonde Elf",
+  "slug": "elf",
+  "voice": "Aria",
+  "mode": "quoted",
+  "spoken": "The mirror kept her bound to the tower, and the tower kept its hunger. No one will climb down from it to hunt this village again. The Gargoyle King still sits his throne... but he will never reach us here.",
+  "text": "She closes her hand around the black shaft, and the violet sparks die. \"The mirror kept her bound to the tower, and the tower kept its hunger. No one will climb down from it to hunt this village again. The Gargoyle King still sits his throne... but he will never reach us here.\"",
+  "src": "TavernElfWarning.cs:128"
+ },
+ {
+  "key": "5330233c",
+  "speaker": "Mirror Twin",
+  "slug": "twin",
+  "voice": "Aria",
+  "mode": "all",
+  "spoken": "So my sweet sister warned you. She always was the kind one. Pity you listened only halfway: you still came up here. Only one of us leaves this tower, traveler.",
+  "text": "So my sweet sister warned you. She always was the kind one. Pity you listened only halfway: you still came up here. Only one of us leaves this tower, traveler.",
+  "src": "MirrorTwinEncounter.cs:210"
+ },
+ {
+  "key": "1fc73d52",
+  "speaker": "Mirror Twin",
+  "slug": "twin",
+  "voice": "Aria",
+  "mode": "all",
+  "spoken": "Did you think the gold was the tower's treasure? It was only bait, and here you are. Only one of us leaves this tower, traveler.",
+  "text": "Did you think the gold was the tower's treasure? It was only bait, and here you are. Only one of us leaves this tower, traveler.",
+  "src": "MirrorTwinEncounter.cs:211"
+ },
+ {
+  "key": "ade8d852",
+  "speaker": "Villager",
+  "slug": "villager",
+  "voice": "Roger",
+  "mode": "all",
+  "spoken": "Greetings, traveler! Welcome to the village of Oakhaven. Speak to Innkeeper Barnaby for lodging or Blacksmith Baldur for weapons and armor.",
+  "text": "Greetings, traveler! Welcome to the village of Oakhaven. Speak to Innkeeper Barnaby for lodging or Blacksmith Baldur for weapons and armor.",
+  "src": "VillageNPC.cs:359"
+ },
+ {
+  "key": "5efbde98",
+  "speaker": "Old Hermit",
+  "slug": "hermit",
+  "voice": "Bill",
+  "mode": "all",
+  "spoken": "Stay a while and listen.",
+  "text": "Stay a while and listen.",
+  "src": "ForestHermit.cs:14"
+ },
+ {
+  "key": "0d294f60",
+  "speaker": "Blonde Elf",
+  "slug": "elf",
+  "voice": "Aria",
+  "mode": "all",
+  "spoken": "Beware my evil twin on top of the magic tower, traveler.",
+  "text": "Beware my evil twin on top of the magic tower, traveler.",
+  "src": "MirrorTwinQuest.cs:38"
+ },
+ {
+  "key": "53a852a6",
+  "speaker": "Lord Casimir Vargrave",
+  "slug": "casimir",
+  "voice": "Daniel",
+  "mode": "all",
+  "spoken": "You hold both halves of her elixir. Sunrise in a bottle. Before you decide what to do with it... would you dance with me? Once. Badly. I haven't practised since the King's wedding.",
+  "text": "You hold both halves of her elixir. Sunrise in a bottle. Before you decide what to do with it... would you dance with me? Once. Badly. I haven't practised since the King's wedding.",
+  "src": "VargraveDialogues.cs:498a"
+ },
+ {
+  "key": "b42e65d1",
+  "speaker": "Lord Casimir Vargrave",
+  "slug": "casimir",
+  "voice": "Daniel",
+  "mode": "all",
+  "spoken": "You hold what is left of her elixir. Sunrise in a bottle. Before you decide what to do with it... would you dance with me? Once. Badly. I haven't practised since the King's wedding.",
+  "text": "You hold what is left of her elixir. Sunrise in a bottle. Before you decide what to do with it... would you dance with me? Once. Badly. I haven't practised since the King's wedding.",
+  "src": "VargraveDialogues.cs:498b"
+ },
+ {
+  "key": "25af0689",
+  "speaker": "Lord Casimir Vargrave",
+  "slug": "casimir",
+  "voice": "Daniel",
+  "mode": "all",
+  "spoken": "Elowen's chair. I kept it empty for a hundred years. Tonight it finally looks like furniture.",
+  "text": "Elowen's chair. I kept it empty for a hundred years. Tonight it finally looks like furniture.",
+  "src": "VargraveDialogues.cs:510a"
+ },
+ {
+  "key": "d52ca57e",
+  "speaker": "Lord Casimir Vargrave",
+  "slug": "casimir",
+  "voice": "Daniel",
+  "mode": "all",
+  "spoken": "Elowen's chair. I kept it empty for a hundred years. Tonight it finally looks like furniture.",
+  "text": "Elowen's chair. I kept it empty for a hundred years. Tonight it finally looks like furniture. (Her rose brooch rests on the cushion where you set it.)",
+  "src": "VargraveDialogues.cs:510b"
+ },
+ {
+  "key": "67a8c345",
+  "speaker": "Blonde Elf",
+  "slug": "elf",
+  "voice": "Aria",
+  "mode": "all",
+  "spoken": "She hides behind the north wall of the tower, where the gold glitters. Speak these words to the stone: Silvar Nethune. Say them wrong, and the wall stays shut forever.",
+  "text": "She hides behind the north wall of the tower, where the gold glitters. Speak these words to the stone: \"Silvar Nethune\". Say them wrong, and the wall stays shut forever.",
+  "src": "MirrorTwinQuest.cs:51"
+ }
+]

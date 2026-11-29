@@ -163,7 +163,16 @@ namespace CastleOfTheD20.Core
         /// </summary>
         public static string EditorSaveKeyOverride;
 
-        private static string SaveKey => string.IsNullOrEmpty(EditorSaveKeyOverride) ? DefaultSaveKey : EditorSaveKeyOverride;
+        /// <summary>
+        /// Test runs: the slot used whenever <see cref="EditorSaveKeyOverride"/> is empty, so code that resets the
+        /// override to null (Editor Test Start's End and Boot) still never reaches the player's real save during
+        /// tests. Set and cleared by the test assemblies' TestSaveIsolation fixture only.
+        /// </summary>
+        public static string EditorTestRunSaveKey;
+
+        private static string SaveKey =>
+            !string.IsNullOrEmpty(EditorSaveKeyOverride) ? EditorSaveKeyOverride :
+            !string.IsNullOrEmpty(EditorTestRunSaveKey) ? EditorTestRunSaveKey : DefaultSaveKey;
 #else
         private const string SaveKey = DefaultSaveKey;
 #endif

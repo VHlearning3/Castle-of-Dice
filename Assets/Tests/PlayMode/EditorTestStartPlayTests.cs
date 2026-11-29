@@ -20,7 +20,7 @@ namespace CastleOfTheD20.Tests.PlayMode
     /// </summary>
     public class EditorTestStartPlayTests
     {
-        private static readonly string[] SavedKeys = { "CastleOfDice_SaveData", "CastleOfDice_MusicVolume", "CastleOfDice_SfxVolume" };
+        private static readonly string[] SavedKeys = { TestSaveIsolation.Key, "CastleOfDice_MusicVolume", "CastleOfDice_SfxVolume" };
         private readonly string[] backup = new string[3];
         private readonly bool[] had = new bool[3];
 
@@ -39,6 +39,7 @@ namespace CastleOfTheD20.Tests.PlayMode
         public void RestoreSave()
         {
             EditorTestStart.End();
+            TestSaveIsolation.Restore(); // End() points saves at the real slot: back to the test slot
             Time.timeScale = 1f;
             for (int i = 0; i < SavedKeys.Length; i++)
             {
@@ -151,6 +152,30 @@ namespace CastleOfTheD20.Tests.PlayMode
 
             Assert.AreEqual(GameLocation.Tavern, GameManager.Instance.CurrentLocation);
             Assert.AreEqual(3, Hero().Level);
+        }
+
+        // The five zones of "A Rose for Vargrave", each with one of its arrival spots ("scene|spawn")
+        private static readonly string[] VargraveStarts =
+        {
+            VargraveZones.SwampScene + "|" + VargraveZones.SpawnMarshFromForest,
+            VargraveZones.ManorScene + "|" + VargraveZones.SpawnManorFromMarsh,
+            VargraveZones.TowerScene + "|" + VargraveZones.SpawnTowerFromMarsh,
+            VargraveZones.SkullScene + "|" + VargraveZones.SpawnSkullFromMarsh,
+            VargraveZones.UndercroftScene + "|" + VargraveZones.SpawnUndercroftFromSkull,
+        };
+
+        [UnityTest, Timeout(240000)]
+        public IEnumerator Warrior_InEachVargraveZone([ValueSource(nameof(VargraveStarts))] string start)
+        {
+            string[] parts = start.Split('|');
+            var setup = new EditorTestStartSetup { scene = parts[0], spawn = parts[1], hero = CharacterClassType.Warrior, level = 3 };
+
+            yield return Run(setup, "TestStart_Warrior_L3_" + parts[0] + ".png");
+
+            Assert.IsTrue(VargraveZones.TryGetLocation(parts[0], out GameLocation expected));
+            Assert.AreEqual(expected, GameManager.Instance.CurrentLocation, "the zone is the one chosen");
+            Assert.AreEqual(3, Hero().Level);
+            AssertNear(parts[1]);
         }
 
         private IEnumerator Run(EditorTestStartSetup setup, string shotName)
