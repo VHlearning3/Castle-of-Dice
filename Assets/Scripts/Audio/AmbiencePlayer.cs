@@ -61,7 +61,7 @@ namespace CastleOfTheD20.Audio
         {
             if (!Application.isPlaying) return;
             // Only the zones have a soundscape; the menu and test scenes stay quiet
-            if (!scene.name.StartsWith("Zone_", System.StringComparison.Ordinal))
+            if (!CastleOfTheD20.World.VargraveZones.IsZoneScene(scene.name))
             {
                 if (host != null) host.wanted = null;
                 return;
