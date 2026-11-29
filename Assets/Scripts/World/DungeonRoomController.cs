@@ -547,9 +547,7 @@ namespace CastleOfTheD20.World
             if (directCol != null && directCol.isTrigger) directCol.enabled = false;
 
             // 1. Locate or generate combat grid
-            GridManager grid = GetComponentInChildren<GridManager>()
-                ?? transform.parent?.GetComponentInChildren<GridManager>()
-                ?? GridManager.Instance;
+            GridManager grid = FindOrCreateGrid();
 
             if (grid != null)
             {
@@ -964,6 +962,43 @@ namespace CastleOfTheD20.World
         #endregion
 
         #region Helper Methods
+
+        /// <summary>
+        /// The combat grid for this fight: one in the room or beside it, the zone's own, or (in a zone built without
+        /// one, such as Blackfen Marsh: Vili 2026-11-29 "the grid does not show and the game does not go on") a new
+        /// grid made here in the room's scene, so it unloads with the zone. Unity's null check is used throughout,
+        /// since a grid from the zone just left may still be referenced after it was destroyed.
+        /// </summary>
+        public GridManager FindOrCreateGrid()
+        {
+            GridManager grid = GetComponentInChildren<GridManager>();
+            if (grid == null && transform.parent != null) grid = transform.parent.GetComponentInChildren<GridManager>();
+            if (grid == null)
+            {
+                GridManager registered = GridManager.Instance;
+                if (registered != null && registered.isActiveAndEnabled) grid = registered;
+            }
+            if (grid == null)
+            {
+                foreach (GridManager candidate in FindObjectsByType<GridManager>(FindObjectsSortMode.None))
+                {
+                    if (candidate.isActiveAndEnabled && candidate.gameObject.scene == gameObject.scene) { grid = candidate; break; }
+                }
+            }
+            if (grid == null && generateGridOnCombat)
+            {
+                // a registered grid that is inactive would make the new one destroy itself in Awake
+                GridManager.Instance = null;
+                var gridObject = new GameObject(RuntimeGridName);
+                UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(gridObject, gameObject.scene);
+                grid = gridObject.AddComponent<GridManager>();
+                Debug.Log($"[DungeonRoomController] '{roomLocation}' has no combat grid in its zone: made one.");
+            }
+            return grid;
+        }
+
+        /// <summary>Name of the grid a room makes when its zone has none.</summary>
+        public const string RuntimeGridName = "CombatGrid_Runtime";
 
         /// <summary>
         /// Floor rectangle (world X/Z) the combat grid must stay inside: the authored gridAreaXZ,
