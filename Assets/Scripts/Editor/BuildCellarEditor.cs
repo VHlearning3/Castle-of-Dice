@@ -15,6 +15,9 @@ namespace CastleOfTheD20.Editor
     /// </summary>
     public static class BuildCellarEditor
     {
+        [MenuItem("CastleOfDice/Validate and Repair Cellar Setup", true)]
+        private static bool ValidateValidateAndRepairCellar() => BuilderGuard.Allowed;
+
         /// <summary>
         /// Manually validates and repairs the cellar setup in the active scene. Previously ran automatically
         /// on every scene open, which silently overwrote hand edits and re-saved the scene.
@@ -22,6 +25,7 @@ namespace CastleOfTheD20.Editor
         [MenuItem("CastleOfDice/Validate and Repair Cellar Setup")]
         public static void ValidateAndRepairCellar()
         {
+            if (BuilderGuard.Refuse("BuildCellarEditor.ValidateAndRepairCellar")) return;
             if (EditorApplication.isPlayingOrWillChangePlaymode) return;
 
             var activeScene = EditorSceneManager.GetActiveScene();
@@ -292,9 +296,13 @@ namespace CastleOfTheD20.Editor
             }
         }
 
+        [MenuItem("CastleOfDice/Re-align Cellar Pieces", true)]
+        private static bool ValidateRealignCellarPiecesMenu() => BuilderGuard.Allowed;
+
         [MenuItem("CastleOfDice/Re-align Cellar Pieces")]
         public static void RealignCellarPiecesMenu()
         {
+            if (BuilderGuard.Refuse("BuildCellarEditor.RealignCellarPiecesMenu")) return;
             GameObject cellar = GameObject.Find("Cellar_Chamber");
             if (cellar == null)
             {
@@ -426,9 +434,13 @@ namespace CastleOfTheD20.Editor
             Debug.Log("[BuildCellarEditor] Cellar_Chamber and all pieces have been successfully re-aligned and locked together!");
         }
 
+        [MenuItem("CastleOfDice/Build Cellar and Door", true)]
+        private static bool ValidateBuildCellarAndDoorMenu() => BuilderGuard.Allowed;
+
         [MenuItem("CastleOfDice/Build Cellar and Door")]
         public static void BuildCellarAndDoorMenu()
         {
+            if (BuilderGuard.Refuse("BuildCellarEditor.BuildCellarAndDoorMenu")) return;
             if (GameObject.Find("Cellar_Chamber") != null && !EditorUtility.DisplayDialog("Build Cellar and Door",
                     "This deletes the cellar and builds it again, so hand edits inside the cellar are lost.\n\n" +
                     "The village cellar hatch and the ladder landing spot keep their current places.",
@@ -779,6 +791,9 @@ namespace CastleOfTheD20.Editor
         private const string RatVisualRootName = "Rat_Visual";
         private const float RatColliderHalfHeight = 0.35f;
 
+        [MenuItem("CastleOfDice/Rebuild Cellar Rat Visuals", true)]
+        private static bool ValidateRebuildCellarRatVisuals() => BuilderGuard.Allowed;
+
         /// <summary>
         /// Rebuilds the low-poly giant rat model (grey fur body, snout, ears, glowing eyes, tail) on every
         /// Cellar_Pest in the active scene. The old placeholder used wooden cubes and read as crates.
@@ -786,6 +801,7 @@ namespace CastleOfTheD20.Editor
         [MenuItem("CastleOfDice/Rebuild Cellar Rat Visuals")]
         public static void RebuildCellarRatVisuals()
         {
+            if (BuilderGuard.Refuse("BuildCellarEditor.RebuildCellarRatVisuals")) return;
             int rebuilt = 0;
             foreach (EnemyUnit enemy in Object.FindObjectsByType<EnemyUnit>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {

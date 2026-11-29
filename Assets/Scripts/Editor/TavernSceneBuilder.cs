@@ -38,9 +38,13 @@ namespace CastleOfTheD20.Editor
         private static readonly Color WarmLight = new Color(1f, 0.66f, 0.36f);
         private static readonly Color FireLight = new Color(1f, 0.52f, 0.2f);
 
+        [MenuItem("CastleOfDice/Build Tavern (Zone_Tavern only)", true)]
+        private static bool ValidateBuild() => BuilderGuard.Allowed;
+
         [MenuItem("CastleOfDice/Build Tavern (Zone_Tavern only)")]
         public static void Build()
         {
+            if (BuilderGuard.Refuse("TavernSceneBuilder.Build")) return;
             if (EditorApplication.isPlayingOrWillChangePlaymode)
             {
                 Debug.LogWarning("[TavernSceneBuilder] Exit Play Mode first.");

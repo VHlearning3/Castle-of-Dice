@@ -15,9 +15,13 @@ namespace CastleOfTheD20.Editor
     /// </summary>
     public static class BuildVillageEditor
     {
+        [MenuItem("CastleOfDice/Build Complete Village Layout & NPCs", true)]
+        private static bool ValidateBuildCompleteVillageMenu() => BuilderGuard.Allowed;
+
         [MenuItem("CastleOfDice/Build Complete Village Layout & NPCs", false, 10)]
         public static void BuildCompleteVillageMenu()
         {
+            if (BuilderGuard.Refuse("BuildVillageEditor.BuildCompleteVillageMenu")) return;
             BuildCompleteVillage(true);
         }
 
@@ -27,6 +31,7 @@ namespace CastleOfTheD20.Editor
         /// </param>
         public static void BuildCompleteVillage(bool askBeforeReplacingVillage = true)
         {
+            if (BuilderGuard.Refuse("BuildVillageEditor.BuildCompleteVillage")) return;
             if (askBeforeReplacingVillage && BuildVillageReferenceEditor.HasVillage())
             {
                 bool proceed = !Application.isBatchMode && EditorUtility.DisplayDialog("Build Village Layout",

@@ -38,9 +38,13 @@ namespace CastleOfTheD20.Editor
 
         #region Entry points
 
+        [MenuItem("CastleOfDice/Dress Zones 2-7 (Floor Plans)", true)]
+        private static bool ValidateBuildAllMenu() => BuilderGuard.Allowed;
+
         [MenuItem("CastleOfDice/Dress Zones 2-7 (Floor Plans)", false, 12)]
         public static void BuildAllMenu()
         {
+            if (BuilderGuard.Refuse("ZoneDressingBuilder.BuildAllMenu")) return;
             if (EditorApplication.isPlayingOrWillChangePlaymode) return;
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             BuildAll();
@@ -49,12 +53,14 @@ namespace CastleOfTheD20.Editor
         /// <summary>Batch-mode entry: dresses all six zones and saves them.</summary>
         public static void BatchBuild()
         {
+            if (BuilderGuard.Refuse("ZoneDressingBuilder.BatchBuild")) return;
             BuildAll();
         }
 
         /// <summary>Batch-mode entry: dress, save and take review screenshots in one editor run.</summary>
         public static void BatchBuildAndScreenshots()
         {
+            if (BuilderGuard.Refuse("ZoneDressingBuilder.BatchBuildAndScreenshots")) return;
             BuildAll();
             BatchScreenshots();
         }

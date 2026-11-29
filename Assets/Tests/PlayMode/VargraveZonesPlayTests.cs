@@ -23,9 +23,10 @@ namespace CastleOfTheD20.Tests.PlayMode
     /// (barracks, kitchen, Tilda's lantern, the cage, Mother Hollow) and back to the manor and Mirabel. Fights are won by
     /// felling the enemies once they are on the grid. With VARGRAVE_SHOTS_DIR set, saves in-game screenshots (HUD included).
     /// </summary>
+    [Category("Slow")] // over a minute: left out of the fast PlayMode run (Tools/run-tests.ps1 without -Full)
     public class VargraveZonesPlayTests
     {
-        private const string SaveKey = "CastleOfDice_SaveData";
+        private const string SaveKey = TestSaveIsolation.Key;
         private string saveBackup;
         private float? musicBackup;
         private float? sfxBackup;

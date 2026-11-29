@@ -22,9 +22,10 @@ namespace CastleOfTheD20.Tests.PlayMode
     /// on the floor. Writes a report of grid sizes. Set ALL_GRIDS_SHOTS to a folder for the report and a
     /// screenshot per fight, ALL_GRIDS_HERO to run one hero only (part of its asset name).
     /// </summary>
+    [Category("Slow")] // over a minute: left out of the fast PlayMode run (Tools/run-tests.ps1 without -Full)
     public class AllCombatGridsPlayTests
     {
-        private static readonly string[] SavedKeys = { "CastleOfDice_SaveData", PauseMenuUI.MusicVolumeKey, PauseMenuUI.SfxVolumeKey };
+        private static readonly string[] SavedKeys = { TestSaveIsolation.Key, PauseMenuUI.MusicVolumeKey, PauseMenuUI.SfxVolumeKey };
         private readonly string[] backup = new string[3];
         private readonly bool[] had = new bool[3];
 

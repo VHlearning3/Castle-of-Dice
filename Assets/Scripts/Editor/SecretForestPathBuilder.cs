@@ -36,9 +36,13 @@ namespace CastleOfTheD20.Editor
             "ForestLight_South", "ForestLight_North", LayoutRootName, "Zone_Dressing"
         };
 
+        [MenuItem("CastleOfDice/Build Hidden Trail (Zone 2.5)", true)]
+        private static bool ValidateBuildMenu() => BuilderGuard.Allowed;
+
         [MenuItem("CastleOfDice/Build Hidden Trail (Zone 2.5)", false, 16)]
         public static void BuildMenu()
         {
+            if (BuilderGuard.Refuse("SecretForestPathBuilder.BuildMenu")) return;
             if (EditorApplication.isPlayingOrWillChangePlaymode) return;
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             BuildAll();
@@ -47,6 +51,7 @@ namespace CastleOfTheD20.Editor
         /// <summary>Batch-mode entry: door prefabs, trail scene, Forest gate wiring and build settings.</summary>
         public static void BatchBuild()
         {
+            if (BuilderGuard.Refuse("SecretForestPathBuilder.BatchBuild")) return;
             BuildAll();
         }
 
