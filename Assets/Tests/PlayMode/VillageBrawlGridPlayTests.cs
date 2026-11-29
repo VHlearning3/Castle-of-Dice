@@ -22,7 +22,7 @@ namespace CastleOfTheD20.Tests.PlayMode
     /// </summary>
     public class VillageBrawlGridPlayTests
     {
-        private static readonly string[] SavedKeys = { "CastleOfDice_SaveData", PauseMenuUI.MusicVolumeKey, PauseMenuUI.SfxVolumeKey };
+        private static readonly string[] SavedKeys = { TestSaveIsolation.Key, PauseMenuUI.MusicVolumeKey, PauseMenuUI.SfxVolumeKey };
         private readonly string[] backup = new string[3];
         private readonly bool[] had = new bool[3];
 

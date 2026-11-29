@@ -22,7 +22,7 @@ namespace CastleOfTheD20.Tests.PlayMode
     /// </summary>
     public class PauseLevelUpCellarPlayTests
     {
-        private const string SaveKey = "CastleOfDice_SaveData";
+        private const string SaveKey = TestSaveIsolation.Key;
         private string saveBackup;
         private float? musicBackup;
         private float? sfxBackup;

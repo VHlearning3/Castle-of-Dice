@@ -286,9 +286,13 @@ namespace CastleOfTheD20.Editor
             },
         };
 
+        [MenuItem("CastleOfDice/Setup Rigged Enemies, Bosses & Heroes", true)]
+        private static bool ValidateSetupAll() => BuilderGuard.Allowed;
+
         [MenuItem("CastleOfDice/Setup Rigged Enemies, Bosses & Heroes")]
         public static void SetupAll()
         {
+            if (BuilderGuard.Refuse("SetupRiggedEnemiesEditor.SetupAll")) return;
             if (EditorApplication.isPlayingOrWillChangePlaymode)
             {
                 Debug.LogWarning("[SetupRiggedEnemiesEditor] Exit Play Mode first.");
@@ -304,9 +308,13 @@ namespace CastleOfTheD20.Editor
             Debug.Log("[SetupRiggedEnemiesEditor] Rigged enemies, bosses and heroes set up.");
         }
 
+        [MenuItem("CastleOfDice/Setup Rigged Enemies (assets only)", true)]
+        private static bool ValidateBuildAssets() => BuilderGuard.Allowed;
+
         [MenuItem("CastleOfDice/Setup Rigged Enemies (assets only)")]
         public static void BuildAssets()
         {
+            if (BuilderGuard.Refuse("SetupRiggedEnemiesEditor.BuildAssets")) return;
             EnsureFolder(VisualFolder);
             EnsureFolder(EnemyFolder);
 

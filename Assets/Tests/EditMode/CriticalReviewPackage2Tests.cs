@@ -486,7 +486,7 @@ namespace CastleOfTheD20.Tests
 
         private static void WithSaveBackup(System.Action body)
         {
-            const string saveKey = "CastleOfDice_SaveData";
+            const string saveKey = TestSaveIsolation.Key;
             string backup = PlayerPrefs.HasKey(saveKey) ? PlayerPrefs.GetString(saveKey) : null;
             try
             {

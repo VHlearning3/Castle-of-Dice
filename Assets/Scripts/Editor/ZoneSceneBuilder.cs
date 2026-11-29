@@ -29,9 +29,13 @@ namespace CastleOfTheD20.Editor
     /// </summary>
     public static class ZoneSceneBuilder
     {
+        [MenuItem("CastleOfDice/Build Zone Scenes", true)]
+        private static bool ValidateBuildAll7ZoneScenes() => BuilderGuard.Allowed;
+
         [MenuItem("CastleOfDice/Build Zone Scenes")]
         public static void BuildAll7ZoneScenes()
         {
+            if (BuilderGuard.Refuse("ZoneSceneBuilder.BuildAll7ZoneScenes")) return;
             if (EditorApplication.isPlayingOrWillChangePlaymode || Application.isPlaying)
             {
                 Debug.LogWarning("[ZoneSceneBuilder] Cannot build scenes during play mode.");

@@ -25,6 +25,7 @@ namespace CastleOfTheD20.Tests.PlayMode
     /// logs is collected; the run writes a report (SMOKE_REPORT_DIR env var or Logs/) and fails if a step
     /// cannot be reached.
     /// </summary>
+    [Category("Slow")] // over a minute: left out of the fast PlayMode run (Tools/run-tests.ps1 without -Full)
     public class MainPathSmokeTests
     {
         private readonly List<string> errors = new List<string>();
@@ -32,7 +33,7 @@ namespace CastleOfTheD20.Tests.PlayMode
         private bool failed;
         private string saveBackup;
 
-        private const string SaveKey = "CastleOfDice_SaveData";
+        private const string SaveKey = TestSaveIsolation.Key;
 
         // The editor's PlayerPrefs are shared with the main project: keep Vili's own save safe
         [SetUp]

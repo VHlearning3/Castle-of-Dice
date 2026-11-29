@@ -56,9 +56,13 @@ namespace CastleOfTheD20.Editor
             "Zone_3_CastleCourtyard", "Zone_4_Library", "Zone_5_CastleHall", "Zone_6_Tower", "Zone_7_ThroneRoom"
         };
 
+        [MenuItem("CastleOfDice/Castle Doors (Double + Single)", true)]
+        private static bool ValidateSetupMenu() => BuilderGuard.Allowed;
+
         [MenuItem("CastleOfDice/Castle Doors (Double + Single)", false, 15)]
         public static void SetupMenu()
         {
+            if (BuilderGuard.Refuse("CastleDoorSetup.SetupMenu")) return;
             if (EditorApplication.isPlayingOrWillChangePlaymode) return;
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             SetupAll();
@@ -67,6 +71,7 @@ namespace CastleOfTheD20.Editor
         /// <summary>Batch-mode entry: prefabs, castle gates and the Library side door.</summary>
         public static void BatchSetup()
         {
+            if (BuilderGuard.Refuse("CastleDoorSetup.BatchSetup")) return;
             SetupAll();
         }
 
