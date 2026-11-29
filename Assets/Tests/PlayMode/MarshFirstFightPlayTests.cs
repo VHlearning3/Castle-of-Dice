@@ -21,7 +21,7 @@ namespace CastleOfTheD20.Tests.PlayMode
     /// </summary>
     public class MarshFirstFightPlayTests
     {
-        private const string SaveKey = "CastleOfDice_SaveData";
+        private const string SaveKey = TestSaveIsolation.Key;
         private string saveBackup;
 
         [SetUp]
