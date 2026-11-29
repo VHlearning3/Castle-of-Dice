@@ -512,7 +512,7 @@ namespace CastleOfTheD20.UI
         /// <summary>Whether the hero can use a combat item right now (their turn, the cost still free).</summary>
         public static bool CanUseInFight(string itemId)
         {
-            PlayerUnit hero = PlayerHUD.FindHero();
+            PlayerUnit hero = Party.Acting; // party: the hero whose turn it is
             TurnManager tm = TurnManager.Instance;
             if (hero == null || tm == null || !tm.IsCombatActive || tm.CurrentState != TurnState.PlayerTurn || hero.IsWalking) return false;
             if (itemId == ShopManager.REROLL_RUNE_ID) return false;
@@ -524,7 +524,7 @@ namespace CastleOfTheD20.UI
         private void UseInFight(string itemId)
         {
             CombatUIController ui = CombatUIController.Instance;
-            PlayerUnit hero = PlayerHUD.FindHero();
+            PlayerUnit hero = Party.Acting; // party: the hero whose turn it is
             if (itemId == CombatScrolls.WardingScrollId) ui?.OnRowActionClicked(CombatUIController.RowAction.Warding);
             else if (itemId == CombatScrolls.EmbersScrollId) ui?.OnRowActionClicked(CombatUIController.RowAction.Embers);
             else if (itemId == ShopManager.POISON_VIAL_ID) ui?.OnRowActionClicked(CombatUIController.RowAction.Poison);

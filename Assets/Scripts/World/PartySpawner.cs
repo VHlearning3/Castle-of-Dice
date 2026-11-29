@@ -10,8 +10,8 @@ namespace CastleOfTheD20.World
     /// Builds the party's companions at runtime (Vili, 2026-11-29). Every zone scene keeps its one hand-placed hero
     /// (the leader); this clones that hero once per companion, gives each clone its own class and progression store
     /// and a <see cref="CompanionFollower"/>. No scene or prefab is changed, so the village stays as Vili built it.
-    /// Until combat with the whole party exists, the companions step aside (hide) during fights and come back
-    /// beside the leader afterwards.
+    /// Companions fight in the leader's encounters (phase 4); a fight they are not part of (a village brawl) they sit
+    /// out hidden, and they come back beside the leader afterwards.
     /// </summary>
     public class PartySpawner : MonoBehaviour
     {
@@ -77,11 +77,13 @@ namespace CastleOfTheD20.World
         private void OnEnable()
         {
             GameManager.OnPlayModeChanged += HandlePlayModeChanged;
+            TurnManager.OnUnitTurnStarted += HandleUnitTurnStarted;
         }
 
         private void OnDisable()
         {
             GameManager.OnPlayModeChanged -= HandlePlayModeChanged;
+            TurnManager.OnUnitTurnStarted -= HandleUnitTurnStarted;
         }
 
         private void OnDestroy()
@@ -251,11 +253,42 @@ namespace CastleOfTheD20.World
             }
         }
 
-        /// <summary>Hides the companions during a fight and puts them back beside the leader afterwards.</summary>
+        /// <summary>After a fight the companions who sat it out come back beside the leader.</summary>
         private void HandlePlayModeChanged(GamePlayMode mode)
         {
-            if (mode == GamePlayMode.Combat) SetCompanionsShown(false);
-            else if (mode == GamePlayMode.Exploration) SetCompanionsShown(true);
+            if (mode == GamePlayMode.Exploration) SetCompanionsShown(true);
+        }
+
+        private int hiddenForFight = -1;
+
+        /// <summary>
+        /// Once a fight is under way, a companion who is not one of its fighters (a village brawl is the leader's
+        /// alone) steps out of it until it ends.
+        /// </summary>
+        private void HandleUnitTurnStarted(CombatUnit unit)
+        {
+            TurnManager tm = TurnManager.Instance;
+            if (tm == null || !tm.IsCombatActive || hiddenForFight == tm.CombatGeneration) return;
+            hiddenForFight = tm.CombatGeneration;
+            HideCompanionsOutsideTheFight(tm);
+        }
+
+        /// <summary>Hides every companion that is not fighting in <paramref name="tm"/>'s fight.</summary>
+        public void HideCompanionsOutsideTheFight(TurnManager tm)
+        {
+            Party.GetRegistered(heroBuffer);
+            for (int i = 0; i < heroBuffer.Count; i++)
+            {
+                PlayerUnit hero = heroBuffer[i];
+                if (hero == null || !hero.IsCompanion || !hero.gameObject.activeSelf) continue;
+                bool fighting = false;
+                IReadOnlyList<CombatUnit> units = tm.ActiveUnits;
+                for (int u = 0; u < units.Count; u++)
+                {
+                    if (ReferenceEquals(units[u], hero)) { fighting = true; break; }
+                }
+                if (!fighting) hero.gameObject.SetActive(false);
+            }
         }
 
         /// <summary>Shows or hides every companion (shown ones appear beside the leader).</summary>
@@ -267,6 +300,8 @@ namespace CastleOfTheD20.World
             {
                 PlayerUnit hero = heroBuffer[i];
                 if (hero == null || !hero.IsCompanion) continue;
+                // A fight that ended some other way than winning (a script, Return to the village) leaves no one lying down
+                if (shown && hero.IsDowned) hero.GetUpFromDowned(PlayerUnit.HelpUpHP);
                 if (hero.gameObject.activeSelf == shown) continue;
                 hero.gameObject.SetActive(shown);
                 if (shown && leader != null && leader != hero)

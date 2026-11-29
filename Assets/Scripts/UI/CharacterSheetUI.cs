@@ -87,7 +87,7 @@ namespace CastleOfTheD20.UI
         {
             BuildUI();
             if (IsOpen) return true;
-            PlayerUnit hero = Party.Leader;
+            PlayerUnit hero = Party.Acting; // in a fight, the hero whose turn it is
             if (hero == null || !CanOpenNow()) return false;
 
             Refresh(hero);

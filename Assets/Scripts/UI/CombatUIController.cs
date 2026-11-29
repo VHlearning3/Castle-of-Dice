@@ -162,6 +162,9 @@ namespace CastleOfTheD20.UI
 
         private CanvasGroup canvasGroup;
         private PlayerUnit activePlayer;
+
+        /// <summary>The hero the combat bar acts for (party: the hero whose turn it is).</summary>
+        public PlayerUnit ActivePlayer => activePlayer;
         private readonly List<string> logHistory = new List<string>();
         private int selectedAbilitySlot = -1;
         private bool moveModeActive;
@@ -1221,8 +1224,10 @@ namespace CastleOfTheD20.UI
             bool aimed = ability != null && ability.TargetType != AbilityTargetType.Self && !ability.TargetsEmptyTile;
 
             // Rebuild the text only when what it depends on changes (no per-frame strings)
+            string allyWarning = aimed ? AreaAllyWarning(activePlayer, ability, enemy.GridPosition) : null;
             int signature = enemy.ArmorClass * 397 ^ HeroAttributes.GetAttackBonus(activePlayer) * 31
-                ^ (int)CombatRules.AttackAdvantage(activePlayer, enemy) * 7 ^ activePlayer.GridPosition.GetHashCode();
+                ^ (int)CombatRules.AttackAdvantage(activePlayer, enemy) * 7 ^ activePlayer.GridPosition.GetHashCode()
+                ^ (allyWarning != null ? allyWarning.GetHashCode() : 0);
             if (enemy != hitChanceTarget || slot != hitChanceSlot || signature != hitChanceSignature || enemy.CurrentHP != targetHpShown)
             {
                 hitChanceTarget = enemy;
@@ -1232,7 +1237,7 @@ namespace CastleOfTheD20.UI
                 targetName.text = enemy.UnitName;
                 targetVitals.text = $"HP {enemy.CurrentHP} / {enemy.MaxHP}  ·  AC {enemy.ArmorClass}";
                 targetHpFill.anchorMax = new Vector2(enemy.MaxHP > 0 ? Mathf.Clamp01((float)enemy.CurrentHP / enemy.MaxHP) : 0f, 1f);
-                hitChanceText.text = aimed ? BuildHitChanceText(activePlayer, ability, enemy, GridManager.Instance) : string.Empty;
+                hitChanceText.text = aimed ? BuildHitChanceText(activePlayer, ability, enemy, GridManager.Instance) + allyWarning : string.Empty;
                 hitChanceText.gameObject.SetActive(aimed);
                 targetCard.sizeDelta = new Vector2(TargetCardWidth, aimed ? 158f : 92f);
             }
@@ -1255,6 +1260,25 @@ namespace CastleOfTheD20.UI
             float y = Mathf.Clamp(local.y, area.yMin + 230f, area.yMax - size.y - 90f);
             x = Mathf.Clamp(x, area.xMin + size.x + 8f, area.xMax - 8f);
             targetCard.anchoredPosition = new Vector2(x, y);
+        }
+
+        /// <summary>
+        /// Party (2026-11-29): an area spell aimed at <paramref name="center"/> also hits the heroes standing in it.
+        /// Returns a warning line naming them, or null when no ally stands there (or the ability has no area).
+        /// </summary>
+        public static string AreaAllyWarning(PlayerUnit caster, AbilitySO ability, Vector2Int center)
+        {
+            if (caster == null || ability == null || ability.AreaOfEffectRadius <= 0) return null;
+            if (!CombatRules.TryGetSave(ability, out _, out _)) return null;
+            List<PlayerUnit> allies = AbilityExecutor.CollectAlliesInArea3x3(caster, center, GridManager.Instance);
+            if (allies.Count == 0) return null;
+            var names = new System.Text.StringBuilder();
+            for (int i = 0; i < allies.Count; i++)
+            {
+                if (i > 0) names.Append(i == allies.Count - 1 ? " and " : ", ");
+                names.Append(allies[i].UnitName);
+            }
+            return $"\n<color=#FFB347>Careful: also hits {names}!</color>";
         }
 
         private void EnsureHitChanceLabel()
@@ -1594,6 +1618,13 @@ namespace CastleOfTheD20.UI
 
         private void LocatePlayer()
         {
+            // Party (2026-11-29): in a fight the bar belongs to the hero whose turn it is
+            PlayerUnit acting = Party.Acting;
+            if (acting != null && acting != activePlayer && TurnManager.Instance != null && TurnManager.Instance.IsCombatActive)
+            {
+                activePlayer = acting;
+            }
+
             if (activePlayer == null)
             {
                 activePlayer = Party.Leader;
@@ -1810,18 +1841,18 @@ namespace CastleOfTheD20.UI
         public const string PocketName = "Actions_Pocket";
 
         /// <summary>The basic actions and combat items in the pocket right of the action bar.</summary>
-        public enum RowAction { Dash, Dodge, Disengage, Warding, Embers, Poison, ClassFeature }
+        public enum RowAction { Dash, Dodge, Disengage, Warding, Embers, Poison, ClassFeature, Help }
 
         private static readonly RowAction[] RowOrder =
         {
             RowAction.Dash, RowAction.Dodge, RowAction.Disengage, RowAction.Warding, RowAction.Embers, RowAction.Poison,
-            RowAction.ClassFeature
+            RowAction.ClassFeature, RowAction.Help
         };
 
-        private readonly Button[] rowButtons = new Button[7];
-        private readonly TMP_Text[] rowLabels = new TMP_Text[7];
-        private readonly Image[] rowIcons = new Image[7];
-        private readonly Image[] rowMarks = new Image[7];
+        private readonly Button[] rowButtons = new Button[8];
+        private readonly TMP_Text[] rowLabels = new TMP_Text[8];
+        private readonly Image[] rowIcons = new Image[8];
+        private readonly Image[] rowMarks = new Image[8];
         private TMP_Text economyText;
         private RectTransform pocket;
         private GameObject hintCard;
@@ -2108,6 +2139,7 @@ namespace CastleOfTheD20.UI
                 case RowAction.Embers: return "<b>Scroll of Embers</b>: 2d4 fire to every enemy (DEX save DC 13 for half).";
                 case RowAction.ClassFeature: return "<b>Action Surge</b> (Sir Roland): take one more action this turn, once per fight. "
                     + "<b>Arcane Recovery</b> (Elisa): an ability on cooldown is ready again, once per fight.";
+                case RowAction.Help: return "<b>Help</b>: get a downed ally next to you back on their feet with 1 HP.";
                 default: return "<b>Poison Vial</b>: coat your blade; your next hit deals extra poison damage.";
             }
         }
@@ -2201,6 +2233,7 @@ namespace CastleOfTheD20.UI
                 case RowAction.Embers: return CombatScrolls.Count(CombatScrolls.EmbersScrollId) > 0;
                 case RowAction.Poison: return PoisonVialCount() > 0;
                 case RowAction.ClassFeature: return activePlayer != null && (activePlayer.IsActionSurgeReady || activePlayer.IsArcaneRecoveryReady);
+                case RowAction.Help: return AnyHeroDowned();
                 default: return true;
             }
         }
@@ -2217,8 +2250,22 @@ namespace CastleOfTheD20.UI
                 case RowAction.Embers: return CombatScrolls.CanRead(activePlayer, CombatScrolls.EmbersScrollId);
                 case RowAction.Poison: return !activePlayer.HasUsedBonusActionThisTurn && activePlayer.PoisonCoatingBonus <= 0 && PoisonVialCount() > 0;
                 case RowAction.ClassFeature: return activePlayer.CanActionSurge || activePlayer.CanArcaneRecovery;
+                case RowAction.Help: return activePlayer.CanHelp;
                 default: return false;
             }
+        }
+
+        /// <summary>Whether a hero lies downed in the running fight (the Help button shows then).</summary>
+        private static bool AnyHeroDowned()
+        {
+            TurnManager tm = TurnManager.Instance;
+            if (tm == null || !tm.IsCombatActive) return false;
+            IReadOnlyList<CombatUnit> units = tm.ActiveUnits;
+            for (int i = 0; i < units.Count; i++)
+            {
+                if (units[i] is PlayerUnit hero && hero != null && hero.IsDowned) return true;
+            }
+            return false;
         }
 
         private static int PoisonVialCount()
@@ -2260,6 +2307,11 @@ namespace CastleOfTheD20.UI
                     break;
                 case RowAction.ClassFeature:
                     done = activePlayer.CanActionSurge ? activePlayer.ActionSurge() : activePlayer.ArcaneRecovery() != null;
+                    break;
+                case RowAction.Help:
+                    PlayerUnit helped = activePlayer.HelpUp();
+                    done = helped != null;
+                    if (done) LogCombatMessage($"{activePlayer.UnitName} helps {helped.UnitName} back to their feet.");
                     break;
                 case RowAction.Poison:
                     if (Economy.InventoryManager.Instance != null && Economy.InventoryManager.Instance.TryCoatWithPoisonVial(activePlayer))
@@ -3050,6 +3102,11 @@ namespace CastleOfTheD20.UI
             }
 
             bool isPlayer = unit is PlayerUnit;
+            if (unit is PlayerUnit turnHero)
+            {
+                activePlayer = turnHero; // party: the bar is this hero's now
+                selectedAbilitySlot = -1;
+            }
             moveModeActive = false; // every turn starts with move mode off
             SetCombatBarVisible(TurnManager.Instance != null && TurnManager.Instance.IsCombatActive);
             RefreshAbilityBar();
@@ -3074,6 +3131,7 @@ namespace CastleOfTheD20.UI
 
         private void HandleCombatEnded(bool isVictory)
         {
+            activePlayer = null; // back to the leader once the fight is over
             SetCombatBarVisible(false);
             EnemyFocus.Clear();
             string outcome = isVictory ? "VICTORY! All foes vanquished." : "DEFEAT! Party defeated.";

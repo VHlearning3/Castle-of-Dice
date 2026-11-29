@@ -76,14 +76,14 @@ namespace CastleOfTheD20.Tests.PlayMode
             AssertCompanionsNear(leader, "after a village walk");
             yield return Shot("village_after_walk");
 
-            // Until the whole party fights (phase 4), the companions step aside during a fight and come back after it
+            // The companions fight with the leader now (phase 4): a mode change alone hides no one
             GameManager.Instance.SetMode(GamePlayMode.Combat);
             yield return null;
-            Assert.AreEqual(0, ShownCompanions(), "companions hide during a fight");
+            Assert.AreEqual(2, ShownCompanions(), "companions stay for a fight");
             Assert.AreSame(leader, Party.Leader);
             GameManager.Instance.SetMode(GamePlayMode.Exploration);
             yield return new WaitForSecondsRealtime(1f);
-            Assert.AreEqual(2, ShownCompanions(), "companions return after the fight");
+            Assert.AreEqual(2, ShownCompanions(), "and are there after it");
             AssertCompanionsNear(leader, "after a fight");
 
             // 3. The woods

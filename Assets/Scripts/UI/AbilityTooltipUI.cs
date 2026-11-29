@@ -84,7 +84,7 @@ namespace CastleOfTheD20.UI
         /// </summary>
         public static void ShowTooltipForSlot(int slot, Vector3 screenWorldPos)
         {
-            PlayerUnit player = Party.Leader;
+            PlayerUnit player = Party.Acting;
             if (player == null || player.ActiveAbilities == null || slot < 0 || slot >= player.ActiveAbilities.Count)
             {
                 return;

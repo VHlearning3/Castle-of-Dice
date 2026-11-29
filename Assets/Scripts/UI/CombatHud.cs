@@ -671,7 +671,13 @@ namespace CastleOfTheD20.UI
             SetActive(banner.gameObject, active != null);
             if (active == null) return;
             banner.anchoredPosition = new Vector2(0f, boss != null ? -88f : -16f);
-            string text = heroTurn ? "YOUR TURN" : (active.UnitName + "'s turn").ToUpperInvariant();
+            // Party (2026-11-29): with several heroes the banner names whose turn it is
+            int heroesFighting = 0;
+            IReadOnlyList<CombatUnit> fighters = tm.ActiveUnits;
+            for (int i = 0; i < fighters.Count; i++) if (fighters[i] is PlayerUnit) heroesFighting++;
+            string text = heroTurn
+                ? (heroesFighting > 1 ? ("YOUR TURN · " + CharacterSheetUI.ShortName(active.UnitName)).ToUpperInvariant() : "YOUR TURN")
+                : (active.UnitName + "'s turn").ToUpperInvariant();
             if (bannerText.text != text)
             {
                 bannerText.text = text;

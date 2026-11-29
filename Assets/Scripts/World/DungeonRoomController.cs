@@ -616,6 +616,12 @@ namespace CastleOfTheD20.World
                 }
             }
 
+            // Party (Vili, 2026-11-29): the companions walking with the leader fight too, on the free tiles nearest them
+            if (player != null && player.IsAlive)
+            {
+                AddCompanionFighters(grid, player, activeParticipants);
+            }
+
             if (roomEnemies != null)
             {
                 bool isRegularEncounter = string.IsNullOrEmpty(bossIdentifier);
@@ -748,6 +754,33 @@ namespace CastleOfTheD20.World
             OnRoomCombatStarted?.Invoke(this);
         }
 
+        private readonly List<PlayerUnit> partyBuffer = new List<PlayerUnit>(4);
+
+        /// <summary>
+        /// Puts every living companion in the leader's scene and on the leader's floor onto the nearest free tile and
+        /// adds them to the fight.
+        /// </summary>
+        private void AddCompanionFighters(GridManager grid, PlayerUnit leader, List<CombatUnit> participants)
+        {
+            Party.GetRegistered(partyBuffer);
+            for (int i = 0; i < partyBuffer.Count; i++)
+            {
+                PlayerUnit companion = partyBuffer[i];
+                if (companion == null || companion == leader || !companion.IsCompanion || !companion.IsAlive) continue;
+                if (!companion.gameObject.activeInHierarchy || companion.gameObject.scene != leader.gameObject.scene) continue;
+                if (participants.Contains(companion)) continue;
+                if (grid != null)
+                {
+                    if (Mathf.Abs(companion.transform.position.y - grid.transform.position.y) > 3.5f) continue;
+                    GridTile tile = FindClosestWalkableTile(grid, companion.transform.position);
+                    if (tile == null) continue;
+                    companion.MoveToTile(tile);
+                }
+                participants.Add(companion);
+                Debug.Log($"[DungeonRoomController] {companion.UnitName} joins the fight.");
+            }
+        }
+
         #region Surprise
 
         /// <summary>DC of the Perception check that spots an ambush.</summary>
@@ -783,6 +816,8 @@ namespace CastleOfTheD20.World
                 if (dc <= 0) return surprised;
 
                 AdvantageType advantage = Economy.MagicItems.HasStealthAdvantage ? AdvantageType.Advantage : AdvantageType.None;
+                // Party (2026-11-29): the noisiest hero gives the party away, so the lowest Stealth rolls
+                hero = PickHero(hero, participants, HeroSkill.Stealth, lowest: true);
                 DiceResult stealth = RollAwareness(hero, HeroSkill.Stealth, dc, advantage, "Stealth");
                 if (stealth.isSuccess)
                 {
@@ -801,6 +836,8 @@ namespace CastleOfTheD20.World
 
             if (IsAmbush)
             {
+                // Party (2026-11-29): the sharpest eyes in the party look out; a miss catches everyone off guard
+                hero = PickHero(hero, participants, HeroSkill.Perception, lowest: false);
                 DiceResult perception = RollAwareness(hero, HeroSkill.Perception, AmbushPerceptionDC, AdvantageType.None, "Perception");
                 if (perception.isSuccess)
                 {
@@ -808,11 +845,39 @@ namespace CastleOfTheD20.World
                 }
                 else
                 {
-                    surprised.Add(hero);
-                    message = ($"Ambush! {hero.UnitName} is caught off guard (Perception {perception.finalTotal} vs {AmbushPerceptionDC}).");
+                    int heroes = 0;
+                    for (int i = 0; i < participants.Count; i++)
+                    {
+                        if (participants[i] is PlayerUnit member && member.IsAlive) { surprised.Add(member); heroes++; }
+                    }
+                    if (heroes == 0) surprised.Add(hero);
+                    message = heroes > 1
+                        ? ($"Ambush! The party is caught off guard (Perception {perception.finalTotal} vs {AmbushPerceptionDC}).")
+                        : ($"Ambush! {hero.UnitName} is caught off guard (Perception {perception.finalTotal} vs {AmbushPerceptionDC}).");
                 }
             }
             return surprised;
+        }
+
+        /// <summary>
+        /// The hero in the fight with the lowest (or highest) bonus in <paramref name="skill"/>; <paramref name="fallback"/>
+        /// when no hero fights. Ties keep the first (the leader).
+        /// </summary>
+        public static PlayerUnit PickHero(PlayerUnit fallback, List<CombatUnit> participants, HeroSkill skill, bool lowest)
+        {
+            PlayerUnit best = fallback;
+            int bestBonus = fallback != null ? HeroAttributes.GetSkillBonus(fallback, skill) : 0;
+            for (int i = 0; participants != null && i < participants.Count; i++)
+            {
+                if (!(participants[i] is PlayerUnit member) || member == null || !member.IsAlive) continue;
+                int bonus = HeroAttributes.GetSkillBonus(member, skill);
+                if (best == null || (lowest ? bonus < bestBonus : bonus > bestBonus))
+                {
+                    best = member;
+                    bestBonus = bonus;
+                }
+            }
+            return best;
         }
 
         private static DiceResult RollAwareness(PlayerUnit hero, HeroSkill skill, int dc, AdvantageType advantage, string title)

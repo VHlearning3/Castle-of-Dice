@@ -168,6 +168,7 @@ namespace CastleOfTheD20.UI
                 player.HasActedThisTurn = false;
                 player.HasMovedThisTurn = false;
             }
+            Party.ReviveAll(); // the downed companions get up too (party, 2026-11-29)
 
             // Lost a fight picked with a villager: square up with them again on the same spot
             NpcBrawlerUnit brawl = NpcBrawlerUnit.Active;
@@ -219,6 +220,7 @@ namespace CastleOfTheD20.UI
             {
                 player.Revive();
             }
+            Party.ReviveAll(); // the downed companions get up too (party, 2026-11-29)
 
             if (TurnManager.Instance != null)
             {

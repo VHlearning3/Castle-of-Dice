@@ -210,6 +210,8 @@ namespace CastleOfTheD20.World
             s_active = this;
             DungeonRoomController.OnRoomCombatStarted += HandleRoomCombatStarted;
             SceneManager.sceneLoaded += HandleSceneLoaded;
+            TurnManager.OnUnitTurnStarted += HandlePartyTurnStarted;
+            TurnManager.OnCombatEnded += HandlePartyCombatEnded;
             ScheduleDoorwayScan();
         }
 
@@ -217,12 +219,30 @@ namespace CastleOfTheD20.World
         {
             DungeonRoomController.OnRoomCombatStarted -= HandleRoomCombatStarted;
             SceneManager.sceneLoaded -= HandleSceneLoaded;
+            TurnManager.OnUnitTurnStarted -= HandlePartyTurnStarted;
+            TurnManager.OnCombatEnded -= HandlePartyCombatEnded;
             RestoreAllCutAway();
             doorwayRenderers.Clear();
             doorwayDoors.Clear();
             doorwayColliders.Clear();
             doorwayColliderDoors.Clear();
             if (s_active == this) s_active = null;
+        }
+
+        /// <summary>Party (2026-11-29): on a hero's turn the camera glides over to that hero, as in BG3.</summary>
+        private void HandlePartyTurnStarted(CombatUnit unit)
+        {
+            if (unit is PlayerUnit hero && hero != null && target != hero.transform && hero.gameObject.activeInHierarchy)
+            {
+                SetTarget(hero.transform);
+            }
+        }
+
+        /// <summary>After a fight the camera goes back to the leader the player walks with.</summary>
+        private void HandlePartyCombatEnded(bool victory)
+        {
+            PlayerUnit leader = Party.Leader;
+            if (leader != null && target != leader.transform) SetTarget(leader.transform);
         }
 
         private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)

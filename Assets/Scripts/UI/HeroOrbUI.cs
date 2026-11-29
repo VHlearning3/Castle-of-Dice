@@ -155,7 +155,11 @@ namespace CastleOfTheD20.UI
                 hero = PlayerHUD.Instance != null && PlayerHUD.Instance.TrackedPlayer != null ? PlayerHUD.Instance.TrackedPlayer : PlayerHUD.FindHero();
             }
             if (hero == null) return;
-            Refresh(hero);
+
+            // Party (2026-11-29): in a fight the orb shows the hero whose turn it is
+            TurnManager tm = TurnManager.Instance;
+            PlayerUnit shown = tm != null && tm.IsCombatActive && tm.CurrentActiveUnit is PlayerUnit turnHero && turnHero != null ? turnHero : hero;
+            Refresh(shown);
         }
 
         /// <summary>Shows <paramref name="player"/>'s HP, AC and portrait (only what changed).</summary>

@@ -380,6 +380,7 @@ namespace CastleOfTheD20.Combat
             if (caster is PlayerUnit hero && CombatRules.TryGetSave(ability, out HeroAttribute saveAttribute, out bool halfOnSave))
             {
                 ResolveAreaSaves(hero, ability, targets, damage, saveAttribute, halfOnSave);
+                ResolveFriendlyFire(hero, ability, CollectAlliesInArea3x3(hero, targetGridPos, grid), damage, saveAttribute, halfOnSave);
             }
             else
             {
@@ -416,6 +417,56 @@ namespace CastleOfTheD20.Combat
                 if (damage > 0) enemy.TakeDamage(damage);
                 if (enemy.IsAlive) ApplyAbilityStatusEffect(enemy, ability);
             }
+        }
+
+        /// <summary>
+        /// Party (Vili, 2026-11-29; BG3): a hero's Fireball or Poison Cloud also catches the other heroes standing in it.
+        /// Each makes the same saving throw against the caster's DC (rolled quietly, logged) and takes the damage or half.
+        /// </summary>
+        private void ResolveFriendlyFire(PlayerUnit caster, AbilitySO ability, List<PlayerUnit> allies, int damage, HeroAttribute attribute, bool halfOnSave)
+        {
+            if (allies == null || allies.Count == 0) return;
+            int dc = HeroAttributes.GetSaveDC(caster);
+            for (int i = 0; i < allies.Count; i++)
+            {
+                PlayerUnit ally = allies[i];
+                if (ally == null || !ally.IsAlive) continue;
+                DiceResult save = DiceSystem.RollD20(HeroAttributes.GetSaveBonus(ally, attribute), dc);
+                string outcome = save.isSuccess ? "saves" : "fails the save";
+                UI.CombatUIController.Instance?.LogCombatMessage(
+                    $"<color=#FFB347>{ally.UnitName} is caught in {caster.UnitName}'s {ability.AbilityName}</color> and {outcome} ({save.finalTotal} vs DC {dc}).");
+                if (save.isSuccess)
+                {
+                    if (halfOnSave && damage / 2 > 0) ally.TakeDamage(damage / 2);
+                    continue;
+                }
+                if (damage > 0) ally.TakeDamage(damage);
+                if (ally.IsAlive) ApplyAbilityStatusEffect(ally, ability);
+            }
+        }
+
+        /// <summary>The other living heroes standing in the 3x3 square around <paramref name="center"/>.</summary>
+        public static List<PlayerUnit> CollectAlliesInArea3x3(PlayerUnit caster, Vector2Int center, GridManager grid)
+        {
+            var allies = new List<PlayerUnit>();
+            if (grid == null) return allies;
+            foreach (GridTile tile in grid.GetArea3x3(center))
+            {
+                if (tile.OccupyingUnit is PlayerUnit ally && ally != caster && ally.IsAlive && !allies.Contains(ally)) allies.Add(ally);
+            }
+            TurnManager tm = TurnManager.Instance;
+            if (tm != null)
+            {
+                foreach (CombatUnit unit in tm.ActiveUnits)
+                {
+                    if (unit is PlayerUnit ally && ally != caster && ally.IsAlive && !allies.Contains(ally)
+                        && Mathf.Abs(ally.GridPosition.x - center.x) <= 1 && Mathf.Abs(ally.GridPosition.y - center.y) <= 1)
+                    {
+                        allies.Add(ally);
+                    }
+                }
+            }
+            return allies;
         }
 
         /// <summary>

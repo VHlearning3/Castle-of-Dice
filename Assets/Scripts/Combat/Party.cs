@@ -59,6 +59,52 @@ namespace CastleOfTheD20.Combat
             }
         }
 
+        /// <summary>
+        /// The hero the player is controlling this moment: in a fight, the hero whose turn it is; otherwise the
+        /// <see cref="Leader"/>. The combat bar, the hero orb, potions and combat items act for this hero.
+        /// </summary>
+        public static PlayerUnit Acting
+        {
+            get
+            {
+                TurnManager tm = TurnManager.Instance;
+                if (tm != null && tm.IsCombatActive && tm.CurrentActiveUnit is PlayerUnit turnHero && turnHero != null)
+                {
+                    return turnHero;
+                }
+                return Leader;
+            }
+        }
+
+        /// <summary>Living heroes fighting in the running fight (the party's members on the grid).</summary>
+        public static void GetFighters(List<PlayerUnit> buffer)
+        {
+            buffer.Clear();
+            TurnManager tm = TurnManager.Instance;
+            if (tm == null || !tm.IsCombatActive) return;
+            IReadOnlyList<CombatUnit> units = tm.ActiveUnits;
+            for (int i = 0; i < units.Count; i++)
+            {
+                if (units[i] is PlayerUnit hero && hero != null && hero.IsAlive) buffer.Add(hero);
+            }
+        }
+
+        /// <summary>
+        /// Brings every hero of the party back at full health (a lost fight's Try Again or Return to the village):
+        /// the fallen leader and the downed companions alike.
+        /// </summary>
+        public static void ReviveAll()
+        {
+            for (int i = registered.Count - 1; i >= 0; i--)
+            {
+                PlayerUnit hero = registered[i];
+                if (hero == null) continue;
+                if (!hero.IsAlive || hero.IsDowned) hero.Revive();
+                hero.HasActedThisTurn = false;
+                hero.HasMovedThisTurn = false;
+            }
+        }
+
         /// <summary>The leader's exploration movement (walks, teleports), or null.</summary>
         public static World.PlayerExplorationMovement LeaderMovement
         {

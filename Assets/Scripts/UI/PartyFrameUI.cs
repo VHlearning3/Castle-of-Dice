@@ -62,7 +62,9 @@ namespace CastleOfTheD20.UI
             rect.anchoredPosition = new Vector2(24f + 460f + 14f, -18f); // right of the 460 px hero card
             rect.sizeDelta = new Vector2(3f * SlotSize + 2f * SlotSpacing, SlotSize + 34f);
 
-            PartyFrameUI frame = root.GetComponent<PartyFrameUI>() ?? root.AddComponent<PartyFrameUI>();
+            // Explicit checks: in the Editor GetComponent returns a fake null that ?? does not see
+            PartyFrameUI frame = root.GetComponent<PartyFrameUI>();
+            if (frame == null) frame = root.AddComponent<PartyFrameUI>();
             frame.Build();
             return frame;
         }
@@ -74,7 +76,8 @@ namespace CastleOfTheD20.UI
                 if (Application.isPlaying) Destroy(transform.GetChild(i).gameObject);
                 else DestroyImmediate(transform.GetChild(i).gameObject);
             }
-            group = GetComponent<CanvasGroup>() ?? gameObject.AddComponent<CanvasGroup>();
+            group = GetComponent<CanvasGroup>();
+            if (group == null) group = gameObject.AddComponent<CanvasGroup>();
 
             for (int i = 0; i < slots.Length; i++)
             {
@@ -244,6 +247,7 @@ namespace CastleOfTheD20.UI
         {
             if (shown == show) return;
             shown = show;
+            Debug.Log($"[PartyFrameUI] {(show ? "shown" : "hidden")} (mode {(GameManager.Instance != null ? GameManager.Instance.CurrentMode.ToString() : "none")}).");
             group.alpha = show ? 1f : 0f;
             group.blocksRaycasts = show;
             group.interactable = show;
