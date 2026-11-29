@@ -94,6 +94,10 @@ namespace CastleOfTheD20.World
             if (Time.unscaledTime < nextReconcileTime) return;
             nextReconcileTime = Time.unscaledTime + ReconcileInterval;
             Reconcile();
+
+            // The portraits (F1-F3) live on the HUD, which every zone shares
+            UI.PlayerHUD hud = UI.PlayerHUD.Instance;
+            if (hud != null) UI.PartyFrameUI.Ensure(hud.transform);
         }
 
         /// <summary>The classes that should travel with a leader of <paramref name="leaderType"/>.</summary>

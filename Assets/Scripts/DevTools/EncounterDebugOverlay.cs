@@ -12,7 +12,7 @@ namespace CastleOfTheD20.DevTools
     /// <summary>
     /// Debug overlay that shows every combat activation area (DungeonRoomController trigger boxes) and every
     /// enemy, including the ones still hidden until their trigger fires, drawn through walls with name labels.
-    /// A line joins each enemy to the trigger that wakes it. Toggle with [F3]. Built only into the Editor and
+    /// A line joins each enemy to the trigger that wakes it. Toggle with [F8] (F3 until 2026-11-29; F1-F3 now pick party heroes). Built only into the Editor and
     /// development builds and off by default (it leaked onto the map and the HUD), absent from release WebGL.
     /// </summary>
     public class EncounterDebugOverlay : MonoBehaviour
@@ -96,7 +96,7 @@ namespace CastleOfTheD20.DevTools
             if (GameInput.IsDebugOverlayHotkeyPressed())
             {
                 Visible = !Visible;
-                Debug.Log($"[EncounterDebugOverlay] {(Visible ? "Shown" : "Hidden")} (F3).");
+                Debug.Log($"[EncounterDebugOverlay] {(Visible ? "Shown" : "Hidden")} (F8).");
             }
 
             if (Visible && Time.unscaledTime >= nextRefresh)
@@ -279,7 +279,7 @@ namespace CastleOfTheD20.DevTools
             }
 
             GUI.Label(new Rect(10f, Screen.height - 24f, 520f, 20f),
-                $"Encounter debug [F3]: {rooms.Count} trigger areas, {enemies.Count} enemies (magenta = hidden until triggered)", hintStyle);
+                $"Encounter debug [F8]: {rooms.Count} trigger areas, {enemies.Count} enemies (magenta = hidden until triggered)", hintStyle);
 
             Camera cam = Camera.main;
             if (cam == null) return;

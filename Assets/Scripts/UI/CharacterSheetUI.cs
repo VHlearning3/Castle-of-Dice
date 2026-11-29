@@ -31,6 +31,9 @@ namespace CastleOfTheD20.UI
         private TMP_Text bodyText;
         private Image dimmer;
         private readonly Image[] tabBacks = new Image[3];
+        // Party (2026-11-29): one button per party member above the page tabs
+        private readonly Image[] heroBacks = new Image[3];
+        private readonly GameObject[] heroButtons = new GameObject[3];
         private Tab tab = Tab.Stats;
         private PlayerUnit shownHero;
 
@@ -154,7 +157,18 @@ namespace CastleOfTheD20.UI
         /// <summary>"XP 120 / 400 for level 3", or the total at the top level (Vili, 2026-10-12).</summary>
         public static string ExperienceLine(int level)
         {
-            int xp = PlayerDataSO.Session != null ? PlayerDataSO.Session.Experience : 0;
+            return ExperienceLine(level, PlayerDataSO.Session);
+        }
+
+        /// <summary>The XP line of <paramref name="hero"/>, read from that hero's own progression store.</summary>
+        public static string ExperienceLine(PlayerUnit hero)
+        {
+            return ExperienceLine(hero != null ? hero.Level : 1, hero != null ? hero.OwnProgression : PlayerDataSO.Session);
+        }
+
+        private static string ExperienceLine(int level, PlayerDataSO data)
+        {
+            int xp = data != null ? data.Experience : 0;
             if (level >= PlayerUnit.MaxLevel) return $"XP {xp} (max level)";
             return $"XP {xp} / {ExperienceTable.XpForLevel(level + 1)} for level {level + 1}";
         }
@@ -185,7 +199,24 @@ namespace CastleOfTheD20.UI
             {
                 if (tabBacks[i] != null) tabBacks[i].color = (int)tab == i ? new Color(0.55f, 0.42f, 0.14f, 1f) : new Color(0.10f, 0.09f, 0.12f, 0.95f);
             }
+            for (int i = 0; i < heroButtons.Length; i++)
+            {
+                if (heroButtons[i] == null) continue;
+                PlayerUnit member = PartyFrameUI.HeroFor(World.PartySwitch.SlotClass(i));
+                heroButtons[i].SetActive(member != null);
+                if (heroBacks[i] != null) heroBacks[i].color = member == hero ? new Color(0.55f, 0.42f, 0.14f, 1f) : new Color(0.10f, 0.09f, 0.12f, 0.95f);
+            }
         }
+
+        /// <summary>Shows the sheet of the party member of <paramref name="classType"/>.</summary>
+        public void ShowHero(CharacterClassType classType)
+        {
+            PlayerUnit member = PartyFrameUI.HeroFor(classType);
+            if (member != null) Refresh(member);
+        }
+
+        /// <summary>The hero whose sheet is on show.</summary>
+        public PlayerUnit ShownHero => shownHero;
 
         /// <summary>HP, AC, speed, initiative, attack bonus and save DC in one line.</summary>
         public static string BuildStatsLine(PlayerUnit hero)
@@ -319,7 +350,7 @@ namespace CastleOfTheD20.UI
         public static string BuildLevelText(PlayerUnit hero)
         {
             StringBuilder sb = new StringBuilder(256);
-            sb.Append("<color=#F6D578><b>LEVEL ").Append(hero.Level).Append("</b></color>   <color=#C9CED6>").Append(ExperienceLine(hero.Level)).Append("</color>\n");
+            sb.Append("<color=#F6D578><b>LEVEL ").Append(hero.Level).Append("</b></color>   <color=#C9CED6>").Append(ExperienceLine(hero)).Append("</color>\n");
             if (hero.Level < PlayerUnit.MaxLevel)
             {
                 int xp = PlayerDataSO.Session != null ? PlayerDataSO.Session.Experience : 0;
@@ -389,6 +420,35 @@ namespace CastleOfTheD20.UI
             TopLeft(subtitleText.rectTransform, new Vector2(24f, -54f));
             subtitleText.alignment = TextAlignmentOptions.MidlineLeft;
 
+            // One button per party member (Roland, Elisa, Sylvaine)
+            for (int i = 0; i < heroButtons.Length; i++)
+            {
+                CharacterClassType memberType = World.PartySwitch.SlotClass(i);
+                RectTransform heroRect = Rect("Hero_" + memberType, panel, new Vector2(132f, 34f), Vector2.zero);
+                TopLeft(heroRect, new Vector2(24f + i * 140f, -86f));
+                Image back = heroRect.gameObject.AddComponent<Image>();
+                back.sprite = HudShapes.RoundedSquare;
+                back.type = Image.Type.Sliced;
+                heroBacks[i] = back;
+                Button button = heroRect.gameObject.AddComponent<Button>();
+                button.targetGraphic = back;
+                button.onClick.AddListener(() => ShowHero(memberType));
+                RectTransform pic = Rect("Portrait", heroRect, new Vector2(30f, 30f), Vector2.zero);
+                pic.anchorMin = pic.anchorMax = new Vector2(0f, 0.5f);
+                pic.pivot = new Vector2(0f, 0.5f);
+                pic.anchoredPosition = new Vector2(3f, 0f);
+                Image picImage = pic.gameObject.AddComponent<Image>();
+                picImage.sprite = HeroOrbUI.PortraitFor(memberType);
+                picImage.preserveAspect = true;
+                picImage.raycastTarget = false;
+                CharacterClassSO memberClass = Data.HeroRosterSO.Find(memberType);
+                string shortName = memberClass != null ? ShortName(memberClass.CharacterName) : memberType.ToString();
+                TMP_Text label = Text("Label", heroRect, shortName, 15f, UITheme.CreamText, Vector2.zero, new Vector2(96f, 34f));
+                label.rectTransform.anchoredPosition = new Vector2(16f, 0f);
+                label.fontStyle = FontStyles.Bold;
+                heroButtons[i] = heroRect.gameObject;
+            }
+
             string[] tabNames = { "Stats", "Skills & Level", "Features" };
             float[] tabWidths = { 110f, 170f, 130f };
             float tabX = 24f;
@@ -396,7 +456,7 @@ namespace CastleOfTheD20.UI
             {
                 Tab target = (Tab)i;
                 RectTransform tabRect = Rect("Tab_" + target, panel, new Vector2(tabWidths[i], 32f), Vector2.zero);
-                TopLeft(tabRect, new Vector2(tabX, -88f));
+                TopLeft(tabRect, new Vector2(tabX, -128f));
                 tabX += tabWidths[i] + 8f;
                 Image back = tabRect.gameObject.AddComponent<Image>();
                 back.sprite = HudShapes.RoundedSquare;
@@ -414,7 +474,7 @@ namespace CastleOfTheD20.UI
             view.anchorMin = Vector2.zero;
             view.anchorMax = Vector2.one;
             view.offsetMin = new Vector2(24f, 40f);
-            view.offsetMax = new Vector2(-20f, -134f);
+            view.offsetMax = new Vector2(-20f, -174f);
             view.gameObject.AddComponent<RectMask2D>();
             bodyText = Text("Body", view, string.Empty, 17f, UITheme.CreamText, Vector2.zero, Vector2.zero);
             RectTransform bodyRect = bodyText.rectTransform;
@@ -453,6 +513,16 @@ namespace CastleOfTheD20.UI
             tab = newTab;
             PlayerUnit hero = shownHero != null ? shownHero : Party.Leader;
             if (hero != null) Refresh(hero);
+        }
+
+        /// <summary>"Sir Roland the Brave" -> "Roland", "Scholar Elisa Star-Eye" -> "Elisa", "Sylvaine the Veiled" -> "Sylvaine".</summary>
+        public static string ShortName(string fullName)
+        {
+            if (string.IsNullOrEmpty(fullName)) return string.Empty;
+            string[] words = fullName.Split(' ');
+            int start = 0;
+            if (words.Length > 1 && (words[0] == "Sir" || words[0] == "Scholar" || words[0] == "Sister" || words[0] == "Lady")) start = 1;
+            return words[start];
         }
 
         private static void TopLeft(RectTransform rect, Vector2 position)

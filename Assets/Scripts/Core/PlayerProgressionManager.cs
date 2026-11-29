@@ -276,6 +276,14 @@ namespace CastleOfTheD20.Core
         #region Save & Load
 
         /// <summary>
+        /// Re-reads the level from the session store after the player took control of another hero (party switch).
+        /// </summary>
+        public void RefreshLevelFromSession()
+        {
+            currentLevel = PlayerData != null ? PlayerData.CurrentLevel : 1;
+        }
+
+        /// <summary>
         /// Loads the saved adventure into the session (Continue). Returns the save, or null when there is none.
         /// </summary>
         public PlayerSaveData LoadProgression()

@@ -104,6 +104,57 @@ namespace CastleOfTheD20.Data
         }
 
         /// <summary>
+        /// Party (Vili, 2026-11-29): the player takes control of the companion of <paramref name="companionType"/>.
+        /// The scene's hero always reads <see cref="Session"/>, so the two heroes' own progression trades places:
+        /// the session gets the companion's (class, level, XP, bonuses, HP) and the companion's store object gets
+        /// the old leader's, filed under the old leader's class. Gold and scrap stay in the session. Returns the
+        /// companion store (now holding the old leader), or null when there is no such companion.
+        /// </summary>
+        public static PlayerDataSO SwapLeaderWith(CharacterClassType companionType)
+        {
+            PlayerDataSO session = Session;
+            CharacterClassType? leaderType = session != null ? session.HeroClassType : null;
+            if (session == null || !leaderType.HasValue || leaderType.Value == companionType) return null;
+            if (!s_companions.TryGetValue(companionType, out PlayerDataSO companion) || companion == null) return null;
+
+            PlayerDataSO oldLeader = CreateInstance<PlayerDataSO>();
+            oldLeader.hideFlags = HideFlags.DontSave;
+            try
+            {
+                oldLeader.CopyHeroFrom(session);
+                session.CopyHeroFrom(companion);
+                companion.CopyHeroFrom(oldLeader);
+                companion.name = "PlayerData (" + leaderType.Value + ")";
+            }
+            finally
+            {
+                if (Application.isPlaying) Destroy(oldLeader); else DestroyImmediate(oldLeader);
+            }
+
+            s_companions.Remove(companionType);
+            s_companions[leaderType.Value] = companion;
+            return companion;
+        }
+
+        /// <summary>Copies one hero's own progression (not gold or scrap) from <paramref name="other"/>.</summary>
+        public void CopyHeroFrom(PlayerDataSO other)
+        {
+            if (other == null) return;
+            selectedClass = other.selectedClass;
+            storedClassType = other.HeroClassType.HasValue ? (int)other.HeroClassType.Value : -1;
+            currentLevel = other.currentLevel;
+            experience = other.experience;
+            hasTough = other.hasTough;
+            maxHPBonus = other.maxHPBonus;
+            attributeBonusModifier = other.attributeBonusModifier;
+            permanentWeaponDamageBonus = other.permanentWeaponDamageBonus;
+            permanentArmorClassBonus = other.permanentArmorClassBonus;
+            upgradedAbilityIndices.Clear();
+            upgradedAbilityIndices.AddRange(other.upgradedAbilityIndices);
+            currentHP = other.currentHP;
+        }
+
+        /// <summary>
         /// Forgets every companion store (new adventure, loading a save). The old stores are left alone, not
         /// destroyed: a companion still standing in the scene keeps writing into its old store harmlessly until
         /// the party rebuilds it with the new one.
