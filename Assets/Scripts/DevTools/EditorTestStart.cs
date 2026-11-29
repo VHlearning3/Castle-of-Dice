@@ -277,7 +277,7 @@ namespace CastleOfTheD20.DevTools
 
             if (mirrorRoom) PlaceInMirrorRoom();
 
-            PlayerUnit hero = FindAnyObjectByType<PlayerUnit>();
+            PlayerUnit hero = Party.Leader;
             Debug.Log($"<color=#facc15><b>[EditorTestStart] {(hero != null && hero.CharacterClass != null ? hero.CharacterClass.CharacterName : "Hero")} " +
                       $"level {(hero != null ? hero.Level : 0)} in '{SceneManager.GetActiveScene().name}'" +
                       $"{(string.IsNullOrEmpty(Spawn) ? "" : " at " + Spawn)}. Saves go to the test slot.</b></color>");

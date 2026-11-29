@@ -969,7 +969,7 @@ namespace CastleOfTheD20.World
         /// </summary>
         private void FindPlayerTarget()
         {
-            PlayerUnit playerUnit = FindAnyObjectByType<PlayerUnit>();
+            PlayerUnit playerUnit = Party.Leader;
             if (playerUnit != null)
             {
                 target = playerUnit.transform;

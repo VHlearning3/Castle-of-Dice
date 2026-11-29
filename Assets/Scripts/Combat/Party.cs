@@ -1,0 +1,187 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using CastleOfTheD20.Core;
+
+namespace CastleOfTheD20.Combat
+{
+    /// <summary>
+    /// The heroes the player controls (BG3-style party, Vili 2026-11-29). Every hero registers itself here when it
+    /// wakes, and gameplay code asks <see cref="Leader"/> for "the hero" instead of searching the scene.
+    /// With a single hero this behaves exactly like <c>FindAnyObjectByType&lt;PlayerUnit&gt;()</c> did: when no hero
+    /// has registered yet (edit-mode tests, a script whose Awake runs before the hero's), the scene search is the
+    /// fallback.
+    /// </summary>
+    public static class Party
+    {
+        /// <summary>Most heroes that travel together.</summary>
+        public const int MaxSize = 3;
+
+        private static readonly List<PlayerUnit> registered = new List<PlayerUnit>(MaxSize + 1);
+        private static readonly List<PlayerUnit> activeBuffer = new List<PlayerUnit>(MaxSize + 1);
+        private static PlayerUnit leader;
+
+        /// <summary>Raised when the controlled hero changes: (previous, current). Either can be null.</summary>
+        public static event Action<PlayerUnit, PlayerUnit> OnLeaderChanged;
+
+        /// <summary>Raised when a hero joins or leaves the registry.</summary>
+        public static event Action OnMembersChanged;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            registered.Clear();
+            activeBuffer.Clear();
+            leader = null;
+            OnLeaderChanged = null;
+            OnMembersChanged = null;
+        }
+
+        /// <summary>
+        /// The hero the player controls now: the chosen leader while it is active, otherwise the first active
+        /// registered hero, otherwise any active hero in the loaded scenes.
+        /// </summary>
+        public static PlayerUnit Leader
+        {
+            get
+            {
+                if (IsActive(leader)) return leader;
+                for (int i = 0; i < registered.Count; i++)
+                {
+                    if (IsActive(registered[i])) return registered[i];
+                }
+                return UnityEngine.Object.FindAnyObjectByType<PlayerUnit>();
+            }
+        }
+
+        /// <summary>
+        /// Like <see cref="Leader"/>, but also finds a hero whose GameObject is inactive (defeat screen, HUD that
+        /// binds before the hero shows), as <c>FindAnyObjectByType&lt;PlayerUnit&gt;(FindObjectsInactive.Include)</c>.
+        /// </summary>
+        public static PlayerUnit LeaderIncludingInactive
+        {
+            get
+            {
+                PlayerUnit active = Leader;
+                if (active != null) return active;
+                if (leader != null) return leader;
+                for (int i = 0; i < registered.Count; i++)
+                {
+                    if (registered[i] != null) return registered[i];
+                }
+                return UnityEngine.Object.FindAnyObjectByType<PlayerUnit>(FindObjectsInactive.Include);
+            }
+        }
+
+        /// <summary>
+        /// Active heroes in registration order, the leader included. The list is reused: copy it to keep it.
+        /// When no hero has registered, the active heroes in the loaded scenes.
+        /// </summary>
+        public static IReadOnlyList<PlayerUnit> Members
+        {
+            get
+            {
+                activeBuffer.Clear();
+                for (int i = 0; i < registered.Count; i++)
+                {
+                    if (IsActive(registered[i])) activeBuffer.Add(registered[i]);
+                }
+                if (activeBuffer.Count == 0)
+                {
+                    activeBuffer.AddRange(UnityEngine.Object.FindObjectsByType<PlayerUnit>(FindObjectsSortMode.None));
+                }
+                return activeBuffer;
+            }
+        }
+
+        /// <summary>Number of active heroes.</summary>
+        public static int Count => Members.Count;
+
+        /// <summary>Whether an active hero of this class is in the party.</summary>
+        public static bool Contains(CharacterClassType classType)
+        {
+            return Find(classType) != null;
+        }
+
+        /// <summary>The active hero of this class, or null.</summary>
+        public static PlayerUnit Find(CharacterClassType classType)
+        {
+            IReadOnlyList<PlayerUnit> members = Members;
+            for (int i = 0; i < members.Count; i++)
+            {
+                PlayerUnit hero = members[i];
+                if (hero.CharacterClass != null && hero.CharacterClass.ClassType == classType) return hero;
+            }
+            return null;
+        }
+
+        /// <summary>Whether this hero is the one the player controls.</summary>
+        public static bool IsLeader(PlayerUnit hero)
+        {
+            return hero != null && hero == Leader;
+        }
+
+        /// <summary>Makes <paramref name="hero"/> the controlled hero. Registers it if needed.</summary>
+        public static void SetLeader(PlayerUnit hero)
+        {
+            PlayerUnit previous = Leader;
+            if (hero != null) Register(hero);
+            leader = hero;
+            PlayerUnit current = Leader;
+            if (previous != current)
+            {
+                OnLeaderChanged?.Invoke(previous, current);
+            }
+        }
+
+        /// <summary>Called by <see cref="PlayerUnit"/> when it wakes.</summary>
+        public static void Register(PlayerUnit hero)
+        {
+            if (hero == null) return;
+            PruneDestroyed();
+            if (registered.Contains(hero)) return;
+            registered.Add(hero);
+            OnMembersChanged?.Invoke();
+        }
+
+        /// <summary>Called by <see cref="PlayerUnit"/> when it is destroyed.</summary>
+        public static void Unregister(PlayerUnit hero)
+        {
+            bool removed = false;
+            for (int i = registered.Count - 1; i >= 0; i--)
+            {
+                if (registered[i] == null || ReferenceEquals(registered[i], hero))
+                {
+                    registered.RemoveAt(i);
+                    removed = true;
+                }
+            }
+            if (ReferenceEquals(leader, hero) || leader == null)
+            {
+                leader = null;
+            }
+            if (removed) OnMembersChanged?.Invoke();
+        }
+
+        /// <summary>Forgets every hero (tests).</summary>
+        public static void Clear()
+        {
+            registered.Clear();
+            activeBuffer.Clear();
+            leader = null;
+        }
+
+        private static void PruneDestroyed()
+        {
+            for (int i = registered.Count - 1; i >= 0; i--)
+            {
+                if (registered[i] == null) registered.RemoveAt(i);
+            }
+        }
+
+        private static bool IsActive(PlayerUnit hero)
+        {
+            return hero != null && hero.gameObject.activeInHierarchy;
+        }
+    }
+}

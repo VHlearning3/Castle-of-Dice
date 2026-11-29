@@ -467,7 +467,7 @@ namespace CastleOfTheD20.World
         {
             if (option == null || option != fightOption) return;
 
-            PlayerUnit player = conversationPlayer != null ? conversationPlayer : FindAnyObjectByType<PlayerUnit>();
+            PlayerUnit player = conversationPlayer != null ? conversationPlayer : Party.Leader;
             StopListeningForFight();
             conversationPlayer = null;
 

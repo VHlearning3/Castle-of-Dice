@@ -556,7 +556,7 @@ namespace CastleOfTheD20.World
                 GridManager.Instance = grid;
             }
 
-            PlayerUnit player = FindAnyObjectByType<PlayerUnit>();
+            PlayerUnit player = Party.Leader;
 
             if (generateGridOnCombat && grid != null)
             {

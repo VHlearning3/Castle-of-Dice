@@ -195,7 +195,7 @@ namespace CastleOfTheD20.UI
             }
 
             pendingMilestoneLevel = Mathf.Clamp(newLevel, 2, PlayerUnit.MaxLevel);
-            cachedPlayerUnit = player != null ? player : FindAnyObjectByType<PlayerUnit>();
+            cachedPlayerUnit = player != null ? player : Party.Leader;
 
             EnsureUIHierarchy();
 

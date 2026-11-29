@@ -186,7 +186,7 @@ namespace CastleOfTheD20.World
             }
 
             // The Library's side door stays shut for heroes who may not use it
-            if (IsRogueOnlyDestination(targetSceneName) && !CanUseDoor(targetSceneName, FindAnyObjectByType<PlayerUnit>()))
+            if (IsRogueOnlyDestination(targetSceneName) && !CanUseDoor(targetSceneName, Party.Leader))
             {
                 Transform frame = transform.parent;
                 for (int i = 0; frame != null && i < frame.childCount; i++)
@@ -240,7 +240,7 @@ namespace CastleOfTheD20.World
             PlayerUnit player = other.GetComponent<PlayerUnit>() ?? other.GetComponentInParent<PlayerUnit>();
             if (player == null && other.CompareTag("Player"))
             {
-                player = FindAnyObjectByType<PlayerUnit>();
+                player = Party.Leader;
             }
 
             if (player != null)

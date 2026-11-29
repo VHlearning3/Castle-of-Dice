@@ -161,7 +161,7 @@ namespace CastleOfTheD20.UI
             Hide();
 
             // The fallen hero is deactivated by CombatUnit.Die(), so include inactive objects in the search
-            PlayerUnit player = FindAnyObjectByType<PlayerUnit>(FindObjectsInactive.Include);
+            PlayerUnit player = Party.LeaderIncludingInactive;
             if (player != null)
             {
                 player.Revive();
@@ -214,7 +214,7 @@ namespace CastleOfTheD20.UI
             Hide();
 
             // End combat mode and bring the fallen hero back at full health
-            PlayerUnit player = FindAnyObjectByType<PlayerUnit>(FindObjectsInactive.Include);
+            PlayerUnit player = Party.LeaderIncludingInactive;
             if (player != null)
             {
                 player.Revive();

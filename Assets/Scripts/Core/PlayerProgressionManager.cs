@@ -160,7 +160,7 @@ namespace CastleOfTheD20.Core
         {
             if (!Application.isPlaying) return;
             CombatUIController.Instance?.LogCombatMessage($"+{amount} XP");
-            PlayerUnit hero = FindAnyObjectByType<PlayerUnit>();
+            PlayerUnit hero = Party.Leader;
             if (hero != null && FloatingCombatText.Instance != null)
             {
                 FloatingCombatText.Instance.ShowText(hero.transform.position + Vector3.up * 2.6f, $"+{amount} XP", new Color(0.55f, 0.85f, 1f));
@@ -236,7 +236,7 @@ namespace CastleOfTheD20.Core
 
             Debug.Log($"[PlayerProgressionManager] MILESTONE REACHED! Level {oldLevel} -> {currentLevel} ({reason}).");
 
-            PlayerUnit player = FindAnyObjectByType<PlayerUnit>();
+            PlayerUnit player = Party.Leader;
             if (player != null)
             {
                 player.Level = currentLevel;
@@ -280,7 +280,7 @@ namespace CastleOfTheD20.Core
         /// </summary>
         public PlayerSaveData LoadProgression()
         {
-            PlayerUnit player = FindAnyObjectByType<PlayerUnit>();
+            PlayerUnit player = Party.Leader;
             PlayerSaveData save = SaveSystem.LoadGame(PlayerData, player);
             currentLevel = save != null ? save.currentLevel : PlayerData.CurrentLevel;
             return save;
@@ -320,7 +320,7 @@ namespace CastleOfTheD20.Core
 
         public void ApplyProgressionToCurrentPlayer()
         {
-            PlayerUnit player = FindAnyObjectByType<PlayerUnit>();
+            PlayerUnit player = Party.Leader;
             if (player != null)
             {
                 PlayerData.ApplyToPlayer(player);

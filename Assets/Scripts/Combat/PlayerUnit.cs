@@ -302,6 +302,7 @@ namespace CastleOfTheD20.Combat
         protected override void Awake()
         {
             base.Awake();
+            Party.Register(this);
             OnHealthChanged += ReportHealthToSession;
 
             // The Shadow Cloak's dusky look while it is worn
@@ -316,6 +317,7 @@ namespace CastleOfTheD20.Combat
 
         private void OnDestroy()
         {
+            Party.Unregister(this);
             OnHealthChanged -= ReportHealthToSession;
             Economy.MagicItems.OnWornChanged -= HandleMagicItemWorn;
         }

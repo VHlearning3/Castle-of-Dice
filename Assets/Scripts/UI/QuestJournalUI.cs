@@ -259,7 +259,7 @@ namespace CastleOfTheD20.UI
         private static bool CanOpenNow()
         {
             // Only while exploring a zone (not in the main menu, a fight, a conversation, the shop or the map)
-            if (FindAnyObjectByType<PlayerUnit>() == null) return false;
+            if (Party.Leader == null) return false;
 
             // Exploring or in a fight (Vili, 2026-10-13), not while talking or shopping
             GameManager game = FindAnyObjectByType<GameManager>();

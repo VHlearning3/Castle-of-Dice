@@ -106,7 +106,7 @@ namespace CastleOfTheD20.Dialogue
 
                 DialogueController dialogue = DialogueController.Instance;
                 if (dialogue == null) continue;
-                dialogue.StartDialogue(start, FindAnyObjectByType<PlayerUnit>());
+                dialogue.StartDialogue(start, Party.Leader);
                 while (dialogue.IsInDialogue) yield return null;
             }
         }

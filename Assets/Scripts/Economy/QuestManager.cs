@@ -396,7 +396,7 @@ namespace CastleOfTheD20.Economy
                 {
                     // A weapon or armor upgrade takes effect at once; the bag has no way to use it later
                     int points = Mathf.Max(1, rewardItem.StatBonusValue) * Mathf.Max(1, quest.RewardItemAmount);
-                    ShopManager.ApplyUpgrade(rewardItem, FindAnyObjectByType<PlayerUnit>(), points);
+                    ShopManager.ApplyUpgrade(rewardItem, Party.Leader, points);
                 }
                 else if (rewardItem != null)
                 {

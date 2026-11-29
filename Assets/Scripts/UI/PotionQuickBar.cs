@@ -254,7 +254,7 @@ namespace CastleOfTheD20.UI
             if (trackedPlayer == null && Time.unscaledTime >= nextPlayerLookup)
             {
                 nextPlayerLookup = Time.unscaledTime + 1f;
-                trackedPlayer = FindAnyObjectByType<PlayerUnit>();
+                trackedPlayer = Party.Leader;
             }
 
             UpdateVisibility();
@@ -318,7 +318,7 @@ namespace CastleOfTheD20.UI
 
         private void OnSlotClicked(Slot slot)
         {
-            if (trackedPlayer == null) trackedPlayer = FindAnyObjectByType<PlayerUnit>();
+            if (trackedPlayer == null) trackedPlayer = Party.Leader;
 
             InventoryManager inventory = InventoryManager.Instance;
             ItemSO item = inventory != null ? inventory.FindItemByID(slot.ItemID) : null;

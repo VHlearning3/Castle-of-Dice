@@ -1596,7 +1596,7 @@ namespace CastleOfTheD20.UI
         {
             if (activePlayer == null)
             {
-                activePlayer = FindAnyObjectByType<PlayerUnit>();
+                activePlayer = Party.Leader;
             }
 
             if (activePlayer != null)

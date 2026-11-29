@@ -158,7 +158,7 @@ namespace CastleOfTheD20.World
 
             if (playerTransform == null)
             {
-                PlayerUnit pUnit = FindAnyObjectByType<PlayerUnit>();
+                PlayerUnit pUnit = Party.Leader;
                 if (pUnit != null) playerTransform = pUnit.transform;
             }
 

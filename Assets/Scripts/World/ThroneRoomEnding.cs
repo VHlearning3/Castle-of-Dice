@@ -189,7 +189,7 @@ namespace CastleOfTheD20.World
 
             // The finished adventure is saved, so Continue no longer goes back to before the King (audit 2026-10-06)
             StoryFlags.Set(AdventureCompleteFlag);
-            SaveSystem.SaveGame(CastleOfTheD20.Data.PlayerDataSO.Session, FindAnyObjectByType<PlayerUnit>());
+            SaveSystem.SaveGame(CastleOfTheD20.Data.PlayerDataSO.Session, Party.Leader);
 
             GameInput.SetExplorationInputEnabled(false);
             if (DungeonMapUIController.Instance != null && DungeonMapUIController.Instance.IsMapOpen)
@@ -199,7 +199,7 @@ namespace CastleOfTheD20.World
             }
 
             BuildOverlay();
-            PlayerUnit hero = FindAnyObjectByType<PlayerUnit>();
+            PlayerUnit hero = Party.Leader;
 
             // 0. The King's crown: break it, or take it and live forever (the evil ending, Vili 2026-10-06)
             yield return OfferTheCrown(hero);

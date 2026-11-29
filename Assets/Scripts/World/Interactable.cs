@@ -99,7 +99,7 @@ namespace CastleOfTheD20.World
             // Shared cache: one scene search per hero instance instead of one per click on every interactable
             if (s_cachedPlayer == null)
             {
-                s_cachedPlayer = FindAnyObjectByType<PlayerUnit>();
+                s_cachedPlayer = Party.Leader;
             }
             PlayerUnit player = s_cachedPlayer;
             if (player == null)

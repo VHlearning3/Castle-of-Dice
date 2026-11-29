@@ -1925,7 +1925,7 @@ namespace CastleOfTheD20.UI
             ShopManager sm = ShopManager.Instance;
             if (sm == null || item == null) return;
 
-            PlayerUnit player = FindAnyObjectByType<PlayerUnit>();
+            PlayerUnit player = Party.Leader;
             int price = PriceFor(item, player);
             ShopPurchaseResult result = sm.TryBuyItem(item, player, price);
 
@@ -2022,7 +2022,7 @@ namespace CastleOfTheD20.UI
 
         private int RefreshBuyRows(InventoryManager inventory, int currentGold)
         {
-            PlayerUnit player = FindAnyObjectByType<PlayerUnit>();
+            PlayerUnit player = Party.Leader;
             int visible = 0;
 
             for (int i = 0; i < buyRows.Count; i++)

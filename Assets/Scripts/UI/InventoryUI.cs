@@ -261,7 +261,7 @@ namespace CastleOfTheD20.UI
         private void Refresh()
         {
             InventoryManager inventory = InventoryManager.Instance;
-            PlayerUnit hero = FindAnyObjectByType<PlayerUnit>();
+            PlayerUnit hero = Party.Leader;
 
             goldText.text = $"<color=#FFD34D>Gold</color>  {(inventory != null ? inventory.CurrentGold : 0)}";
             scrapText.text = $"<color=#C9CED6>Scrap</color>  {(inventory != null ? inventory.ScrapMetalCount : 0)}";

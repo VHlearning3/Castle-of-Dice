@@ -352,7 +352,7 @@ namespace CastleOfTheD20.Core
             }
             else
             {
-                PlayerUnit hero = UnityEngine.Object.FindAnyObjectByType<PlayerUnit>();
+                PlayerUnit hero = Party.Leader;
                 if (hero == null) return false;
 
                 CharacterController cc = hero.GetComponent<CharacterController>();

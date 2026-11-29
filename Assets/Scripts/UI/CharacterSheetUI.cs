@@ -84,7 +84,7 @@ namespace CastleOfTheD20.UI
         {
             BuildUI();
             if (IsOpen) return true;
-            PlayerUnit hero = FindAnyObjectByType<PlayerUnit>();
+            PlayerUnit hero = Party.Leader;
             if (hero == null || !CanOpenNow()) return false;
 
             Refresh(hero);
@@ -451,7 +451,7 @@ namespace CastleOfTheD20.UI
         public void ShowTab(Tab newTab)
         {
             tab = newTab;
-            PlayerUnit hero = shownHero != null ? shownHero : FindAnyObjectByType<PlayerUnit>();
+            PlayerUnit hero = shownHero != null ? shownHero : Party.Leader;
             if (hero != null) Refresh(hero);
         }
 

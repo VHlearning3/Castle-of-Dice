@@ -1212,8 +1212,8 @@ namespace CastleOfTheD20.UI
         /// <summary>The hero of the loaded zone, an active one first (a fallen hero is deactivated).</summary>
         public static PlayerUnit FindHero()
         {
-            PlayerUnit active = FindAnyObjectByType<PlayerUnit>();
-            return active != null ? active : FindAnyObjectByType<PlayerUnit>(FindObjectsInactive.Include);
+            PlayerUnit active = Party.Leader;
+            return active != null ? active : Party.LeaderIncludingInactive;
         }
 
         private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
