@@ -57,6 +57,16 @@ namespace CastleOfTheD20.World
             }
         }
 
+        /// <summary>
+        /// Whether a scene is one of the game's zones. Most are named Zone_*, but the Skull Gate kept the name of
+        /// the Blender scene it was built from, so a check on the prefix alone leaves it out.
+        /// </summary>
+        public static bool IsZoneScene(string sceneName)
+        {
+            if (string.IsNullOrEmpty(sceneName)) return false;
+            return sceneName.StartsWith("Zone_", System.StringComparison.Ordinal) || sceneName == SkullScene;
+        }
+
         /// <summary>The zone a map marker of the subplot stands for (DungeonMapUIController keys).</summary>
         public static GameLocation LocationForMapKey(string key)
         {

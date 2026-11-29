@@ -87,17 +87,37 @@ namespace CastleOfTheD20.Editor
 
         private void OnFocus() => RefreshLists();
 
-        private void RefreshLists()
+        /// <summary>
+        /// The zones the window can start in: every enabled Build Settings scene that is a zone, in build order.
+        /// The Skull Gate's scene is not named Zone_*, so the list asks <see cref="World.VargraveZones.IsZoneScene"/>.
+        /// </summary>
+        public static List<string> ZoneScenes()
         {
-            scenes.Clear();
-            var labels = new List<string>();
+            var result = new List<string>();
             foreach (EditorBuildSettingsScene s in EditorBuildSettings.scenes)
             {
                 if (!s.enabled || string.IsNullOrEmpty(s.path)) continue;
                 string name = Path.GetFileNameWithoutExtension(s.path);
-                if (!name.StartsWith("Zone_")) continue;
+                if (World.VargraveZones.IsZoneScene(name)) result.Add(name);
+            }
+            return result;
+        }
+
+        /// <summary>The name a zone is listed under ("Whispering Woods"), or null when it has none yet.</summary>
+        public static string ZoneLabel(string sceneName)
+        {
+            return sceneName != null && ZoneNames.TryGetValue(sceneName, out string nice) ? nice : null;
+        }
+
+        private void RefreshLists()
+        {
+            scenes.Clear();
+            var labels = new List<string>();
+            foreach (string name in ZoneScenes())
+            {
                 scenes.Add(name);
-                labels.Add(ZoneNames.TryGetValue(name, out string nice) ? $"{nice}   [{name}]" : name);
+                string nice = ZoneLabel(name);
+                labels.Add(nice != null ? $"{nice}   [{name}]" : name);
             }
             sceneLabels = labels.ToArray();
             spawnsScene = null;

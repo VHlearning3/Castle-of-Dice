@@ -1,0 +1,2387 @@
+{
+"total": 2.8435,
+"items": [
+{
+"kind": "tts",
+"id": "barks/roland/combat_start_1",
+"units": 31,
+"cost": 0.0031
+},
+{
+"kind": "sfx",
+"id": "DiceRoll_1",
+"units": 1.3,
+"cost": 0.0026
+},
+{
+"kind": "sfx",
+"id": "DiceRoll_3",
+"units": 1.3,
+"cost": 0.0026
+},
+{
+"kind": "sfx",
+"id": "DiceRoll_2",
+"units": 1.3,
+"cost": 0.0026
+},
+{
+"kind": "sfx",
+"id": "CriticalSuccess",
+"units": 1.6,
+"cost": 0.0032
+},
+{
+"kind": "sfx",
+"id": "LevelUp",
+"units": 2.5,
+"cost": 0.005
+},
+{
+"kind": "sfx",
+"id": "SwordHit_3",
+"units": 0.8,
+"cost": 0.0016
+},
+{
+"kind": "sfx",
+"id": "SwordHit_2",
+"units": 0.8,
+"cost": 0.0016
+},
+{
+"kind": "sfx",
+"id": "CriticalFailure",
+"units": 1.3,
+"cost": 0.0026
+},
+{
+"kind": "sfx",
+"id": "SwordHit_1",
+"units": 0.8,
+"cost": 0.0016
+},
+{
+"kind": "sfx",
+"id": "SpellCast_1",
+"units": 1.2,
+"cost": 0.0024
+},
+{
+"kind": "sfx",
+"id": "SpellCast_2",
+"units": 1.2,
+"cost": 0.0024
+},
+{
+"kind": "sfx",
+"id": "DamageTaken_2",
+"units": 0.6,
+"cost": 0.0012
+},
+{
+"kind": "sfx",
+"id": "DamageTaken_1",
+"units": 0.6,
+"cost": 0.0012
+},
+{
+"kind": "sfx",
+"id": "PotionDrink",
+"units": 1.4,
+"cost": 0.0028
+},
+{
+"kind": "sfx",
+"id": "QuestComplete",
+"units": 2.5,
+"cost": 0.005
+},
+{
+"kind": "sfx",
+"id": "ButtonClick",
+"units": 0.5,
+"cost": 0.001
+},
+{
+"kind": "sfx",
+"id": "DoorOpen_1",
+"units": 1.8,
+"cost": 0.0036
+},
+{
+"kind": "sfx",
+"id": "DoorOpen_2",
+"units": 1.8,
+"cost": 0.0036
+},
+{
+"kind": "sfx",
+"id": "Victory",
+"units": 3.5,
+"cost": 0.007
+},
+{
+"kind": "sfx",
+"id": "Whoosh_1",
+"units": 0.5,
+"cost": 0.001
+},
+{
+"kind": "sfx",
+"id": "Defeat",
+"units": 3.5,
+"cost": 0.007
+},
+{
+"kind": "sfx",
+"id": "Whoosh_2",
+"units": 0.5,
+"cost": 0.001
+},
+{
+"kind": "sfx",
+"id": "CombatStart",
+"units": 1.6,
+"cost": 0.0032
+},
+{
+"kind": "sfx",
+"id": "TurnStart",
+"units": 0.6,
+"cost": 0.0012
+},
+{
+"kind": "sfx",
+"id": "Heal",
+"units": 1.4,
+"cost": 0.0028
+},
+{
+"kind": "sfx",
+"id": "EnemyDeath_1",
+"units": 1.0,
+"cost": 0.002
+},
+{
+"kind": "sfx",
+"id": "EnemyDeath_2",
+"units": 1.0,
+"cost": 0.002
+},
+{
+"kind": "sfx",
+"id": "Ability_warrior_sword_slash_1",
+"units": 0.9,
+"cost": 0.0018
+},
+{
+"kind": "sfx",
+"id": "Ability_warrior_sword_slash_2",
+"units": 0.9,
+"cost": 0.0018
+},
+{
+"kind": "sfx",
+"id": "Ability_warrior_shield_block",
+"units": 0.8,
+"cost": 0.0016
+},
+{
+"kind": "sfx",
+"id": "Ability_warrior_war_cry",
+"units": 1.3,
+"cost": 0.0026
+},
+{
+"kind": "sfx",
+"id": "Ability_warrior_retaliation",
+"units": 0.8,
+"cost": 0.0016
+},
+{
+"kind": "sfx",
+"id": "Ability_warrior_iron_will",
+"units": 1.5,
+"cost": 0.003
+},
+{
+"kind": "sfx",
+"id": "Ability_mage_fireball",
+"units": 1.2,
+"cost": 0.0024
+},
+{
+"kind": "sfx",
+"id": "Explosion_2",
+"units": 1.8,
+"cost": 0.0036
+},
+{
+"kind": "sfx",
+"id": "Explosion_1",
+"units": 1.8,
+"cost": 0.0036
+},
+{
+"kind": "sfx",
+"id": "Ability_mage_frostbite",
+"units": 1.3,
+"cost": 0.0026
+},
+{
+"kind": "sfx",
+"id": "Ability_mage_mana_shield",
+"units": 1.3,
+"cost": 0.0026
+},
+{
+"kind": "sfx",
+"id": "Ability_mage_blink",
+"units": 0.9,
+"cost": 0.0018
+},
+{
+"kind": "sfx",
+"id": "ManaShieldAbsorb",
+"units": 0.8,
+"cost": 0.0016
+},
+{
+"kind": "sfx",
+"id": "Ability_mage_arcane_chains",
+"units": 1.4,
+"cost": 0.0028
+},
+{
+"kind": "sfx",
+"id": "Ability_rogue_backstab",
+"units": 0.7,
+"cost": 0.0014
+},
+{
+"kind": "sfx",
+"id": "Ability_rogue_smoke_bomb",
+"units": 1.5,
+"cost": 0.003
+},
+{
+"kind": "sfx",
+"id": "Ability_rogue_poison_dagger",
+"units": 0.7,
+"cost": 0.0014
+},
+{
+"kind": "sfx",
+"id": "Ability_rogue_shadow_step",
+"units": 0.9,
+"cost": 0.0018
+},
+{
+"kind": "sfx",
+"id": "ArrowShot_2",
+"units": 0.8,
+"cost": 0.0016
+},
+{
+"kind": "sfx",
+"id": "Ability_rogue_poison_cloud",
+"units": 1.8,
+"cost": 0.0036
+},
+{
+"kind": "sfx",
+"id": "ArrowShot_1",
+"units": 0.8,
+"cost": 0.0016
+},
+{
+"kind": "sfx",
+"id": "ShadowBolt",
+"units": 1.0,
+"cost": 0.002
+},
+{
+"kind": "sfx",
+"id": "Thunder",
+"units": 1.8,
+"cost": 0.0036
+},
+{
+"kind": "sfx",
+"id": "Earthquake",
+"units": 2.5,
+"cost": 0.005
+},
+{
+"kind": "sfx",
+"id": "StoneForm",
+"units": 1.8,
+"cost": 0.0036
+},
+{
+"kind": "sfx",
+"id": "MirrorShatter",
+"units": 1.5,
+"cost": 0.003
+},
+{
+"kind": "sfx",
+"id": "Punch_1",
+"units": 0.5,
+"cost": 0.001
+},
+{
+"kind": "sfx",
+"id": "RatSqueak_1",
+"units": 0.7,
+"cost": 0.0014
+},
+{
+"kind": "sfx",
+"id": "Punch_2",
+"units": 0.5,
+"cost": 0.001
+},
+{
+"kind": "sfx",
+"id": "RatSqueak_2",
+"units": 0.7,
+"cost": 0.0014
+},
+{
+"kind": "sfx",
+"id": "WolfGrowl_1",
+"units": 1.2,
+"cost": 0.0024
+},
+{
+"kind": "sfx",
+"id": "WolfGrowl_2",
+"units": 1.2,
+"cost": 0.0024
+},
+{
+"kind": "sfx",
+"id": "WolfHowl",
+"units": 3.0,
+"cost": 0.006
+},
+{
+"kind": "sfx",
+"id": "ZombieGroan_1",
+"units": 1.5,
+"cost": 0.003
+},
+{
+"kind": "sfx",
+"id": "SkeletonRattle_2",
+"units": 0.9,
+"cost": 0.0018
+},
+{
+"kind": "sfx",
+"id": "ZombieGroan_2",
+"units": 1.5,
+"cost": 0.003
+},
+{
+"kind": "sfx",
+"id": "SkeletonRattle_1",
+"units": 0.9,
+"cost": 0.0018
+},
+{
+"kind": "sfx",
+"id": "BoneCollapse",
+"units": 1.1,
+"cost": 0.0022
+},
+{
+"kind": "sfx",
+"id": "PumpkinSquash",
+"units": 0.8,
+"cost": 0.0016
+},
+{
+"kind": "sfx",
+"id": "GhostWail",
+"units": 2.0,
+"cost": 0.004
+},
+{
+"kind": "sfx",
+"id": "StoneGuard",
+"units": 1.0,
+"cost": 0.002
+},
+{
+"kind": "sfx",
+"id": "MimicBite",
+"units": 0.9,
+"cost": 0.0018
+},
+{
+"kind": "sfx",
+"id": "CatMeow_2",
+"units": 0.8,
+"cost": 0.0016
+},
+{
+"kind": "sfx",
+"id": "CatMeow_1",
+"units": 0.8,
+"cost": 0.0016
+},
+{
+"kind": "sfx",
+"id": "ChestOpen",
+"units": 1.5,
+"cost": 0.003
+},
+{
+"kind": "sfx",
+"id": "CoinPickup_1",
+"units": 0.6,
+"cost": 0.0012
+},
+{
+"kind": "sfx",
+"id": "CoinPickup_2",
+"units": 0.6,
+"cost": 0.0012
+},
+{
+"kind": "sfx",
+"id": "CoinPurse",
+"units": 1.0,
+"cost": 0.002
+},
+{
+"kind": "sfx",
+"id": "ItemPickup",
+"units": 0.6,
+"cost": 0.0012
+},
+{
+"kind": "sfx",
+"id": "LockOpen",
+"units": 0.8,
+"cost": 0.0016
+},
+{
+"kind": "sfx",
+"id": "LockFail",
+"units": 0.6,
+"cost": 0.0012
+},
+{
+"kind": "sfx",
+"id": "SaveRune",
+"units": 2.5,
+"cost": 0.005
+},
+{
+"kind": "sfx",
+"id": "CrateBreak",
+"units": 1.2,
+"cost": 0.0024
+},
+{
+"kind": "sfx",
+"id": "Portal",
+"units": 1.8,
+"cost": 0.0036
+},
+{
+"kind": "sfx",
+"id": "BookPlace",
+"units": 0.7,
+"cost": 0.0014
+},
+{
+"kind": "sfx",
+"id": "SecretDoor",
+"units": 2.5,
+"cost": 0.005
+},
+{
+"kind": "sfx",
+"id": "PageTurn",
+"units": 0.5,
+"cost": 0.001
+},
+{
+"kind": "sfx",
+"id": "Anvil",
+"units": 1.0,
+"cost": 0.002
+},
+{
+"kind": "sfx",
+"id": "PressurePlate",
+"units": 0.8,
+"cost": 0.0016
+},
+{
+"kind": "sfx",
+"id": "QuestAccept",
+"units": 1.4,
+"cost": 0.0028
+},
+{
+"kind": "sfx",
+"id": "RuneActivate",
+"units": 1.2,
+"cost": 0.0024
+},
+{
+"kind": "sfx",
+"id": "Amb_Village",
+"units": 20.0,
+"cost": 0.04
+},
+{
+"kind": "sfx",
+"id": "Amb_Cellar",
+"units": 20.0,
+"cost": 0.04
+},
+{
+"kind": "sfx",
+"id": "Amb_Courtyard",
+"units": 20.0,
+"cost": 0.04
+},
+{
+"kind": "sfx",
+"id": "Amb_Forest",
+"units": 20.0,
+"cost": 0.04
+},
+{
+"kind": "sfx",
+"id": "Amb_Library",
+"units": 20.0,
+"cost": 0.04
+},
+{
+"kind": "sfx",
+"id": "Amb_CastleHall",
+"units": 20.0,
+"cost": 0.04
+},
+{
+"kind": "sfx",
+"id": "Amb_Throne",
+"units": 20.0,
+"cost": 0.04
+},
+{
+"kind": "sfx",
+"id": "Amb_Tower",
+"units": 20.0,
+"cost": 0.04
+},
+{
+"kind": "sfx",
+"id": "Amb_Marsh",
+"units": 20.0,
+"cost": 0.04
+},
+{
+"kind": "sfx",
+"id": "Amb_Tavern",
+"units": 20.0,
+"cost": 0.04
+},
+{
+"kind": "sfx",
+"id": "Amb_Crypt",
+"units": 20.0,
+"cost": 0.04
+},
+{
+"kind": "tts",
+"id": "barks/roland/warrior_sword_slash_1",
+"units": 23,
+"cost": 0.0023
+},
+{
+"kind": "tts",
+"id": "barks/roland/combat_start_2",
+"units": 18,
+"cost": 0.0018
+},
+{
+"kind": "tts",
+"id": "barks/roland/warrior_sword_slash_3",
+"units": 25,
+"cost": 0.0025
+},
+{
+"kind": "tts",
+"id": "barks/roland/warrior_sword_slash_2",
+"units": 17,
+"cost": 0.0017
+},
+{
+"kind": "tts",
+"id": "barks/roland/warrior_shield_block_2",
+"units": 25,
+"cost": 0.0025
+},
+{
+"kind": "tts",
+"id": "barks/roland/warrior_war_cry_1",
+"units": 37,
+"cost": 0.0037
+},
+{
+"kind": "tts",
+"id": "barks/roland/warrior_shield_block_1",
+"units": 25,
+"cost": 0.0025
+},
+{
+"kind": "tts",
+"id": "barks/roland/warrior_iron_will_1",
+"units": 26,
+"cost": 0.0026
+},
+{
+"kind": "tts",
+"id": "barks/roland/warrior_retaliation_1",
+"units": 29,
+"cost": 0.0029
+},
+{
+"kind": "tts",
+"id": "barks/roland/hurt_1",
+"units": 22,
+"cost": 0.0022
+},
+{
+"kind": "tts",
+"id": "barks/roland/hurt_2",
+"units": 27,
+"cost": 0.0027
+},
+{
+"kind": "tts",
+"id": "barks/roland/hurt_3",
+"units": 13,
+"cost": 0.0013
+},
+{
+"kind": "tts",
+"id": "barks/roland/crit_2",
+"units": 28,
+"cost": 0.0028
+},
+{
+"kind": "tts",
+"id": "barks/roland/crit_1",
+"units": 20,
+"cost": 0.002
+},
+{
+"kind": "tts",
+"id": "barks/roland/miss_1",
+"units": 18,
+"cost": 0.0018
+},
+{
+"kind": "tts",
+"id": "barks/roland/miss_2",
+"units": 18,
+"cost": 0.0018
+},
+{
+"kind": "tts",
+"id": "barks/roland/kill_1",
+"units": 9,
+"cost": 0.0009
+},
+{
+"kind": "tts",
+"id": "barks/roland/kill_2",
+"units": 28,
+"cost": 0.0028
+},
+{
+"kind": "tts",
+"id": "barks/roland/deaths_door_1",
+"units": 37,
+"cost": 0.0037
+},
+{
+"kind": "tts",
+"id": "barks/roland/victory_1",
+"units": 18,
+"cost": 0.0018
+},
+{
+"kind": "tts",
+"id": "barks/roland/victory_2",
+"units": 26,
+"cost": 0.0026
+},
+{
+"kind": "tts",
+"id": "barks/roland/levelup_1",
+"units": 45,
+"cost": 0.0045
+},
+{
+"kind": "tts",
+"id": "barks/roland/chest_1",
+"units": 28,
+"cost": 0.0028
+},
+{
+"kind": "tts",
+"id": "barks/roland/potion_1",
+"units": 26,
+"cost": 0.0026
+},
+{
+"kind": "tts",
+"id": "barks/roland/defeat_1",
+"units": 43,
+"cost": 0.0043
+},
+{
+"kind": "tts",
+"id": "barks/elisa/combat_start_2",
+"units": 28,
+"cost": 0.0028
+},
+{
+"kind": "tts",
+"id": "barks/elisa/combat_start_1",
+"units": 36,
+"cost": 0.0036
+},
+{
+"kind": "tts",
+"id": "barks/elisa/mage_frostbite_1",
+"units": 10,
+"cost": 0.001
+},
+{
+"kind": "tts",
+"id": "barks/elisa/mage_frostbite_2",
+"units": 20,
+"cost": 0.002
+},
+{
+"kind": "tts",
+"id": "barks/elisa/mage_fireball_2",
+"units": 28,
+"cost": 0.0028
+},
+{
+"kind": "tts",
+"id": "barks/elisa/mage_fireball_1",
+"units": 20,
+"cost": 0.002
+},
+{
+"kind": "tts",
+"id": "barks/elisa/mage_mana_shield_1",
+"units": 16,
+"cost": 0.0016
+},
+{
+"kind": "tts",
+"id": "barks/elisa/mage_blink_1",
+"units": 6,
+"cost": 0.0006
+},
+{
+"kind": "tts",
+"id": "barks/elisa/mage_blink_2",
+"units": 17,
+"cost": 0.0017
+},
+{
+"kind": "tts",
+"id": "barks/elisa/mage_arcane_chains_1",
+"units": 27,
+"cost": 0.0027
+},
+{
+"kind": "tts",
+"id": "barks/elisa/hurt_1",
+"units": 19,
+"cost": 0.0019
+},
+{
+"kind": "tts",
+"id": "barks/elisa/hurt_3",
+"units": 14,
+"cost": 0.0014
+},
+{
+"kind": "tts",
+"id": "barks/elisa/hurt_2",
+"units": 31,
+"cost": 0.0031
+},
+{
+"kind": "tts",
+"id": "barks/elisa/crit_2",
+"units": 19,
+"cost": 0.0019
+},
+{
+"kind": "tts",
+"id": "barks/elisa/crit_1",
+"units": 24,
+"cost": 0.0024
+},
+{
+"kind": "tts",
+"id": "barks/elisa/miss_1",
+"units": 28,
+"cost": 0.0028
+},
+{
+"kind": "tts",
+"id": "barks/elisa/miss_2",
+"units": 21,
+"cost": 0.0021
+},
+{
+"kind": "tts",
+"id": "barks/elisa/kill_2",
+"units": 17,
+"cost": 0.0017
+},
+{
+"kind": "tts",
+"id": "barks/elisa/kill_1",
+"units": 17,
+"cost": 0.0017
+},
+{
+"kind": "tts",
+"id": "barks/elisa/deaths_door_1",
+"units": 40,
+"cost": 0.004
+},
+{
+"kind": "tts",
+"id": "barks/elisa/victory_1",
+"units": 29,
+"cost": 0.0029
+},
+{
+"kind": "tts",
+"id": "barks/elisa/victory_2",
+"units": 25,
+"cost": 0.0025
+},
+{
+"kind": "tts",
+"id": "barks/elisa/potion_1",
+"units": 17,
+"cost": 0.0017
+},
+{
+"kind": "tts",
+"id": "barks/elisa/levelup_1",
+"units": 49,
+"cost": 0.0049
+},
+{
+"kind": "tts",
+"id": "barks/elisa/chest_1",
+"units": 42,
+"cost": 0.0042
+},
+{
+"kind": "tts",
+"id": "barks/elisa/defeat_1",
+"units": 45,
+"cost": 0.0045
+},
+{
+"kind": "tts",
+"id": "barks/sylvaine/combat_start_1",
+"units": 22,
+"cost": 0.0022
+},
+{
+"kind": "tts",
+"id": "barks/sylvaine/combat_start_2",
+"units": 39,
+"cost": 0.0039
+},
+{
+"kind": "tts",
+"id": "barks/sylvaine/rogue_poison_dagger_1",
+"units": 15,
+"cost": 0.0015
+},
+{
+"kind": "tts",
+"id": "barks/sylvaine/rogue_poison_dagger_2",
+"units": 13,
+"cost": 0.0013
+},
+{
+"kind": "tts",
+"id": "barks/sylvaine/rogue_backstab_1",
+"units": 11,
+"cost": 0.0011
+},
+{
+"kind": "tts",
+"id": "barks/sylvaine/rogue_smoke_bomb_1",
+"units": 15,
+"cost": 0.0015
+},
+{
+"kind": "tts",
+"id": "barks/sylvaine/rogue_backstab_2",
+"units": 20,
+"cost": 0.002
+},
+{
+"kind": "tts",
+"id": "barks/sylvaine/rogue_shadow_step_1",
+"units": 25,
+"cost": 0.0025
+},
+{
+"kind": "tts",
+"id": "barks/sylvaine/rogue_poison_cloud_1",
+"units": 13,
+"cost": 0.0013
+},
+{
+"kind": "tts",
+"id": "barks/sylvaine/rogue_shadow_step_2",
+"units": 9,
+"cost": 0.0009
+},
+{
+"kind": "tts",
+"id": "barks/sylvaine/hurt_1",
+"units": 21,
+"cost": 0.0021
+},
+{
+"kind": "tts",
+"id": "barks/sylvaine/hurt_2",
+"units": 23,
+"cost": 0.0023
+},
+{
+"kind": "tts",
+"id": "barks/sylvaine/crit_1",
+"units": 23,
+"cost": 0.0023
+},
+{
+"kind": "tts",
+"id": "barks/sylvaine/hurt_3",
+"units": 13,
+"cost": 0.0013
+},
+{
+"kind": "tts",
+"id": "barks/sylvaine/crit_2",
+"units": 20,
+"cost": 0.002
+},
+{
+"kind": "tts",
+"id": "barks/sylvaine/miss_1",
+"units": 13,
+"cost": 0.0013
+},
+{
+"kind": "tts",
+"id": "barks/sylvaine/deaths_door_1",
+"units": 41,
+"cost": 0.0041
+},
+{
+"kind": "tts",
+"id": "barks/sylvaine/kill_1",
+"units": 17,
+"cost": 0.0017
+},
+{
+"kind": "tts",
+"id": "barks/sylvaine/miss_2",
+"units": 17,
+"cost": 0.0017
+},
+{
+"kind": "tts",
+"id": "barks/sylvaine/kill_2",
+"units": 15,
+"cost": 0.0015
+},
+{
+"kind": "tts",
+"id": "barks/sylvaine/victory_1",
+"units": 25,
+"cost": 0.0025
+},
+{
+"kind": "tts",
+"id": "barks/sylvaine/victory_2",
+"units": 20,
+"cost": 0.002
+},
+{
+"kind": "tts",
+"id": "barks/sylvaine/levelup_1",
+"units": 28,
+"cost": 0.0028
+},
+{
+"kind": "tts",
+"id": "barks/sylvaine/potion_1",
+"units": 19,
+"cost": 0.0019
+},
+{
+"kind": "tts",
+"id": "barks/sylvaine/chest_1",
+"units": 17,
+"cost": 0.0017
+},
+{
+"kind": "tts",
+"id": "barks/sylvaine/lockpick_ok_1",
+"units": 22,
+"cost": 0.0022
+},
+{
+"kind": "tts",
+"id": "barks/sylvaine/defeat_1",
+"units": 48,
+"cost": 0.0048
+},
+{
+"kind": "tts",
+"id": "barks/sylvaine/lockpick_fail_1",
+"units": 21,
+"cost": 0.0021
+},
+{
+"kind": "tts",
+"id": "barks/commander/attack_1",
+"units": 13,
+"cost": 0.0013
+},
+{
+"kind": "tts",
+"id": "barks/commander/combat_start_1",
+"units": 43,
+"cost": 0.0043
+},
+{
+"kind": "tts",
+"id": "barks/commander/summon_1",
+"units": 33,
+"cost": 0.0033
+},
+{
+"kind": "tts",
+"id": "barks/commander/attack_2",
+"units": 24,
+"cost": 0.0024
+},
+{
+"kind": "tts",
+"id": "barks/commander/hurt_1",
+"units": 30,
+"cost": 0.003
+},
+{
+"kind": "tts",
+"id": "barks/commander/hurt_2",
+"units": 15,
+"cost": 0.0015
+},
+{
+"kind": "tts",
+"id": "barks/witch/attack_1",
+"units": 14,
+"cost": 0.0014
+},
+{
+"kind": "tts",
+"id": "barks/commander/death_1",
+"units": 55,
+"cost": 0.0055
+},
+{
+"kind": "tts",
+"id": "barks/witch/combat_start_1",
+"units": 41,
+"cost": 0.0041
+},
+{
+"kind": "tts",
+"id": "barks/witch/attack_2",
+"units": 27,
+"cost": 0.0027
+},
+{
+"kind": "tts",
+"id": "barks/witch/illusion_1",
+"units": 14,
+"cost": 0.0014
+},
+{
+"kind": "tts",
+"id": "barks/witch/teleport_1",
+"units": 25,
+"cost": 0.0025
+},
+{
+"kind": "tts",
+"id": "barks/witch/teleport_2",
+"units": 10,
+"cost": 0.001
+},
+{
+"kind": "tts",
+"id": "barks/witch/hurt_1",
+"units": 31,
+"cost": 0.0031
+},
+{
+"kind": "tts",
+"id": "barks/witch/yield_1",
+"units": 29,
+"cost": 0.0029
+},
+{
+"kind": "tts",
+"id": "barks/witch/hurt_2",
+"units": 11,
+"cost": 0.0011
+},
+{
+"kind": "tts",
+"id": "barks/witch/death_1",
+"units": 48,
+"cost": 0.0048
+},
+{
+"kind": "tts",
+"id": "barks/king/combat_start_1",
+"units": 42,
+"cost": 0.0042
+},
+{
+"kind": "tts",
+"id": "barks/king/attack_2",
+"units": 8,
+"cost": 0.0008
+},
+{
+"kind": "tts",
+"id": "barks/king/attack_1",
+"units": 17,
+"cost": 0.0017
+},
+{
+"kind": "tts",
+"id": "barks/king/stone_form_1",
+"units": 43,
+"cost": 0.0043
+},
+{
+"kind": "tts",
+"id": "barks/king/quake_1",
+"units": 30,
+"cost": 0.003
+},
+{
+"kind": "tts",
+"id": "barks/king/gaze_1",
+"units": 27,
+"cost": 0.0027
+},
+{
+"kind": "tts",
+"id": "barks/king/hurt_1",
+"units": 32,
+"cost": 0.0032
+},
+{
+"kind": "tts",
+"id": "barks/king/ring_1",
+"units": 35,
+"cost": 0.0035
+},
+{
+"kind": "tts",
+"id": "barks/king/hurt_2",
+"units": 15,
+"cost": 0.0015
+},
+{
+"kind": "tts",
+"id": "barks/king/death_1",
+"units": 48,
+"cost": 0.0048
+},
+{
+"kind": "tts",
+"id": "barks/twin/combat_start_1",
+"units": 58,
+"cost": 0.0058
+},
+{
+"kind": "tts",
+"id": "barks/twin/attack_1",
+"units": 22,
+"cost": 0.0022
+},
+{
+"kind": "tts",
+"id": "barks/twin/attack_2",
+"units": 24,
+"cost": 0.0024
+},
+{
+"kind": "tts",
+"id": "barks/twin/lightning_1",
+"units": 21,
+"cost": 0.0021
+},
+{
+"kind": "tts",
+"id": "barks/twin/hurt_1",
+"units": 34,
+"cost": 0.0034
+},
+{
+"kind": "tts",
+"id": "barks/twin/hurt_2",
+"units": 11,
+"cost": 0.0011
+},
+{
+"kind": "tts",
+"id": "barks/twin/death_1",
+"units": 41,
+"cost": 0.0041
+},
+{
+"kind": "tts",
+"id": "barks/hollow/combat_start_1",
+"units": 42,
+"cost": 0.0042
+},
+{
+"kind": "tts",
+"id": "barks/hollow/attack_1",
+"units": 19,
+"cost": 0.0019
+},
+{
+"kind": "tts",
+"id": "barks/hollow/hurt_1",
+"units": 39,
+"cost": 0.0039
+},
+{
+"kind": "tts",
+"id": "barks/hollow/death_1",
+"units": 52,
+"cost": 0.0052
+},
+{
+"kind": "tts",
+"id": "barks/aldous/combat_start_1",
+"units": 52,
+"cost": 0.0052
+},
+{
+"kind": "tts",
+"id": "barks/aldous/attack_1",
+"units": 38,
+"cost": 0.0038
+},
+{
+"kind": "tts",
+"id": "barks/aldous/hurt_1",
+"units": 28,
+"cost": 0.0028
+},
+{
+"kind": "tts",
+"id": "barks/cultist/combat_start_1",
+"units": 35,
+"cost": 0.0035
+},
+{
+"kind": "tts",
+"id": "barks/aldous/death_1",
+"units": 39,
+"cost": 0.0039
+},
+{
+"kind": "tts",
+"id": "barks/cultist/attack_1",
+"units": 18,
+"cost": 0.0018
+},
+{
+"kind": "tts",
+"id": "barks/cultist/attack_2",
+"units": 25,
+"cost": 0.0025
+},
+{
+"kind": "tts",
+"id": "barks/cultist/hurt_1",
+"units": 13,
+"cost": 0.0013
+},
+{
+"kind": "tts",
+"id": "barks/cultist/hurt_2",
+"units": 11,
+"cost": 0.0011
+},
+{
+"kind": "tts",
+"id": "barks/cultist/death_1",
+"units": 38,
+"cost": 0.0038
+},
+{
+"kind": "tts",
+"id": "barks/narrator/new_adventure_1",
+"units": 128,
+"cost": 0.0128
+},
+{
+"kind": "tts",
+"id": "barks/narrator/nat20_1",
+"units": 25,
+"cost": 0.0025
+},
+{
+"kind": "tts",
+"id": "barks/narrator/victory_ending_1",
+"units": 80,
+"cost": 0.008
+},
+{
+"kind": "tts",
+"id": "barks/narrator/defeat_1",
+"units": 55,
+"cost": 0.0055
+},
+{
+"kind": "tts",
+"id": "barks/narrator/nat20_2",
+"units": 19,
+"cost": 0.0019
+},
+{
+"kind": "tts",
+"id": "barks/narrator/nat1_1",
+"units": 21,
+"cost": 0.0021
+},
+{
+"kind": "tts",
+"id": "barks/narrator/nat1_2",
+"units": 17,
+"cost": 0.0017
+},
+{
+"kind": "sfx",
+"id": "LockpickClick_1",
+"units": 0.5,
+"cost": 0.001
+},
+{
+"kind": "sfx",
+"id": "LockpickClick_2",
+"units": 0.5,
+"cost": 0.001
+},
+{
+"kind": "sfx",
+"id": "Footstep",
+"units": 0.5,
+"cost": 0.001
+},
+{
+"kind": "tts",
+"id": "dialogue/5cb2a2ee",
+"units": 123,
+"cost": 0.0123
+},
+{
+"kind": "tts",
+"id": "dialogue/69fa0a69",
+"units": 210,
+"cost": 0.021
+},
+{
+"kind": "tts",
+"id": "dialogue/b23da96f",
+"units": 176,
+"cost": 0.0176
+},
+{
+"kind": "tts",
+"id": "dialogue/03c0237c",
+"units": 223,
+"cost": 0.0223
+},
+{
+"kind": "tts",
+"id": "dialogue/a6df3f4c",
+"units": 126,
+"cost": 0.0126
+},
+{
+"kind": "tts",
+"id": "dialogue/73fb091e",
+"units": 145,
+"cost": 0.0145
+},
+{
+"kind": "tts",
+"id": "dialogue/befd853a",
+"units": 182,
+"cost": 0.0182
+},
+{
+"kind": "tts",
+"id": "dialogue/c0d1de1b",
+"units": 119,
+"cost": 0.0119
+},
+{
+"kind": "tts",
+"id": "dialogue/33fae0f2",
+"units": 123,
+"cost": 0.0123
+},
+{
+"kind": "tts",
+"id": "dialogue/b415747d",
+"units": 61,
+"cost": 0.0061
+},
+{
+"kind": "tts",
+"id": "dialogue/f1a2e2bf",
+"units": 127,
+"cost": 0.0127
+},
+{
+"kind": "tts",
+"id": "dialogue/e8bbf1fa",
+"units": 97,
+"cost": 0.0097
+},
+{
+"kind": "tts",
+"id": "dialogue/21341880",
+"units": 159,
+"cost": 0.0159
+},
+{
+"kind": "tts",
+"id": "dialogue/6a77ea8f",
+"units": 118,
+"cost": 0.0118
+},
+{
+"kind": "tts",
+"id": "dialogue/2af86bb5",
+"units": 124,
+"cost": 0.0124
+},
+{
+"kind": "tts",
+"id": "dialogue/b4e6a260",
+"units": 166,
+"cost": 0.0166
+},
+{
+"kind": "tts",
+"id": "dialogue/473ba7e8",
+"units": 228,
+"cost": 0.0228
+},
+{
+"kind": "tts",
+"id": "dialogue/b51152ac",
+"units": 258,
+"cost": 0.0258
+},
+{
+"kind": "tts",
+"id": "dialogue/b4aea0d2",
+"units": 243,
+"cost": 0.0243
+},
+{
+"kind": "tts",
+"id": "dialogue/14f6212e",
+"units": 68,
+"cost": 0.0068
+},
+{
+"kind": "tts",
+"id": "dialogue/ee1d33b7",
+"units": 211,
+"cost": 0.0211
+},
+{
+"kind": "tts",
+"id": "dialogue/29315c78",
+"units": 99,
+"cost": 0.0099
+},
+{
+"kind": "tts",
+"id": "dialogue/cac5f2fa",
+"units": 104,
+"cost": 0.0104
+},
+{
+"kind": "tts",
+"id": "dialogue/0511c35e",
+"units": 67,
+"cost": 0.0067
+},
+{
+"kind": "tts",
+"id": "dialogue/23f42cd0",
+"units": 213,
+"cost": 0.0213
+},
+{
+"kind": "tts",
+"id": "dialogue/63f72712",
+"units": 97,
+"cost": 0.0097
+},
+{
+"kind": "tts",
+"id": "dialogue/4a3487fa",
+"units": 100,
+"cost": 0.01
+},
+{
+"kind": "tts",
+"id": "dialogue/f21390a6",
+"units": 102,
+"cost": 0.0102
+},
+{
+"kind": "tts",
+"id": "dialogue/1af496ca",
+"units": 62,
+"cost": 0.0062
+},
+{
+"kind": "tts",
+"id": "dialogue/020c443c",
+"units": 114,
+"cost": 0.0114
+},
+{
+"kind": "tts",
+"id": "dialogue/21f64958",
+"units": 71,
+"cost": 0.0071
+},
+{
+"kind": "tts",
+"id": "dialogue/be409ec4",
+"units": 106,
+"cost": 0.0106
+},
+{
+"kind": "tts",
+"id": "dialogue/008c052f",
+"units": 56,
+"cost": 0.0056
+},
+{
+"kind": "tts",
+"id": "dialogue/d766bd86",
+"units": 67,
+"cost": 0.0067
+},
+{
+"kind": "tts",
+"id": "dialogue/17ec04bf",
+"units": 99,
+"cost": 0.0099
+},
+{
+"kind": "tts",
+"id": "dialogue/09f5ba23",
+"units": 86,
+"cost": 0.0086
+},
+{
+"kind": "tts",
+"id": "dialogue/8ecf9a00",
+"units": 53,
+"cost": 0.0053
+},
+{
+"kind": "tts",
+"id": "dialogue/d8316d94",
+"units": 200,
+"cost": 0.02
+},
+{
+"kind": "tts",
+"id": "dialogue/6dd6fb15",
+"units": 63,
+"cost": 0.0063
+},
+{
+"kind": "tts",
+"id": "dialogue/abdeeb50",
+"units": 152,
+"cost": 0.0152
+},
+{
+"kind": "tts",
+"id": "dialogue/d30958ea",
+"units": 93,
+"cost": 0.0093
+},
+{
+"kind": "tts",
+"id": "dialogue/c53cac32",
+"units": 228,
+"cost": 0.0228
+},
+{
+"kind": "tts",
+"id": "dialogue/31076dc5",
+"units": 109,
+"cost": 0.0109
+},
+{
+"kind": "tts",
+"id": "dialogue/5b93a9a1",
+"units": 127,
+"cost": 0.0127
+},
+{
+"kind": "tts",
+"id": "dialogue/64c84840",
+"units": 154,
+"cost": 0.0154
+},
+{
+"kind": "tts",
+"id": "dialogue/5045cf1e",
+"units": 151,
+"cost": 0.0151
+},
+{
+"kind": "tts",
+"id": "dialogue/50cdb079",
+"units": 171,
+"cost": 0.0171
+},
+{
+"kind": "tts",
+"id": "dialogue/e8e125e2",
+"units": 74,
+"cost": 0.0074
+},
+{
+"kind": "tts",
+"id": "dialogue/42ae7014",
+"units": 171,
+"cost": 0.0171
+},
+{
+"kind": "tts",
+"id": "dialogue/dcb36664",
+"units": 99,
+"cost": 0.0099
+},
+{
+"kind": "tts",
+"id": "dialogue/15c03005",
+"units": 96,
+"cost": 0.0096
+},
+{
+"kind": "tts",
+"id": "dialogue/822ce459",
+"units": 59,
+"cost": 0.0059
+},
+{
+"kind": "tts",
+"id": "dialogue/806c2fd5",
+"units": 147,
+"cost": 0.0147
+},
+{
+"kind": "tts",
+"id": "dialogue/ebf05995",
+"units": 137,
+"cost": 0.0137
+},
+{
+"kind": "tts",
+"id": "dialogue/0f1cbe35",
+"units": 181,
+"cost": 0.0181
+},
+{
+"kind": "tts",
+"id": "dialogue/b13866c6",
+"units": 67,
+"cost": 0.0067
+},
+{
+"kind": "tts",
+"id": "dialogue/ef33a763",
+"units": 42,
+"cost": 0.0042
+},
+{
+"kind": "tts",
+"id": "dialogue/cfd54c94",
+"units": 102,
+"cost": 0.0102
+},
+{
+"kind": "tts",
+"id": "dialogue/71c28c07",
+"units": 126,
+"cost": 0.0126
+},
+{
+"kind": "tts",
+"id": "dialogue/9e5f16b0",
+"units": 242,
+"cost": 0.0242
+},
+{
+"kind": "tts",
+"id": "dialogue/d8766696",
+"units": 49,
+"cost": 0.0049
+},
+{
+"kind": "tts",
+"id": "dialogue/6b625c64",
+"units": 46,
+"cost": 0.0046
+},
+{
+"kind": "tts",
+"id": "dialogue/ec659d4f",
+"units": 177,
+"cost": 0.0177
+},
+{
+"kind": "tts",
+"id": "dialogue/e083ecc4",
+"units": 152,
+"cost": 0.0152
+},
+{
+"kind": "tts",
+"id": "dialogue/72180e12",
+"units": 102,
+"cost": 0.0102
+},
+{
+"kind": "tts",
+"id": "dialogue/cdc46c27",
+"units": 159,
+"cost": 0.0159
+},
+{
+"kind": "tts",
+"id": "dialogue/88a8110c",
+"units": 214,
+"cost": 0.0214
+},
+{
+"kind": "tts",
+"id": "dialogue/2b16dd5b",
+"units": 150,
+"cost": 0.015
+},
+{
+"kind": "tts",
+"id": "dialogue/f14fcd5a",
+"units": 77,
+"cost": 0.0077
+},
+{
+"kind": "tts",
+"id": "dialogue/e9312a59",
+"units": 117,
+"cost": 0.0117
+},
+{
+"kind": "tts",
+"id": "dialogue/ddc0927b",
+"units": 183,
+"cost": 0.0183
+},
+{
+"kind": "tts",
+"id": "dialogue/2db38b57",
+"units": 30,
+"cost": 0.003
+},
+{
+"kind": "tts",
+"id": "dialogue/6efdf3c4",
+"units": 107,
+"cost": 0.0107
+},
+{
+"kind": "tts",
+"id": "dialogue/ecb534a0",
+"units": 155,
+"cost": 0.0155
+},
+{
+"kind": "tts",
+"id": "dialogue/d924ddf4",
+"units": 67,
+"cost": 0.0067
+},
+{
+"kind": "tts",
+"id": "dialogue/c23a8352",
+"units": 63,
+"cost": 0.0063
+},
+{
+"kind": "tts",
+"id": "dialogue/0b371d08",
+"units": 46,
+"cost": 0.0046
+},
+{
+"kind": "tts",
+"id": "dialogue/d5858242",
+"units": 105,
+"cost": 0.0105
+},
+{
+"kind": "tts",
+"id": "dialogue/da19cc9f",
+"units": 32,
+"cost": 0.0032
+},
+{
+"kind": "tts",
+"id": "dialogue/4578d09d",
+"units": 49,
+"cost": 0.0049
+},
+{
+"kind": "tts",
+"id": "dialogue/32b8aec6",
+"units": 50,
+"cost": 0.005
+},
+{
+"kind": "tts",
+"id": "dialogue/fcdcb79c",
+"units": 38,
+"cost": 0.0038
+},
+{
+"kind": "tts",
+"id": "dialogue/1feb577c",
+"units": 93,
+"cost": 0.0093
+},
+{
+"kind": "tts",
+"id": "dialogue/6f8d251b",
+"units": 49,
+"cost": 0.0049
+},
+{
+"kind": "tts",
+"id": "dialogue/0766bf3e",
+"units": 27,
+"cost": 0.0027
+},
+{
+"kind": "tts",
+"id": "dialogue/b2d303af",
+"units": 68,
+"cost": 0.0068
+},
+{
+"kind": "tts",
+"id": "dialogue/32dc80d2",
+"units": 63,
+"cost": 0.0063
+},
+{
+"kind": "tts",
+"id": "dialogue/8962e483",
+"units": 56,
+"cost": 0.0056
+},
+{
+"kind": "tts",
+"id": "dialogue/47b5767b",
+"units": 75,
+"cost": 0.0075
+},
+{
+"kind": "tts",
+"id": "dialogue/42f77960",
+"units": 104,
+"cost": 0.0104
+},
+{
+"kind": "tts",
+"id": "dialogue/4a6c52d6",
+"units": 93,
+"cost": 0.0093
+},
+{
+"kind": "tts",
+"id": "dialogue/c2bc0dcc",
+"units": 122,
+"cost": 0.0122
+},
+{
+"kind": "tts",
+"id": "dialogue/310de9e4",
+"units": 183,
+"cost": 0.0183
+},
+{
+"kind": "tts",
+"id": "dialogue/363fdc88",
+"units": 174,
+"cost": 0.0174
+},
+{
+"kind": "tts",
+"id": "dialogue/3d093034",
+"units": 44,
+"cost": 0.0044
+},
+{
+"kind": "tts",
+"id": "dialogue/37d58f2a",
+"units": 5,
+"cost": 0.0005
+},
+{
+"kind": "tts",
+"id": "dialogue/24b915aa",
+"units": 109,
+"cost": 0.0109
+},
+{
+"kind": "tts",
+"id": "dialogue/901db4b3",
+"units": 122,
+"cost": 0.0122
+},
+{
+"kind": "tts",
+"id": "dialogue/f775456a",
+"units": 104,
+"cost": 0.0104
+},
+{
+"kind": "tts",
+"id": "dialogue/a98b977b",
+"units": 57,
+"cost": 0.0057
+},
+{
+"kind": "tts",
+"id": "dialogue/649f7c1e",
+"units": 66,
+"cost": 0.0066
+},
+{
+"kind": "tts",
+"id": "dialogue/981c3059",
+"units": 183,
+"cost": 0.0183
+},
+{
+"kind": "tts",
+"id": "dialogue/fa343a75",
+"units": 218,
+"cost": 0.0218
+},
+{
+"kind": "tts",
+"id": "dialogue/ec6e5305",
+"units": 121,
+"cost": 0.0121
+},
+{
+"kind": "tts",
+"id": "dialogue/7174cb6f",
+"units": 192,
+"cost": 0.0192
+},
+{
+"kind": "tts",
+"id": "dialogue/05f8cf65",
+"units": 25,
+"cost": 0.0025
+},
+{
+"kind": "tts",
+"id": "dialogue/b40055a3",
+"units": 124,
+"cost": 0.0124
+},
+{
+"kind": "tts",
+"id": "dialogue/1c320539",
+"units": 178,
+"cost": 0.0178
+},
+{
+"kind": "tts",
+"id": "dialogue/513ecbae",
+"units": 42,
+"cost": 0.0042
+},
+{
+"kind": "tts",
+"id": "dialogue/82ae99ed",
+"units": 77,
+"cost": 0.0077
+},
+{
+"kind": "tts",
+"id": "dialogue/b26d0508",
+"units": 109,
+"cost": 0.0109
+},
+{
+"kind": "tts",
+"id": "dialogue/cf5e5a3b",
+"units": 16,
+"cost": 0.0016
+},
+{
+"kind": "tts",
+"id": "dialogue/4c41b3ac",
+"units": 6,
+"cost": 0.0006
+},
+{
+"kind": "tts",
+"id": "dialogue/d1ac4691",
+"units": 177,
+"cost": 0.0177
+},
+{
+"kind": "tts",
+"id": "dialogue/4db44254",
+"units": 53,
+"cost": 0.0053
+},
+{
+"kind": "tts",
+"id": "dialogue/771b4f4d",
+"units": 40,
+"cost": 0.004
+},
+{
+"kind": "tts",
+"id": "dialogue/c3556f42",
+"units": 82,
+"cost": 0.0082
+},
+{
+"kind": "tts",
+"id": "dialogue/485bd3fd",
+"units": 55,
+"cost": 0.0055
+},
+{
+"kind": "tts",
+"id": "dialogue/0f2496a5",
+"units": 98,
+"cost": 0.0098
+},
+{
+"kind": "tts",
+"id": "dialogue/15d64dac",
+"units": 79,
+"cost": 0.0079
+},
+{
+"kind": "tts",
+"id": "dialogue/47e92f66",
+"units": 35,
+"cost": 0.0035
+},
+{
+"kind": "tts",
+"id": "dialogue/f3661417",
+"units": 110,
+"cost": 0.011
+},
+{
+"kind": "tts",
+"id": "dialogue/39fbf4a2",
+"units": 24,
+"cost": 0.0024
+},
+{
+"kind": "tts",
+"id": "dialogue/bb1225d4",
+"units": 224,
+"cost": 0.0224
+},
+{
+"kind": "tts",
+"id": "dialogue/4cd3da5d",
+"units": 70,
+"cost": 0.007
+},
+{
+"kind": "tts",
+"id": "dialogue/0f23fbc7",
+"units": 27,
+"cost": 0.0027
+},
+{
+"kind": "tts",
+"id": "dialogue/fba65e99",
+"units": 23,
+"cost": 0.0023
+},
+{
+"kind": "tts",
+"id": "dialogue/7c408723",
+"units": 115,
+"cost": 0.0115
+},
+{
+"kind": "tts",
+"id": "dialogue/1fca3a02",
+"units": 85,
+"cost": 0.0085
+},
+{
+"kind": "tts",
+"id": "dialogue/ab32a6a2",
+"units": 91,
+"cost": 0.0091
+},
+{
+"kind": "tts",
+"id": "dialogue/259b4296",
+"units": 160,
+"cost": 0.016
+},
+{
+"kind": "tts",
+"id": "dialogue/946272ea",
+"units": 80,
+"cost": 0.008
+},
+{
+"kind": "tts",
+"id": "dialogue/0c3029d6",
+"units": 40,
+"cost": 0.004
+},
+{
+"kind": "tts",
+"id": "dialogue/d306fe7f",
+"units": 316,
+"cost": 0.0316
+},
+{
+"kind": "tts",
+"id": "dialogue/0a533ab3",
+"units": 341,
+"cost": 0.0341
+},
+{
+"kind": "tts",
+"id": "dialogue/a51a7f8e",
+"units": 48,
+"cost": 0.0048
+},
+{
+"kind": "tts",
+"id": "dialogue/6525650e",
+"units": 321,
+"cost": 0.0321
+},
+{
+"kind": "tts",
+"id": "dialogue/60415dd5",
+"units": 82,
+"cost": 0.0082
+},
+{
+"kind": "tts",
+"id": "dialogue/92414243",
+"units": 214,
+"cost": 0.0214
+},
+{
+"kind": "tts",
+"id": "dialogue/e4caeed3",
+"units": 259,
+"cost": 0.0259
+},
+{
+"kind": "tts",
+"id": "dialogue/0bc0b2f2",
+"units": 50,
+"cost": 0.005
+},
+{
+"kind": "tts",
+"id": "dialogue/1a365d51",
+"units": 169,
+"cost": 0.0169
+},
+{
+"kind": "tts",
+"id": "dialogue/36c77006",
+"units": 108,
+"cost": 0.0108
+},
+{
+"kind": "tts",
+"id": "dialogue/d08a84dc",
+"units": 112,
+"cost": 0.0112
+},
+{
+"kind": "tts",
+"id": "dialogue/3cdcc000",
+"units": 126,
+"cost": 0.0126
+},
+{
+"kind": "tts",
+"id": "dialogue/1fc73d52",
+"units": 128,
+"cost": 0.0128
+},
+{
+"kind": "tts",
+"id": "dialogue/03a6328d",
+"units": 205,
+"cost": 0.0205
+},
+{
+"kind": "tts",
+"id": "dialogue/5330233c",
+"units": 159,
+"cost": 0.0159
+},
+{
+"kind": "tts",
+"id": "dialogue/5efbde98",
+"units": 24,
+"cost": 0.0024
+},
+{
+"kind": "tts",
+"id": "dialogue/0d294f60",
+"units": 56,
+"cost": 0.0056
+},
+{
+"kind": "tts",
+"id": "dialogue/ade8d852",
+"units": 139,
+"cost": 0.0139
+},
+{
+"kind": "tts",
+"id": "dialogue/53a852a6",
+"units": 180,
+"cost": 0.018
+},
+{
+"kind": "tts",
+"id": "dialogue/25af0689",
+"units": 93,
+"cost": 0.0093
+},
+{
+"kind": "tts",
+"id": "dialogue/b42e65d1",
+"units": 181,
+"cost": 0.0181
+},
+{
+"kind": "tts",
+"id": "dialogue/67a8c345",
+"units": 167,
+"cost": 0.0167
+},
+{
+"kind": "tts",
+"id": "dialogue/b2ad459b",
+"units": 30,
+"cost": 0.003
+},
+{
+"kind": "sfx",
+"id": "Ability_warrior_sword_slash_2",
+"units": 0.9,
+"cost": 0.0018
+},
+{
+"kind": "sfx",
+"id": "ArrowShot_2",
+"units": 0.8,
+"cost": 0.0016
+},
+{
+"kind": "tts",
+"id": "barks/sylvaine/hurt_1",
+"units": 21,
+"cost": 0.0021
+},
+{
+"kind": "tts",
+"id": "dialogue/47a5913b",
+"units": 96,
+"cost": 0.0096
+}
+]
+}
