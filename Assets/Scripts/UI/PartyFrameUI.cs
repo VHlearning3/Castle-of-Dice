@@ -8,8 +8,8 @@ using CastleOfTheD20.World;
 namespace CastleOfTheD20.UI
 {
     /// <summary>
-    /// The party's portraits while exploring (Vili, 2026-11-29; BG3 style): Roland, Elisa and Sylvaine in fixed
-    /// order to the right of the hero card, each with HP, level and its key (F1-F3). The hero you control has a gold
+    /// The party's portraits while exploring (Vili, 2026-11-29; BG3 style): the party's three heroes in portrait
+    /// order (<see cref="PartySwitch.SlotClass"/>) to the right of the hero card, each with HP, level and its key (F1-F3). The hero you control has a gold
     /// frame; a click or the key takes control of that hero (<see cref="PartySwitch"/>). Hidden in fights and
     /// when travelling alone. Built in code under the PlayerHUD, no scene changes.
     /// </summary>
@@ -101,8 +101,8 @@ namespace CastleOfTheD20.UI
 
             Button button = root.GetComponent<Button>();
             button.targetGraphic = slot.frame;
-            CharacterClassType captured = classType;
-            button.onClick.AddListener(() => PartySwitch.SwitchTo(captured));
+            // The slot's hero is read on click: the party can be picked after the frame was built
+            button.onClick.AddListener(() => PartySwitch.SwitchTo(slot.classType));
 
             GameObject pic = new GameObject("Portrait", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
             pic.transform.SetParent(root.transform, false);
@@ -195,6 +195,7 @@ namespace CastleOfTheD20.UI
         public void Refresh()
         {
             bool exploring = GameManager.Instance == null || GameManager.Instance.CurrentMode != GamePlayMode.Combat;
+            RebindSlots();
             int present = 0;
             for (int i = 0; i < slots.Length; i++)
             {
@@ -242,6 +243,30 @@ namespace CastleOfTheD20.UI
                 }
             }
         }
+
+        /// <summary>
+        /// Points each slot at the hero of the party that travels now (2026-11-30: the frame is built before a
+        /// picked party or Bram's crew is read, so it used to keep Roland, Elisa and Sylvaine).
+        /// </summary>
+        private void RebindSlots()
+        {
+            for (int i = 0; i < slots.Length; i++)
+            {
+                Slot slot = slots[i];
+                if (slot == null) continue;
+                CharacterClassType classType = PartySwitch.SlotClass(i);
+                if (slot.classType == classType) continue;
+                slot.classType = classType;
+                slot.root.name = "Party_Slot_" + classType;
+                slot.portrait.sprite = HeroOrbUI.PortraitFor(classType);
+                slot.shownHp = slot.shownMax = slot.shownLevel = int.MinValue;
+                slot.shownLeader = false;
+                slot.frame.color = FrameIdle;
+            }
+        }
+
+        /// <summary>Tests: the hero class slot <paramref name="index"/> answers to.</summary>
+        public CharacterClassType SlotClassShown(int index) => slots[index] != null ? slots[index].classType : default;
 
         private void SetShown(bool show)
         {
