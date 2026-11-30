@@ -38,6 +38,7 @@ namespace CastleOfTheD20.Editor
         public static readonly Vector3 ArrivalPoint = new Vector3(0f, 0.5f, -12.5f);
         public static readonly Vector3 SealCentre = new Vector3(0f, 0f, -8.5f);
         public static readonly Vector3 AltarCentre = new Vector3(0f, 0f, 12.5f);
+        public const int RewardGold = 100;
         public const float ChaliceSpacing = 1.15f, AltarTopHeight = 1.15f, ChaliceScale = 1.6f;
 
         // Great Hall: the stair head stands free in the north-west quarter (between the window bays and the west pillar
@@ -441,6 +442,22 @@ namespace CastleOfTheD20.Editor
                 chest.name = RewardChestName;
                 chest.transform.localPosition = new Vector3(-7.5f, 0f, 14.5f);
                 chest.transform.localRotation = Quaternion.Euler(0f, 160f, 0f);
+                // The founder's reward: 100 gold and nothing else (Vili 2026-11-30)
+                var reward = chest.GetComponentInChildren<ChestRewardInteraction>(true);
+                if (reward == null)
+                {
+                    // The chest prefab is only the model; scenes add the reward (as the Tower's chest does)
+                    if (chest.GetComponentInChildren<Collider>(true) == null) AddBoxCollider(chest);
+                    reward = chest.AddComponent<ChestRewardInteraction>();
+                }
+                if (reward != null)
+                {
+                    var so = new SerializedObject(reward);
+                    SetInt(so, "goldReward", RewardGold);
+                    SerializedProperty item = so.FindProperty("itemReward");
+                    if (item != null) item.objectReferenceValue = null;
+                    so.ApplyModifiedPropertiesWithoutUndo();
+                }
                 chest.SetActive(false);
             }
 

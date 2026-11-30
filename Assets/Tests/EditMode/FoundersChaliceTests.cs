@@ -200,6 +200,23 @@ namespace CastleOfTheD20.Tests.EditMode
         }
 
         [Test]
+        public void VaultScene_RewardChestHolds100Gold_AndGuardianIsTheSkeletonKnight()
+        {
+            UnityEditor.SceneManagement.EditorSceneManager.OpenScene(FoundersVaultZone.ScenePath, UnityEditor.SceneManagement.OpenSceneMode.Single);
+            ChaliceVaultController vault = Object.FindAnyObjectByType<ChaliceVaultController>(FindObjectsInactive.Include);
+            Assert.IsNotNull(vault, "the vault has its puzzle");
+            Assert.IsNotNull(vault.RewardChest, "the vault has its reward chest");
+            var chest = vault.RewardChest.GetComponentInChildren<World.ChestRewardInteraction>(true);
+            Assert.IsNotNull(chest);
+            var so = new UnityEditor.SerializedObject(chest);
+            Assert.AreEqual(100, so.FindProperty("goldReward").intValue, "100 gold (Vili 2026-11-30)");
+            Assert.IsNull(so.FindProperty("itemReward").objectReferenceValue, "gold only");
+            Assert.IsNotNull(vault.GuardianFight);
+            Assert.AreEqual(1, vault.GuardianFight.roomEnemies.Count);
+            StringAssert.StartsWith("Boss_Founders_Guardian", vault.GuardianFight.roomEnemies[0].name);
+        }
+
+        [Test]
         public void ConfirmText_NamesHeroAndChalice()
         {
             Assert.AreEqual("Are you sure Sir Roland should drink from the Cracked Clay Mug?",
