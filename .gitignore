@@ -103,3 +103,6 @@ unity-cli.exe
 
 # Blender backup saves
 *.blend1
+
+# Editor/tool backup copies (e.g. foo.PNG~)
+*~
