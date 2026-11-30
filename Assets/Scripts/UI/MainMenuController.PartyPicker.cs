@@ -80,6 +80,13 @@ namespace CastleOfTheD20.UI
                 if (rogueClass != null) pickerHeroes.Add(rogueClass);
             }
 
+            // The painted screen from the concept art (2026-11-30); the card grid below is the fallback
+            if (TryBuildArtPicker(panel))
+            {
+                RefreshPartyPicker();
+                return;
+            }
+
             for (int i = 0; i < pickerHeroes.Count; i++)
             {
                 CharacterClassSO cls = pickerHeroes[i];
@@ -199,7 +206,8 @@ namespace CastleOfTheD20.UI
 
         private void RefreshPartyPicker()
         {
-            for (int i = 0; i < pickerCards.Count && i < pickerHeroes.Count; i++)
+            if (HeroSelectUsesArt) RefreshArtCards();
+            else for (int i = 0; i < pickerCards.Count && i < pickerHeroes.Count; i++)
             {
                 Transform card = pickerCards[i];
                 if (card == null) continue;

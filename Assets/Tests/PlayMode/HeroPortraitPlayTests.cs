@@ -45,7 +45,7 @@ namespace CastleOfTheD20.Tests.PlayMode
         }
 
         [UnityTest, Timeout(180000)]
-        public IEnumerator ChooseYourHero_ShowsPortraitsAboveCards_TitleAbovePortraits()
+        public IEnumerator ChooseYourHero_ShowsPortraitsInsideCards_UnderTheTitle()
         {
             LogAssert.ignoreFailingMessages = true;
             SceneManager.LoadScene("Zone_1_VillageAndCellar");
@@ -56,25 +56,24 @@ namespace CastleOfTheD20.Tests.PlayMode
             menu.OpenClassSelection();
             for (int i = 0; i < 5; i++) yield return null;
 
-            GameObject modal = GameObject.Find("ClassSelectionModal");
-            Assert.IsNotNull(modal, "Choose Your Hero is open.");
+            // Vili, 2026-11-30: the painted Choose Your Hero (concept art); the title is painted at the top
+            Assert.IsTrue(menu.HeroSelectUsesArt, "The concept-art screen is used.");
+            // The modal's name differs between the scene's own menu and one built at runtime: go up from the art
+            GameObject modal = menu.HeroSelectArtSpace.parent.parent.gameObject;
+            Assert.IsTrue(modal.activeInHierarchy, "Choose Your Hero is open.");
             Assert.AreEqual(1f, modal.GetComponent<Image>().color.a, 0.001f, "The screen is opaque, so the menu title can't show through.");
-            RectTransform title = (RectTransform)modal.transform.Find("CS_Title");
+            Rect status = ScreenRect((RectTransform)menu.HeroSelectArtSpace.Find("Party_Status"));
 
-            foreach (string card in new[] { "Warrior_Card", "Mage_Card", "Rogue_Card" })
+            foreach (Transform card in menu.PickerCards)
             {
-                RectTransform cardRect = (RectTransform)modal.transform.Find(card);
-                Transform portrait = cardRect.Find("Hero_Portrait");
-                Assert.IsNotNull(portrait, $"{card} has a portrait.");
-                Image img = portrait.GetComponent<Image>();
-                Assert.IsNotNull(img.sprite, $"{card}'s portrait shows a picture.");
-
+                Transform portrait = card.Find("Hero_Portrait");
+                Assert.IsNotNull(portrait, $"{card.name} has a portrait.");
+                Assert.IsNotNull(portrait.GetComponent<Image>().sprite, $"{card.name}'s portrait shows a picture.");
                 Rect p = ScreenRect((RectTransform)portrait);
-                Rect c = ScreenRect(cardRect);
-                Rect t = ScreenRect(title);
-                Assert.Greater(p.yMin, c.yMax - 0.5f, $"{card}'s portrait sits above the card.");
-                Assert.Greater(t.yMin, p.yMax - 0.5f, "The title sits above the portraits.");
-                Assert.LessOrEqual(t.yMax, Screen.height + 0.5f, "The title stays on screen.");
+                Rect c = ScreenRect((RectTransform)card);
+                Assert.IsTrue(c.Contains(p.center) && p.yMax <= c.yMax + 1f, $"{card.name}'s portrait sits at the top of the card.");
+                Assert.Greater(status.yMin, c.yMax - 2f, "The subtitle sits above the cards.");
+                Assert.IsTrue(c.xMin >= -0.5f && c.xMax <= Screen.width + 0.5f && c.yMin >= -0.5f && c.yMax <= Screen.height + 0.5f, card.name + " is on screen");
             }
 
             yield return Shot("ChooseYourHero.png");

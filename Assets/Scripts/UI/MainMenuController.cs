@@ -374,7 +374,7 @@ namespace CastleOfTheD20.UI
         /// </summary>
         private void EnsureHeroPortraits()
         {
-            if (classSelectionPanel == null) return;
+            if (classSelectionPanel == null || HeroSelectUsesArt) return;
             Transform panel = classSelectionPanel.transform;
 
             Image bg = classSelectionPanel.GetComponent<Image>();
@@ -423,12 +423,14 @@ namespace CastleOfTheD20.UI
         {
             selectedDifficulty = level;
             RefreshDifficultyRow();
+            RefreshArtDifficulty();
         }
 
         /// <summary>Adds the Easy / Normal / Hard row under the hero cards (built once, at runtime).</summary>
         private void EnsureDifficultyRow()
         {
             if (classSelectionPanel == null) return;
+            if (HeroSelectUsesArt) { RefreshArtDifficulty(); return; }
             if (classSelectionPanel.transform.Find("Difficulty_Row") == null)
             {
                 GameObject row = new GameObject("Difficulty_Row", typeof(RectTransform));
@@ -940,6 +942,7 @@ namespace CastleOfTheD20.UI
             // Back button
             Button backBtn = CreateMenuButton(csPanel.transform, "Back_Btn", "Back", new Vector2(0f, -190f), new Color(0.4f, 0.2f, 0.2f));
             backBtn.onClick.AddListener(CloseClassSelection);
+            if (HeroSelectUsesArt) backBtn.gameObject.SetActive(false);
 
             csPanel.SetActive(false);
         }
