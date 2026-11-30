@@ -38,12 +38,16 @@ namespace CastleOfTheD20.Tests.PlayMode
         public void BackupSave()
         {
             saveBackup = PlayerPrefs.HasKey(SaveKey) ? PlayerPrefs.GetString(SaveKey) : null;
+            // The one-hero game: with companions a fallen leader is no defeat and the ability bar follows whoever
+            // acts. The party's own fights, defeat and HUD are covered by PartyCombatPlayTests / PartySwitchPlayTests.
+            PartySpawner.Enabled = false;
         }
 
         [TearDown]
         public void RestoreSave()
         {
             Time.timeScale = 1f;
+            PartySpawner.Enabled = true;
             Application.logMessageReceived -= CollectErrors;
             if (saveBackup != null) PlayerPrefs.SetString(SaveKey, saveBackup);
             else PlayerPrefs.DeleteKey(SaveKey);
