@@ -10,6 +10,8 @@ namespace CastleOfTheD20.Editor
     /// The old hermit of the Whispering Woods (BlenderSources/Forest_OldMan_build.py): Humanoid import, an
     /// animator with Sit_Idle (loops) and Sit_Speak (plays once, back to Sit_Idle), and the prefab. The scene copy
     /// sits on the log by the cottage in Zone_2_ForestPath (placed by hand; this only rebuilds the prefab).
+    /// 2026-11-30: the prefab now carries the new UBC hermit (NpcHermitSwap); rerunning this would bring the old
+    /// Forest_OldMan model back. The animator and its Sit_Idle / Sit_Speak clips are still used.
     /// </summary>
     public static class ForestHermitSetup
     {
