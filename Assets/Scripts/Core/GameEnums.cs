@@ -52,7 +52,25 @@ namespace CastleOfTheD20.Core
         Rogue,
 
         /// <summary>Captain Bram "Powderbeard" Vance - blunderbuss, powder and dirty tricks (DEX).</summary>
-        Pirate
+        Pirate,
+
+        /// <summary>Sister Maren - cleric of the dawn: mace, radiant prayers and healing (WIS). Added 2026-11-30.</summary>
+        Cleric,
+
+        /// <summary>Kestrel Thornwood - ranger: longbow, snares and camouflage (DEX).</summary>
+        Ranger,
+
+        /// <summary>Grisa Stonejaw - barbarian: bearded axe, rage and ground slams (STR).</summary>
+        Barbarian,
+
+        /// <summary>Fennick Larkspur - bard: lute, mockery and songs of healing (CHA).</summary>
+        Bard,
+
+        /// <summary>Wren of the Blackfen - druid: antler staff, thorns, vines and lightning (WIS).</summary>
+        Druid,
+
+        /// <summary>Vesper Hale - warlock: arcane tome, eldritch blasts and hexes (CHA).</summary>
+        Warlock
     }
 
     /// <summary>

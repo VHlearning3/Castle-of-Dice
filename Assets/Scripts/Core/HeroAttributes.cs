@@ -126,6 +126,24 @@ namespace CastleOfTheD20.Core
                 case CharacterClassType.Pirate:
                     return skill == HeroSkill.Acrobatics || skill == HeroSkill.Athletics || skill == HeroSkill.Intimidation
                         || skill == HeroSkill.Persuasion;
+                case CharacterClassType.Cleric:
+                    return skill == HeroSkill.Medicine || skill == HeroSkill.Religion || skill == HeroSkill.Insight
+                        || skill == HeroSkill.Persuasion;
+                case CharacterClassType.Ranger:
+                    return skill == HeroSkill.Survival || skill == HeroSkill.Perception || skill == HeroSkill.Stealth
+                        || skill == HeroSkill.Nature || skill == HeroSkill.AnimalHandling;
+                case CharacterClassType.Barbarian:
+                    return skill == HeroSkill.Athletics || skill == HeroSkill.Intimidation || skill == HeroSkill.Survival
+                        || skill == HeroSkill.Perception;
+                case CharacterClassType.Bard:
+                    return skill == HeroSkill.Performance || skill == HeroSkill.Persuasion || skill == HeroSkill.Deception
+                        || skill == HeroSkill.Insight || skill == HeroSkill.SleightOfHand;
+                case CharacterClassType.Druid:
+                    return skill == HeroSkill.Nature || skill == HeroSkill.AnimalHandling || skill == HeroSkill.Medicine
+                        || skill == HeroSkill.Survival;
+                case CharacterClassType.Warlock:
+                    return skill == HeroSkill.Arcana || skill == HeroSkill.Deception || skill == HeroSkill.Intimidation
+                        || skill == HeroSkill.History;
                 default:
                     return false;
             }
@@ -150,6 +168,17 @@ namespace CastleOfTheD20.Core
                     return attribute == HeroAttribute.Dexterity || attribute == HeroAttribute.Intelligence;
                 case CharacterClassType.Pirate:
                     return attribute == HeroAttribute.Dexterity || attribute == HeroAttribute.Constitution;
+                case CharacterClassType.Cleric:
+                case CharacterClassType.Warlock:
+                    return attribute == HeroAttribute.Wisdom || attribute == HeroAttribute.Charisma;
+                case CharacterClassType.Ranger:
+                    return attribute == HeroAttribute.Strength || attribute == HeroAttribute.Dexterity;
+                case CharacterClassType.Barbarian:
+                    return attribute == HeroAttribute.Strength || attribute == HeroAttribute.Constitution;
+                case CharacterClassType.Bard:
+                    return attribute == HeroAttribute.Dexterity || attribute == HeroAttribute.Charisma;
+                case CharacterClassType.Druid:
+                    return attribute == HeroAttribute.Intelligence || attribute == HeroAttribute.Wisdom;
                 default:
                     return false;
             }
@@ -287,14 +316,20 @@ namespace CastleOfTheD20.Core
                 default: return text.Contains("charisma") || text.Contains("honor");
             }
         }
-        // Rows: Warrior, Mage, Rogue. Columns follow HeroAttribute (STR, DEX, CON, INT, WIS, CHA).
+        // Rows follow CharacterClassType (Warrior .. Warlock). Columns follow HeroAttribute (STR, DEX, CON, INT, WIS, CHA).
         // The primary attribute's column is replaced by the hero's live PrimaryAttributeBonus.
         private static readonly int[,] ClassModifiers =
         {
             { 3, 0, 2, -1, 1, 1 },  // Warrior: STR
             { -1, 1, 0, 3, 2, 0 },  // Mage: INT
             { 0, 3, 1, 1, 0, 2 },   // Rogue: DEX
-            { 1, 3, 2, -1, 0, 1 }   // Pirate: DEX
+            { 1, 3, 2, -1, 0, 1 },  // Pirate: DEX
+            { 1, -1, 2, 0, 3, 1 },  // Cleric: WIS
+            { 1, 3, 1, 0, 2, -1 },  // Ranger: DEX
+            { 3, 1, 3, -1, 0, 0 },  // Barbarian: STR
+            { -1, 2, 0, 1, 0, 3 },  // Bard: CHA
+            { 0, 1, 1, 2, 3, -1 },  // Druid: WIS
+            { -1, 1, 1, 2, 0, 3 }   // Warlock: CHA
         };
 
         /// <summary>The attribute a class adds to its attacks and level-up growth.</summary>
@@ -305,7 +340,12 @@ namespace CastleOfTheD20.Core
                 case CharacterClassType.Mage: return HeroAttribute.Intelligence;
                 case CharacterClassType.Rogue: return HeroAttribute.Dexterity;
                 case CharacterClassType.Pirate: return HeroAttribute.Dexterity;
-                default: return HeroAttribute.Strength;
+                case CharacterClassType.Cleric: return HeroAttribute.Wisdom;
+                case CharacterClassType.Ranger: return HeroAttribute.Dexterity;
+                case CharacterClassType.Bard: return HeroAttribute.Charisma;
+                case CharacterClassType.Druid: return HeroAttribute.Wisdom;
+                case CharacterClassType.Warlock: return HeroAttribute.Charisma;
+                default: return HeroAttribute.Strength;   // warrior, barbarian
             }
         }
 

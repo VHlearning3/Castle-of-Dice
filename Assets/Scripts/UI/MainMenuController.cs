@@ -17,7 +17,7 @@ namespace CastleOfTheD20.UI
     /// Resiliently ensures EventSystem (InputSystemUIInputModule), GraphicRaycaster,
     /// and cursor state for robust WebGL and desktop input.
     /// </summary>
-    public class MainMenuController : MonoBehaviour
+    public partial class MainMenuController : MonoBehaviour
     {
         #region Singleton
 
@@ -268,6 +268,7 @@ namespace CastleOfTheD20.UI
                     case CharacterClassType.Mage: savedClass = mageClass; break;
                     case CharacterClassType.Rogue: savedClass = rogueClass; break;
                     case CharacterClassType.Pirate: savedClass = pirateClass; break;
+                    default: savedClass = HeroRosterSO.Find((CharacterClassType)save.characterClass); break;
                 }
             }
 
@@ -319,6 +320,8 @@ namespace CastleOfTheD20.UI
                 classSelectionPanel.transform.SetAsLastSibling();
                 EnsureDifficultyRow();
                 EnsureHeroPortraits();
+                EnsurePartyPicker(classSelectionPanel.transform);
+                ResetPartyPicks();
             }
             Cursor.visible = true;
             Cursor.lockState = CursorLockMode.None;
@@ -383,41 +386,6 @@ namespace CastleOfTheD20.UI
             AddPortrait(panel.Find("Mage_Card"), "Mage");
             AddPortrait(panel.Find("Rogue_Card"), "Rogue");
             AddPortrait(panel.Find("Pirate_Card"), "Pirate");
-        }
-
-        /// <summary>Card x positions with the pirate as the fourth hero (2026-11-30).</summary>
-        private static readonly string[] HeroCardNames = { "Warrior_Card", "Mage_Card", "Rogue_Card", "Pirate_Card" };
-        private const float HeroCardSpacing = 280f;
-
-        /// <summary>
-        /// Adds Captain Bram's card next to the three original heroes (built at runtime, the scene keeps three) and
-        /// spreads the four cards evenly.
-        /// </summary>
-        private void EnsurePirateCard(Transform panel)
-        {
-            if (panel == null) return;
-            LoadClassAssetsIfMissing();
-            Transform card = panel.Find("Pirate_Card");
-            if (card == null)
-            {
-                Transform rogue = panel.Find("Rogue_Card");
-                float y = rogue != null ? ((RectTransform)rogue).anchoredPosition.y : 10f;
-                CreateClassCard(panel, "Pirate_Card", "Captain Bram \"Powderbeard\" Vance", "PIRATE",
-                    "Blunderbuss blasts, grapeshot and powder kegs. Fights dirty.", new Vector2(0f, y), () => SelectCharacterClass(pirateClass));
-            }
-            else
-            {
-                WireClassCard(card, () => SelectCharacterClass(pirateClass));
-            }
-
-            float first = -HeroCardSpacing * (HeroCardNames.Length - 1) * 0.5f;
-            for (int i = 0; i < HeroCardNames.Length; i++)
-            {
-                Transform c = panel.Find(HeroCardNames[i]);
-                if (c == null) continue;
-                RectTransform r = (RectTransform)c;
-                r.anchoredPosition = new Vector2(first + HeroCardSpacing * i, r.anchoredPosition.y);
-            }
         }
 
         private static void AddPortrait(Transform card, string hero)
@@ -523,7 +491,21 @@ namespace CastleOfTheD20.UI
 
         #endregion
 
+        /// <summary>
+        /// Starts a new adventure led by <paramref name="chosenClass"/> with its default crew (the original three,
+        /// Bram's crew, or a new hero with Sir Roland and Elisa). Tests and old callers use this; the Choose Your Hero
+        /// screen picks a party and calls <see cref="StartAdventure"/>.
+        /// </summary>
         public void SelectCharacterClass(CharacterClassSO chosenClass)
+        {
+            StartAdventure(chosenClass, null);
+        }
+
+        /// <summary>
+        /// Starts a new adventure led by <paramref name="chosenClass"/>, with <paramref name="companions"/> (two
+        /// heroes, portrait order) or the default crew when null.
+        /// </summary>
+        public void StartAdventure(CharacterClassSO chosenClass, System.Collections.Generic.IList<CharacterClassType> companions)
         {
             if (chosenClass == null)
             {
@@ -557,9 +539,13 @@ namespace CastleOfTheD20.UI
             }
             DifficultySettings.Current = selectedDifficulty;
 
-            // Captain Bram sails with Sir Roland and Elisa (Vili, 2026-11-30)
-            if (chosenClass.ClassType == CharacterClassType.Pirate) StoryFlags.Set(CastleOfTheD20.World.PartySpawner.PirateCaptainFlag);
-            else StoryFlags.Remove(CastleOfTheD20.World.PartySpawner.PirateCaptainFlag);
+            // The party: picked on Choose Your Hero (Vili, 2026-11-30), else the leader's default crew. Captain Bram
+            // sails with Sir Roland and Elisa; the original three travel together without any flag.
+            CharacterClassType leaderType = chosenClass.ClassType;
+            World.PartySpawner.ClearChosenCrew();
+            if (companions != null) World.PartySpawner.SetChosenCrew(leaderType, companions);
+            else if (leaderType == CharacterClassType.Pirate) StoryFlags.Set(World.PartySpawner.PirateCaptainFlag);
+            else if (System.Array.IndexOf(World.PartySpawner.OriginalHeroes, leaderType) < 0) World.PartySpawner.SetChosenCrew(leaderType, null);
 
             PlayerUnit player = Party.Leader;
             if (player != null)
@@ -835,7 +821,7 @@ namespace CastleOfTheD20.UI
                 WireClassCard(csTr.Find("Warrior_Card"), () => SelectCharacterClass(warriorClass));
                 WireClassCard(csTr.Find("Mage_Card"), () => SelectCharacterClass(mageClass));
                 WireClassCard(csTr.Find("Rogue_Card"), () => SelectCharacterClass(rogueClass));
-                EnsurePirateCard(csTr);
+                EnsurePartyPicker(csTr);
             }
             else
             {
@@ -928,7 +914,7 @@ namespace CastleOfTheD20.UI
             CreateClassCard(csPanel.transform, "Warrior_Card", "Sir Roland the Brave", "WARRIOR", "High HP & AC. Frontline swordmaster.", new Vector2(-280f, 10f), () => SelectCharacterClass(warriorClass));
             CreateClassCard(csPanel.transform, "Mage_Card", "Scholar Elisa Star-Eye", "MAGE", "Devastating Fireball area damage (3x3). Teleportation.", new Vector2(0f, 10f), () => SelectCharacterClass(mageClass));
             CreateClassCard(csPanel.transform, "Rogue_Card", "Sylvaine the Veiled", "ROGUE", "Critical puncture damage, Smoke Bomb and lockpicking.", new Vector2(280f, 10f), () => SelectCharacterClass(rogueClass));
-            EnsurePirateCard(csPanel.transform);
+            EnsurePartyPicker(csPanel.transform);
 
             // Back button
             Button backBtn = CreateMenuButton(csPanel.transform, "Back_Btn", "Back", new Vector2(0f, -190f), new Color(0.4f, 0.2f, 0.2f));

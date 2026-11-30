@@ -36,11 +36,114 @@ namespace CastleOfTheD20.World
             CharacterClassType.Pirate, CharacterClassType.Warrior, CharacterClassType.Mage
         };
 
-        /// <summary>The three heroes of this adventure in portrait order.</summary>
-        public static CharacterClassType[] Members => StoryFlags.Has(PirateCaptainFlag) ? PirateCrew : OriginalHeroes;
+        /// <summary>Heroes in a party: the leader and two companions (F1-F3).</summary>
+        public const int PartySize = 3;
 
-        /// <summary>The heroes an adventure begun as <paramref name="founder"/> travels with.</summary>
-        public static CharacterClassType[] MembersFor(CharacterClassType founder) => founder == CharacterClassType.Pirate ? PirateCrew : OriginalHeroes;
+        /// <summary>
+        /// Prefix of the story flags that hold a party picked on the Choose Your Hero screen (Vili, 2026-11-30: any
+        /// leader and two companions of the ten heroes). One flag per slot, "Party:Member&lt;slot&gt;:&lt;Class&gt;", so the
+        /// party is saved with the other story flags.
+        /// </summary>
+        public const string MemberFlagPrefix = "Party:Member";
+
+        private static readonly CharacterClassType[] AllClasses = (CharacterClassType[])System.Enum.GetValues(typeof(CharacterClassType));
+        private static readonly string[,] MemberFlags = BuildMemberFlags();
+        private static readonly CharacterClassType[] chosenCrew = new CharacterClassType[PartySize];
+        private static readonly Dictionary<CharacterClassType, CharacterClassType[]> defaultCrews = new Dictionary<CharacterClassType, CharacterClassType[]>();
+
+        private static string[,] BuildMemberFlags()
+        {
+            var table = new string[PartySize, AllClasses.Length];
+            for (int slot = 0; slot < PartySize; slot++)
+                for (int c = 0; c < AllClasses.Length; c++)
+                    table[slot, c] = MemberFlagPrefix + slot + ":" + AllClasses[c];
+            return table;
+        }
+
+        /// <summary>The story flag that puts <paramref name="classType"/> in portrait slot <paramref name="slot"/>.</summary>
+        public static string MemberFlag(int slot, CharacterClassType classType)
+        {
+            int c = System.Array.IndexOf(AllClasses, classType);
+            return slot >= 0 && slot < PartySize && c >= 0 ? MemberFlags[slot, c] : null;
+        }
+
+        /// <summary>The three heroes of this adventure in portrait order (a picked party, Bram's crew or the original three).</summary>
+        public static CharacterClassType[] Members
+        {
+            get
+            {
+                if (TryReadChosenCrew()) return chosenCrew;
+                return StoryFlags.Has(PirateCaptainFlag) ? PirateCrew : OriginalHeroes;
+            }
+        }
+
+        /// <summary>Whether this adventure's party was picked on the Choose Your Hero screen.</summary>
+        public static bool HasChosenCrew => TryReadChosenCrew();
+
+        private static bool TryReadChosenCrew()
+        {
+            for (int slot = 0; slot < PartySize; slot++)
+            {
+                bool found = false;
+                for (int c = 0; c < AllClasses.Length && !found; c++)
+                {
+                    if (!StoryFlags.Has(MemberFlags[slot, c])) continue;
+                    chosenCrew[slot] = AllClasses[c];
+                    found = true;
+                }
+                if (!found) return false;
+            }
+            return true;
+        }
+
+        /// <summary>
+        /// Stores the party picked on the Choose Your Hero screen: <paramref name="leader"/> first, then the companions
+        /// in portrait order. Duplicates and the leader among the companions are skipped; a party short of three
+        /// is filled with the default crew of the leader.
+        /// </summary>
+        public static void SetChosenCrew(CharacterClassType leader, IList<CharacterClassType> companions)
+        {
+            ClearChosenCrew();
+            var crew = new List<CharacterClassType>(PartySize) { leader };
+            if (companions != null)
+            {
+                for (int i = 0; i < companions.Count && crew.Count < PartySize; i++)
+                {
+                    if (!crew.Contains(companions[i])) crew.Add(companions[i]);
+                }
+            }
+            CharacterClassType[] fallback = MembersFor(leader);
+            for (int i = 0; i < fallback.Length && crew.Count < PartySize; i++)
+            {
+                if (!crew.Contains(fallback[i])) crew.Add(fallback[i]);
+            }
+            for (int slot = 0; slot < crew.Count; slot++) StoryFlags.Set(MemberFlag(slot, crew[slot]));
+        }
+
+        /// <summary>Removes a picked party (and Bram's crew flag): the adventure falls back to the default crew.</summary>
+        public static void ClearChosenCrew()
+        {
+            StoryFlags.Remove(PirateCaptainFlag);
+            for (int slot = 0; slot < PartySize; slot++)
+                for (int c = 0; c < AllClasses.Length; c++)
+                    StoryFlags.Remove(MemberFlags[slot, c]);
+        }
+
+        /// <summary>
+        /// The heroes an adventure begun as <paramref name="founder"/> travels with when no party was picked: the
+        /// original three, Bram's crew, or a new hero with Sir Roland and Elisa.
+        /// </summary>
+        public static CharacterClassType[] MembersFor(CharacterClassType founder)
+        {
+            if (founder == CharacterClassType.Pirate) return PirateCrew;
+            if (System.Array.IndexOf(OriginalHeroes, founder) >= 0) return OriginalHeroes;
+            if (!defaultCrews.TryGetValue(founder, out CharacterClassType[] crew))
+            {
+                crew = new[] { founder, CharacterClassType.Warrior, CharacterClassType.Mage };
+                defaultCrews[founder] = crew;
+            }
+            return crew;
+        }
 
         /// <summary>
         /// False keeps the game solo (no companions are built and the ones standing are removed). Tests that play
