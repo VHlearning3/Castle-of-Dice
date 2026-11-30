@@ -200,7 +200,7 @@ namespace CastleOfTheD20.World
             {
                 if (Time.unscaledTime < nextPlayerSearch) return;
                 nextPlayerSearch = Time.unscaledTime + PlayerSearchInterval;
-                PlayerUnit unit = FindAnyObjectByType<PlayerUnit>();
+                PlayerUnit unit = Party.Leader;
                 if (unit == null) return;
                 player = unit.transform;
             }

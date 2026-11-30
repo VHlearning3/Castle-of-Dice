@@ -282,7 +282,7 @@ namespace CastleOfTheD20.Economy
             // Auto-locate PlayerUnit if targetPlayer not explicitly provided
             if (targetPlayer == null)
             {
-                targetPlayer = FindAnyObjectByType<PlayerUnit>();
+                targetPlayer = Party.Leader;
             }
 
             int price = GetBuyPrice(item, targetPlayer);

@@ -99,7 +99,7 @@ namespace CastleOfTheD20.World
 
         private void FindHero()
         {
-            heroUnit = FindAnyObjectByType<PlayerUnit>();
+            heroUnit = Party.Leader;
             if (heroUnit == null) return;
             hero = heroUnit.transform;
             heroMove = heroUnit.GetComponent<PlayerExplorationMovement>();

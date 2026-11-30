@@ -710,7 +710,7 @@ namespace CastleOfTheD20.UI
 
                 // Determine active player's attribute bonus for skill check requirement previews
                 int playerBonus = 2;
-                var player = FindAnyObjectByType<Combat.PlayerUnit>();
+                var player = Combat.Party.Leader;
                 if (player != null)
                 {
                     playerBonus = player.PrimaryAttributeBonus;

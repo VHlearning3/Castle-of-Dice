@@ -38,7 +38,7 @@ namespace CastleOfTheD20.World
         {
             if (sprung) return;
             PlayerUnit hero = other.GetComponent<PlayerUnit>() ?? other.GetComponentInParent<PlayerUnit>();
-            if (hero == null) return;
+            if (hero == null || hero.IsCompanion) return;
             if (GameManager.Instance != null && GameManager.Instance.CurrentMode == GamePlayMode.Combat) return;
             Spring(hero);
         }

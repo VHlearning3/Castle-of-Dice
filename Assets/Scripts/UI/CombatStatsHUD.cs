@@ -206,7 +206,7 @@ namespace CastleOfTheD20.UI
             if (trackedPlayer == null && Time.unscaledTime >= nextPlayerLookup)
             {
                 nextPlayerLookup = Time.unscaledTime + PlayerLookupInterval;
-                SetPlayer(FindAnyObjectByType<PlayerUnit>(FindObjectsInactive.Include));
+                SetPlayer(Party.LeaderIncludingInactive);
             }
 
             RefreshHero();

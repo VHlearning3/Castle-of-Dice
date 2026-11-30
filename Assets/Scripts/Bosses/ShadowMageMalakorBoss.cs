@@ -94,7 +94,7 @@ namespace CastleOfTheD20.Bosses
 
             base.InitializeUnit();
 
-            seesThrough = HeroSeesThroughGlamour(FindAnyObjectByType<PlayerUnit>());
+            seesThrough = HeroSeesThroughGlamour(Party.Leader);
             CheckArcaneHeresyDebuff();
             AdoptStandingDecoys();
 

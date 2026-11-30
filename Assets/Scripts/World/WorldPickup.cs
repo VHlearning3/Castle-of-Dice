@@ -108,7 +108,7 @@ namespace CastleOfTheD20.World
                 launchTimer = -1f;
             }
 
-            if (s_player == null) s_player = FindAnyObjectByType<PlayerUnit>();
+            if (s_player == null) s_player = Party.Leader;
             if (s_player == null || !s_player.IsAlive) return;
 
             Vector3 toPlayer = s_player.transform.position - transform.position;

@@ -110,7 +110,7 @@ namespace CastleOfTheD20.World
         {
             if (player == null)
             {
-                player = FindAnyObjectByType<PlayerUnit>();
+                player = Party.Leader;
                 if (player == null && debugLogging)
                 {
                     Debug.LogWarning("[PlayerInteractionRaycaster] No PlayerUnit found in scene to associate with interactions.");

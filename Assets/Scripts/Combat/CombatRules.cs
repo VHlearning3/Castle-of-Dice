@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using CastleOfTheD20.Core;
 using CastleOfTheD20.Data;
@@ -41,7 +42,37 @@ namespace CastleOfTheD20.Combat
             // Sylvaine's Assassinate: Advantage against an enemy that has not acted yet this fight
             if (ClassFeatures.AssassinateApplies(attacker, target)) advantage = true;
 
+            // Party (2026-11-29): flanking, a hero striking in melee with a friend on the enemy's far side
+            if (IsFlanking(attacker, target)) advantage = true;
+
             return Combine(advantage, disadvantage);
+        }
+
+        /// <summary>
+        /// Flanking (party, Vili 2026-11-29): a hero next to an enemy, with another standing hero on the tile right
+        /// across the enemy from them, attacks with Advantage. Only heroes flank, and only in melee.
+        /// </summary>
+        public static bool IsFlanking(CombatUnit attacker, CombatUnit target)
+        {
+            TurnManager tm = TurnManager.Instance;
+            if (tm == null || !tm.IsCombatActive) return false;
+            return IsFlanking(attacker, target, tm.ActiveUnits);
+        }
+
+        /// <summary>Flanking among <paramref name="units"/> (the fight's combatants).</summary>
+        public static bool IsFlanking(CombatUnit attacker, CombatUnit target, IReadOnlyList<CombatUnit> units)
+        {
+            if (!(attacker is PlayerUnit) || !(target is EnemyUnit) || target == null || !target.IsAlive || units == null) return false;
+            Vector2Int a = attacker.GridPosition, t = target.GridPosition;
+            int dx = t.x - a.x, dy = t.y - a.y;
+            if (Mathf.Max(Mathf.Abs(dx), Mathf.Abs(dy)) != 1) return false;
+            Vector2Int across = new Vector2Int(t.x + dx, t.y + dy);
+
+            for (int i = 0; i < units.Count; i++)
+            {
+                if (units[i] is PlayerUnit ally && ally != null && ally != attacker && ally.IsAlive && ally.GridPosition == across) return true;
+            }
+            return false;
         }
 
         /// <summary>The lowest d20 face that succeeds: a natural 1 always fails and a natural 20 always succeeds.</summary>

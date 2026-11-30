@@ -1,4 +1,4 @@
-// Castle of Dice: A+C combat HUD icons (Vili, 2026-10-17): Dash, Dodge, Disengage, Action Surge, Arcane Recovery and the
+// Castle of Dice: A+C combat HUD icons (Vili, 2026-10-17): Dash, Dodge, Disengage, Action Surge, Arcane Recovery, Help (party) and the
 // five menu buttons, in the faceted style of gen.js. Writes icon_<Name>.html; render each with headless Edge at 256x256:
 //   msedge.exe --headless=new --default-background-color=00000000 --window-size=256,256 --screenshot=<Name>.png icon_<Name>.html
 // The PNGs go to Assets/Resources/HudIcons (CombatUIController.HudIcon loads them by name).
@@ -199,6 +199,22 @@ icons.push({ name: 'Menu_Log', svg: iconFrame('Menu_Log', BG_MENU, (() => {
     s += `<line x1="144" y1="${y + 6}" x2="${y > 160 ? 180 : 210}" y2="${y}" stroke="#b49a63" stroke-width="4" stroke-linecap="round"/>`;
   }
   s += `<g transform="rotate(32 180 72)">${gem([[174, 10], [190, 10], [194, 98], [182, 128], [170, 98]], '#efe2c2', { amt: 0.35, w: 6 })}</g>`;
+  return s;
+})()) });
+
+// ---- party (Vili, 2026-11-29) ----
+// Help: an open hand reaching down to a fallen friend's hand, a green glow of getting back up
+icons.push({ name: 'Help', svg: iconFrame('Help', BG_ACTION, (() => {
+  let s = glow([128, 128], 112, '#9df0a0', 0.4, 'he_g');
+  // the helper's arm and hand reaching down from the upper right
+  s += gem([[236, 34], [206, 20], [146, 96], [176, 112]], shade(LEATHER, 0.25), { amt: 0.35, w: 8 });
+  s += gem([[150, 92], [178, 110], [168, 140], [140, 150], [118, 136], [126, 104]], '#e7b98f', { amt: 0.35, w: 7 });
+  // the fallen hero's hand reaching up from the lower left
+  s += gem([[20, 222], [52, 236], [112, 160], [82, 146]], STEEL_BLUE, { amt: 0.35, w: 8 });
+  s += gem([[108, 164], [80, 146], [90, 118], [118, 108], [140, 122], [132, 154]], '#d9a77c', { amt: 0.35, w: 7 });
+  // the upward arrow of rising back to one's feet
+  s += arrow([58, 104], [58, 34], 12, '#7fe08a');
+  s += sparkle([200, 186], 12, '#e8ffe8') + sparkle([176, 214], 7, '#e8ffe8');
   return s;
 })()) });
 

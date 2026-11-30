@@ -95,7 +95,7 @@ namespace CastleOfTheD20.World
 
             // Pop out on the hero's side of the chest, clear of its lid
             Vector3 chestPos = chest.transform.position;
-            PlayerUnit player = Object.FindAnyObjectByType<PlayerUnit>();
+            PlayerUnit player = Party.Leader;
             Vector3 toPlayer = player != null ? player.transform.position - chestPos : chest.transform.forward;
             toPlayer.y = 0f;
             if (toPlayer.sqrMagnitude < 0.01f) toPlayer = Vector3.forward;

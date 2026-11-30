@@ -166,7 +166,7 @@ namespace CastleOfTheD20.World
             openWhenTalkEnds = false;
             DialogueController.OnOptionSelected += HandleOptionSelected;
             DialogueController.OnDialogueEnded += HandleDialogueEnded;
-            dialogue.StartDialogue(start, player != null ? player : FindAnyObjectByType<PlayerUnit>());
+            dialogue.StartDialogue(start, player != null ? player : Party.Leader);
         }
 
         private void HandleOptionSelected(DialogueOption option)

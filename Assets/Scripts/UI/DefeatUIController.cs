@@ -161,13 +161,14 @@ namespace CastleOfTheD20.UI
             Hide();
 
             // The fallen hero is deactivated by CombatUnit.Die(), so include inactive objects in the search
-            PlayerUnit player = FindAnyObjectByType<PlayerUnit>(FindObjectsInactive.Include);
+            PlayerUnit player = Party.LeaderIncludingInactive;
             if (player != null)
             {
                 player.Revive();
                 player.HasActedThisTurn = false;
                 player.HasMovedThisTurn = false;
             }
+            Party.ReviveAll(); // the downed companions get up too (party, 2026-11-29)
 
             // Lost a fight picked with a villager: square up with them again on the same spot
             NpcBrawlerUnit brawl = NpcBrawlerUnit.Active;
@@ -214,11 +215,12 @@ namespace CastleOfTheD20.UI
             Hide();
 
             // End combat mode and bring the fallen hero back at full health
-            PlayerUnit player = FindAnyObjectByType<PlayerUnit>(FindObjectsInactive.Include);
+            PlayerUnit player = Party.LeaderIncludingInactive;
             if (player != null)
             {
                 player.Revive();
             }
+            Party.ReviveAll(); // the downed companions get up too (party, 2026-11-29)
 
             if (TurnManager.Instance != null)
             {

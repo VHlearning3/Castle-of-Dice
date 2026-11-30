@@ -82,7 +82,7 @@ namespace CastleOfTheD20.World
             if (cachedHero == null && Time.unscaledTime >= nextHeroSearch)
             {
                 nextHeroSearch = Time.unscaledTime + 0.5f;
-                cachedHero = FindAnyObjectByType<PlayerUnit>();
+                cachedHero = Party.Leader;
             }
             PlayerUnit hero = cachedHero;
             if (hero == null || !hero.isActiveAndEnabled) return;

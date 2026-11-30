@@ -370,28 +370,63 @@ namespace CastleOfTheD20.Combat
         }
 
         /// <summary>
-        /// Finds the nearest living player hero on the grid.
+        /// Picks the hero to go after (party, Vili 2026-11-29). Alone, the only hero. With a party, the heroes in this
+        /// fight are scored: distance in tiles, plus a pull towards the wounded and the lightly armoured, plus a little
+        /// chance, so not every enemy always rushes Elisa.
         /// </summary>
         protected virtual PlayerUnit FindClosestPlayer(GridManager gridManager)
         {
-            PlayerUnit[] players = FindObjectsByType<PlayerUnit>(FindObjectsSortMode.None);
-            PlayerUnit closest = null;
-            int minDistance = int.MaxValue;
-
-            foreach (var player in players)
+            candidateBuffer.Clear();
+            TurnManager tm = TurnManager.Instance;
+            if (tm != null && tm.IsCombatActive)
             {
-                if (player != null && player.IsAlive)
+                IReadOnlyList<CombatUnit> units = tm.ActiveUnits;
+                for (int i = 0; i < units.Count; i++)
                 {
-                    int dist = gridManager.GetDistance(gridPosition, player.GridPosition);
-                    if (dist < minDistance)
-                    {
-                        minDistance = dist;
-                        closest = player;
-                    }
+                    if (units[i] is PlayerUnit hero && hero != null && hero.IsAlive && hero.gameObject.activeInHierarchy) candidateBuffer.Add(hero);
+                }
+            }
+            if (candidateBuffer.Count == 0)
+            {
+                PlayerUnit[] players = FindObjectsByType<PlayerUnit>(FindObjectsSortMode.None);
+                foreach (var player in players)
+                {
+                    if (player != null && player.IsAlive && !player.IsCompanion) candidateBuffer.Add(player);
                 }
             }
 
-            return closest;
+            if (candidateBuffer.Count == 0) return null;
+            if (candidateBuffer.Count == 1) return candidateBuffer[0];
+
+            PlayerUnit best = null;
+            float bestScore = float.MaxValue;
+            for (int i = 0; i < candidateBuffer.Count; i++)
+            {
+                PlayerUnit hero = candidateBuffer[i];
+                float score = TargetScore(gridManager.GetDistance(gridPosition, hero.GridPosition), hero.CurrentHP, hero.MaxHP, hero.ArmorClass)
+                    + UnityEngine.Random.Range(0f, TargetScoreJitter);
+                if (score < bestScore)
+                {
+                    bestScore = score;
+                    best = hero;
+                }
+            }
+            return best;
+        }
+
+        private readonly List<PlayerUnit> candidateBuffer = new List<PlayerUnit>(4);
+
+        /// <summary>Random spread added to each hero's target score (in tiles).</summary>
+        public const float TargetScoreJitter = 1.5f;
+
+        /// <summary>
+        /// Lower is likelier: the distance in tiles, up to 2 more for a hero at full health than a nearly dead one,
+        /// and 0.3 per point of armour above 12.
+        /// </summary>
+        public static float TargetScore(int distanceTiles, int currentHP, int maxHP, int armorClass)
+        {
+            float healthShare = maxHP > 0 ? Mathf.Clamp01((float)currentHP / maxHP) : 1f;
+            return distanceTiles + healthShare * 2f + (armorClass - 12) * 0.3f;
         }
 
         /// <summary>

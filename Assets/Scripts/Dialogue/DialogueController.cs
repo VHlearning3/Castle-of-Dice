@@ -145,7 +145,7 @@ namespace CastleOfTheD20.Dialogue
                 }
             }
 
-            activePlayer = player != null ? player : FindAnyObjectByType<PlayerUnit>();
+            activePlayer = player != null ? player : Party.Leader;
             currentNode = startingNode;
             isInDialogue = true;
 
