@@ -41,6 +41,11 @@ namespace CastleOfTheD20.Tests.PlayMode
             // The one-hero game: with companions a fallen leader is no defeat and the ability bar follows whoever
             // acts. The party's own fights, defeat and HUD are covered by PartyCombatPlayTests / PartySwitchPlayTests.
             PartySpawner.Enabled = false;
+            // This test plays the in-place Try Again (no saves). With an autosave the Game Over screen loads it
+            // instead (BG3, death-save); that path is covered by the death-save and Founder's Vault tests.
+            TurnManager.AutosaveBeforeFights = false;
+            SceneLoader.AutosaveOnZoneChange = false;
+            PlayerPrefs.DeleteKey(SaveSystem.AutosaveKey);
         }
 
         [TearDown]
@@ -48,6 +53,9 @@ namespace CastleOfTheD20.Tests.PlayMode
         {
             Time.timeScale = 1f;
             PartySpawner.Enabled = true;
+            TurnManager.AutosaveBeforeFights = true;
+            SceneLoader.AutosaveOnZoneChange = true;
+            PlayerPrefs.DeleteKey(SaveSystem.AutosaveKey);
             Application.logMessageReceived -= CollectErrors;
             if (saveBackup != null) PlayerPrefs.SetString(SaveKey, saveBackup);
             else PlayerPrefs.DeleteKey(SaveKey);

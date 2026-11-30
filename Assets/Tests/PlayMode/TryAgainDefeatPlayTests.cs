@@ -33,12 +33,19 @@ namespace CastleOfTheD20.Tests.PlayMode
             saveBackup = PlayerPrefs.HasKey(SaveKey) ? PlayerPrefs.GetString(SaveKey) : null;
             musicBackup = PlayerPrefs.HasKey(PauseMenuUI.MusicVolumeKey) ? PlayerPrefs.GetFloat(PauseMenuUI.MusicVolumeKey) : (float?)null;
             sfxBackup = PlayerPrefs.HasKey(PauseMenuUI.SfxVolumeKey) ? PlayerPrefs.GetFloat(PauseMenuUI.SfxVolumeKey) : (float?)null;
+            // The in-place Try Again (no saves). With an autosave the Game Over screen loads it instead (BG3).
+            TurnManager.AutosaveBeforeFights = false;
+            SceneLoader.AutosaveOnZoneChange = false;
+            PlayerPrefs.DeleteKey(SaveSystem.AutosaveKey);
         }
 
         [TearDown]
         public void RestorePrefs()
         {
             Time.timeScale = 1f;
+            TurnManager.AutosaveBeforeFights = true;
+            SceneLoader.AutosaveOnZoneChange = true;
+            PlayerPrefs.DeleteKey(SaveSystem.AutosaveKey);
             TurnManager.OnUnitTurnStarted -= RecordTurn;
             if (saveBackup != null) PlayerPrefs.SetString(SaveKey, saveBackup);
             else PlayerPrefs.DeleteKey(SaveKey);
