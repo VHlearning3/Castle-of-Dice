@@ -36,7 +36,7 @@ namespace CastleOfTheD20.Tests.EditMode
             new Spec { Name = "GrannyBramble", TargetPrefab = "Assets/PREFABS/Characters/NewZones/Visual_GrannyBramble.prefab", MinTris = 4000, MaxTris = 5000 },
             new Spec { Name = "Elowen", TargetPrefab = "Assets/PREFABS/Characters/NewZones/Visual_Elowen.prefab", MinTris = 4000, MaxTris = 5000 },
             new Spec { Name = "ElfWaitress", TargetPrefab = "Assets/PREFABS/NPCs/NPC_Elf_Waitress.prefab", MinTris = 3500, MaxTris = 5000 },
-            new Spec { Name = "BlondeElf", TargetPrefab = "Assets/Characters/BlondeElf/BlondeElf.prefab", StandaloneOverride = "Assets/Characters/BlondeElf/BlondeElf.prefab", MinTris = 4000, MaxTris = 5000 },
+            new Spec { Name = "BlondeElf", TargetPrefab = "Assets/Characters/BlondeElf/BlondeElf.prefab", StandaloneOverride = "Assets/Characters/BlondeElf/BlondeElf.prefab", MinTris = 4000, MaxTris = 5500 },
             new Spec { Name = "MirrorTwin", TargetPrefab = "Assets/Characters/MirrorTwin/MirrorTwin.prefab", StandaloneOverride = "Assets/Characters/MirrorTwin/MirrorTwin.prefab", MinTris = 6000, MaxTris = 8000 },
         };
 

@@ -221,6 +221,55 @@ namespace CastleOfTheD20.Tests.PlayMode
             return null;
         }
 
+        /// <summary>
+        /// Vili, 2026-11-30: Barnaby, outside the Foaming Tankard, vanished when the camera turned so that he stood
+        /// between it and the hero: the wall cut-away hid him like a wall. People stay drawn.
+        /// </summary>
+        [UnityTest, Timeout(300000)]
+        public IEnumerator Village_VillagerBetweenCameraAndHeroStaysVisible()
+        {
+            yield return NewAdventure();
+            CameraFollow follow = UnityEngine.Object.FindAnyObjectByType<CameraFollow>();
+            Assert.IsNotNull(follow, "camera rig");
+            GameObject barnaby = GameObject.Find("NPC_Barnaby");
+            Assert.IsNotNull(barnaby, "Barnaby stands in the village");
+            Collider body = barnaby.GetComponent<Collider>();
+            SkinnedMeshRenderer skin = barnaby.GetComponentInChildren<SkinnedMeshRenderer>();
+            Assert.IsNotNull(body, "Barnaby's collider");
+            Assert.IsNotNull(skin, "Barnaby's model");
+            PlayerExplorationMovement movement = Hero().GetComponent<PlayerExplorationMovement>();
+            follow.SetZoom(0f, true);   // close and flat, the way Vili looked at him
+
+            bool tried = false;
+            string misses = "";
+            for (int i = 0; i < 8 && !tried; i++)
+            {
+                Vector3 dir = Quaternion.Euler(0f, 45f * i, 0f) * Vector3.forward;
+                Vector3 spot = barnaby.transform.position + dir * 1.4f;
+                if (Physics.Raycast(spot + Vector3.up * 3f, Vector3.down, out RaycastHit ground, 6f, ~0, QueryTriggerInteraction.Ignore)
+                    && !ground.collider.transform.IsChildOf(barnaby.transform)) spot = ground.point;
+                movement.TeleportTo(spot, Quaternion.LookRotation(dir));
+                follow.FaceDirection(dir);
+                follow.SnapToTarget();
+                yield return Frames(20);
+
+                Vector3 head = Hero().transform.position + Vector3.up * 1.2f;
+                Vector3 cam = follow.transform.position;
+                if (!body.Raycast(new Ray(head, (cam - head).normalized), out _, Vector3.Distance(head, cam)))
+                {
+                    misses += $" {45 * i}: cam {cam} head {head};";
+                    continue;
+                }
+
+                tried = true;
+                yield return Shot($"barnaby_between_{45 * i}.png");
+                Assert.AreNotEqual(UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly, skin.shadowCastingMode,
+                    $"Barnaby is hidden when he stands between the camera and the hero (heading {45 * i})");
+                Assert.IsFalse(CameraFollow.IsCutAway(body), "Barnaby's collider is not cut away");
+            }
+            Assert.IsTrue(tried, "found a heading where Barnaby stands between the camera and the hero:" + misses);
+        }
+
         private static string PathOf(Transform t) => t.parent == null ? t.name : PathOf(t.parent) + "/" + t.name;
 
         /// <summary>Nothing drawn stands between the camera and the hero's head (cut-away walls are drawn as shadow only).</summary>
