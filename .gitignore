@@ -98,5 +98,8 @@ unity-cli.exe
 # Agent working files
 /scratch/
 
+# Living project status shared by all agents (one copy in the main folder, see AGENTS.md)
+/PROJECT_STATUS.md
+
 # Blender backup saves
 *.blend1

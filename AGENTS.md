@@ -1,82 +1,44 @@
-# 🎲 CASTLE OF DICE — MASTER AGENT & ARCHITECTURE DIRECTIVES (v2.6)
+# Castle of Dice: ohjeet kaikille agenteille (Claude Code, Gemini / Antigravity, Codex ym.)
 
-Tämä tiedosto on Antigravity- ja Claude Code -agenttien ylin ohjesääntö ja totuuden lähde (Source of Truth).
-Kohdeympäristö: **Unity 6 (6000.3.14f1 LTS) WebGL (60 FPS)** | C# (.NET Standard) | URP Low-Poly.
+Tämä on kaikkien agenttien yhteinen aloitustiedosto. Lue nämä tässä järjestyksessä ennen työtä:
 
----
+1. **`D:\Unity\3D DnD selainpeli\PROJECT_STATUS.md`**: projektin tila nyt (kuka tekee mitä missä worktreessä, haarat, avoimet päätökset, hahmo- ja asset-tilanne). Elävä tiedosto, vain yksi kopio pääkansiossa, ei gitissä. **Päivitä se työn alussa ja lopussa** (ohje tiedoston kohdassa 1). Jos tiedostoa ei ole, luo se samaan paikkaan.
+2. **`CLAUDE.md`**: pelin säännöt ja arkkitehtuuri (sankarit, alueet, talous, D&D-säännöt, HUD, testit). Se on teknisen tiedon totuuden lähde kaikille agenteille, ei vain Claudelle.
+3. Tämä tiedosto: työskentelysäännöt alla.
 
-## 1. KNOWLEDGE BASE & GROUNDING (Strict NotebookLM Policy)
-
-- Kaikkien alagenttien ja orkestraattorin AINOA sallittu ulkoinen tietolähde on:
-  - **Notebook ID:** `ab6acec3-5413-4df2-8352-5fd173af3806`
-  - **Resource Name:** `notebooks/ab6acec3-5413-4df2-8352-5fd173af3806`
-- **Työkalusäännöt:**
-  1. Älä koskaan kutsu `list_notebooks` -työkalua (ID on jo lukittu).
-  2. Käytä hauissa (`retrieve_relevant_chunks`, `query_notebook`) AINA yllä olevaa ID:tä.
-  3. ÄLÄ koskaan lue tai huomioi tiedostoja kansioista `_archive_docs/` tai `scratch/`.
+Vanha tämän tiedoston v2.6-sisältö (Elira, Corvo, vanhat hinnat) oli vanhentunut kopio `CLAUDE.md`:stä ja on korvattu; se löytyy git-historiasta.
 
 ---
 
-## 2. PELIKONSEPTI & YDINSÄÄNNÖT (v2.6)
+## Projekti
 
-1. **D20-Sääntöjärjestelmä:**
-   - Kaikki toiminnot ratkaistaan kaavalla: `d20 + bonus >= AC / DC`. Nat 20 = tuplavahinko, Nat 1 = automaattinen huti.
-   - Älykäs nopanheiton pysäytys (`DiceUIController`): Jos pelaajalla on *Uudelleenheitto-käärö (Rune of Reroll)*, heitto pysähtyy valintaan `[Jatka]` tai `[Käytä käärö]`. Ilman kääröä heitto etenee automaattisesti 1.0 sekunnin jälkeen.
-2. **Sankariluokat (Sooloseikkailu):**
-   - 🛡️ **Soturi (Sir Roland):** 30 HP, 14 AC, Liike 4. Kyvyt: *Miekansivallus*, *Kilpimuuri* (+4 AC & vastaisku), *Sotahuuto* (3x3 työntö), *Rautainen tahto* (parannus).
-   - 🔮 **Velho (Oppinut Elira):** 20 HP, 12 AC, Liike 3. Kyvyt: *Jäänsäde*, *Tulipallo* (3x3 AoE), *Mana-kilpi* (100% absorptio), *Blink* (5–7 ruudun teleportti).
-   - 🗡️ **Varas (Varjo-Corvo):** 25 HP, 13 AC, Liike 5. Kyvyt: *Myrkkytikari*, *Selkäänpuukotus* (Advantage + tuplavahinko), *Savupommi*, **Varjoaskel (Shadow Step)** (3 ruudun teleportti + Advantage). *Tiirikointi* on passiivinen tutkimustaito (`LockpickInteraction.cs`).
-3. **12x12 Taktinen Ruudukko & Taistelutempon Eristys:**
-   - Taistelualueet luodaan 12x12 koossa (`gridWidth = 12`, `gridHeight = 12`, `tileSize = 1.6f`) `GridManager.cs`- ja `DungeonRoomController.cs`-ohjaimilla.
-   - Taisteluissa on **1 eliitti tai max 2 vihollista**. Pomon apujoukot on rajoitettu 1 yksikköön.
-   - Voitetusta taistelusta myönnetään aina 2–10 romumetallia (`TurnManager.AwardCombatVictoryScrap()`).
-4. **7 Pelialueen Maailmankartta:**
-   - `0: Zone_1_VillageAndCellar` (Kylä, paja, taverna, kellari)
-   - `1: Zone_2_ForestPath` (Metsäpolku, DC 13 salaportti)
-   - `2: Zone_3_CastleCourtyard` (1. Pomo: Kirottu Komentaja)
-   - `3: Zone_4_Library` (2. Pomo: Varjomaagi Malakor)
-   - `4: Zone_5_CastleHall` (Keskushalli, turva-alue & `SavePoint.cs` Ruunikivialttari)
-   - `5: Zone_6_Tower` (Aarretorni: Othelian sormus & +30 Max HP Eliksiiri)
-   - `6: Zone_7_ThroneRoom` (3. Pomo: Kivettymiskuningas)
-5. **Kylätalous (Seppä Baldur):**
-   - Romumetallin myynti: 1 romu = 10 Kultaa.
-   - Ostot: Terveysjuoma (15g tai 25g), Teroitettu miekka (+1 Pysyvä DMG, 50-60g), Haarniskapäivitys (+1 Pysyvä AC, 50-100g).
+- Vain 3D-peli Castle of Dice: repo `VHlearning3/Castle-of-Dice`, Unity 6 (6000.3.14f1), WebGL, URP, haara `master`. Koneella `D:\Unity\3D DnD selainpeli`.
+- Älä koske muihin `D:\Unity`-kansion projekteihin (`Itch 2D game`, `EditorVrChat`, RobloxWall ym.). Älä poista `D:\Unity`-kansiosta mitään, mikä ei kuulu projektiin. Tarkista kolmesti ennen poistoja.
+- Keskustelu Vilin kanssa suomeksi, pelin tekstit englanniksi.
 
-animator.SetTrigger("Attack");
-yield return new WaitForSeconds(0.35f);
-target.TakeDamage(damageAmount);
-SFXManager.Instance.PlaySFX(SFXClipType.SwordHit, transform.position);
+## Git ja worktreet
 
----
+- Pelityö tehdään omassa worktreessä `D:\Unity\castle-<nimi>`, haara paikallisesta masterista. Vapaan worktreen voi käyttää uudelleen: `git switch -c <haara> master`.
+- Pääkansiossa on usein Vilin editori auki. Jätä pääkansion committaamattomat muutokset rauhaan.
+- Älä koske toisen agentin worktreehen, jos se on `PROJECT_STATUS.md`:ssä tilassa "työn alla".
+- Pushaa vain pyydettäessä, älä koskaan force-pushaa. "Tallenna tekemäni muutokset" = commit paikalliseen masteriin, ei pushia.
+- "Merge" = käännä ja testaa yhdistetty tulos koneella ennen mergeä. "Minimaaliset testit" = käännös + EditMode + uudet testit.
+- `git worktree remove` vaatii Vilin hyväksynnän.
 
-## 3. UNITY 6 & WEBGL -ARKKITEHTUURISÄÄNNÖT
+## Unity-säännöt
 
-1. **Dual Input Handling (`Active Input Handling = Both`):**
-   - Player Settingsissä pidetään päällä `Both` (tukee editorityökaluja ja New Input Systemiä).
-   - Kaikissa skeneissä `EventSystem`-objektissa on `InputSystemUIInputModule` (`module.AssignDefaultActions()`).
-   - Pelin syöte haetaan New Input Systemin kautta (`GameInput.cs`). Tilavaihdoissa kytketään kartat puhtaasti:
-     `inputActions.Exploration.Disable(); inputActions.Combat.Enable();`
-2. **WebGL Air-Gap & Zero-GC Muistisäännöt:**
-   - Älä koskaan tee `System.IO`-kovalevykutsuja tai ulkoisia HTTP-kutsuja pelisilmukassa.
-   - Tallennus: JSON-sarjallistus selaimen `PlayerPrefs`-muistiin (`SaveSystem.cs`).
-   - Äänentoisto: Aina 12x AudioSource -poolauksen kautta (`SFXManager.cs`). Ei jatkuvaa `Instantiate`/`Destroy`-kutsua.
-   - Ei LINQ-hakuja (`.Where()`, `.Select()`) eikä jatkuvaa merkkijonokonkatenaatiota `Update()`-metodeissa.
-3. **Tagit ja Layerit:**
-   - `Layer 6`: `GridTile` | `Layer 7`: `Obstacle` | `Layer 8`: `Interactable` | `Layer 9`: `Unit`
-4. **Persistent Managers (`DontDestroyOnLoad`):**
-   - Aloitusskeneen sijoitetaan `_CoreManagers`: `GameManager`, `SceneLoader`, `MusicManager`, `SFXManager`, `PlayerProgressionManager`.
-5. **UI Canvas (1920x1080 Match 0.5):**
-   - `Hero_Status_Card` (Top-Left): Crest, HP-bar, Kulta, Romu, Pika-HP-juoma [Q].
-   - `Zone_Indicator_Banner` (Top-Center): Alueen nimi.
-   - `Quest_Tracker_Card` (Top-Right): Tehtävät (`QuestHUDUIController.cs`).
-   - `CombatActionBar` (Bottom-Center): 4 kykyä + End Turn -nappi tiimalasilla.
-   - `DiceModalPanel` (Center): D20-nopanheittoruutu.
+- **Zone_1-kylä on käsin tehty:** älä koskaan rakenna tai tallenna sitä työkalulla, älä koske rakennuksiin.
+- Älä aja `CastleOfDice`-valikon buildereita (myös Setup Rigged Enemies). Muokkaa skenejä ja prefabeja suoraan.
+- Player Settingsin `productName` pysyy "My project" **tarkoituksella** (tallennuspaikka riippuu siitä).
+- Testit: `.\Tools\run-tests.ps1` (ks. `CLAUDE.md` kohta 5). Testit voivat pyyhkiä editorin tallennuksen (`HKCU\...\My project`, `CastleOfDice_SaveData_h1923585253`): varmuuskopioi juuri ennen testiä, palauta vain re-importilla. Vain yksi testiajo kerrallaan koko koneella.
+- Testipohja (sisältää UnityCliBridge-paketin): EditMode 1004/1021 (12 UnityCliBridge-virhettä, 5 skip). PlayMode 110/119; vanhat virheet `TavernHeroFindsPlayTests` x3, `Bg3Camera DoorArrivals`, `HeroPortrait ChooseYourHero`. "UNAUTHORIZED" → `.\unity-cli.exe unityd stop`.
+- Batch-ajot koskevat usein `Assets/Materials/HallDecor/*.mat`-tiedostoihin (`_EMISSION`-kohina) ja jättävät `Assets/Scenes/Generated/`: palauta ne ennen committia.
 
----
+## Blender ja assetit
 
-## 4. C#-KOODAUSKAAVAT
-
-### D20-Heitot:
-```csharp
-DiceResult result = DiceSystem.RollD20(bonus: player.PrimaryAttributeBonus, targetDC: enemy.ArmorClass);
-DiceResult advResult = DiceSystem.RollD20(bonus: player.PrimaryAttributeBonus, targetDC: 14, advantage: AdvantageType.Advantage);
+- Blender: avoin ikkuna MCP-lisäosan kautta (portti 9876) vain yksi agentti kerrallaan, muuten taustablender tallentaa uuden .blendin. Taustablender (headless) on sallittu, kun MCP-ikkuna on varattu.
+- Animaatiot: käytä tai leivo olemassa olevia (UAL1/UAL2, projektin klipit) ennen Mixamoa.
+- Kaikki 3D-assetit vastaamaan LowPolyVillageAll-pakkaa ("hand painted low poly"), shader `CastleOfDice/Village Triplanar`. Ei kaikkien hahmojen restylausta. Säilytä asset-pakkojen sisältö.
+- Referenssikuvilla tehtävät aluemuutokset: rakenna suoraan, ota paljon kuvakaappauksia (`D:\Unity\_shots\<pvm>_<tehtävä>\`), tasaisesti toistuvat tekstuurit (ei venytettyjä). Epäselvät pyynnöt: ehdotukset ensin.
+- Tripo: vain mesh, tekstuurit maalataan Blenderissä. Kuvat ja konseptit `D:\Unity\Tripo_Inbox`.
+- itch.io: Vili julkaisee itse, älä lataa mitään.

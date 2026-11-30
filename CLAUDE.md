@@ -4,6 +4,8 @@ Tämä tiedosto on Antigravity- ja Claude Code -agenttien ylin ohjesääntö ja 
 Kohdeympäristö: **Unity 6 (6000.3.14f1 LTS) WebGL (60 FPS)** | C# (.NET Standard) | URP Low-Poly.
 Päivitetty 6.10.2026 vastaamaan paikallista masteria (b065192).
 
+> **Lue ensin `AGENTS.md`** (kaikkien agenttien yhteiset työskentelysäännöt) ja **`D:\Unity\3D DnD selainpeli\PROJECT_STATUS.md`** (projektin tila nyt: worktreet, haarat, kuka tekee mitä, avoimet päätökset). Päivitä `PROJECT_STATUS.md` työn alussa ja lopussa; se on pääkansiossa, ei gitissä, joten muokkaa sitä absoluuttisella polulla myös worktreestä.
+
 ---
 
 ## 1. KNOWLEDGE BASE & GROUNDING (Strict NotebookLM Policy)
