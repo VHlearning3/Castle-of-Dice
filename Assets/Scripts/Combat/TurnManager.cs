@@ -169,6 +169,12 @@ namespace CastleOfTheD20.Combat
         #region Combat Initialization
 
         /// <summary>
+        /// Whether a real fight writes the automatic save first (on by default; tests that do not want a save turn
+        /// it off).
+        /// </summary>
+        public static bool AutosaveBeforeFights { get; set; } = true;
+
+        /// <summary>
         /// Automatically discovers all living PlayerUnit and EnemyUnit components in the scene.
         /// Starts combat only if both living players and enemies exist; otherwise keeps exploration mode active.
         /// </summary>
@@ -273,6 +279,13 @@ namespace CastleOfTheD20.Combat
         /// <param name="awardVictoryScrap">False for fights that pay no scrap on victory (e.g. a repeatable village brawl).</param>
         public void StartCombat(List<CombatUnit> units, bool awardVictoryScrap = true)
         {
+            // BG3 (2026-11-30): an automatic save just before every real fight, so Game Over's Load Autosave starts
+            // the fight again with the health the party walked in with. A village brawl is no danger and saves nothing.
+            if (awardVictoryScrap && AutosaveBeforeFights && !isCombatActive && Application.isPlaying)
+            {
+                SaveSystem.Autosave("before a fight");
+            }
+
             UnsubscribeFromUnitDeaths();
             activeUnits.Clear();
             foreach (var unit in units)
@@ -487,6 +500,12 @@ namespace CastleOfTheD20.Combat
 
                 currentActiveUnit = activeUnits[currentUnitIndex];
                 searchCount++;
+
+                // A downed hero's turn is a death save (BG3); a natural 20 gets them up to take the turn
+                if (currentActiveUnit is PlayerUnit downedHero && downedHero != null && downedHero.IsDowned)
+                {
+                    downedHero.RollDeathSave();
+                }
             } while ((currentActiveUnit == null || !currentActiveUnit.IsAlive) && searchCount <= activeUnits.Count * 2);
 
             if (currentActiveUnit == null || !currentActiveUnit.IsAlive)
@@ -709,10 +728,10 @@ namespace CastleOfTheD20.Combat
             }
             if (isVictory)
             {
-                // Party (2026-11-29): a hero downed in a won fight gets back up with 1 HP
+                // BG3 (2026-11-30): a hero downed in a won fight stays down, stable, until an ally helps them up
                 foreach (var unit in activeUnits)
                 {
-                    if (unit is PlayerUnit downed && downed != null && downed.IsDowned) downed.GetUpFromDowned(PlayerUnit.HelpUpHP);
+                    if (unit is PlayerUnit downed && downed != null && downed.IsDowned) downed.Stabilize();
                 }
 
                 if (awardScrapOnVictory)

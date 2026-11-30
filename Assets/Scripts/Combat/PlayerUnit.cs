@@ -539,6 +539,13 @@ namespace CastleOfTheD20.Combat
         /// </summary>
         public override void TakeDamage(int amount, bool isCritical = false)
         {
+            // A blow on a downed hero costs death saves (BG3): one, two for a critical hit
+            if (isDowned)
+            {
+                if (amount > 0) AddDeathSaveFailures(isCritical ? 2 : 1);
+                return;
+            }
+
             amount = ApplyUncannyDodge(amount);
             if (!ShouldUseDeathsDoor(amount))
             {
@@ -597,55 +604,205 @@ namespace CastleOfTheD20.Combat
 
         #endregion
 
-        #region Downed and Help (party, Vili 2026-11-29)
+        #region Downed, Dead and Help (party 2026-11-29; BG3 rules, Vili 2026-11-30)
 
         private bool isDowned;
+        private bool isDeadForGood;
+        private bool hiddenBecauseDead;
+        private bool isApplyingLifeState;
+        private int deathSaveSuccesses;
+        private int deathSaveFailures;
 
-        /// <summary>
-        /// Knocked out in a party fight: at 0 HP but still lying on the grid while a friend fights on. A downed
-        /// hero takes no turns and enemies leave them be; a friend's Help (or winning the fight) gets them up.
-        /// </summary>
-        public bool IsDowned => isDowned;
+        /// <summary>Successes or failures a downed hero needs: three successes stabilise, three failures kill.</summary>
+        public const int DeathSavesNeeded = 3;
 
-        /// <summary>HP a downed hero gets up with (Help, or the end of a won fight).</summary>
+        /// <summary>HP a downed hero gets up with (Help, a natural 20 death save).</summary>
         public const int HelpUpHP = 1;
 
         /// <summary>
-        /// A hero who falls while another hero still fights stays on the battlefield, downed, instead of vanishing.
-        /// The last hero to fall (the fight is lost) leaves as before, so the defeat screen works as it always did.
+        /// Knocked out: at 0 HP, lying where they fell, until an ally helps them up, they are healed or the party
+        /// takes a long rest. In a fight a downed hero rolls a death save on each of their turns (BG3). Saved.
+        /// </summary>
+        public bool IsDowned => isDowned;
+
+        /// <summary>Dead for good (three failed death saves, or killed outright): only a revival brings them back.</summary>
+        public bool IsDead => isDeadForGood;
+
+        /// <summary>Downed but no longer rolling death saves (three successes, or the fight ended).</summary>
+        public bool IsStable => isDowned && deathSaveSuccesses >= DeathSavesNeeded;
+
+        /// <summary>Death saves made so far while downed.</summary>
+        public int DeathSaveSuccesses => deathSaveSuccesses;
+
+        /// <summary>Death saves failed so far while downed.</summary>
+        public int DeathSaveFailures => deathSaveFailures;
+
+        /// <summary>Up, downed or dead.</summary>
+        public HeroLifeState LifeState => isDeadForGood ? HeroLifeState.Dead : isDowned ? HeroLifeState.Downed : HeroLifeState.Up;
+
+        /// <summary>Raised whenever a hero goes down, gets up, dies or is revived.</summary>
+        public static event Action<PlayerUnit, HeroLifeState> OnLifeStateChanged;
+
+        private void ReportLifeState()
+        {
+            if (hasBaseline && !isApplyingLifeState)
+            {
+                PlayerDataSO data = OwnProgression;
+                if (data != null) data.LifeState = LifeState;
+            }
+            OnLifeStateChanged?.Invoke(this, LifeState);
+        }
+
+        /// <summary>
+        /// A hero who falls stays where they fell, downed (BG3). When nobody in the fight is left standing the
+        /// Game Over screen follows. A hero killed for good is removed.
         /// </summary>
         protected override void HideOnDeath()
         {
-            if (AnotherHeroStillFights())
+            if (isDeadForGood)
             {
-                isDowned = true;
-                UI.CombatUIController.Instance?.LogCombatMessage($"<color=#FF7B6B>{unitName} is down!</color> An ally next to them can Help them up.");
-                if (Application.isPlaying)
-                {
-                    World.FloatingCombatText.Instance?.ShowText(transform.position + Vector3.up * 2.2f, "DOWNED", new Color(1f, 0.45f, 0.35f));
-                }
+                HideAsDead();
                 return;
+            }
+
+            isDowned = true;
+            deathSaveSuccesses = 0;
+            deathSaveFailures = 0;
+            // Out of a fight there are no turns to roll death saves on: the hero lies stable until helped
+            if (TurnManager.Instance == null || !TurnManager.Instance.IsCombatActive) deathSaveSuccesses = DeathSavesNeeded;
+            UI.CombatUIController.Instance?.LogCombatMessage($"<color=#FF7B6B>{unitName} is down!</color> An ally next to them can Help them up.");
+            if (Application.isPlaying)
+            {
+                World.FloatingCombatText.Instance?.ShowText(transform.position + Vector3.up * 2.2f, "DOWNED", new Color(1f, 0.45f, 0.35f));
+            }
+            World.DownedHelpInteractable.Refresh(this);
+            ReportLifeState();
+        }
+
+        private void HideAsDead()
+        {
+            hiddenBecauseDead = true;
+            World.DownedHelpInteractable.Refresh(this);
+            if (Application.isPlaying)
+            {
+                World.FloatingCombatText.Instance?.ShowText(transform.position + Vector3.up * 2.2f, "DEAD", new Color(0.85f, 0.2f, 0.2f));
             }
             base.HideOnDeath();
         }
 
-        private bool AnotherHeroStillFights()
+        /// <summary>
+        /// A downed hero's death save on their turn (BG3): d20, 10 or more succeeds; a natural 20 gets them up with
+        /// 1 HP, a natural 1 counts as two failures. Three successes stabilise, three failures kill.
+        /// Returns true when the hero got up and takes this turn.
+        /// </summary>
+        public bool RollDeathSave()
         {
-            TurnManager tm = TurnManager.Instance;
-            if (tm == null || !tm.IsCombatActive) return false;
-            IReadOnlyList<CombatUnit> units = tm.ActiveUnits;
-            bool inThisFight = false;
-            bool otherAlive = false;
-            for (int i = 0; i < units.Count; i++)
+            if (!isDowned || IsStable) return false;
+            int roll = DiceSystem.RollD20Raw();
+            if (roll == 20)
             {
-                if (ReferenceEquals(units[i], this)) inThisFight = true;
-                else if (units[i] is PlayerUnit other && other != null && other.IsAlive) otherAlive = true;
+                UI.CombatUIController.Instance?.LogCombatMessage($"Natural 20! {unitName} rises from the brink!");
+                return GetUpFromDowned(HelpUpHP);
             }
-            return inThisFight && otherAlive;
+            if (roll >= DeathSaveDC)
+            {
+                deathSaveSuccesses++;
+                UI.CombatUIController.Instance?.LogCombatMessage($"{unitName} death save: {roll}, success ({deathSaveSuccesses}/{DeathSavesNeeded}).");
+                if (IsStable) UI.CombatUIController.Instance?.LogCombatMessage($"{unitName} is stable.");
+                return false;
+            }
+            UI.CombatUIController.Instance?.LogCombatMessage($"{unitName} death save: {roll}, failure.");
+            AddDeathSaveFailures(roll == 1 ? 2 : 1);
+            return false;
+        }
+
+        /// <summary>A blow on a downed hero: one failed death save, two for a critical hit (BG3).</summary>
+        public void AddDeathSaveFailures(int count)
+        {
+            if (!isDowned || count <= 0) return;
+            // A stable hero who is hit starts rolling again
+            deathSaveSuccesses = Mathf.Min(deathSaveSuccesses, DeathSavesNeeded - 1);
+            deathSaveFailures += count;
+            UI.CombatUIController.Instance?.LogCombatMessage($"{unitName}: {deathSaveFailures}/{DeathSavesNeeded} death save failures.");
+            if (deathSaveFailures >= DeathSavesNeeded) DieForGood();
+        }
+
+        /// <summary>Stops the rolling: a downed hero after a won fight stays down, stable, until helped.</summary>
+        public void Stabilize()
+        {
+            if (!isDowned) return;
+            deathSaveSuccesses = DeathSavesNeeded;
+            deathSaveFailures = 0;
+            World.DownedHelpInteractable.Refresh(this);
+        }
+
+        private void DieForGood()
+        {
+            if (isDeadForGood) return;
+            isDeadForGood = true;
+            isDowned = false;
+            isDead = true;
+            currentHP = 0;
+            deathSaveSuccesses = 0;
+            deathSaveFailures = 0;
+            UI.CombatUIController.Instance?.LogCombatMessage($"<color=#FF4B4B>{unitName} has died.</color>");
+            ReportLifeState();
+            HideAsDead();
         }
 
         /// <summary>
-        /// Gets a downed hero back on their feet with <paramref name="hp"/> HP (an ally's Help, a won fight).
+        /// Kills the hero for good at once, ignoring Mana Shield, Death's Door and being downed (a cursed chalice,
+        /// a scripted death). When the leader dies while another hero stands, control first moves to that hero, so
+        /// the camera, clicks and HUD never lose their hero; the dying identity then dies in the other body.
+        /// Returns the body that died.
+        /// </summary>
+        public PlayerUnit KillOutright(string cause = null)
+        {
+            if (isDeadForGood) return this;
+            if (!string.IsNullOrEmpty(cause)) UI.CombatUIController.Instance?.LogCombatMessage(cause);
+
+            if (!isCompanion && characterClass != null)
+            {
+                PlayerUnit standing = Party.FirstStandingOtherThan(this);
+                CharacterClassType myType = characterClass.ClassType;
+                if (standing != null && standing.CharacterClass != null
+                    && World.PartySwitch.SwitchTo(standing.CharacterClass.ClassType, false, true))
+                {
+                    PlayerUnit body = World.PartySpawner.Instance != null ? World.PartySpawner.Instance.FindCompanion(myType) : null;
+                    if (body != null && body != this) return body.KillOutright();
+                }
+            }
+
+            if (isDowned || !IsAlive)
+            {
+                if (!gameObject.activeSelf) gameObject.SetActive(true);
+                DieForGood();
+                return this;
+            }
+
+            isDeadForGood = true;
+            ReportLifeState();
+            if (UnitAnimator != null && UnitAnimator.isActiveAndEnabled) UnitAnimator.SetTrigger("Die");
+            Die();
+            return this;
+        }
+
+        /// <summary>
+        /// Brings a dead hero back with <paramref name="hp"/> HP (Scroll of Revivify, the shrine's offering).
+        /// Returns false when the hero is not dead.
+        /// </summary>
+        public bool ReviveFromDeath(int hp = HelpUpHP)
+        {
+            if (!isDeadForGood) return false;
+            Revive();
+            currentHP = Mathf.Clamp(hp, 1, maxHP);
+            NotifyHealthChanged();
+            UI.CombatUIController.Instance?.LogCombatMessage($"<color=#8FD18F>{unitName} is revived</color> with {currentHP} HP.");
+            return true;
+        }
+
+        /// <summary>
+        /// Gets a downed hero back on their feet with <paramref name="hp"/> HP (an ally's Help, healing, a natural 20).
         /// Returns false when the hero is not downed.
         /// </summary>
         public bool GetUpFromDowned(int hp = HelpUpHP)
@@ -653,22 +810,104 @@ namespace CastleOfTheD20.Combat
             if (!isDowned) return false;
             isDowned = false;
             isDead = false;
+            deathSaveSuccesses = 0;
+            deathSaveFailures = 0;
             currentHP = Mathf.Clamp(hp, 1, maxHP);
-            StandUpOnAFreeTile();
+            if (TurnManager.Instance != null && TurnManager.Instance.IsCombatActive) StandUpOnAFreeTile();
             ResetDownedPose();
             TurnManager.Instance?.WatchForDeath(this);
             NotifyHealthChanged();
+            World.DownedHelpInteractable.Refresh(this);
+            ReportLifeState();
             UI.CombatUIController.Instance?.LogCombatMessage($"<color=#8FD18F>{unitName} gets back up</color> with {currentHP} HP.");
             return true;
         }
 
-        /// <summary>Brings the hero back at full health (Try Again), downed or gone.</summary>
+        /// <summary>Healing a downed hero gets them up (BG3); otherwise heals as usual.</summary>
+        public override void Heal(int amount)
+        {
+            if (isDowned && amount > 0)
+            {
+                GetUpFromDowned(amount);
+                return;
+            }
+            base.Heal(amount);
+        }
+
+        /// <summary>Brings the hero back at full health, downed, dead or gone (a long rest, tests).</summary>
         public override void Revive()
         {
             bool wasDowned = isDowned;
+            bool wasDead = isDeadForGood;
             isDowned = false;
+            isDeadForGood = false;
+            hiddenBecauseDead = false;
+            deathSaveSuccesses = 0;
+            deathSaveFailures = 0;
             base.Revive();
-            if (wasDowned) ResetDownedPose();
+            if (wasDowned || wasDead) ResetDownedPose();
+            World.DownedHelpInteractable.Refresh(this);
+            if (wasDowned || wasDead) ReportLifeState();
+        }
+
+        /// <summary>
+        /// Puts the body in the saved life state of the identity it carries (a load, a zone change, a hero switch).
+        /// A leader is never hidden: a dead leader lies downed until control moves to a standing hero.
+        /// </summary>
+        public void ApplySavedLifeState(HeroLifeState state)
+        {
+            isApplyingLifeState = true;
+            try
+            {
+                if (state == HeroLifeState.Dead && !isCompanion) state = HeroLifeState.Downed;
+                switch (state)
+                {
+                    case HeroLifeState.Up:
+                        if (isDowned || isDeadForGood)
+                        {
+                            isDowned = false;
+                            isDeadForGood = false;
+                            isDead = false;
+                            if (currentHP <= 0) currentHP = maxHP;
+                            ResetDownedPose();
+                        }
+                        if (hiddenBecauseDead)
+                        {
+                            hiddenBecauseDead = false;
+                            gameObject.SetActive(true);
+                        }
+                        break;
+                    case HeroLifeState.Downed:
+                        isDeadForGood = false;
+                        isDowned = true;
+                        isDead = true;
+                        currentHP = 0;
+                        deathSaveSuccesses = DeathSavesNeeded;
+                        deathSaveFailures = 0;
+                        if (hiddenBecauseDead)
+                        {
+                            hiddenBecauseDead = false;
+                            gameObject.SetActive(true);
+                        }
+                        if (UnitAnimator != null && UnitAnimator.isActiveAndEnabled) UnitAnimator.SetTrigger("Die");
+                        break;
+                    case HeroLifeState.Dead:
+                        isDowned = false;
+                        isDeadForGood = true;
+                        isDead = true;
+                        currentHP = 0;
+                        hiddenBecauseDead = true;
+                        gameObject.SetActive(false);
+                        break;
+                }
+                NotifyHealthChanged();
+            }
+            finally
+            {
+                isApplyingLifeState = false;
+            }
+            World.DownedHelpInteractable.Refresh(this);
+            OnLifeStateChanged?.Invoke(this, LifeState);
         }
 
         // The tile the hero fell on may have been taken while they lay there: stand up on the nearest free one

@@ -28,6 +28,8 @@ namespace CastleOfTheD20.Core
         public int currentHP = -1;
         /// <summary>Knocked out and waiting to be helped up.</summary>
         public bool downed = false;
+        /// <summary>Dead for good until revived (version 7, BG3 rules).</summary>
+        public bool dead = false;
         /// <summary>Joined the adventure (the leader and recruited heroes).</summary>
         public bool recruited = true;
         /// <summary>Travels in the active party of three (benched heroes wait at the camp).</summary>
@@ -47,8 +49,13 @@ namespace CastleOfTheD20.Core
             hero.permanentArmorClassBonus = data.ArmorClassBonus;
             hero.upgradedAbilityIndices = new List<int>(data.UpgradedAbilityIndices);
             hero.currentHP = data.CurrentHP;
+            hero.downed = data.LifeState == HeroLifeState.Downed;
+            hero.dead = data.LifeState == HeroLifeState.Dead;
             return hero;
         }
+
+        /// <summary>The saved life state of this hero.</summary>
+        public HeroLifeState LifeState => dead ? HeroLifeState.Dead : downed ? HeroLifeState.Downed : HeroLifeState.Up;
 
         /// <summary>Writes this entry into a progression store (gold and scrap are not touched).</summary>
         public void ApplyTo(PlayerDataSO data)
@@ -67,6 +74,7 @@ namespace CastleOfTheD20.Core
             data.WeaponDamageBonus = permanentWeaponDamageBonus;
             data.ArmorClassBonus = permanentArmorClassBonus;
             data.CurrentHP = currentHP;
+            data.LifeState = LifeState;
             if (upgradedAbilityIndices != null)
             {
                 foreach (int slot in upgradedAbilityIndices) data.RegisterUpgradedAbility(slot);
@@ -81,7 +89,7 @@ namespace CastleOfTheD20.Core
     public class PlayerSaveData
     {
         /// <summary>Current save format. Version 1 saves (no field) load with defaults for new fields.</summary>
-        public const int CurrentVersion = 6;
+        public const int CurrentVersion = 7;
 
         public int saveVersion = CurrentVersion;
         public int currentLevel = 1;
@@ -139,6 +147,9 @@ namespace CastleOfTheD20.Core
         // older code keeps reading them; party[leaderIndex] matches them.
         /// <summary>Every hero of the adventure, the leader included.</summary>
         public List<HeroSaveData> party = new List<HeroSaveData>();
+
+        // Version 7 (BG3 rules, 2026-11-30): the leader's life state (0 up, 1 downed, 2 dead). Older saves: up.
+        public int lifeState = 0;
         /// <summary>Index of the leader (the controlled hero) in <see cref="party"/>.</summary>
         public int leaderIndex = 0;
 
@@ -177,6 +188,36 @@ namespace CastleOfTheD20.Core
         private const string SaveKey = DefaultSaveKey;
 #endif
 
+        /// <summary>
+        /// The automatic save's slot (BG3, 2026-11-30): written before every fight and on zone changes, loaded by the
+        /// Game Over screen's Load Autosave. Next to the player's own save, never over it.
+        /// </summary>
+        public static string AutosaveKey => SaveKey + "_Autosave";
+
+        /// <summary>The player's own save slot (Save Game, shrines).</summary>
+        public static string ManualSaveKey => SaveKey;
+
+        /// <summary>Whether an automatic save exists.</summary>
+        public static bool HasAutosave => PlayerPrefs.HasKey(AutosaveKey);
+
+        /// <summary>Raised after an automatic save was written: (reason).</summary>
+        public static event Action<string> OnAutosaved;
+
+        /// <summary>
+        /// Writes the automatic save (before a fight, on entering a zone, before a scripted danger such as the
+        /// Founder's Vault): the same content as Save Game, into <see cref="AutosaveKey"/>. The player's own save is
+        /// not touched. Returns false when there is no hero to save.
+        /// </summary>
+        public static bool Autosave(string reason = null)
+        {
+            PlayerUnit hero = Party.Leader;
+            if (hero == null) return false;
+            SaveGame(PlayerDataSO.Session, hero, AutosaveKey);
+            Debug.Log($"[SaveSystem] Autosaved ({(string.IsNullOrEmpty(reason) ? "no reason given" : reason)}).");
+            OnAutosaved?.Invoke(reason);
+            return true;
+        }
+
         // Where to put the hero once the saved zone has loaded (Continue)
         private static bool hasPendingPosition;
         private static string pendingScene;
@@ -191,6 +232,13 @@ namespace CastleOfTheD20.Core
         /// </summary>
         public static void SaveGame(PlayerDataSO dataSO = null, PlayerUnit player = null)
         {
+            SaveGame(dataSO, player, SaveKey);
+        }
+
+        /// <summary>Saves into the PlayerPrefs slot <paramref name="key"/> (the player's save or the autosave).</summary>
+        public static void SaveGame(PlayerDataSO dataSO, PlayerUnit player, string key)
+        {
+            if (string.IsNullOrEmpty(key)) key = SaveKey;
             if (dataSO == null)
             {
                 dataSO = PlayerUnit.ProgressionData;
@@ -214,6 +262,7 @@ namespace CastleOfTheD20.Core
                 save.permanentWeaponDamageBonus = dataSO.WeaponDamageBonus;
                 save.permanentArmorClassBonus = dataSO.ArmorClassBonus;
                 save.upgradedAbilityIndices = new List<int>(dataSO.UpgradedAbilityIndices);
+                save.lifeState = (int)dataSO.LifeState;
             }
             else if (player != null)
             {
@@ -288,7 +337,7 @@ namespace CastleOfTheD20.Core
             save.statDeaths = AdventureStats.Deaths;
 
             string json = JsonUtility.ToJson(save, true);
-            PlayerPrefs.SetString(SaveKey, json);
+            PlayerPrefs.SetString(key, json);
             PlayerPrefs.Save();
             Debug.Log($"[SaveSystem] Game saved successfully! Level: {save.currentLevel}, Gold: {save.gold}, Scrap: {save.scrapMetal}");
         }
@@ -299,7 +348,13 @@ namespace CastleOfTheD20.Core
         /// </summary>
         public static PlayerSaveData LoadGame(PlayerDataSO targetSO = null, PlayerUnit targetPlayer = null)
         {
-            PlayerSaveData save = PeekSave();
+            return LoadGame(targetSO, targetPlayer, SaveKey);
+        }
+
+        /// <summary>Loads the save in PlayerPrefs slot <paramref name="key"/> (the player's save or the autosave).</summary>
+        public static PlayerSaveData LoadGame(PlayerDataSO targetSO, PlayerUnit targetPlayer, string key)
+        {
+            PlayerSaveData save = PeekSave(key);
             if (save == null)
             {
                 Debug.Log("[SaveSystem] No existing save data found.");
@@ -324,6 +379,7 @@ namespace CastleOfTheD20.Core
                 targetSO.Gold = save.gold;
                 targetSO.ScrapMetal = save.scrapMetal;
                 targetSO.CurrentHP = save.currentHP;
+                targetSO.LifeState = (HeroLifeState)Mathf.Clamp(save.lifeState, 0, 2);
 
                 foreach (int slot in save.upgradedAbilityIndices)
                 {
@@ -378,9 +434,16 @@ namespace CastleOfTheD20.Core
         /// </summary>
         public static PlayerSaveData PeekSave()
         {
-            if (!PlayerPrefs.HasKey(SaveKey)) return null;
+            return PeekSave(SaveKey);
+        }
 
-            string json = PlayerPrefs.GetString(SaveKey);
+        /// <summary>Reads and migrates the save in slot <paramref name="key"/> without applying it.</summary>
+        public static PlayerSaveData PeekSave(string key)
+        {
+            if (string.IsNullOrEmpty(key)) key = SaveKey;
+            if (!PlayerPrefs.HasKey(key)) return null;
+
+            string json = PlayerPrefs.GetString(key);
             if (string.IsNullOrEmpty(json)) return null;
 
             PlayerSaveData save;
@@ -504,6 +567,8 @@ namespace CastleOfTheD20.Core
                 permanentArmorClassBonus = save.permanentArmorClassBonus,
                 upgradedAbilityIndices = new List<int>(save.upgradedAbilityIndices ?? new List<int>()),
                 currentHP = save.currentHP,
+                downed = save.lifeState == (int)HeroLifeState.Downed,
+                dead = save.lifeState == (int)HeroLifeState.Dead,
             };
         }
 
@@ -593,6 +658,7 @@ namespace CastleOfTheD20.Core
         {
             hasPendingPosition = false;
             PlayerPrefs.DeleteKey(SaveKey);
+            PlayerPrefs.DeleteKey(AutosaveKey);
             PlayerPrefs.Save();
             Debug.Log("[SaveSystem] Save data cleared.");
         }

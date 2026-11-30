@@ -139,7 +139,7 @@ namespace CastleOfTheD20.Tests.PlayMode
             Assert.IsTrue(helper.HasActedThisTurn, "Help spends the action");
             yield return Shot("helped_up");
 
-            // 5. Downed again, then the enemies fall: winning gets everyone up
+            // 5. Downed again, then the enemies fall: BG3 (2026-11-30) the downed stay down, stable, until helped
             fallen.Die();
             Assert.IsTrue(fallen.IsDowned);
             foreach (CombatUnit unit in new List<CombatUnit>(tm.ActiveUnits))
@@ -148,11 +148,16 @@ namespace CastleOfTheD20.Tests.PlayMode
             }
             yield return new WaitForSecondsRealtime(3f);
             Assert.IsFalse(tm.IsCombatActive, "the fight is won");
-            Assert.IsTrue(fallen.IsAlive && !fallen.IsDowned, "a won fight gets the downed up");
-            Assert.AreEqual(PlayerUnit.HelpUpHP, fallen.CurrentHP);
+            Assert.IsTrue(fallen.IsDowned && fallen.IsStable, "a won fight leaves the downed lying, stable");
             StoryPanelUI.CloseIfOpen();
             if (GameManager.Instance.CurrentMode != GamePlayMode.Exploration) GameManager.Instance.SetMode(GamePlayMode.Exploration);
             yield return new WaitForSecondsRealtime(1.5f);
+            Assert.IsTrue(fallen.IsDowned, "exploring does not get them up either");
+            DownedHelpInteractable help = fallen.GetComponentInChildren<DownedHelpInteractable>();
+            Assert.IsNotNull(help, "a downed ally can be clicked to help them up");
+            help.Interact(leader);
+            Assert.IsTrue(fallen.IsAlive && !fallen.IsDowned, "Help gets them up");
+            Assert.AreEqual(PlayerUnit.HelpUpHP, fallen.CurrentHP);
             Assert.AreSame(leader.transform, cam.Target, "after the fight the camera is back on the leader");
 
             // 6. Only the whole party falling loses: the ambush, everyone down

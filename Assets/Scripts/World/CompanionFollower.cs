@@ -71,6 +71,8 @@ namespace CastleOfTheD20.World
             PlayerUnit leader = Party.Leader;
             if (leader == null || leader == self || movement == null) return;
             if (GameManager.Instance != null && GameManager.Instance.CurrentMode != GamePlayMode.Exploration) return;
+            // A downed companion lies where they fell until helped up (BG3); a dead one is gone
+            if (self != null && (self.IsDowned || self.IsDead)) return;
 
             Vector3 leaderPos = leader.transform.position;
             Vector3 pos = transform.position;

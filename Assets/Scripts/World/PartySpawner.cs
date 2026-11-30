@@ -268,12 +268,23 @@ namespace CastleOfTheD20.World
             if (SceneLoader.Instance != null && SceneLoader.Instance.IsLoading) return;
             if (GameManager.Instance != null && GameManager.Instance.CurrentMode != GamePlayMode.Exploration) return;
 
+            // BG3 (2026-11-30): a leader lying downed (or dead) after a fight or a load hands control to a hero
+            // who stands, so the camera and clicks follow someone who can walk
+            if (leader.IsDowned || leader.IsDead) HandOverFromFallenLeader(leader);
+
             // 2. Build the missing ones
             for (int w = 0; w < wanted.Count; w++)
             {
                 if (FindCompanion(wanted[w]) != null) continue;
                 SpawnCompanion(leader, wanted[w], w);
             }
+        }
+
+        private void HandOverFromFallenLeader(PlayerUnit leader)
+        {
+            PlayerUnit standing = Party.FirstStandingOtherThan(leader);
+            if (standing == null || standing.CharacterClass == null) return;
+            PartySwitch.SwitchTo(standing.CharacterClass.ClassType, false, true);
         }
 
         /// <summary>The registered companion of <paramref name="classType"/> (hidden ones too), or null.</summary>
@@ -423,11 +434,16 @@ namespace CastleOfTheD20.World
             {
                 PlayerUnit hero = heroBuffer[i];
                 if (hero == null || !hero.IsCompanion) continue;
-                // A fight that ended some other way than winning (a script, Return to the village) leaves no one lying down
-                if (shown && hero.IsDowned) hero.GetUpFromDowned(PlayerUnit.HelpUpHP);
+                // BG3 (2026-11-30): the dead stay gone and the downed stay where they lie until helped up
+                if (hero.IsDead)
+                {
+                    if (hero.gameObject.activeSelf) hero.gameObject.SetActive(false);
+                    continue;
+                }
                 if (hero.gameObject.activeSelf == shown) continue;
                 hero.gameObject.SetActive(shown);
-                if (shown && leader != null && leader != hero)
+                if (shown) DownedHelpInteractable.Refresh(hero);
+                if (shown && leader != null && leader != hero && !hero.IsDowned)
                 {
                     CompanionFollower follower = hero.GetComponent<CompanionFollower>();
                     if (follower != null) follower.PlaceBeside(leader);

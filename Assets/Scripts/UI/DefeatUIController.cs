@@ -104,7 +104,7 @@ namespace CastleOfTheD20.UI
 
             if (titleText != null)
             {
-                titleText.text = brawl ? "KNOCKED DOWN!" : "YOUR HERO HAS FALLEN";
+                titleText.text = brawl ? "KNOCKED DOWN!" : "YOUR PARTY HAS FALLEN";
             }
 
             if (messageText != null)
@@ -115,8 +115,10 @@ namespace CastleOfTheD20.UI
                 messageText.text = string.IsNullOrEmpty(customMessage) ? defaultMessage : customMessage;
             }
 
-            SetButtonLabel(retryButton, brawl ? "Rematch" : "Try Again");
-            SetButtonLabel(returnToVillageButton, brawl ? "Walk It Off" : "Return to Oakhaven");
+            // BG3 (2026-11-30): a lost fight is a Game Over that loads a save. Without saves (tests, a fresh
+            // editor run) the old Try Again and Return to Oakhaven still work.
+            SetButtonLabel(retryButton, brawl ? "Rematch" : SaveSystem.HasAutosave ? "Load Autosave" : "Try Again");
+            SetButtonLabel(returnToVillageButton, brawl ? "Walk It Off" : SaveSystem.HasSavedGame() ? "Load Game" : "Return to Oakhaven");
 
             if (SFXManager.Instance != null)
             {
@@ -129,6 +131,19 @@ namespace CastleOfTheD20.UI
             if (button == null) return;
             TMP_Text text = button.GetComponentInChildren<TMP_Text>(true);
             if (text != null) text.text = label;
+        }
+
+        /// <summary>
+        /// Opens the Game Over screen outside a fight too (a scripted death such as the Founder's Vault). Its buttons
+        /// load the automatic save and the player's own save. Returns false when the screen cannot be built.
+        /// </summary>
+        public static bool ShowGameOver(string customMessage = null)
+        {
+            DefeatUIController ui = Instance != null ? Instance : FindAnyObjectByType<DefeatUIController>(FindObjectsInactive.Include);
+            if (ui == null) return false;
+            if (!ui.gameObject.activeSelf) ui.gameObject.SetActive(true);
+            ui.Show(customMessage);
+            return true;
         }
 
         public void Hide()
@@ -159,6 +174,9 @@ namespace CastleOfTheD20.UI
             }
 
             Hide();
+
+            // Load Autosave: back to just before the fight, with the health the party walked in with
+            if (NpcBrawlerUnit.Active == null && GameLoader.LoadAutosave()) return;
 
             // The fallen hero is deactivated by CombatUnit.Die(), so include inactive objects in the search
             PlayerUnit player = Party.LeaderIncludingInactive;
@@ -213,6 +231,9 @@ namespace CastleOfTheD20.UI
             }
 
             Hide();
+
+            // Load Game: the player's own last save
+            if (NpcBrawlerUnit.Active == null && GameLoader.LoadManualSave()) return;
 
             // End combat mode and bring the fallen hero back at full health
             PlayerUnit player = Party.LeaderIncludingInactive;
