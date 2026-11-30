@@ -131,6 +131,55 @@ namespace CastleOfTheD20.Tests
         }
 
         [Test]
+        public void Begin_TheWholePartyPilesIn_AndTheNpcGetsAFewMoreHitPoints()
+        {
+            // Vili 2026-11-30: not meant to be fair, a comic role-play choice
+            SetUpBattlefield();
+            Party.Clear();
+            Data.PlayerDataSO previousSession = Data.PlayerDataSO.Session;
+            try
+            {
+                Data.PlayerDataSO.Session = Track(ScriptableObject.CreateInstance<Data.PlayerDataSO>());
+                Data.CharacterClassSO mage = UnityEditor.AssetDatabase.LoadAssetAtPath<Data.CharacterClassSO>("Assets/Data/Character_Mage_Elira.asset");
+                Assert.IsNotNull(mage);
+
+                GameObject companionGo = Track(new GameObject("Test_Companion"));
+                companionGo.transform.position = new Vector3(299f, 0f, 301f);
+                companionGo.AddComponent<StatusEffectController>();
+                PlayerUnit companion = companionGo.AddComponent<PlayerUnit>();
+                Data.PlayerDataSO data = Data.PlayerDataSO.CompanionData(mage.ClassType);
+                data.SelectedClass = mage;
+                companion.MakeCompanion(data);
+                companion.InitializeUnit();
+                Party.Register(player);
+                Party.Register(companion);
+
+                NpcBrawlerUnit brawler = TrackBrawl(NpcBrawlerUnit.Begin(npc, player));
+
+                Assert.AreEqual(3, turnManager.ActiveUnits.Count, "the hero, the companion and the villager");
+                CollectionAssert.Contains(turnManager.ActiveUnits, companion);
+                Assert.AreEqual(npc.BrawlMaxHP + NpcBrawlerUnit.HitPointsPerCompanion, brawler.MaxHP);
+                Assert.AreEqual(brawler.MaxHP, brawler.CurrentHP);
+                Assert.AreNotEqual(companion.GridPosition, player.GridPosition);
+                Assert.AreNotEqual(companion.GridPosition, brawler.GridPosition);
+            }
+            finally
+            {
+                Party.Clear();
+                Data.PlayerDataSO.ClearCompanionData();
+                Data.PlayerDataSO.Session = previousSession;
+            }
+        }
+
+        [Test]
+        public void MaxHitPointsAgainst_AddsAFewPerCompanion()
+        {
+            Assert.AreEqual(16, NpcBrawlerUnit.MaxHitPointsAgainst(16, 0), "alone, the villager keeps their own hit points");
+            Assert.AreEqual(16 + 2 * NpcBrawlerUnit.HitPointsPerCompanion, NpcBrawlerUnit.MaxHitPointsAgainst(16, 2));
+            Assert.Less(NpcBrawlerUnit.MaxHitPointsAgainst(16, 2), 16 * 2, "only a little more, the party should still win");
+        }
+
+        [Test]
         public void Begin_RefusesASecondFightWhileOneIsRunning()
         {
             SetUpBattlefield();

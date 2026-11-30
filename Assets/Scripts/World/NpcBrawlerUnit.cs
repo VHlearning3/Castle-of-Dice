@@ -26,6 +26,12 @@ namespace CastleOfTheD20.World
         /// <summary>Seconds a beaten NPC stays down before getting back up.</summary>
         public const float RecoveryDelay = 2.5f;
 
+        /// <summary>
+        /// Extra hit points the villager gets for each companion who joins the scuffle (Vili, 2026-11-30: the whole
+        /// party piles in on purpose, it is a joke, not a fair fight; the villager only lasts a little longer).
+        /// </summary>
+        public const int HitPointsPerCompanion = 6;
+
         private const int BrawlGridSize = 12;
         private const float BrawlTileSize = 1.6f;
 
@@ -34,6 +40,8 @@ namespace CastleOfTheD20.World
         #region Private State
 
         private VillageNPC npc;
+        private int baseMaxHP;
+        private readonly List<PlayerUnit> fighters = new List<PlayerUnit>(4);
         private Vector3 homePosition;
         private Quaternion homeRotation;
         private bool isKnockedOut;
@@ -71,8 +79,8 @@ namespace CastleOfTheD20.World
         #region Brawl Lifecycle
 
         /// <summary>
-        /// Turns <paramref name="npc"/> into a hostile combatant and starts turn-based combat against the hero
-        /// on a 12x12 grid around the two of them. Returns null if a fight is already running.
+        /// Turns <paramref name="npc"/> into a hostile combatant and starts turn-based combat against the hero and
+        /// the companions with them on a 12x12 grid around the hero and the NPC. Returns null if a fight is already running.
         /// </summary>
         public static NpcBrawlerUnit Begin(VillageNPC npc, PlayerUnit player)
         {
@@ -111,7 +119,8 @@ namespace CastleOfTheD20.World
         {
             npc = owner;
             unitName = string.IsNullOrWhiteSpace(owner.NpcName) ? "Villager" : owner.NpcName;
-            maxHP = Mathf.Max(1, owner.BrawlMaxHP);
+            baseMaxHP = Mathf.Max(1, owner.BrawlMaxHP);
+            maxHP = baseMaxHP;
             currentHP = maxHP;
             armorClass = owner.BrawlArmorClass;
             attackBonus = owner.BrawlAttackBonus;
@@ -135,8 +144,43 @@ namespace CastleOfTheD20.World
             owner.IsInteractable = false;
         }
 
+        /// <summary>The villager's hit points against a party of the hero and <paramref name="companions"/> others.</summary>
+        public static int MaxHitPointsAgainst(int baseHitPoints, int companions)
+        {
+            return Mathf.Max(1, baseHitPoints) + Mathf.Max(0, companions) * HitPointsPerCompanion;
+        }
+
+        /// <summary>
+        /// Fills <paramref name="buffer"/> with <paramref name="leader"/> and every standing companion in the leader's
+        /// scene; one left behind (another floor, far off) steps in beside the leader first.
+        /// </summary>
+        public static void CollectParty(PlayerUnit leader, List<PlayerUnit> buffer)
+        {
+            buffer.Clear();
+            if (leader == null) return;
+            buffer.Add(leader);
+
+            List<PlayerUnit> registered = new List<PlayerUnit>(4);
+            Party.GetRegistered(registered);
+            for (int i = 0; i < registered.Count; i++)
+            {
+                PlayerUnit hero = registered[i];
+                if (hero == null || hero == leader || !hero.IsCompanion || !hero.IsAlive || hero.IsDowned) continue;
+                if (!hero.gameObject.activeInHierarchy || hero.gameObject.scene != leader.gameObject.scene) continue;
+                if (buffer.Contains(hero)) continue;
+                DungeonRoomController.BringAlongIfLeftBehind(hero, leader);
+                buffer.Add(hero);
+            }
+        }
+
         private void StartBrawl(PlayerUnit player)
         {
+            // The whole party piles in (Vili, 2026-11-30); the villager gets a few more hit points for each companion
+            CollectParty(player, fighters);
+            maxHP = MaxHitPointsAgainst(baseMaxHP, fighters.Count - 1);
+            currentHP = maxHP;
+            NotifyHealthChanged();
+
             // Try Again reuses the grid laid out for the first round
             if (grid == null)
             {
@@ -144,7 +188,10 @@ namespace CastleOfTheD20.World
                 GenerateBrawlGrid(player);
             }
 
-            PlaceOnGrid(player);
+            for (int i = 0; i < fighters.Count; i++)
+            {
+                PlaceOnGrid(fighters[i]);
+            }
             PlaceOnGrid(this);
 
             GameManager.Instance?.SetState(GamePlayMode.Combat);
@@ -155,12 +202,18 @@ namespace CastleOfTheD20.World
             TurnManager turnManager = TurnManager.EnsureInstance();
             if (turnManager != null)
             {
-                turnManager.StartCombat(new List<CombatUnit> { player, this }, awardVictoryScrap: false);
+                List<CombatUnit> combatants = new List<CombatUnit>(fighters.Count + 1);
+                for (int i = 0; i < fighters.Count; i++) combatants.Add(fighters[i]);
+                combatants.Add(this);
+                turnManager.StartCombat(combatants, awardVictoryScrap: false);
             }
 
             // Square up: both fighters and the camera face each other
             FaceTowards(player.transform.position);
-            player.FaceTowards(transform.position);
+            for (int i = 0; i < fighters.Count; i++)
+            {
+                fighters[i].FaceTowards(transform.position);
+            }
             CameraFollow cameraFollow = FindAnyObjectByType<CameraFollow>();
             if (cameraFollow != null)
             {
@@ -179,7 +232,6 @@ namespace CastleOfTheD20.World
             ClearTile();
             isDead = false;
             isKnockedOut = false;
-            currentHP = maxHP;
             if (StatusEffects != null) StatusEffects.ClearAllEffects();
             transform.SetPositionAndRotation(homePosition, homeRotation);
             NotifyHealthChanged();
@@ -322,6 +374,10 @@ namespace CastleOfTheD20.World
             // Keep both fighters out of the floor raycast and the obstacle scan, so the grid lies on the ground
             // (not on someone's head) and the NPC's own tile stays walkable
             List<Collider> hidden = new List<Collider>();
+            for (int i = 0; i < fighters.Count; i++)
+            {
+                if (fighters[i] != null) HideColliders(fighters[i].gameObject, hidden);
+            }
             HideColliders(player.gameObject, hidden);
             HideColliders(gameObject, hidden);
             try
