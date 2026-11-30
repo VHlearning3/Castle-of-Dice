@@ -91,10 +91,22 @@ namespace CastleOfTheD20.World
             return true;
         }
 
+        /// <summary>
+        /// True while a conversation is open. <see cref="OnMouseDown"/> ignores UI, so without this a click on a
+        /// dialogue choice that lies over the speaker restarted the talk and the choice never went through
+        /// (Blonde Elf's "Your twin? Where do I find her?", Vili 2026-11-30).
+        /// </summary>
+        public static bool IsWorldClickBlocked()
+        {
+            if (CastleOfTheD20.Dialogue.DialogueController.IsAnyDialogueOpen) return true;
+            return GameManager.Instance != null && GameManager.Instance.CurrentMode == GamePlayMode.Dialogue;
+        }
+
         protected virtual void OnMouseDown()
         {
             if (!isInteractable) return;
             if (!GameInput.GetLeftMouseButtonDown()) return;
+            if (IsWorldClickBlocked()) return;
 
             // Shared cache: one scene search per hero instance instead of one per click on every interactable
             if (s_cachedPlayer == null)
