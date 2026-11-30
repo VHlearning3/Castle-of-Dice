@@ -43,6 +43,18 @@ namespace CastleOfTheD20.Editor
         private const string GrisaCtrl = AnimatorsDir + "/Hero_Barbarian_Grisa_Animator.controller";
         private const string GrisaPrefab = PrefabsDir + "/Hero_Barbarian_Grisa.prefab";
 
+        private const string FennickDir = "Assets/Characters/Heroes/Bard_Fennick";
+        private const string FennickFbx = FennickDir + "/Bard_Fennick.fbx";
+        private const string FennickTex = FennickDir + "/Fennick_Atlas_2k.png";
+        private const string FennickPlayFbx = FennickDir + "/Bard_PlayLute.fbx";
+        private const string FennickMat = FennickDir + "/M_Bard_Fennick.mat";
+        private const string LuteFbx = FennickDir + "/Bard_Lute.fbx";
+        private const string LuteTex = FennickDir + "/Bard_Lute_1k.png";
+        private const string LuteMat = FennickDir + "/M_Bard_Lute.mat";
+        private const string LutePrefab = FennickDir + "/Bard_Lute.prefab";
+        private const string FennickCtrl = AnimatorsDir + "/Hero_Bard_Fennick_Animator.controller";
+        private const string FennickPrefab = PrefabsDir + "/Hero_Bard_Fennick.prefab";
+
         private const string Ual1Fbx = UalDir + "/UAL1_Standard.fbx";
         private const string Ual2Fbx = UalDir + "/UAL2_Standard.fbx";
 
@@ -65,30 +77,38 @@ namespace CastleOfTheD20.Editor
             ConfigureTexture(MarenTex);
             ConfigureTexture(KestrelTex);
             ConfigureTexture(GrisaTex);
+            ConfigureTexture(FennickTex);
+            ConfigureTexture(LuteTex);
 
             // 2. Materials (URP Lit matte matching M_BlondeElf)
             Material matMaren = CreateOrUpdateHeroMaterial(MarenMat, "M_Cleric_Maren", MarenTex);
             Material matKestrel = CreateOrUpdateHeroMaterial(KestrelMat, "M_Ranger_Kestrel", KestrelTex);
             Material matGrisa = CreateOrUpdateHeroMaterial(GrisaMat, "M_Barbarian_Grisa", GrisaTex);
+            Material matFennick = CreateOrUpdateHeroMaterial(FennickMat, "M_Bard_Fennick", FennickTex);
+            Material matLute = CreateOrUpdateHeroMaterial(LuteMat, "M_Bard_Lute", LuteTex);
 
             // 3. Hero FBXs -> Humanoid Avatar + Material Remap
             Avatar marenAvatar = ConfigureHeroModel(MarenFbx, "M_Cleric_Maren", matMaren);
             Avatar kestrelAvatar = ConfigureHeroModel(KestrelFbx, "M_Ranger_Kestrel", matKestrel);
             Avatar grisaAvatar = ConfigureHeroModel(GrisaFbx, "M_Barbarian_Grisa", matGrisa);
+            Avatar fennickAvatar = ConfigureHeroModel(FennickFbx, "M_Bard_Fennick", matFennick);
+            ConfigurePropPrefab(LuteFbx, "M_Bard_Lute", matLute, LutePrefab, "Bard_Lute");
 
             // 4. Animation FBXs -> Humanoid
             ConfigureAnimFbx(Ual1Fbx, null, new HashSet<string> { "Idle_Loop", "Walk_Loop", "Jog_Fwd_Loop", "Idle_Talking_Loop" });
             ConfigureAnimFbx(Ual2Fbx, null, new HashSet<string>());
             ConfigureAnimFbx(KestrelBowFbx, null, new HashSet<string>());
+            ConfigureAnimFbx(FennickPlayFbx, null, new HashSet<string> { "Bard_PlayLute" });
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
 
-            // Collect UAL clips + BowShoot clip
+            // Collect UAL clips + BowShoot + PlayLute clips
             var clips = new Dictionary<string, AnimationClip>(StringComparer.OrdinalIgnoreCase);
             CollectClips(Ual1Fbx, clips);
             CollectClips(Ual2Fbx, clips);
             CollectClips(KestrelBowFbx, clips);
+            CollectClips(FennickPlayFbx, clips);
             Debug.Log("[HeroImportSetup] Collected " + clips.Count + " clips: " + string.Join(", ", clips.Keys.OrderBy(k => k)));
 
             // 5. Build Animator Controllers
@@ -111,10 +131,14 @@ namespace CastleOfTheD20.Editor
 
             AnimationClip heavyAtk = FindClip(clips, "Sword_Heavy_Combo", "Melee_Hook", "Sword_Attack");
             AnimationClip brawlCast = FindClip(clips, "Melee_Hook", "Spell_Simple_Shoot", "Sword_Attack");
+            AnimationClip playLute = FindClip(clips, "Bard_PlayLute", "PlayLute");
+            if (playLute == null)
+                playLute = AssetDatabase.LoadAllAssetsAtPath(FennickPlayFbx).OfType<AnimationClip>().FirstOrDefault(c => !c.name.StartsWith("__preview__"));
 
             AnimatorController marenCtrl = BuildHeroController(MarenCtrl, idle, walk, run, melee, cast, hit, die, victory, drink);
             AnimatorController kestrelCtrl = BuildHeroController(KestrelCtrl, idle, walk, run, bowShoot, cast, hit, die, victory, drink);
             AnimatorController grisaCtrl = BuildHeroController(GrisaCtrl, idle, walk, run, heavyAtk, brawlCast, hit, die, victory, drink);
+            AnimatorController fennickCtrl = BuildHeroController(FennickCtrl, idle, walk, run, playLute, playLute, hit, die, victory, drink);
 
             // 6. Build Prefabs with mounted AssetLibrary weapons (world-aligned grip in T-pose!)
             BuildHeroPrefab(MarenPrefab, "Hero_Cleric_Maren", MarenFbx, marenAvatar, marenCtrl,
@@ -134,6 +158,13 @@ namespace CastleOfTheD20.Editor
                 new Vector3(-0.055f, -0.025f, 0.0f),
                 Quaternion.LookRotation(new Vector3(0.0f, -0.95f, -0.30f).normalized, new Vector3(-0.55f, 0.30f, -0.78f).normalized),
                 Vector3.one * 0.85f,
+                180f);
+
+            BuildHeroPrefab(FennickPrefab, "Hero_Bard_Fennick", FennickFbx, fennickAvatar, fennickCtrl,
+                LutePrefab, "hand_l",
+                new Vector3(0.035f, -0.025f, 0.015f),
+                Quaternion.LookRotation(new Vector3(0.20f, -0.50f, 0.84f).normalized, new Vector3(0.55f, 0.20f, 0.81f).normalized),
+                Vector3.one * 0.88f,
                 180f);
 
             AssetDatabase.SaveAssets();
@@ -171,6 +202,7 @@ namespace CastleOfTheD20.Editor
                 CaptureHeroSet("Maren", MarenPrefab, MarenCtrl, "Attack", "CastSpell", cam);
                 CaptureHeroSet("Kestrel", KestrelPrefab, KestrelCtrl, "Attack", "Idle", cam);
                 CaptureHeroSet("Grisa", GrisaPrefab, GrisaCtrl, "Attack", "CastSpell", cam);
+                CaptureHeroSet("Fennick", FennickPrefab, FennickCtrl, "Attack", "Idle", cam);
             }
             finally
             {
@@ -328,6 +360,29 @@ namespace CastleOfTheD20.Editor
             return avatar;
         }
 
+        private static void ConfigurePropPrefab(string fbxPath, string matSlotName, Material mat, string prefabPath, string propName)
+        {
+            var mi = AssetImporter.GetAtPath(fbxPath) as ModelImporter;
+            if (mi == null) throw new Exception("Missing prop FBX: " + fbxPath);
+            mi.animationType = ModelImporterAnimationType.None;
+            mi.importAnimation = false;
+            mi.importCameras = false;
+            mi.importLights = false;
+            mi.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
+            mi.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), matSlotName), mat);
+            mi.SaveAndReimport();
+
+            var fbxAsset = AssetDatabase.LoadAssetAtPath<GameObject>(fbxPath);
+            if (fbxAsset == null) throw new Exception("Failed to load prop FBX: " + fbxPath);
+            var root = new GameObject(propName);
+            var inst = (GameObject)PrefabUtility.InstantiatePrefab(fbxAsset, root.transform);
+            inst.name = "Model";
+            foreach (var r in inst.GetComponentsInChildren<Renderer>(true))
+                r.sharedMaterial = mat;
+            PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
+            UnityEngine.Object.DestroyImmediate(root);
+        }
+
         private static void ConfigureAnimFbx(string fbxPath, Avatar sourceAvatar, HashSet<string> loopNames)
         {
             var mi = AssetImporter.GetAtPath(fbxPath) as ModelImporter;
@@ -360,6 +415,7 @@ namespace CastleOfTheD20.Editor
                     // Strip armature prefix like "Armature|" if present
                     string cleanName = d.name.Contains("|") ? d.name.Split('|').Last() : d.name;
                     if (fbxPath == KestrelBowFbx) cleanName = "Ranger_BowShoot";
+                    if (fbxPath == FennickPlayFbx) cleanName = "Bard_PlayLute";
                     d.name = cleanName;
                     bool isLoop = loopNames.Contains(cleanName) || cleanName.EndsWith("_Loop", StringComparison.OrdinalIgnoreCase);
                     d.loopTime = isLoop;
