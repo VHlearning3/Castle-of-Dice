@@ -25,6 +25,24 @@ namespace CastleOfTheD20.World
         };
 
         /// <summary>
+        /// Story flag of an adventure begun as Captain Bram (2026-11-30): his crew is Bram, Sir Roland and Elisa.
+        /// Kept in the save with the other story flags, so switching the leader does not change who travels.
+        /// </summary>
+        public const string PirateCaptainFlag = "Party:PirateCaptain";
+
+        /// <summary>The party of an adventure begun as the pirate, in portrait order (F1-F3).</summary>
+        public static readonly CharacterClassType[] PirateCrew =
+        {
+            CharacterClassType.Pirate, CharacterClassType.Warrior, CharacterClassType.Mage
+        };
+
+        /// <summary>The three heroes of this adventure in portrait order.</summary>
+        public static CharacterClassType[] Members => StoryFlags.Has(PirateCaptainFlag) ? PirateCrew : OriginalHeroes;
+
+        /// <summary>The heroes an adventure begun as <paramref name="founder"/> travels with.</summary>
+        public static CharacterClassType[] MembersFor(CharacterClassType founder) => founder == CharacterClassType.Pirate ? PirateCrew : OriginalHeroes;
+
+        /// <summary>
         /// False keeps the game solo (no companions are built and the ones standing are removed). Tests that play
         /// the old one-hero game turn it off.
         /// </summary>
@@ -106,9 +124,11 @@ namespace CastleOfTheD20.World
         public static void WantedCompanions(CharacterClassType leaderType, List<CharacterClassType> buffer)
         {
             buffer.Clear();
-            for (int i = 0; i < OriginalHeroes.Length; i++)
+            CharacterClassType[] members = Members;
+            if (System.Array.IndexOf(members, leaderType) < 0) members = MembersFor(leaderType);
+            for (int i = 0; i < members.Length; i++)
             {
-                if (OriginalHeroes[i] != leaderType) buffer.Add(OriginalHeroes[i]);
+                if (members[i] != leaderType) buffer.Add(members[i]);
             }
         }
 

@@ -27,7 +27,8 @@ namespace CastleOfTheD20.World
         /// <summary>The hero answering to a portrait slot (0 = F1): the party in fixed roster order.</summary>
         public static CharacterClassType SlotClass(int slot)
         {
-            return PartySpawner.OriginalHeroes[Mathf.Clamp(slot, 0, PartySpawner.OriginalHeroes.Length - 1)];
+            CharacterClassType[] members = PartySpawner.Members;
+            return members[Mathf.Clamp(slot, 0, members.Length - 1)];
         }
 
         /// <summary>

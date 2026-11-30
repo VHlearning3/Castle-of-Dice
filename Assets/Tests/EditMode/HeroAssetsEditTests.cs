@@ -49,6 +49,11 @@ namespace CastleOfTheD20.Tests
             "Assets/Characters/Heroes/Warlock_Vesper/Warlock_Vesper.fbx",
             "Assets/Characters/Animators/Hero_Warlock_Vesper_Animator.controller",
             "Book_02_ArcaneTome")]
+        [TestCase(
+            "Assets/PREFABS/Players/Hero_Pirate_Bram.prefab",
+            "Assets/Characters/Heroes/Pirate_Bram/Pirate_Bram.fbx",
+            "Assets/Characters/Animators/Hero_Pirate_Bram_Animator.controller",
+            "Pirate_Blunderbuss")]
         public void HeroPrefab_IsHumanoidWithValidMaterialsClipsAndBudget(
             string prefabPath, string fbxPath, string ctrlPath, string weaponName)
         {

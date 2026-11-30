@@ -22,7 +22,7 @@ namespace CastleOfTheD20.Combat
         {
             if (ability == null) return ActionCost.Action;
             string id = ability.BaseAbilityID.ToLowerInvariant();
-            if (id.Contains("iron_will") || id.Contains("blink") || id.Contains("shadow_step") || id.Contains("shadowstep"))
+            if (id.Contains("iron_will") || id.Contains("blink") || id.Contains("shadow_step") || id.Contains("shadowstep") || id.Contains("rum_swig"))
             {
                 return ActionCost.BonusAction;
             }

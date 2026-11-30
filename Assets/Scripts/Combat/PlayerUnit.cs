@@ -106,13 +106,14 @@ namespace CastleOfTheD20.Combat
         /// </summary>
         public int MaxHPBonus => hasBaseline ? Mathf.Max(0, maxHP - baseMaxHP - LevelHitPoints) : 0;
 
-        /// <summary>Max HP each level above the first gives automatically: warrior 6, rogue 5, mage 4.</summary>
+        /// <summary>Max HP each level above the first gives automatically: warrior 6, rogue and pirate 5, mage 4.</summary>
         public static int HitPointsPerLevel(CharacterClassType classType)
         {
             switch (classType)
             {
                 case CharacterClassType.Warrior: return 6;
                 case CharacterClassType.Rogue: return 5;
+                case CharacterClassType.Pirate: return 5;
                 default: return 4;
             }
         }

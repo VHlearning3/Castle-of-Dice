@@ -49,7 +49,10 @@ namespace CastleOfTheD20.Core
         Mage,
 
         /// <summary>Shadow-Corvo - High agility, single-target burst, critical strikes, and lockpicking.</summary>
-        Rogue
+        Rogue,
+
+        /// <summary>Captain Bram "Powderbeard" Vance - blunderbuss, powder and dirty tricks (DEX).</summary>
+        Pirate
     }
 
     /// <summary>

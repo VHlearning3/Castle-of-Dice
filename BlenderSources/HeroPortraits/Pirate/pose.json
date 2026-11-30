@@ -1,0 +1,13 @@
+{
+  "hero": "Pirate",
+  "clip": "Idle_Loop",
+  "head": [-0.047448, 2.778593, 0.042298],
+  "forward": [0, 0, 1],
+  "headForward": [0, 0, 1],
+  "materials": [
+    {"name": "m0_M_Pirate_Bram", "texture": "D:/Unity/castle-mage/Assets/Characters/Heroes/Pirate_Bram/Bram_Atlas_2k.png", "color": [1, 1, 1], "metallic": 0, "smoothness": 0},
+    {"name": "m1_M_Pirate_Blunderbuss", "texture": "D:/Unity/castle-mage/Assets/Characters/Heroes/Pirate_Bram/Pirate_Blunderbuss_512.png", "color": [1, 1, 1], "metallic": 0, "smoothness": 0}
+  ],
+  "min": [0.673866, -0.013919, -0.704669],
+  "max": [-0.879161, 3.698179, 0.618339]
+}

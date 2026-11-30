@@ -38,7 +38,19 @@ namespace CastleOfTheD20.Editor
             new Pose { hero = CharacterClassType.Warrior, clip = "idle", at = 0.5f },
             new Pose { hero = CharacterClassType.Mage, clip = "idle", at = 0.5f },
             new Pose { hero = CharacterClassType.Rogue, clip = "Idle", at = 0.25f },
+            new Pose { hero = CharacterClassType.Pirate, clip = "Idle_Loop", at = 0.3f },
         };
+
+        /// <summary>Exports one hero's pose only (batch: the pirate's portrait without touching the others).</summary>
+        public static void ExportHero(CharacterClassType hero)
+        {
+            foreach (Pose pose in Poses)
+            {
+                if (pose.hero == hero) TryExport(pose, pose.hero.ToString());
+            }
+        }
+
+        public static void ExportPirate() => ExportHero(CharacterClassType.Pirate);
 
         [MenuItem("CastleOfDice/Heroes/Export Hero Portrait Poses")]
         public static void ExportFromMenu()
@@ -78,7 +90,7 @@ namespace CastleOfTheD20.Editor
         public static void ImportPortraits()
         {
             AssetDatabase.Refresh();
-            foreach (string hero in new[] { "Warrior", "Mage", "Rogue" })
+            foreach (string hero in new[] { "Warrior", "Mage", "Rogue", "Pirate" })
             {
                 TextureImporter imp = AssetImporter.GetAtPath($"Assets/Resources/HeroPortraits/{hero}.png") as TextureImporter;
                 if (imp == null) { Debug.LogError($"[HeroPortraits] {hero}.png missing"); continue; }
@@ -124,7 +136,8 @@ namespace CastleOfTheD20.Editor
 
             GameObject model = null;
             SerializedObject so = new SerializedObject(models);
-            string field = pose.hero == CharacterClassType.Mage ? "mageModel" : pose.hero == CharacterClassType.Rogue ? "rogueModel" : "warriorModel";
+            string field = pose.hero == CharacterClassType.Mage ? "mageModel" : pose.hero == CharacterClassType.Rogue ? "rogueModel"
+                : pose.hero == CharacterClassType.Pirate ? "pirateModel" : "warriorModel";
             model = so.FindProperty(field).objectReferenceValue as GameObject;
             Animator animator = model.GetComponentInChildren<Animator>(true);
 
@@ -161,9 +174,10 @@ namespace CastleOfTheD20.Editor
 
             Transform head = null;
             foreach (Transform t in model.GetComponentsInChildren<Transform>(true))
-                if (t.name.EndsWith(":Head")) head = t;
+                if (t.name.EndsWith(":Head") || t.name == "head" || t.name == "Head") head = t;
             Vector3 headPos = head != null ? head.position : Vector3.up * 1.6f;
-            Vector3 headFwd = head != null ? head.forward : Vector3.forward;
+            // UBC heroes (the pirate) have Unreal-style bone axes: their head bone's forward is not the face's
+            Vector3 headFwd = head != null && head.name.EndsWith(":Head") ? head.forward : go.transform.forward;
 
             string dir = Path.Combine(OutputFolder, folder);
             Directory.CreateDirectory(dir);

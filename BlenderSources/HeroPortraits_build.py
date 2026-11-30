@@ -26,6 +26,7 @@ HEROES = {
                     paint=dict(match="M_PlayerKnight", color=(0.30, 0.31, 0.33), metallic=0.55, roughness=0.38, detail=0.0)),
     "Mage":    dict(bg=(0.20, 0.13, 0.46), edge=(0.025, 0.02, 0.06), rim=(0.55, 0.6, 1.0), key=1.0, yaw=26, frame=0.74, lift=0.08, motes=(0.75, 0.8, 1.0)),
     "Rogue":   dict(bg=(0.06, 0.30, 0.22), edge=(0.015, 0.035, 0.03), rim=(0.45, 1.0, 0.7), key=1.0, yaw=30, frame=0.72, lift=0.0, motes=(0.6, 1.0, 0.75)),
+    "Pirate":  dict(bg=(0.07, 0.20, 0.36), edge=(0.015, 0.025, 0.05), rim=(1.0, 0.7, 0.35), key=0.6, yaw=-28, frame=0.72, lift=0.0, motes=(1.0, 0.8, 0.45)),
 }
 
 
