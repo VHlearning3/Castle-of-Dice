@@ -119,12 +119,24 @@ namespace CastleOfTheD20.UI
             Place(topCentre, GapAboveSlot);
         }
 
+        /// <summary>The card for any hero's ability (the character sheet's icons), above <paramref name="anchor"/>.</summary>
+        public static void ShowTooltipFor(AbilitySO ability, PlayerUnit hero, RectTransform anchor)
+        {
+            if (anchor == null || !Fill(ability, hero)) return;
+            anchor.GetWorldCorners(Corners);
+            Place((Corners[1] + Corners[2]) * 0.5f, GapAboveSlot);
+        }
+
         private static bool Fill(int slot)
         {
             PlayerUnit player = Party.Acting;
             if (player == null || player.ActiveAbilities == null || slot < 0 || slot >= player.ActiveAbilities.Count) return false;
-            AbilitySO ability = player.ActiveAbilities[slot];
-            if (ability == null) return false;
+            return Fill(player.ActiveAbilities[slot], player);
+        }
+
+        private static bool Fill(AbilitySO ability, PlayerUnit player)
+        {
+            if (ability == null || player == null) return false;
 
             EnsureTooltipOverlayExists();
             if (tooltipOverlayInstance == null) return false;
@@ -426,6 +438,10 @@ namespace CastleOfTheD20.UI
             tooltipRect.anchorMin = tooltipRect.anchorMax = new Vector2(0.5f, 0.5f);
             tooltipRect.pivot = new Vector2(0.5f, 0f);
             tooltipRect.sizeDelta = new Vector2(CardWidth, 200f);
+            // Above every window (the character sheet's canvas sorts at 92)
+            Canvas own = overlay.AddComponent<Canvas>();
+            own.overrideSorting = true;
+            own.sortingOrder = 250;
 
             Image border = overlay.GetComponent<Image>();
             border.sprite = HudShapes.RoundedSquare;

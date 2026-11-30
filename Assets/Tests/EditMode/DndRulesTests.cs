@@ -132,6 +132,39 @@ namespace CastleOfTheD20.Tests
         }
 
         [Test]
+        public void Equipment_TheSpecialSlot_WorksForItsWearerOnly()
+        {
+            PlayerUnit warrior = CreateHero("Character_Warrior_SirRoland");
+            PlayerUnit mage = CreateHero("Character_Mage_Elira");
+            int warriorAc = warrior.ArmorClass, mageAc = mage.ArmorClass, mageMove = mage.MovementRange;
+            ItemSO shield = inventory.FindItemByID(MagicItems.OathkeeperShieldId);
+            ItemSO boots = inventory.FindItemByID(MagicItems.BootsOfStridingId);
+            inventory.AddItem(shield, 1);
+            inventory.AddItem(boots, 1);
+
+            Assert.IsTrue(Equipment.Equip(MagicItems.OathkeeperShieldId, CharacterClassType.Mage));
+            Assert.AreEqual(mageAc + 1, mage.ArmorClass, "Elisa wears the shield.");
+            Assert.AreEqual(warriorAc, warrior.ArmorClass, "Roland does not get its AC.");
+            Assert.AreEqual(MagicItems.OathkeeperShieldId, Equipment.ItemIn(CharacterClassType.Mage, EquipSlot.Special));
+
+            Assert.IsTrue(Equipment.Equip(MagicItems.BootsOfStridingId, CharacterClassType.Mage));
+            Assert.AreEqual(mageMove + 1, mage.MovementRange, "The boots replace the shield in Elisa's Special slot.");
+            Assert.AreEqual(mageAc, mage.ArmorClass);
+            Assert.IsFalse(MagicItems.IsWorn(MagicItems.OathkeeperShieldId), "The shield went back to the bag.");
+
+            Assert.IsTrue(Equipment.Equip(MagicItems.OathkeeperShieldId, CharacterClassType.Warrior));
+            Assert.AreEqual(warriorAc + 1, warrior.ArmorClass, "Now Roland wears it.");
+            Assert.IsTrue(Equipment.TryGetWearer(MagicItems.OathkeeperShieldId, out CharacterClassType wearer));
+            Assert.AreEqual(CharacterClassType.Warrior, wearer);
+
+            Equipment.Unequip(MagicItems.OathkeeperShieldId);
+            Assert.AreEqual(warriorAc, warrior.ArmorClass);
+            Assert.IsFalse(Equipment.IsEquippable(ShopManager.SMALL_POTION_ID), "Potions do not go in a slot.");
+            Assert.IsTrue(Equipment.TryGetSlot(Equipment.SignetRingId, out EquipSlot slot));
+            Assert.AreEqual(EquipSlot.Ring, slot);
+        }
+
+        [Test]
         public void EnemySaves_FollowTheCreature()
         {
             EnemyUnit zombie = CreateUnit<EnemyUnit>("Zombie");
@@ -432,6 +465,11 @@ namespace CastleOfTheD20.Tests
             Assert.IsFalse(room.HeroGoesUnnoticed);
 
             Assert.IsTrue(MagicItemPickup.Give(MagicItems.ShadowCloakId));
+            // One Special slot per hero (2026-11-30): the boots stay on, the cloak waits in the bag
+            Assert.IsFalse(MagicItems.IsWorn(MagicItems.ShadowCloakId), "The Special slot is taken by the boots.");
+            Assert.IsFalse(room.HeroGoesUnnoticed);
+            Assert.IsTrue(Equipment.Equip(MagicItems.ShadowCloakId, warrior.CharacterClass.ClassType));
+            Assert.AreEqual(move, warrior.MovementRange, "Swapping the boots for the cloak takes the extra move away.");
             Assert.IsTrue(room.HeroGoesUnnoticed, "Wearing the cloak, no one notices the hero.");
             Assert.IsFalse(throne.HeroGoesUnnoticed, "The Gargoyle King does.");
             Assert.IsTrue(MagicItems.HasStealthAdvantage);

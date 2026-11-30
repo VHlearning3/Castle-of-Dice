@@ -283,6 +283,23 @@ namespace CastleOfTheD20.UI
                 || line.IndexOf("heal", System.StringComparison.OrdinalIgnoreCase) >= 0;
         }
 
+        /// <summary>
+        /// One colour per kind of line (Vili, 2026-11-30, BG3 style): turns gold, critical hits orange, hits and
+        /// damage red, misses grey, healing green, saves blue. Lines that bring their own colours stay as they are.
+        /// </summary>
+        public static string Colourize(string line)
+        {
+            if (string.IsNullOrEmpty(line) || line.IndexOf("<color", System.StringComparison.Ordinal) >= 0) return line;
+            string colour = null;
+            if (line.IndexOf("'s turn", System.StringComparison.Ordinal) >= 0) return "<color=#F2D37A><b>" + line + "</b></color>";
+            if (line.IndexOf("Natural 20", System.StringComparison.OrdinalIgnoreCase) >= 0 || line.IndexOf("critical", System.StringComparison.OrdinalIgnoreCase) >= 0) colour = "#F2A93B";
+            else if (line.IndexOf("miss", System.StringComparison.OrdinalIgnoreCase) >= 0 || line.IndexOf("Natural 1", System.StringComparison.OrdinalIgnoreCase) >= 0) colour = "#9A968C";
+            else if (line.IndexOf("heal", System.StringComparison.OrdinalIgnoreCase) >= 0) colour = "#7FD47F";
+            else if (line.IndexOf("damage", System.StringComparison.OrdinalIgnoreCase) >= 0 || line.IndexOf(" falls", System.StringComparison.Ordinal) >= 0 || line.IndexOf(" hits", System.StringComparison.Ordinal) >= 0) colour = "#E8806A";
+            else if (line.IndexOf(" save", System.StringComparison.OrdinalIgnoreCase) >= 0) colour = "#8FB8E8";
+            return colour == null ? line : "<color=" + colour + ">" + line + "</color>";
+        }
+
         private void Rebuild()
         {
             if (logText == null) return;
@@ -295,7 +312,7 @@ namespace CastleOfTheD20.UI
                 {
                     if (!Matches(history[i], filter)) continue;
                     if (sb.Length > 0) sb.Append('\n');
-                    sb.Append(history[i]);
+                    sb.Append(Colourize(history[i]));
                 }
                 shownCount = history.Count;
                 shownLast = history.Count > 0 ? history[history.Count - 1] : null;

@@ -29,6 +29,25 @@ namespace CastleOfTheD20.UI
         private TMP_Text bodyText;
         private readonly StringBuilder builder = new StringBuilder(1024);
 
+        // Two parts, BG3 style (Vili, 2026-11-30): the quest list on top, the picked quest under it
+        private RectTransform questList;
+        private TMP_Text emptyText;
+        private readonly List<GameObject> listRows = new List<GameObject>();
+        private string pickedQuestId;
+        private const float ListTop = 84f;
+        private const float ListHeight = 250f;
+        private const float RowHeight = 34f;
+
+        /// <summary>Tests: the quest whose page is on show.</summary>
+        public string PickedQuestId => pickedQuestId;
+
+        /// <summary>Shows <paramref name="questId"/>'s page.</summary>
+        public void PickQuest(string questId)
+        {
+            pickedQuestId = questId;
+            Refresh();
+        }
+
         #endregion
 
         #region Public Properties
@@ -159,7 +178,123 @@ namespace CastleOfTheD20.UI
         {
             EnsurePanel();
             QuestManager quests = FindAnyObjectByType<QuestManager>();
-            bodyText.text = BuildJournalText(quests, builder);
+            RefreshList(quests);
+            QuestSO picked = FindTracked(quests, pickedQuestId);
+            if (picked == null)
+            {
+                bodyText.text = BuildJournalText(quests, builder); // "No quests yet" and its hint
+                return;
+            }
+            builder.Clear();
+            AppendQuest(builder, quests, picked, quests.GetQuestState(picked.QuestID) == QuestState.Completed);
+            bodyText.text = builder.ToString();
+        }
+
+        private static QuestSO FindTracked(QuestManager quests, string questId)
+        {
+            if (quests == null || string.IsNullOrEmpty(questId)) return null;
+            List<QuestSO> tracked = quests.GetTrackedQuests();
+            for (int i = 0; tracked != null && i < tracked.Count; i++)
+            {
+                if (tracked[i] != null && tracked[i].QuestID == questId) return tracked[i];
+            }
+            return null;
+        }
+
+        /// <summary>The list: ACTIVE quests, then COMPLETED, one clickable row each; the picked one gold.</summary>
+        private void RefreshList(QuestManager quests)
+        {
+            for (int i = 0; i < listRows.Count; i++) if (listRows[i] != null) Destroy(listRows[i]);
+            listRows.Clear();
+            List<QuestSO> tracked = quests != null ? quests.GetTrackedQuests() : null;
+            QuestSO firstActive = null;
+            if (FindTracked(quests, pickedQuestId) == null)
+            {
+                pickedQuestId = null;
+                for (int i = 0; tracked != null && i < tracked.Count; i++)
+                {
+                    if (tracked[i] != null && quests.GetQuestState(tracked[i].QuestID) == QuestState.InProgress) { firstActive = tracked[i]; break; }
+                }
+                if (firstActive != null) pickedQuestId = firstActive.QuestID;
+            }
+            float y = 0f;
+            for (int pass = 0; pass < 2; pass++)
+            {
+                QuestState wanted = pass == 0 ? QuestState.InProgress : QuestState.Completed;
+                bool header = false;
+                for (int i = 0; tracked != null && i < tracked.Count; i++)
+                {
+                    QuestSO quest = tracked[i];
+                    if (quest == null || quests.GetQuestState(quest.QuestID) != wanted) continue;
+                    if (!header)
+                    {
+                        header = true;
+                        listRows.Add(ListHeader(pass == 0 ? "ACTIVE" : "COMPLETED", ref y));
+                    }
+                    listRows.Add(ListRow(quest, quests, wanted == QuestState.Completed, ref y));
+                }
+            }
+            questList.sizeDelta = new Vector2(questList.sizeDelta.x, y);
+            emptyText.gameObject.SetActive(listRows.Count == 0);
+        }
+
+        private GameObject ListHeader(string title, ref float y)
+        {
+            TMP_Text text = QuestUIBuilder.CreateLabel(questList, "List_" + title, 13f, FontStyles.Bold, new Color(0.70f, 0.66f, 0.58f, 1f),
+                TextAlignmentOptions.BottomLeft, Vector4.zero);
+            text.text = title;
+            text.characterSpacing = 3f;
+            RectTransform rect = text.rectTransform;
+            rect.anchorMin = new Vector2(0f, 1f);
+            rect.anchorMax = new Vector2(1f, 1f);
+            rect.pivot = new Vector2(0.5f, 1f);
+            rect.anchoredPosition = new Vector2(0f, -y);
+            rect.sizeDelta = new Vector2(0f, 24f);
+            y += 26f;
+            return text.gameObject;
+        }
+
+        private GameObject ListRow(QuestSO quest, QuestManager quests, bool completed, ref float y)
+        {
+            bool picked = quest.QuestID == pickedQuestId;
+            GameObject row = new GameObject("Quest_" + quest.QuestID, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
+            row.transform.SetParent(questList, false);
+            RectTransform rect = (RectTransform)row.transform;
+            rect.anchorMin = new Vector2(0f, 1f);
+            rect.anchorMax = new Vector2(1f, 1f);
+            rect.pivot = new Vector2(0.5f, 1f);
+            rect.anchoredPosition = new Vector2(0f, -y);
+            rect.sizeDelta = new Vector2(0f, RowHeight);
+            y += RowHeight + 4f;
+            Image back = row.GetComponent<Image>();
+            back.sprite = HudShapes.RoundedSquare;
+            back.type = Image.Type.Sliced;
+            back.pixelsPerUnitMultiplier = 3f;
+            back.color = picked ? new Color(0.36f, 0.27f, 0.11f, 1f) : new Color(0.10f, 0.09f, 0.08f, 0.9f);
+            Button button = row.GetComponent<Button>();
+            button.targetGraphic = back;
+            string id = quest.QuestID;
+            button.onClick.AddListener(() =>
+            {
+                SFXManager.Instance?.PlaySFX(SFXClipType.ButtonClick, Vector3.zero);
+                PickQuest(id);
+            });
+
+            int required = Mathf.Max(1, quest.RequiredAmount);
+            int current = Mathf.Clamp(quests.GetQuestProgress(quest.QuestID), 0, required);
+            string state = completed ? "<color=#6FCF6F>done</color>"
+                : current >= required ? "<color=#6FCF6F>hand in</color>"
+                : "<color=#F1C40F>" + current + "/" + required + "</color>";
+            TMP_Text label = QuestUIBuilder.CreateLabel(row.transform, "Label", 16f, picked ? FontStyles.Bold : FontStyles.Normal,
+                completed ? new Color(0.62f, 0.60f, 0.55f, 1f) : (picked ? UITheme.GoldAccent : UITheme.CreamText),
+                TextAlignmentOptions.MidlineLeft, new Vector4(12f, 0f, 80f, 0f));
+            label.text = quest.QuestTitle;
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            label.overflowMode = TextOverflowModes.Ellipsis;
+            TMP_Text right = QuestUIBuilder.CreateLabel(row.transform, "State", 14f, FontStyles.Bold, UITheme.SoftText,
+                TextAlignmentOptions.MidlineRight, new Vector4(12f, 0f, 12f, 0f));
+            right.text = state;
+            return row;
         }
 
         /// <summary>
@@ -330,8 +465,45 @@ namespace CastleOfTheD20.UI
                 divImage.color = UITheme.GoldAccent;
             }
 
+            // 1. The list (scrolls when long)
+            GameObject viewport = new GameObject("Journal_List", typeof(RectTransform), typeof(RectMask2D), typeof(CanvasRenderer), typeof(Image));
+            viewport.transform.SetParent(panel, false);
+            RectTransform viewRect = (RectTransform)viewport.transform;
+            viewRect.anchorMin = new Vector2(0f, 1f);
+            viewRect.anchorMax = new Vector2(1f, 1f);
+            viewRect.pivot = new Vector2(0.5f, 1f);
+            viewRect.offsetMin = new Vector2(24f, -ListTop - ListHeight);
+            viewRect.offsetMax = new Vector2(-24f, -ListTop);
+            viewport.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.001f);
+            questList = new GameObject("Content", typeof(RectTransform)).GetComponent<RectTransform>();
+            questList.SetParent(viewRect, false);
+            questList.anchorMin = new Vector2(0f, 1f);
+            questList.anchorMax = new Vector2(1f, 1f);
+            questList.pivot = new Vector2(0.5f, 1f);
+            questList.anchoredPosition = Vector2.zero;
+            questList.sizeDelta = Vector2.zero;
+            ScrollRect scroll = viewport.AddComponent<ScrollRect>();
+            scroll.content = questList;
+            scroll.horizontal = false;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
+            scroll.scrollSensitivity = 30f;
+            emptyText = QuestUIBuilder.CreateLabel(viewRect, "Journal_Empty", 15f, FontStyles.Normal, UITheme.SoftText,
+                TextAlignmentOptions.TopLeft, Vector4.zero);
+            emptyText.text = "No quests yet.";
+
+            // 2. A thin line, then the picked quest's page
+            GameObject split = new GameObject("Journal_Split", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            split.transform.SetParent(panel, false);
+            RectTransform splitRect = (RectTransform)split.transform;
+            splitRect.anchorMin = new Vector2(0f, 1f);
+            splitRect.anchorMax = new Vector2(1f, 1f);
+            splitRect.pivot = new Vector2(0.5f, 1f);
+            splitRect.anchoredPosition = new Vector2(0f, -ListTop - ListHeight - 10f);
+            splitRect.sizeDelta = new Vector2(-48f, 1.5f);
+            split.GetComponent<Image>().color = new Color(0.62f, 0.48f, 0.26f, 0.5f);
+
             bodyText = QuestUIBuilder.CreateLabel(panel, "Journal_Body", 16f, FontStyles.Normal, UITheme.CreamText,
-                TextAlignmentOptions.TopLeft, new Vector4(28f, 88f, 24f, 24f));
+                TextAlignmentOptions.TopLeft, new Vector4(28f, ListTop + ListHeight + 24f, 24f, 24f));
             bodyText.overflowMode = TextOverflowModes.Ellipsis;
         }
 

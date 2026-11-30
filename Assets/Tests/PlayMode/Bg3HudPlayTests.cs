@@ -11,6 +11,7 @@ using UnityEngine.UI;
 using CastleOfTheD20.Combat;
 using CastleOfTheD20.Core;
 using CastleOfTheD20.Data;
+using CastleOfTheD20.Economy;
 using CastleOfTheD20.UI;
 using CastleOfTheD20.World;
 
@@ -167,9 +168,33 @@ namespace CastleOfTheD20.Tests.PlayMode
             StoryPanelUI.CloseIfOpen();
             yield return new WaitForSecondsRealtime(2f);
 
+            // Equipment (2026-11-30): a found item goes on the leader's free Special slot, the next on a companion
+            Assert.IsTrue(MagicItemPickup.Give(MagicItems.OathkeeperShieldId));
+            Assert.IsTrue(MagicItemPickup.Give(MagicItems.BootsOfStridingId));
+            Assert.IsTrue(Equipment.TryGetWearer(MagicItems.OathkeeperShieldId, out CharacterClassType shieldWearer));
+            Assert.AreEqual(CharacterClassType.Ranger, shieldWearer, "Kestrel, the leader, wears the first find");
+            Assert.IsTrue(Equipment.TryGetWearer(MagicItems.BootsOfStridingId, out CharacterClassType bootsWearer));
+            Assert.AreNotEqual(CharacterClassType.Ranger, bootsWearer, "the boots go to a companion with a free slot");
+
             InventoryUI.Toggle();
+            yield return null;
+            InventoryUI bag = InventoryUI.Instance;
+            Assert.IsTrue(InventoryUI.IsOpen);
+            Assert.GreaterOrEqual(bag.CellCount, 3, "shield, boots and the Rune of Fate in the grid");
+            bag.PickItem(MagicItems.BootsOfStridingId);
+            Assert.AreEqual("Equip on Kestrel", bag.DetailButtonText);
             yield return Shot("menu_1_bag", null);
-            if (InventoryUI.Instance != null) InventoryUI.Instance.Close();
+            bag.PressDetailButton();
+            Assert.IsTrue(Equipment.TryGetWearer(MagicItems.BootsOfStridingId, out bootsWearer));
+            Assert.AreEqual(CharacterClassType.Ranger, bootsWearer, "Equip moves the boots to Kestrel");
+            Assert.IsFalse(MagicItems.IsWorn(MagicItems.OathkeeperShieldId), "and her shield goes back to the bag");
+            bag.ShowHero(CharacterClassType.Warrior);
+            bag.PickItem(MagicItems.OathkeeperShieldId);
+            bag.PressDetailButton();
+            Assert.IsTrue(Equipment.TryGetWearer(MagicItems.OathkeeperShieldId, out shieldWearer));
+            Assert.AreEqual(CharacterClassType.Warrior, shieldWearer);
+            yield return Shot("menu_1b_bag_roland", null);
+            bag.Close();
             yield return null;
 
             CharacterSheetUI.Toggle();
