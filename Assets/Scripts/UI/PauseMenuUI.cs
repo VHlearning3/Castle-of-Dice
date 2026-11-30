@@ -422,6 +422,9 @@ namespace CastleOfTheD20.UI
             cb.pressedColor = UITheme.GoldAccent;
             slider.colors = cb;
 
+            // A clicked slider must not stay selected: the move keys would keep nudging the volume down
+            sliderObj.AddComponent<VolumeSliderRelease>();
+
             slider.onValueChanged.AddListener(onChanged);
             slider.onValueChanged.AddListener(v => value.text = VolumeLabel(v));
             value.text = VolumeLabel(slider.value);
