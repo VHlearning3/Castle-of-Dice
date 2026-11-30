@@ -1,0 +1,616 @@
+// REFERENCE ONLY (not compiled). Temporary PlayMode harness used on 2026-11-30 to measure hero animations on the
+// AnimationTest bench and to bake Humanoid library clips to Sylvaine's Generic rig. To use it again: copy to
+// Assets/Tests/PlayMode/AnimReviewCaptureTests.cs, provide Assets/_TmpReview/RogueHumanoid.fbx (a Humanoid import of the
+// hero's own FBX) and yaw-corrected source clips (HeroLibraryClips.BuildSylvaineSources), then run
+//   .\Tools\run-tests.ps1 -Platform PlayMode -Filter BakeSylvaineLibraryClips
+// Remove the copy and Assets/_TmpReview afterwards.
+
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
+using CastleOfTheD20.DevTools;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.Animations;
+using UnityEngine.Playables;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+using Object = UnityEngine.Object;
+
+namespace CastleOfTheD20.Tests.PlayMode
+{
+    /// <summary>
+    /// TEMPORARY review capture, not part of the suite: opens the animation test scene (real PlayerHero models, real
+    /// controllers, weapons attached, Animator running in play mode), freezes each hero state at ten normalized times,
+    /// saves a strip per state and measures how far hands / head / hips / feet travel from the state's own first frame.
+    /// </summary>
+    public class AnimReviewCaptureTests
+    {
+        private const string ScenePath = "Assets/Scenes/Test/AnimationTest.unity";
+        private const int N = 10, TileW = 300, TileH = 420;
+
+        private static readonly string[] Heroes = { "Sir Roland the Brave", "Scholar Elisa Star-Eye", "Sylvaine the Veiled" };
+
+        [UnityTest]
+        [Timeout(900000)]
+        public IEnumerator CaptureHeroAbilityStrips()
+        {
+#if UNITY_EDITOR
+            if (!File.Exists(ScenePath)) Assert.Ignore("No animation test scene.");
+            yield return UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(
+                ScenePath, new LoadSceneParameters(LoadSceneMode.Single));
+
+            AnimationTestBench bench = null;
+            for (int f = 0; f < 300 && (bench == null || !bench.Ready); f++)
+            {
+                bench = Object.FindAnyObjectByType<AnimationTestBench>();
+                yield return null;
+            }
+            Assert.IsNotNull(bench, "No AnimationTestBench in the scene.");
+            Assert.IsTrue(bench.Ready, "The bench never finished spawning.");
+
+            string dir = Path.GetFullPath(Path.Combine(Application.dataPath, "../Logs/AnimReview3"));
+            Directory.CreateDirectory(dir);
+            var sb = new StringBuilder();
+            sb.AppendLine("Travel = largest distance from the state's OWN first frame, as % of body height. hands / head / hips / feet.");
+
+            var camGo = new GameObject("ReviewCam");
+            Camera cam = camGo.AddComponent<Camera>();
+            if (bench.viewCamera != null) cam.CopyFrom(bench.viewCamera);
+            cam.enabled = false;
+            cam.fieldOfView = 30f;
+
+            // Unused takes that are not in any controller, played straight on the real model.
+            var extra = new Dictionary<string, List<AnimationClip>>
+            {
+                { "Sylvaine the Veiled", LoadClips("Assets/_TmpReview/RogueAll.fbx", "Character does dnd rogue stabbing attack.001", "afraid.001", "dnd rogue lock picking.001") },
+                { "Scholar Elisa Star-Eye", LoadClips("Assets/_TmpReview/MageAll.fbx", "Armature|fall", "Armature|standing_idle") },
+            };
+            // Library candidates (Humanoid import), previewed on the knight because he is the only Humanoid hero.
+            var lib = LoadClips("Assets/_TmpReview/UAL1.fbx", "Hit_Chest", "Hit_Head", "Sword_Attack", "Sword_Idle", "Punch_Jab", "Roll", "Spell_Simple_Enter", "Spell_Simple_Shoot", "Spell_Simple_Exit");
+            lib.AddRange(LoadClips("Assets/_TmpReview/UAL2.fbx", "Hit_Knockback", "Idle_Shield_Break", "Idle_Shield_Loop", "Shield_OneShot", "Shield_Dash", "Sword_Block", "Sword_Dash", "Sword_Regular_A", "Sword_Regular_B", "Sword_Regular_C", "Melee_Hook", "OverhandThrow", "Idle_Rail_Call", "NinjaJump_Start"));
+            extra["Sir Roland the Brave"] = lib;
+            sb.AppendLine("library clips loaded: " + lib.Count + " (asked for 23)");
+
+            foreach (string hero in Heroes)
+            {
+                int idx = -1;
+                for (int i = 0; i < bench.Stations.Count; i++)
+                    if (bench.Stations[i].entry.displayName == hero) idx = i;
+                if (idx < 0) { sb.AppendLine(hero + " | NOT IN SCENE"); continue; }
+                bench.Select(idx);
+                AnimationTestBench.Station s = bench.Stations[idx];
+                Animator a = s.animator;
+                var ctrl = a.runtimeAnimatorController;
+                sb.AppendLine("== " + hero + " | model=" + a.name + " | controller=" + (ctrl ? ctrl.name : "none") + " | human=" + a.isHuman + " | optimized=" + !a.hasTransformHierarchy);
+
+                var hands = new List<Transform>(); var feet = new List<Transform>(); Transform head = null, hips = null;
+                foreach (Transform t in a.GetComponentsInChildren<Transform>(true))
+                {
+                    string n = t.name.Replace("mixamorig:", "");
+                    if (n == "LeftHand" || n == "RightHand") hands.Add(t);
+                    else if (n == "LeftFoot" || n == "RightFoot") feet.Add(t);
+                    else if (n == "Head") head = t;
+                    else if (n == "Hips") hips = t;
+                }
+                sb.AppendLine("   bones found: hands=" + hands.Count + " feet=" + feet.Count + " head=" + (head != null) + " hips=" + (hips != null));
+                a.speed = 0f;
+                // Body height from the head bone in Idle (the station bounds include weapons and are too large for framing).
+                int idleForHeight = System.Array.IndexOf(s.entry.stateNames, "Idle");
+                if (idleForHeight >= 0) { a.Play(s.stateHashes[idleForHeight], 0, 0f); yield return null; yield return null; }
+                float height = head != null ? Mathf.Max(0.3f, (head.position.y - s.root.position.y) * 1.12f) : Mathf.Max(0.1f, s.bounds.size.y);
+                sb.AppendLine("   body height used = " + height.ToString("F2") + " (station bounds y = " + s.bounds.size.y.ToString("F2") + ")");
+                Vector3 target = s.root.position + new Vector3(0f, height * 0.5f, 0f);
+                Vector3 dirToCam = new Vector3(0.35f, 0.15f, -1f).normalized;
+                cam.transform.position = target + dirToCam * height * 3.1f;
+                cam.transform.LookAt(target);
+
+                var ac = ctrl as UnityEditor.Animations.AnimatorController;
+
+                // Control: the same state and time sampled before and after another state must give the same pose.
+                int idleIdx = System.Array.IndexOf(s.entry.stateNames, "Idle");
+                int otherIdx = System.Array.IndexOf(s.entry.stateNames, "Die");
+                if (idleIdx >= 0 && otherIdx >= 0)
+                {
+                    a.Play(s.stateHashes[idleIdx], 0, 0.3f); yield return null; yield return null;
+                    Vector3[] p1 = Snapshot(hands, feet, head, hips);
+                    a.Play(s.stateHashes[otherIdx], 0, 0.8f); yield return null; yield return null;
+                    Vector3[] pOther = Snapshot(hands, feet, head, hips);
+                    a.Play(s.stateHashes[idleIdx], 0, 0.3f); yield return null; yield return null;
+                    Vector3[] p2 = Snapshot(hands, feet, head, hips);
+                    sb.AppendLine("   control: Idle@0.3 before vs after Die -> max diff " + (100f * MaxDiff(p1, p2) / height).ToString("F2")
+                        + "% (expect 0); Idle vs Die -> " + (100f * MaxDiff(p1, pOther) / height).ToString("F0") + "% (expect large)");
+                }
+
+                for (int j = 0; j < s.stateHashes.Length; j++)
+                {
+                    var sheet = new Texture2D(TileW * N, TileH, TextureFormat.RGB24, false);
+                    Vector3[] first = null;
+                    float mh = 0f, mhead = 0f, mhips = 0f, mfeet = 0f, len = 0f;
+                    for (int k = 0; k < N; k++)
+                    {
+                        a.Play(s.stateHashes[j], 0, 0.97f * k / (N - 1));
+                        yield return null;
+                        yield return null;
+                        if (k == 0) len = a.GetCurrentAnimatorStateInfo(0).length;
+                        Vector3[] p = Snapshot(hands, feet, head, hips);
+                        if (first == null) first = p;
+                        Accumulate(first, p, hands.Count, feet.Count, ref mh, ref mfeet, ref mhead, ref mhips);
+                        Grab(cam, sheet, k);
+                    }
+                    sheet.Apply();
+                    string name = s.entry.stateNames[j];
+                    File.WriteAllBytes(Path.Combine(dir, Safe(hero) + "__" + Safe(name) + ".png"), sheet.EncodeToPNG());
+                    Object.Destroy(sheet);
+
+                    // Dense pass: 40 samples, hands only. Shows when the motion happens and catches short strikes.
+                    const int M = 40;
+                    var series = new StringBuilder();
+                    Vector3[] f0 = null, prev = null;
+                    float peak = 0f, peakAt = 0f, maxStep = 0f; int firstActive = -1, lastActive = -1;
+                    for (int k = 0; k < M; k++)
+                    {
+                        a.Play(s.stateHashes[j], 0, 0.99f * k / (M - 1));
+                        yield return null;
+                        yield return null;
+                        Vector3[] p = Snapshot(hands, feet, head, hips);
+                        if (f0 == null) { f0 = p; prev = p; }
+                        float d = 0f, step = 0f;
+                        for (int h = 0; h < hands.Count; h++)
+                        {
+                            d = Mathf.Max(d, Vector3.Distance(f0[h], p[h]));
+                            step = Mathf.Max(step, Vector3.Distance(prev[h], p[h]));
+                        }
+                        if (d > peak) { peak = d; peakAt = (float)k / (M - 1); }
+                        maxStep = Mathf.Max(maxStep, step);
+                        if (step / height > 0.02f) { if (firstActive < 0) firstActive = k; lastActive = k; }
+                        series.Append(Mathf.RoundToInt(100f * d / height)).Append(' ');
+                        prev = p;
+                    }
+
+                    float clipLen = -1f, stateSpeed = 1f; string exit = "no exit transition";
+                    if (ac != null)
+                        foreach (var cs in ac.layers[0].stateMachine.states)
+                            if (cs.state.name == name)
+                            {
+                                var clip = cs.state.motion as AnimationClip;
+                                if (clip != null) clipLen = clip.length;
+                                stateSpeed = cs.state.speed;
+                                foreach (var tr in cs.state.transitions)
+                                    exit = "-> " + (tr.destinationState != null ? tr.destinationState.name : (tr.isExit ? "Exit" : "?")) + (tr.hasExitTime ? " at exitTime " + tr.exitTime.ToString("F2") : " (condition only)") + " blend " + tr.duration.ToString("F2") + (tr.hasFixedDuration ? "s" : "x");
+                            }
+                    sb.AppendLine("   state " + name.PadRight(22) + " clip=" + clipLen.ToString("F2") + "s speed=" + stateSpeed.ToString("F1") + " " + exit);
+                    sb.AppendLine("         travel hands/head/hips/feet: " + Pct(mh, height) + " / " + Pct(mhead, height) + " / " + Pct(mhips, height) + " / " + Pct(mfeet, height)
+                        + " | dense: hand peak " + Pct(peak, height) + " at " + (peakAt * clipLen).ToString("F2") + "s, biggest step " + Pct(maxStep, height)
+                        + ", hands moving between " + (firstActive < 0 ? "never (>2%/step)" : ((float)firstActive / (M - 1) * clipLen).ToString("F2") + "s and " + ((float)lastActive / (M - 1) * clipLen).ToString("F2") + "s"));
+                    sb.AppendLine("         hand distance from first frame, 40 samples (% of height): " + series);
+                }
+
+                if (extra.TryGetValue(hero, out List<AnimationClip> clips))
+                {
+                    foreach (AnimationClip clip in clips)
+                    {
+                        PlayableGraph graph = PlayableGraph.Create("Review_" + clip.name);
+                        graph.SetTimeUpdateMode(DirectorUpdateMode.GameTime);
+                        AnimationPlayableOutput output = AnimationPlayableOutput.Create(graph, "Clip", a);
+                        AnimationClipPlayable cp = AnimationClipPlayable.Create(graph, clip);
+                        cp.SetSpeed(0);
+                        output.SetSourcePlayable(cp);
+                        graph.Play();
+                        var sheet = new Texture2D(TileW * N, TileH, TextureFormat.RGB24, false);
+                        Vector3[] first = null;
+                        float mh = 0f, mhead = 0f, mhips = 0f, mfeet = 0f;
+                        for (int k = 0; k < N; k++)
+                        {
+                            cp.SetTime(clip.length * 0.97f * k / (N - 1));
+                            yield return null;
+                            yield return null;
+                            Vector3[] p = Snapshot(hands, feet, head, hips);
+                            if (first == null) first = p;
+                            Accumulate(first, p, hands.Count, feet.Count, ref mh, ref mfeet, ref mhead, ref mhips);
+                            Grab(cam, sheet, k);
+                        }
+                        // dense hand series for timing
+                        const int M2 = 40;
+                        var series2 = new StringBuilder();
+                        Vector3[] g0 = null;
+                        float peak2 = 0f, peakAt2 = 0f;
+                        for (int k = 0; k < M2; k++)
+                        {
+                            cp.SetTime(clip.length * 0.99f * k / (M2 - 1));
+                            yield return null;
+                            yield return null;
+                            Vector3[] p = Snapshot(hands, feet, head, hips);
+                            if (g0 == null) g0 = p;
+                            float d = 0f;
+                            for (int h = 0; h < hands.Count; h++) d = Mathf.Max(d, Vector3.Distance(g0[h], p[h]));
+                            if (d > peak2) { peak2 = d; peakAt2 = clip.length * 0.99f * k / (M2 - 1); }
+                            series2.Append(Mathf.RoundToInt(100f * d / height)).Append(' ');
+                        }
+                        graph.Destroy();
+                        a.Rebind();
+                        sheet.Apply();
+                        File.WriteAllBytes(Path.Combine(dir, Safe(hero) + "__UNUSED__" + Safe(clip.name) + ".png"), sheet.EncodeToPNG());
+                        Object.Destroy(sheet);
+                        sb.AppendLine("   UNUSED take " + clip.name.PadRight(46) + " len=" + clip.length.ToString("F2") + "s human=" + clip.isHumanMotion + "  travel: " + Pct(mh, height) + " / " + Pct(mhead, height) + " / " + Pct(mhips, height) + " / " + Pct(mfeet, height) + " | hand peak " + Pct(peak2, height) + " at " + peakAt2.ToString("F2") + "s");
+                        sb.AppendLine("         hand series: " + series2);
+                    }
+                }
+
+                a.speed = 1f;
+                bench.ResetCurrent();
+                yield return null;
+            }
+
+            File.WriteAllText(Path.Combine(dir, "motion.txt"), sb.ToString());
+            Object.Destroy(camGo);
+#else
+            Assert.Ignore("Editor only.");
+            yield break;
+#endif
+        }
+
+        /// <summary>
+        /// TEMPORARY: bakes Humanoid library clips to Sylvaine's Generic rig and checks the result on the real model.
+        /// Source = a Humanoid import of her own FBX playing the yaw-corrected library clip; every bone's local
+        /// rotation is recorded per frame. Bone positions and scales are taken from the real model in Idle (so the
+        /// baked clip follows whatever convention her existing clips use); only the hips position is animated.
+        /// </summary>
+        [UnityTest]
+        [Timeout(900000)]
+        public IEnumerator BakeSylvaineLibraryClips()
+        {
+#if UNITY_EDITOR
+            yield return UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(
+                ScenePath, new LoadSceneParameters(LoadSceneMode.Single));
+            AnimationTestBench bench = null;
+            for (int f = 0; f < 300 && (bench == null || !bench.Ready); f++)
+            {
+                bench = Object.FindAnyObjectByType<AnimationTestBench>();
+                yield return null;
+            }
+            Assert.IsNotNull(bench);
+            string dir = Path.GetFullPath(Path.Combine(Application.dataPath, "../Logs/AnimBake"));
+            Directory.CreateDirectory(dir);
+            var sb = new StringBuilder();
+
+            int idx = -1;
+            for (int i = 0; i < bench.Stations.Count; i++)
+                if (bench.Stations[i].entry.displayName == "Sylvaine the Veiled") idx = i;
+            Assert.GreaterOrEqual(idx, 0, "Sylvaine is not in the bench.");
+            bench.Select(idx);
+            AnimationTestBench.Station s = bench.Stations[idx];
+            Animator a = s.animator;
+            Transform real = a.transform;
+            a.speed = 0f;
+            int idle = System.Array.IndexOf(s.entry.stateNames, "Idle");
+            a.Play(s.stateHashes[idle], 0, 0f); yield return null; yield return null;
+
+            // Real model in Idle: the reference for positions and scales.
+            var realIdle = new Dictionary<string, Transform>();
+            var idlePos = new Dictionary<string, Vector3>(); var idleRot = new Dictionary<string, Quaternion>(); var idleScale = new Dictionary<string, Vector3>();
+            foreach (Transform t in real.GetComponentsInChildren<Transform>(true))
+            {
+                if (t == real) continue;
+                string p = UnityEditor.AnimationUtility.CalculateTransformPath(t, real);
+                realIdle[p] = t; idlePos[p] = t.localPosition; idleRot[p] = t.localRotation; idleScale[p] = t.localScale;
+            }
+            Transform headR = FindByName(real, "mixamorig:Head"), hipsR = FindByName(real, "mixamorig:Hips");
+            Transform lHandR = FindByName(real, "mixamorig:LeftHand"), rHandR = FindByName(real, "mixamorig:RightHand");
+            float height = (headR.position.y - s.root.position.y) * 1.12f;
+            sb.AppendLine("real model: root lossyScale=" + real.lossyScale.ToString("F3") + " height=" + height.ToString("F2") + " transforms=" + realIdle.Count);
+
+            // Humanoid import of the same FBX, same world scale and facing, parked away from the line-up.
+            var hAsset = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_TmpReview/RogueHumanoid.fbx");
+            Assert.IsNotNull(hAsset, "Temporary Humanoid import is missing.");
+            GameObject H = Object.Instantiate(hAsset);
+            H.transform.SetPositionAndRotation(s.root.position + new Vector3(40f, 0f, 0f), real.rotation);
+            H.transform.localScale = real.lossyScale;
+            Animator ha = H.GetComponent<Animator>();
+            ha.applyRootMotion = false;
+            ha.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            sb.AppendLine("humanoid copy: avatar valid=" + (ha.avatar != null && ha.avatar.isValid) + " human=" + (ha.avatar != null && ha.avatar.isHuman));
+            Assert.IsTrue(ha.avatar != null && ha.avatar.isValid && ha.avatar.isHuman, "The temporary import did not produce a Humanoid avatar.");
+            foreach (var r in H.GetComponentsInChildren<SkinnedMeshRenderer>(true)) r.updateWhenOffscreen = true;
+
+            // Convention probe: local offsets of a few bones, real Idle vs the Humanoid copy at rest.
+            var hT = new Dictionary<string, Transform>();
+            foreach (Transform t in H.GetComponentsInChildren<Transform>(true))
+                if (t != H.transform) hT[UnityEditor.AnimationUtility.CalculateTransformPath(t, H.transform)] = t;
+            int unresolved = 0; string firstUnresolved = "";
+            foreach (string p in hT.Keys) if (!realIdle.ContainsKey(p)) { unresolved++; if (firstUnresolved == "") firstUnresolved = p; }
+            sb.AppendLine("paths in humanoid copy: " + hT.Count + ", missing on the real model: " + unresolved + (unresolved > 0 ? " (first: " + firstUnresolved + ")" : ""));
+            string hipsPath = "";
+            foreach (var kv in hT) if (kv.Value.name == "mixamorig:Hips") hipsPath = kv.Key;
+            float kSum = 0f; int kN = 0;
+            foreach (string bone in new[] { "mixamorig:LeftLeg", "mixamorig:RightLeg", "mixamorig:LeftFoot", "mixamorig:Spine1", "mixamorig:LeftForeArm", "mixamorig:Head" })
+                foreach (var kv in hT)
+                    if (kv.Value.name == bone && realIdle.ContainsKey(kv.Key))
+                    {
+                        float lr = idlePos[kv.Key].magnitude, lh = kv.Value.localPosition.magnitude;
+                        float ratio = lh > 1e-6f ? lr / lh : 0f;
+                        kSum += ratio; kN++;
+                        sb.AppendLine("   offset " + bone.PadRight(24) + " real idle=" + lr.ToString("F4") + " humanoid rest=" + lh.ToString("F4") + " ratio=" + ratio.ToString("F3"));
+                    }
+            float k = kN > 0 ? kSum / kN : 1f;
+            string armPath = hipsPath.Contains("/") ? hipsPath.Substring(0, hipsPath.LastIndexOf('/')) : "";
+            if (armPath != "" && realIdle.ContainsKey(armPath))
+                sb.AppendLine("   parent of hips '" + armPath + "': real idle scale=" + idleScale[armPath].ToString("F3") + " humanoid scale=" + hT[armPath].localScale.ToString("F3")
+                    + " | hips local pos real idle=" + idlePos[hipsPath].ToString("F4") + " humanoid rest=" + hT[hipsPath].localPosition.ToString("F4"));
+            sb.AppendLine("   position scale k (real/humanoid) = " + k.ToString("F3"));
+
+            var camGo = new GameObject("BakeCam");
+            Camera cam = camGo.AddComponent<Camera>();
+            if (bench.viewCamera != null) cam.CopyFrom(bench.viewCamera);
+            cam.enabled = false; cam.fieldOfView = 30f;
+            Vector3 dirToCam = new Vector3(0.35f, 0.15f, -1f).normalized;
+
+            string outFolder = "Assets/Characters/Rogue+3d+model/Library";
+            if (!UnityEditor.AssetDatabase.IsValidFolder(outFolder)) UnityEditor.AssetDatabase.CreateFolder("Assets/Characters/Rogue+3d+model", "Library");
+            var jobs = new[]
+            {
+                new[] { "Assets/_TmpReview/SylvaineSrc_Sword_Dash.anim", outFolder + "/Sylvaine_Backstab_Dash.anim" },
+                new[] { "Assets/_TmpReview/SylvaineSrc_OverhandThrow.anim", outFolder + "/Sylvaine_PoisonCloud_Throw.anim" },
+                new[] { "Assets/_TmpReview/SylvaineSrc_Hit_Chest.anim", outFolder + "/Sylvaine_TakeHit_Flinch.anim" },
+            };
+            Transform headH = FindByName(H.transform, "mixamorig:Head"), hipsH = FindByName(H.transform, "mixamorig:Hips");
+            Transform lHandH = FindByName(H.transform, "mixamorig:LeftHand"), rHandH = FindByName(H.transform, "mixamorig:RightHand");
+
+            foreach (string[] job in jobs)
+            {
+                var src = UnityEditor.AssetDatabase.LoadAssetAtPath<AnimationClip>(job[0]);
+                Assert.IsNotNull(src, "Missing source clip " + job[0]);
+                int frames = Mathf.CeilToInt(src.length * 30f) + 1;
+
+                PlayableGraph graph = PlayableGraph.Create("BakeSrc");
+                graph.SetTimeUpdateMode(DirectorUpdateMode.GameTime);
+                AnimationPlayableOutput output = AnimationPlayableOutput.Create(graph, "Clip", ha);
+                AnimationClipPlayable cp = AnimationClipPlayable.Create(graph, src);
+                cp.SetSpeed(0);
+                output.SetSourcePlayable(cp);
+                graph.Play();
+
+                var rot = new Dictionary<string, Quaternion[]>();
+                foreach (string p in hT.Keys) rot[p] = new Quaternion[frames];
+                var hipsPos = new Vector3[frames];
+                var srcHands = new Vector3[frames * 2];
+                var sheetH = new Texture2D(TileW * N, TileH, TextureFormat.RGB24, false);
+                Vector3 targetH = H.transform.position + new Vector3(0f, height * 0.5f, 0f);
+                for (int f = 0; f < frames; f++)
+                {
+                    cp.SetTime(Mathf.Min(f / 30f, src.length));
+                    yield return null;
+                    yield return null;
+                    foreach (var kv in hT) rot[kv.Key][f] = kv.Value.localRotation;
+                    hipsPos[f] = hipsH.localPosition;
+                    srcHands[f * 2] = H.transform.InverseTransformPoint(lHandH.position);
+                    srcHands[f * 2 + 1] = H.transform.InverseTransformPoint(rHandH.position);
+                    int tile = Mathf.RoundToInt((float)f / (frames - 1) * (N - 1));
+                    if (Mathf.Abs((float)f / (frames - 1) * (N - 1) - tile) < 0.5f / Mathf.Max(1, frames / N) || f == frames - 1 || f == 0)
+                    {
+                        cam.transform.position = targetH + dirToCam * height * 3.1f;
+                        cam.transform.LookAt(targetH);
+                        Grab(cam, sheetH, Mathf.Clamp(tile, 0, N - 1));
+                    }
+                }
+                // Source hands between the 30 fps frames (120 Hz), to compare the baked curves where they interpolate.
+                int sub = (frames - 1) * 4 + 1;
+                var srcSub = new Vector3[sub * 2];
+                for (int j = 0; j < sub; j++)
+                {
+                    cp.SetTime(Mathf.Min(j / 120f, src.length));
+                    yield return null;
+                    yield return null;
+                    srcSub[j * 2] = H.transform.InverseTransformPoint(lHandH.position);
+                    srcSub[j * 2 + 1] = H.transform.InverseTransformPoint(rHandH.position);
+                }
+                graph.Destroy();
+                sheetH.Apply();
+                string baseName = Path.GetFileNameWithoutExtension(job[1]);
+                File.WriteAllBytes(Path.Combine(dir, baseName + "__source_humanoid.png"), sheetH.EncodeToPNG());
+                Object.Destroy(sheetH);
+
+                // Build the Generic clip.
+                var clip = new AnimationClip { frameRate = 30f };
+                float len = (frames - 1) / 30f;
+                foreach (var kv in rot)
+                {
+                    string p = kv.Key;
+                    if (!realIdle.ContainsKey(p)) continue;
+                    bool isBone = hT[p].name.StartsWith("mixamorig:");
+                    var cx = new AnimationCurve(); var cy = new AnimationCurve(); var cz = new AnimationCurve(); var cw = new AnimationCurve();
+                    for (int f = 0; f < frames; f++)
+                    {
+                        Quaternion q = isBone ? kv.Value[f] : idleRot[p];
+                        float t = f / 30f;
+                        cx.AddKey(t, q.x); cy.AddKey(t, q.y); cz.AddKey(t, q.z); cw.AddKey(t, q.w);
+                    }
+                    clip.SetCurve(p, typeof(Transform), "localRotation.x", cx);
+                    clip.SetCurve(p, typeof(Transform), "localRotation.y", cy);
+                    clip.SetCurve(p, typeof(Transform), "localRotation.z", cz);
+                    clip.SetCurve(p, typeof(Transform), "localRotation.w", cw);
+
+                    var px = new AnimationCurve(); var py = new AnimationCurve(); var pz = new AnimationCurve();
+                    if (p == hipsPath)
+                        for (int f = 0; f < frames; f++) { Vector3 v = hipsPos[f] * k; float t = f / 30f; px.AddKey(t, v.x); py.AddKey(t, v.y); pz.AddKey(t, v.z); }
+                    else
+                    {
+                        Vector3 v = idlePos[p];
+                        px.AddKey(0f, v.x); px.AddKey(len, v.x); py.AddKey(0f, v.y); py.AddKey(len, v.y); pz.AddKey(0f, v.z); pz.AddKey(len, v.z);
+                    }
+                    clip.SetCurve(p, typeof(Transform), "localPosition.x", px);
+                    clip.SetCurve(p, typeof(Transform), "localPosition.y", py);
+                    clip.SetCurve(p, typeof(Transform), "localPosition.z", pz);
+
+                    Vector3 sc = idleScale[p];
+                    var sx = new AnimationCurve(new Keyframe(0f, sc.x), new Keyframe(len, sc.x));
+                    var sy = new AnimationCurve(new Keyframe(0f, sc.y), new Keyframe(len, sc.y));
+                    var sz = new AnimationCurve(new Keyframe(0f, sc.z), new Keyframe(len, sc.z));
+                    clip.SetCurve(p, typeof(Transform), "localScale.x", sx);
+                    clip.SetCurve(p, typeof(Transform), "localScale.y", sy);
+                    clip.SetCurve(p, typeof(Transform), "localScale.z", sz);
+                }
+                clip.EnsureQuaternionContinuity();
+                var existing = UnityEditor.AssetDatabase.LoadAssetAtPath<AnimationClip>(job[1]);
+                if (existing != null) { UnityEditor.EditorUtility.CopySerialized(clip, existing); existing.name = baseName; UnityEditor.EditorUtility.SetDirty(existing); clip = existing; }
+                else { clip.name = baseName; UnityEditor.AssetDatabase.CreateAsset(clip, job[1]); }
+                UnityEditor.AssetDatabase.SaveAssets();
+
+                // Validate on the real model.
+                PlayableGraph g2 = PlayableGraph.Create("BakeCheck");
+                g2.SetTimeUpdateMode(DirectorUpdateMode.GameTime);
+                AnimationPlayableOutput o2 = AnimationPlayableOutput.Create(g2, "Clip", a);
+                AnimationClipPlayable cp2 = AnimationClipPlayable.Create(g2, clip);
+                cp2.SetSpeed(0);
+                o2.SetSourcePlayable(cp2);
+                g2.Play();
+                var sheetR = new Texture2D(TileW * N, TileH, TextureFormat.RGB24, false);
+                Vector3 targetR = s.root.position + new Vector3(0f, height * 0.5f, 0f);
+                float maxDev = 0f, minSpine = float.MaxValue, maxSpine = 0f, peak = 0f, peakAt = 0f, minFoot = float.MaxValue;
+                Vector3[] firstHands = null;
+                Transform lFootR = FindByName(real, "mixamorig:LeftFoot"), rFootR = FindByName(real, "mixamorig:RightFoot");
+                for (int f = 0; f < frames; f++)
+                {
+                    cp2.SetTime(Mathf.Min(f / 30f, len));
+                    yield return null;
+                    yield return null;
+                    Vector3 lh = real.InverseTransformPoint(lHandR.position), rh = real.InverseTransformPoint(rHandR.position);
+                    float worldScale = real.lossyScale.y;
+                    maxDev = Mathf.Max(maxDev, Vector3.Distance(lh, srcHands[f * 2]) * worldScale, Vector3.Distance(rh, srcHands[f * 2 + 1]) * worldScale);
+                    float spine = Vector3.Distance(hipsR.position, headR.position);
+                    minSpine = Mathf.Min(minSpine, spine); maxSpine = Mathf.Max(maxSpine, spine);
+                    minFoot = Mathf.Min(minFoot, Mathf.Min(lFootR.position.y, rFootR.position.y) - s.root.position.y);
+                    if (firstHands == null) firstHands = new[] { lHandR.position, rHandR.position };
+                    float d = Mathf.Max(Vector3.Distance(firstHands[0], lHandR.position), Vector3.Distance(firstHands[1], rHandR.position));
+                    if (d > peak) { peak = d; peakAt = f / 30f; }
+                    int tile = Mathf.RoundToInt((float)f / (frames - 1) * (N - 1));
+                    if (Mathf.Abs((float)f / (frames - 1) * (N - 1) - tile) < 0.5f / Mathf.Max(1, frames / N) || f == frames - 1 || f == 0)
+                    {
+                        cam.transform.position = targetR + dirToCam * height * 3.1f;
+                        cam.transform.LookAt(targetR);
+                        Grab(cam, sheetR, Mathf.Clamp(tile, 0, N - 1));
+                    }
+                }
+                float subDev = 0f, stepBaked = 0f, stepSrc = 0f; float stepBakedAt = 0f, stepSrcAt = 0f;
+                Vector3 prevL = Vector3.zero, prevR = Vector3.zero;
+                for (int j = 0; j < sub; j++)
+                {
+                    cp2.SetTime(Mathf.Min(j / 120f, len));
+                    yield return null;
+                    yield return null;
+                    float ws = real.lossyScale.y;
+                    Vector3 lh = real.InverseTransformPoint(lHandR.position), rh = real.InverseTransformPoint(rHandR.position);
+                    subDev = Mathf.Max(subDev, Vector3.Distance(lh, srcSub[j * 2]) * ws, Vector3.Distance(rh, srcSub[j * 2 + 1]) * ws);
+                    if (j > 0)
+                    {
+                        float sb1 = Mathf.Max(Vector3.Distance(lh, prevL), Vector3.Distance(rh, prevR)) * ws;
+                        float ss1 = Mathf.Max(Vector3.Distance(srcSub[j * 2], srcSub[(j - 1) * 2]), Vector3.Distance(srcSub[j * 2 + 1], srcSub[(j - 1) * 2 + 1])) * ws;
+                        if (sb1 > stepBaked) { stepBaked = sb1; stepBakedAt = j / 120f; }
+                        if (ss1 > stepSrc) { stepSrc = ss1; stepSrcAt = j / 120f; }
+                    }
+                    prevL = lh; prevR = rh;
+                }
+                sb.AppendLine(Path.GetFileNameWithoutExtension(job[1]) + " | between frames (120 Hz): baked vs source max deviation " + (100f * subDev / height).ToString("F1") + "% of height"
+                    + " | fastest hand move per 1/120 s: baked " + (100f * stepBaked / height).ToString("F1") + "% at " + stepBakedAt.ToString("F3") + "s, source " + (100f * stepSrc / height).ToString("F1") + "% at " + stepSrcAt.ToString("F3") + "s");
+                g2.Destroy();
+                a.Rebind();
+                a.Play(s.stateHashes[idle], 0, 0f); yield return null; yield return null;
+                float idleSpine = Vector3.Distance(hipsR.position, headR.position);
+                float idleFoot = Mathf.Min(lFootR.position.y, rFootR.position.y) - s.root.position.y;
+                sheetR.Apply();
+                File.WriteAllBytes(Path.Combine(dir, baseName + "__baked_on_real_model.png"), sheetR.EncodeToPNG());
+                Object.Destroy(sheetR);
+                sb.AppendLine(baseName + " | frames=" + frames + " len=" + len.ToString("F2") + "s | hands baked vs source: max deviation " + Pct(maxDev, height)
+                    + " | hips-to-head length " + (minSpine / idleSpine).ToString("F3") + ".." + (maxSpine / idleSpine).ToString("F3") + " of Idle"
+                    + " | lowest foot " + Pct(minFoot, height) + " of height above ground (Idle " + Pct(idleFoot, height) + ")"
+                    + " | hand peak " + Pct(peak, height) + " at " + peakAt.ToString("F2") + "s");
+            }
+
+            a.speed = 1f;
+            bench.ResetCurrent();
+            Object.Destroy(H);
+            Object.Destroy(camGo);
+            File.WriteAllText(Path.Combine(dir, "bake.txt"), sb.ToString());
+#else
+            Assert.Ignore("Editor only.");
+            yield break;
+#endif
+        }
+
+        private static Transform FindByName(Transform root, string name)
+        {
+            foreach (Transform t in root.GetComponentsInChildren<Transform>(true))
+                if (t.name == name) return t;
+            return null;
+        }
+
+#if UNITY_EDITOR
+        private static List<AnimationClip> LoadClips(string path, params string[] names)
+        {
+            var list = new List<AnimationClip>();
+            foreach (Object o in UnityEditor.AssetDatabase.LoadAllAssetsAtPath(path))
+            {
+                var c = o as AnimationClip;
+                if (c == null || c.name.StartsWith("__preview__")) continue;
+                foreach (string n in names)
+                    if (c.name == n || c.name.EndsWith("|" + n)) { list.Add(c); break; }
+            }
+            return list;
+        }
+#endif
+
+        private static Vector3[] Snapshot(List<Transform> hands, List<Transform> feet, Transform head, Transform hips)
+        {
+            var p = new Vector3[hands.Count + feet.Count + 2];
+            int i = 0;
+            foreach (Transform t in hands) p[i++] = t.position;
+            foreach (Transform t in feet) p[i++] = t.position;
+            p[i++] = head != null ? head.position : Vector3.zero;
+            p[i] = hips != null ? hips.position : Vector3.zero;
+            return p;
+        }
+
+        private static void Accumulate(Vector3[] first, Vector3[] p, int handCount, int footCount, ref float hands, ref float feet, ref float head, ref float hips)
+        {
+            for (int i = 0; i < p.Length; i++)
+            {
+                float d = Vector3.Distance(first[i], p[i]);
+                if (i < handCount) hands = Mathf.Max(hands, d);
+                else if (i < handCount + footCount) feet = Mathf.Max(feet, d);
+                else if (i == handCount + footCount) head = Mathf.Max(head, d);
+                else hips = Mathf.Max(hips, d);
+            }
+        }
+
+        private static float MaxDiff(Vector3[] a, Vector3[] b)
+        {
+            float m = 0f;
+            for (int i = 0; i < a.Length; i++) m = Mathf.Max(m, Vector3.Distance(a[i], b[i]));
+            return m;
+        }
+
+        private static string Pct(float v, float height) => (100f * v / height).ToString("F0").PadLeft(3) + "%";
+
+        private static string Safe(string s)
+        {
+            var b = new StringBuilder();
+            foreach (char c in s) b.Append(char.IsLetterOrDigit(c) ? c : '_');
+            return b.ToString();
+        }
+
+        private static void Grab(Camera cam, Texture2D sheet, int tile)
+        {
+            var rt = new RenderTexture(TileW, TileH, 24);
+            cam.targetTexture = rt;
+            cam.Render();
+            RenderTexture prev = RenderTexture.active;
+            RenderTexture.active = rt;
+            sheet.ReadPixels(new Rect(0, 0, TileW, TileH), tile * TileW, 0);
+            RenderTexture.active = prev;
+            cam.targetTexture = null;
+            rt.Release();
+            Object.Destroy(rt);
+        }
+    }
+}

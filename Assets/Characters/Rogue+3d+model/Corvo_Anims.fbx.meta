@@ -208,8 +208,8 @@ ModelImporter:
       name: rogue_poison_dagger
       takeName: PoisonDagger
       internalID: -6408420671298495241
-      firstFrame: 0
-      lastFrame: 119
+      firstFrame: 10
+      lastFrame: 44
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
