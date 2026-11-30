@@ -370,7 +370,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 6921921609621813265}
+  m_Father: {fileID: 8919671193137647242}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!108 &3019487812080537231
 Light:
@@ -627,7 +627,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5eba447c04d97a545ba5f54712415aeb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CastleOfTheD20.Runtime::CastleOfTheD20.World.TridentLightning
-  head: {fileID: 6921921609621813265}
+  head: {fileID: 8919671193137647242}
   glow: {fileID: 3019487812080537231}
   arcs:
   - {fileID: 554572380798747322}
@@ -839,9 +839,25 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -5799724352254212240, guid: ace64f2df37c03b4da9c6deae0d6fc89, type: 3}
+      propertyPath: m_UpdateWhenOffscreen
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -5799724352254212240, guid: ace64f2df37c03b4da9c6deae0d6fc89, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 8a4d181fc7ab41b41a06d527a6d74187, type: 2}
+    - target: {fileID: -296258861739176651, guid: ace64f2df37c03b4da9c6deae0d6fc89, type: 3}
+      propertyPath: m_UpdateWhenOffscreen
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: ace64f2df37c03b4da9c6deae0d6fc89, type: 3}
       propertyPath: m_Name
       value: Model
+      objectReference: {fileID: 0}
+    - target: {fileID: 3721163224972655177, guid: ace64f2df37c03b4da9c6deae0d6fc89, type: 3}
+      propertyPath: m_UpdateWhenOffscreen
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5866666021909216657, guid: ace64f2df37c03b4da9c6deae0d6fc89, type: 3}
       propertyPath: m_Controller
@@ -851,10 +867,14 @@ PrefabInstance:
       propertyPath: m_ApplyRootMotion
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6971946049617769342, guid: ace64f2df37c03b4da9c6deae0d6fc89, type: 3}
+      propertyPath: m_UpdateWhenOffscreen
+      value: 1
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects:
-    - targetCorrespondingSourceObject: {fileID: -4088347760074763038, guid: ace64f2df37c03b4da9c6deae0d6fc89, type: 3}
+    - targetCorrespondingSourceObject: {fileID: 6666972219901502073, guid: ace64f2df37c03b4da9c6deae0d6fc89, type: 3}
       insertIndex: -1
       addedObject: {fileID: 4129900798027999787}
     m_AddedComponents: []
@@ -864,13 +884,13 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: ace64f2df37c03b4da9c6deae0d6fc89, type: 3}
   m_PrefabInstance: {fileID: 2831882736235539699}
   m_PrefabAsset: {fileID: 0}
---- !u!4 &6921921609621813265 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: -4088347760074763038, guid: ace64f2df37c03b4da9c6deae0d6fc89, type: 3}
-  m_PrefabInstance: {fileID: 2831882736235539699}
-  m_PrefabAsset: {fileID: 0}
 --- !u!95 &8513575647289921890 stripped
 Animator:
   m_CorrespondingSourceObject: {fileID: 5866666021909216657, guid: ace64f2df37c03b4da9c6deae0d6fc89, type: 3}
+  m_PrefabInstance: {fileID: 2831882736235539699}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &8919671193137647242 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6666972219901502073, guid: ace64f2df37c03b4da9c6deae0d6fc89, type: 3}
   m_PrefabInstance: {fileID: 2831882736235539699}
   m_PrefabAsset: {fileID: 0}
