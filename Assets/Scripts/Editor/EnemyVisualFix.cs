@@ -32,6 +32,11 @@ namespace CastleOfTheD20.Editor
             { VN + "Visual_MotherHollow.prefab", 3.0f },
             { VN + "Visual_Mummy.prefab", 3.2f },              // Lord Aldous
             { VN + "Visual_Casimir.prefab", 3.2f },
+            // Gemini's NPCs (facing was already right, size was ~2.2; Vili 2026-11-30: "kasvata")
+            { VN + "Visual_GrannyBramble.prefab", 2.9f },     // old and stooped
+            { VN + "Visual_Elowen.prefab", 3.1f },
+            { VN + "Visual_PrisonerA.prefab", 3.1f },
+            { VN + "Visual_PrisonerB.prefab", 3.1f },
         };
 
         /// <summary>Scene-only kit models (SwapSceneModelInside): scene, owner, target height.</summary>
@@ -73,6 +78,15 @@ namespace CastleOfTheD20.Editor
                 return plan;
             }
             finally { Object.DestroyImmediate(copy); }
+        }
+
+        /// <summary>The model under a Visual_* root: "Model" (Claude's swap) or the child holding the Animator (Gemini's).</summary>
+        public static Transform ModelOf(Transform root)
+        {
+            var m = root.Find("Model");
+            if (m != null) return m;
+            foreach (Transform c in root) if (c.GetComponentInChildren<Animator>(true) != null) return c;
+            return null;
         }
 
         static string PathFrom(Transform root, Transform t)
@@ -137,12 +151,13 @@ namespace CastleOfTheD20.Editor
                 var root = PrefabUtility.LoadPrefabContents(kv.Key);
                 try
                 {
-                    var model = root.transform.Find("Model");
+                    var model = ModelOf(root.transform);
                     if (model == null) { log.AppendLine("MISSING Model in " + kv.Key); continue; }
                     // measure on a copy in the staging scene
                     var tmp = Object.Instantiate(root); tmp.name = root.name;
-                    var plan = Measure(tmp, tmp.transform.Find("Model"), kv.Value);
+                    var plan = Measure(tmp, ModelOf(tmp.transform), kv.Value);
                     Object.DestroyImmediate(tmp);
+                    if (IsNoOp(plan)) { log.AppendLine($"{Path.GetFileName(kv.Key)}: ok ({plan.before:F2})"); continue; }
                     ApplyPlan(model, plan);
                     PrefabUtility.SaveAsPrefabAsset(root, kv.Key);
                     log.AppendLine($"{Path.GetFileName(kv.Key)}: {plan.before:F2} -> {plan.after:F2} (x{plan.scale:F3}) flip {plan.flip} feet {plan.feetShift:+0.00;-0.00}");
@@ -155,18 +170,27 @@ namespace CastleOfTheD20.Editor
             {
                 var scene = EditorSceneManager.OpenScene(group.Key, OpenSceneMode.Single);
                 var all = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<Transform>(true)).ToList();
+                int changed = 0;
                 foreach (var (_, owner, h) in group)
                 {
                     var unit = all.FirstOrDefault(t => t.name == owner);
                     var model = unit ? unit.Find("Visuals/Model") : null;
                     if (model == null) { log.AppendLine("MISSING " + owner + "/Visuals/Model"); continue; }
                     var plan = Measure(unit.gameObject, model, h);
-                    ApplyPlan(model, plan);
+                    if (IsNoOp(plan)) { log.AppendLine($"{owner}: ok ({plan.before:F2})"); continue; }
+                    ApplyPlan(model, plan); changed++;
                     log.AppendLine($"{owner}: {plan.before:F2} -> {plan.after:F2} (x{plan.scale:F3}) flip {plan.flip} feet {plan.feetShift:+0.00;-0.00}");
                 }
-                EditorSceneManager.MarkSceneDirty(scene);
-                EditorSceneManager.SaveScene(scene);
+                if (changed > 0) { EditorSceneManager.MarkSceneDirty(scene); EditorSceneManager.SaveScene(scene); }
             }
+            WriteLog(log);
+        }
+
+        /// <summary>Already right: nothing to save (avoids float-noise rewrites).</summary>
+        static bool IsNoOp(Plan p) => !p.flip && Mathf.Abs(p.scale - 1f) < 0.005f && Mathf.Abs(p.feetShift) < 0.005f;
+
+        static void WriteLog(System.Text.StringBuilder log)
+        {
             Debug.Log("[EnemyVisualFix]\n" + log);
             Directory.CreateDirectory(EnemyVisualAudit.ShotDir);
             File.WriteAllText(Path.Combine(EnemyVisualAudit.ShotDir, "fix.txt"), log.ToString());
