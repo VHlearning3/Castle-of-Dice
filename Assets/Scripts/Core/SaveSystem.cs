@@ -438,6 +438,12 @@ namespace CastleOfTheD20.Core
             CharacterClassType.Warrior, CharacterClassType.Mage, CharacterClassType.Rogue
         };
 
+        /// <summary>The party of an adventure begun as the pirate (same as PartySpawner.PirateCrew).</summary>
+        private static readonly CharacterClassType[] PirateCrew =
+        {
+            CharacterClassType.Pirate, CharacterClassType.Warrior, CharacterClassType.Mage
+        };
+
         /// <summary>
         /// Version 1-5 saves hold one hero. In version 6 that hero leads the party and the other two original heroes
         /// join at the same level and XP. Baldur's upgrades, the class quest's +1 damage, picked level-up bonuses and
@@ -457,14 +463,16 @@ namespace CastleOfTheD20.Core
                 save.party.Add(LeaderEntryFromRoot(save));
                 save.leaderIndex = 0;
 
-                if (save.characterClass >= 0 && save.characterClass < OriginalHeroes.Length)
+                // Captain Bram's adventure: his crew is Sir Roland and Elisa (2026-11-30)
+                CharacterClassType[] members = save.characterClass == (int)CharacterClassType.Pirate ? PirateCrew : OriginalHeroes;
+                if (save.characterClass >= 0 && System.Array.IndexOf(members, (CharacterClassType)save.characterClass) >= 0)
                 {
-                    for (int i = 0; i < OriginalHeroes.Length; i++)
+                    for (int i = 0; i < members.Length; i++)
                     {
-                        if ((int)OriginalHeroes[i] == save.characterClass) continue;
+                        if ((int)members[i] == save.characterClass) continue;
                         save.party.Add(new HeroSaveData
                         {
-                            characterClass = (int)OriginalHeroes[i],
+                            characterClass = (int)members[i],
                             currentLevel = save.currentLevel,
                             experience = save.experience,
                         });

@@ -51,6 +51,8 @@ namespace CastleOfTheD20.UI
         [SerializeField] private CharacterClassSO warriorClass;
         [SerializeField] private CharacterClassSO mageClass;
         [SerializeField] private CharacterClassSO rogueClass;
+        [Tooltip("Captain Bram (pirate). Empty = taken from Resources/HeroRoster.")]
+        [SerializeField] private CharacterClassSO pirateClass;
 
         #endregion
 
@@ -265,6 +267,7 @@ namespace CastleOfTheD20.UI
                     case CharacterClassType.Warrior: savedClass = warriorClass; break;
                     case CharacterClassType.Mage: savedClass = mageClass; break;
                     case CharacterClassType.Rogue: savedClass = rogueClass; break;
+                    case CharacterClassType.Pirate: savedClass = pirateClass; break;
                 }
             }
 
@@ -379,6 +382,42 @@ namespace CastleOfTheD20.UI
             AddPortrait(panel.Find("Warrior_Card"), "Warrior");
             AddPortrait(panel.Find("Mage_Card"), "Mage");
             AddPortrait(panel.Find("Rogue_Card"), "Rogue");
+            AddPortrait(panel.Find("Pirate_Card"), "Pirate");
+        }
+
+        /// <summary>Card x positions with the pirate as the fourth hero (2026-11-30).</summary>
+        private static readonly string[] HeroCardNames = { "Warrior_Card", "Mage_Card", "Rogue_Card", "Pirate_Card" };
+        private const float HeroCardSpacing = 280f;
+
+        /// <summary>
+        /// Adds Captain Bram's card next to the three original heroes (built at runtime, the scene keeps three) and
+        /// spreads the four cards evenly.
+        /// </summary>
+        private void EnsurePirateCard(Transform panel)
+        {
+            if (panel == null) return;
+            LoadClassAssetsIfMissing();
+            Transform card = panel.Find("Pirate_Card");
+            if (card == null)
+            {
+                Transform rogue = panel.Find("Rogue_Card");
+                float y = rogue != null ? ((RectTransform)rogue).anchoredPosition.y : 10f;
+                CreateClassCard(panel, "Pirate_Card", "Captain Bram \"Powderbeard\" Vance", "PIRATE",
+                    "Blunderbuss blasts, grapeshot and powder kegs. Fights dirty.", new Vector2(0f, y), () => SelectCharacterClass(pirateClass));
+            }
+            else
+            {
+                WireClassCard(card, () => SelectCharacterClass(pirateClass));
+            }
+
+            float first = -HeroCardSpacing * (HeroCardNames.Length - 1) * 0.5f;
+            for (int i = 0; i < HeroCardNames.Length; i++)
+            {
+                Transform c = panel.Find(HeroCardNames[i]);
+                if (c == null) continue;
+                RectTransform r = (RectTransform)c;
+                r.anchoredPosition = new Vector2(first + HeroCardSpacing * i, r.anchoredPosition.y);
+            }
         }
 
         private static void AddPortrait(Transform card, string hero)
@@ -518,6 +557,10 @@ namespace CastleOfTheD20.UI
             }
             DifficultySettings.Current = selectedDifficulty;
 
+            // Captain Bram sails with Sir Roland and Elisa (Vili, 2026-11-30)
+            if (chosenClass.ClassType == CharacterClassType.Pirate) StoryFlags.Set(CastleOfTheD20.World.PartySpawner.PirateCaptainFlag);
+            else StoryFlags.Remove(CastleOfTheD20.World.PartySpawner.PirateCaptainFlag);
+
             PlayerUnit player = Party.Leader;
             if (player != null)
             {
@@ -569,6 +612,11 @@ namespace CastleOfTheD20.UI
             {
                 rogueClass = Resources.Load<CharacterClassSO>("Data/Character_Rogue_Corvo")
                     ?? LoadAssetFallback("Character_Rogue_Corvo");
+            }
+            if (pirateClass == null)
+            {
+                pirateClass = CastleOfTheD20.Data.HeroRosterSO.Find(CharacterClassType.Pirate)
+                    ?? LoadAssetFallback("Character_Pirate_Bram");
             }
         }
 
@@ -787,6 +835,7 @@ namespace CastleOfTheD20.UI
                 WireClassCard(csTr.Find("Warrior_Card"), () => SelectCharacterClass(warriorClass));
                 WireClassCard(csTr.Find("Mage_Card"), () => SelectCharacterClass(mageClass));
                 WireClassCard(csTr.Find("Rogue_Card"), () => SelectCharacterClass(rogueClass));
+                EnsurePirateCard(csTr);
             }
             else
             {
@@ -879,6 +928,7 @@ namespace CastleOfTheD20.UI
             CreateClassCard(csPanel.transform, "Warrior_Card", "Sir Roland the Brave", "WARRIOR", "High HP & AC. Frontline swordmaster.", new Vector2(-280f, 10f), () => SelectCharacterClass(warriorClass));
             CreateClassCard(csPanel.transform, "Mage_Card", "Scholar Elisa Star-Eye", "MAGE", "Devastating Fireball area damage (3x3). Teleportation.", new Vector2(0f, 10f), () => SelectCharacterClass(mageClass));
             CreateClassCard(csPanel.transform, "Rogue_Card", "Sylvaine the Veiled", "ROGUE", "Critical puncture damage, Smoke Bomb and lockpicking.", new Vector2(280f, 10f), () => SelectCharacterClass(rogueClass));
+            EnsurePirateCard(csPanel.transform);
 
             // Back button
             Button backBtn = CreateMenuButton(csPanel.transform, "Back_Btn", "Back", new Vector2(0f, -190f), new Color(0.4f, 0.2f, 0.2f));

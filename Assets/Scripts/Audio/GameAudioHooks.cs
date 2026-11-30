@@ -97,8 +97,8 @@ namespace CastleOfTheD20.Audio
 
         private static PlayerUnit Hero()
         {
-            if (cachedHero == null) cachedHero = UnityEngine.Object.FindAnyObjectByType<PlayerUnit>();
-            return cachedHero;
+            // Party (2026-11-29): the hero the player controls, from the registry
+            return Party.Leader;
         }
 
         private static string HeroSlug()

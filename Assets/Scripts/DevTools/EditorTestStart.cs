@@ -81,6 +81,7 @@ namespace CastleOfTheD20.DevTools
         {
             var save = new PlayerSaveData();
             save.characterClass = (int)hero;
+            if (hero == CharacterClassType.Pirate) save.storyFlags.Add(CastleOfTheD20.World.PartySpawner.PirateCaptainFlag);
             save.currentLevel = Mathf.Clamp(level, 1, PlayerUnit.MaxLevel);
             save.sceneName = scene;
             save.hasPosition = false;
