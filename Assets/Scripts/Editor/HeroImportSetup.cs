@@ -36,13 +36,26 @@ namespace CastleOfTheD20.Editor
         private const string KestrelCtrl = AnimatorsDir + "/Hero_Ranger_Kestrel_Animator.controller";
         private const string KestrelPrefab = PrefabsDir + "/Hero_Ranger_Kestrel.prefab";
 
+        private const string GrisaDir = "Assets/Characters/Heroes/Barbarian_Grisa";
+        private const string GrisaFbx = GrisaDir + "/Barbarian_Grisa.fbx";
+        private const string GrisaTex = GrisaDir + "/Grisa_Atlas_2k.png";
+        private const string GrisaMat = GrisaDir + "/M_Barbarian_Grisa.mat";
+        private const string GrisaCtrl = AnimatorsDir + "/Hero_Barbarian_Grisa_Animator.controller";
+        private const string GrisaPrefab = PrefabsDir + "/Hero_Barbarian_Grisa.prefab";
+
         private const string Ual1Fbx = UalDir + "/UAL1_Standard.fbx";
         private const string Ual2Fbx = UalDir + "/UAL2_Standard.fbx";
 
         private const string MacePrefab = "Assets/PREFABS/AssetLibrary/Hammers/Hammer_04_FlangedMace.prefab";
         private const string BowPrefab = "Assets/PREFABS/AssetLibrary/Bows/Bow_01_Longbow.prefab";
+        private const string AxePrefab = "Assets/PREFABS/AssetLibrary/Axes/Axe_01_Bearded.prefab";
 
         public static void SetupMarenAndKestrel()
+        {
+            SetupAllHeroes();
+        }
+
+        public static void SetupAllHeroes()
         {
             AssetDatabase.Refresh(ImportAssetOptions.ForceUpdate);
             Directory.CreateDirectory(AnimatorsDir);
@@ -51,14 +64,17 @@ namespace CastleOfTheD20.Editor
             // 1. Textures (2048 sRGB)
             ConfigureTexture(MarenTex);
             ConfigureTexture(KestrelTex);
+            ConfigureTexture(GrisaTex);
 
             // 2. Materials (URP Lit matte matching M_BlondeElf)
             Material matMaren = CreateOrUpdateHeroMaterial(MarenMat, "M_Cleric_Maren", MarenTex);
             Material matKestrel = CreateOrUpdateHeroMaterial(KestrelMat, "M_Ranger_Kestrel", KestrelTex);
+            Material matGrisa = CreateOrUpdateHeroMaterial(GrisaMat, "M_Barbarian_Grisa", GrisaTex);
 
             // 3. Hero FBXs -> Humanoid Avatar + Material Remap
             Avatar marenAvatar = ConfigureHeroModel(MarenFbx, "M_Cleric_Maren", matMaren);
             Avatar kestrelAvatar = ConfigureHeroModel(KestrelFbx, "M_Ranger_Kestrel", matKestrel);
+            Avatar grisaAvatar = ConfigureHeroModel(GrisaFbx, "M_Barbarian_Grisa", matGrisa);
 
             // 4. Animation FBXs -> Humanoid
             ConfigureAnimFbx(Ual1Fbx, null, new HashSet<string> { "Idle_Loop", "Walk_Loop", "Jog_Fwd_Loop", "Idle_Talking_Loop" });
@@ -93,8 +109,12 @@ namespace CastleOfTheD20.Editor
                 bowShoot = AssetDatabase.LoadAllAssetsAtPath(KestrelBowFbx).OfType<AnimationClip>().FirstOrDefault(c => !c.name.StartsWith("__preview__"));
             }
 
+            AnimationClip heavyAtk = FindClip(clips, "Sword_Heavy_Combo", "Melee_Hook", "Sword_Attack");
+            AnimationClip brawlCast = FindClip(clips, "Melee_Hook", "Spell_Simple_Shoot", "Sword_Attack");
+
             AnimatorController marenCtrl = BuildHeroController(MarenCtrl, idle, walk, run, melee, cast, hit, die, victory, drink);
             AnimatorController kestrelCtrl = BuildHeroController(KestrelCtrl, idle, walk, run, bowShoot, cast, hit, die, victory, drink);
+            AnimatorController grisaCtrl = BuildHeroController(GrisaCtrl, idle, walk, run, heavyAtk, brawlCast, hit, die, victory, drink);
 
             // 6. Build Prefabs with mounted AssetLibrary weapons (world-aligned grip in T-pose!)
             BuildHeroPrefab(MarenPrefab, "Hero_Cleric_Maren", MarenFbx, marenAvatar, marenCtrl,
@@ -109,8 +129,15 @@ namespace CastleOfTheD20.Editor
                 Quaternion.Euler(25f, 0f, 0f),
                 Vector3.one * 0.90f);
 
+            BuildHeroPrefab(GrisaPrefab, "Hero_Barbarian_Grisa", GrisaFbx, grisaAvatar, grisaCtrl,
+                AxePrefab, "hand_r",
+                new Vector3(-0.055f, -0.025f, 0.0f),
+                Quaternion.LookRotation(new Vector3(0.0f, -0.95f, -0.30f).normalized, new Vector3(-0.55f, 0.30f, -0.78f).normalized),
+                Vector3.one * 0.85f,
+                180f);
+
             AssetDatabase.SaveAssets();
-            Debug.Log("[HeroImportSetup] SetupMarenAndKestrel completed cleanly.");
+            Debug.Log("[HeroImportSetup] SetupAllHeroes completed cleanly.");
         }
 
         public static void CaptureHeroReviewShots()
@@ -143,6 +170,7 @@ namespace CastleOfTheD20.Editor
             {
                 CaptureHeroSet("Maren", MarenPrefab, MarenCtrl, "Attack", "CastSpell", cam);
                 CaptureHeroSet("Kestrel", KestrelPrefab, KestrelCtrl, "Attack", "Idle", cam);
+                CaptureHeroSet("Grisa", GrisaPrefab, GrisaCtrl, "Attack", "CastSpell", cam);
             }
             finally
             {
@@ -454,7 +482,8 @@ namespace CastleOfTheD20.Editor
 
         private static void BuildHeroPrefab(
             string prefabPath, string rootName, string fbxPath, Avatar avatar, AnimatorController ctrl,
-            string weaponPrefabPath, string mountBoneName, Vector3 worldHandOffset, Quaternion worldWeaponRot, Vector3 weaponLocalScale)
+            string weaponPrefabPath, string mountBoneName, Vector3 worldHandOffset, Quaternion worldWeaponRot, Vector3 weaponLocalScale,
+            float modelYawDeg = 180f)
         {
             var fbxAsset = AssetDatabase.LoadAssetAtPath<GameObject>(fbxPath);
             if (fbxAsset == null) throw new Exception("Missing FBX asset: " + fbxPath);
@@ -467,8 +496,8 @@ namespace CastleOfTheD20.Editor
 
             var modelInst = (GameObject)PrefabUtility.InstantiatePrefab(fbxAsset, visuals.transform);
             modelInst.name = Path.GetFileNameWithoutExtension(fbxPath);
-            // FBX faces -Z in Unity by default; rotate 180 deg Y so hero faces +Z forward
-            modelInst.transform.localEulerAngles = new Vector3(0f, 180f, 0f);
+            // Align hero model facing +Z forward in Unity
+            modelInst.transform.localEulerAngles = new Vector3(0f, modelYawDeg, 0f);
 
             var anim = modelInst.GetComponent<Animator>();
             if (anim == null) anim = modelInst.AddComponent<Animator>();
@@ -489,7 +518,12 @@ namespace CastleOfTheD20.Editor
                     wInst.name = Path.GetFileNameWithoutExtension(weaponPrefabPath);
                     wInst.transform.position = bone.position + worldHandOffset;
                     wInst.transform.rotation = worldWeaponRot;
-                    wInst.transform.localScale = weaponLocalScale;
+                    Vector3 bs = bone.lossyScale;
+                    wInst.transform.localScale = new Vector3(
+                        Mathf.Abs(bs.x) > 1e-4f ? weaponLocalScale.x / bs.x : weaponLocalScale.x,
+                        Mathf.Abs(bs.y) > 1e-4f ? weaponLocalScale.y / bs.y : weaponLocalScale.y,
+                        Mathf.Abs(bs.z) > 1e-4f ? weaponLocalScale.z / bs.z : weaponLocalScale.z);
+                    Debug.Log($"[HeroImportSetup] Mounted {wInst.name} on {rootName}/{mountBoneName}: boneLossyScale={bs}, worldHand={bone.position}");
                 }
             }
 
