@@ -48,6 +48,42 @@ namespace CastleOfTheD20.Tests
         }
 
         [Test]
+        public void Tower_HasTheShingleRoof_AndOuterTimbering()
+        {
+            GameObject ext = GameObject.Find("Tower_Exterior");
+            Assert.IsNotNull(ext, "Tower_Exterior root missing");
+            foreach (string part in new[] { "Tower_Roof", "Timbers_Ground", "Timbers_Upper" })
+            {
+                Transform t = ext.transform.Find(part);
+                Assert.IsNotNull(t, "missing " + part);
+                Assert.Greater(t.GetComponent<MeshFilter>().sharedMesh.vertexCount, 100, part + " has no mesh");
+                foreach (Material m in t.GetComponent<MeshRenderer>().sharedMaterials)
+                    Assert.AreEqual("CastleOfDice/Village Triplanar", m.shader.name, part + " material " + m.name);
+            }
+            // the old low roof of the model stays switched off
+            foreach (MeshRenderer r in GameObject.Find("AlchemistTower_Model").GetComponentsInChildren<MeshRenderer>(true))
+                if (r.name.StartsWith("Roof_")) Assert.IsFalse(r.enabled, r.name + " should be off");
+        }
+
+        [Test]
+        public void RoofAndTimbering_ShowOnlyWhileTheTowerDoesNotHideTheHero()
+        {
+            var cut = Object.FindFirstObjectByType<StoreyCutaway>();
+            Assert.AreEqual(3, cut.ExteriorRenderers.Length);
+            Assert.Greater(cut.TowerRadius, 9.9f);
+            Vector3 camOffset = new Vector3(0f, 19f, -19f); // the follow camera looks down from the south at about 45 degrees
+
+            Vector3 front = new Vector3(5f, 0.5f, -18f);
+            Assert.AreEqual(3, cut.VisibleParts(front, front + camOffset), "in front of the door: whole tower with roof");
+            Vector3 behind = new Vector3(0f, 0.5f, 16f);
+            Assert.AreEqual(1, cut.VisibleParts(behind, behind + camOffset), "behind the tower: roof and timbering hide");
+            Vector3 down = new Vector3(0f, 0.5f, -3f);
+            Assert.AreEqual(0, cut.VisibleParts(down, down + camOffset), "inside downstairs: no upper floor, no roof");
+            Vector3 up = new Vector3(0f, 7f, -3f);
+            Assert.AreEqual(1, cut.VisibleParts(up, up + camOffset), "inside upstairs: upper floor, no roof");
+        }
+
+        [Test]
         public void Hero_CanWalk_FromMarshGate_ToEveryCornerOfTheYard()
         {
             Vector3 spawn = GameObject.Find("Spawn_Tower_From_Marsh").transform.position;
