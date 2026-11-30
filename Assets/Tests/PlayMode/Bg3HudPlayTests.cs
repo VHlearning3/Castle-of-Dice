@@ -138,6 +138,8 @@ namespace CastleOfTheD20.Tests.PlayMode
             Assert.GreaterOrEqual(aimedShot, 0, "Kestrel has Aimed Shot on the bar");
             int shotSlot = aimedShot;
             yield return Shot("3_tooltip_aimed_shot", () => AbilityTooltipUI.ShowTooltipForSlot(shotSlot, (RectTransform)buttons[shotSlot].transform));
+            AbilityTooltipUI.ShowTooltipForSlot(shotSlot, (RectTransform)buttons[shotSlot].transform); // without HUD_SHOTS_DIR the picture step shows nothing
+            yield return null;
             AssertCardFits("Aimed Shot");
             int last = Mathf.Min(kestrel.ActiveAbilities.Count, buttons.Count) - 1;
             yield return Shot("4_tooltip_last_slot", () => AbilityTooltipUI.ShowTooltipForSlot(last, (RectTransform)buttons[last].transform));
