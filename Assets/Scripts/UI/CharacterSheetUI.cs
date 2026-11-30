@@ -34,6 +34,9 @@ namespace CastleOfTheD20.UI
         // Party (2026-11-29): one button per party member above the page tabs
         private readonly Image[] heroBacks = new Image[3];
         private readonly GameObject[] heroButtons = new GameObject[3];
+        private readonly Image[] heroPictures = new Image[3];
+        private readonly TMP_Text[] heroLabels = new TMP_Text[3];
+        private readonly CharacterClassType[] heroSlotClasses = new CharacterClassType[3];
         private Tab tab = Tab.Stats;
         private PlayerUnit shownHero;
 
@@ -177,6 +180,7 @@ namespace CastleOfTheD20.UI
         public void Refresh(PlayerUnit hero)
         {
             BuildUI();
+            RebindHeroButtons();
             if (hero == null) return;
 
             CharacterClassType classType = hero.CharacterClass != null ? hero.CharacterClass.ClassType : CharacterClassType.Warrior;
@@ -202,7 +206,7 @@ namespace CastleOfTheD20.UI
             for (int i = 0; i < heroButtons.Length; i++)
             {
                 if (heroButtons[i] == null) continue;
-                PlayerUnit member = PartyFrameUI.HeroFor(World.PartySwitch.SlotClass(i));
+                PlayerUnit member = PartyFrameUI.HeroFor(heroSlotClasses[i]);
                 heroButtons[i].SetActive(member != null);
                 if (heroBacks[i] != null) heroBacks[i].color = member == hero ? new Color(0.55f, 0.42f, 0.14f, 1f) : new Color(0.10f, 0.09f, 0.12f, 0.95f);
             }
@@ -217,6 +221,31 @@ namespace CastleOfTheD20.UI
 
         /// <summary>The hero whose sheet is on show.</summary>
         public PlayerUnit ShownHero => shownHero;
+
+        /// <summary>Tests: the hero class the party button <paramref name="index"/> shows.</summary>
+        public CharacterClassType HeroButtonClass(int index) => heroSlotClasses[index];
+
+        /// <summary>Tests: the name on the party button <paramref name="index"/>.</summary>
+        public string HeroButtonLabel(int index) => heroLabels[index] != null ? heroLabels[index].text : string.Empty;
+
+        /// <summary>
+        /// Points the party buttons at the party that travels now (2026-11-30: the sheet is built when the game
+        /// starts, before a picked party or Bram's crew is read, so the buttons used to stay Roland, Elisa, Sylvaine).
+        /// </summary>
+        private void RebindHeroButtons()
+        {
+            for (int i = 0; i < heroButtons.Length; i++)
+            {
+                if (heroButtons[i] == null) continue;
+                CharacterClassType memberType = World.PartySwitch.SlotClass(i);
+                if (heroSlotClasses[i] == memberType && heroLabels[i] != null && heroLabels[i].text.Length > 0) continue;
+                heroSlotClasses[i] = memberType;
+                heroButtons[i].name = "Hero_" + memberType;
+                if (heroPictures[i] != null) heroPictures[i].sprite = HeroOrbUI.PortraitFor(memberType);
+                CharacterClassSO memberClass = Data.HeroRosterSO.Find(memberType);
+                if (heroLabels[i] != null) heroLabels[i].text = memberClass != null ? ShortName(memberClass.CharacterName) : memberType.ToString();
+            }
+        }
 
         /// <summary>HP, AC, speed, initiative, attack bonus and save DC in one line.</summary>
         public static string BuildStatsLine(PlayerUnit hero)
@@ -416,15 +445,23 @@ namespace CastleOfTheD20.UI
             titleText.fontStyle = FontStyles.Bold;
             TopLeft(titleText.rectTransform, new Vector2(24f, -16f));
             titleText.alignment = TextAlignmentOptions.MidlineLeft;
+            // Long names ("Captain Bram "Powderbeard" Vance") shrink to one line instead of running into the subtitle
+            titleText.textWrappingMode = TextWrappingModes.NoWrap;
+            titleText.enableAutoSizing = true;
+            titleText.fontSizeMin = 16f;
+            titleText.fontSizeMax = 28f;
+            titleText.overflowMode = TextOverflowModes.Ellipsis;
             subtitleText = Text("Subtitle", panel, string.Empty, 16f, UITheme.CreamText, Vector2.zero, new Vector2(PanelWidth - 48f, 24f));
             TopLeft(subtitleText.rectTransform, new Vector2(24f, -54f));
             subtitleText.alignment = TextAlignmentOptions.MidlineLeft;
+            subtitleText.textWrappingMode = TextWrappingModes.NoWrap;
+            subtitleText.overflowMode = TextOverflowModes.Ellipsis;
 
-            // One button per party member (Roland, Elisa, Sylvaine)
+            // One button per party member in portrait order; RebindHeroButtons fills in who they are
             for (int i = 0; i < heroButtons.Length; i++)
             {
-                CharacterClassType memberType = World.PartySwitch.SlotClass(i);
-                RectTransform heroRect = Rect("Hero_" + memberType, panel, new Vector2(132f, 34f), Vector2.zero);
+                int slot = i;
+                RectTransform heroRect = Rect("Hero_" + slot, panel, new Vector2(132f, 34f), Vector2.zero);
                 TopLeft(heroRect, new Vector2(24f + i * 140f, -86f));
                 Image back = heroRect.gameObject.AddComponent<Image>();
                 back.sprite = HudShapes.RoundedSquare;
@@ -432,22 +469,26 @@ namespace CastleOfTheD20.UI
                 heroBacks[i] = back;
                 Button button = heroRect.gameObject.AddComponent<Button>();
                 button.targetGraphic = back;
-                button.onClick.AddListener(() => ShowHero(memberType));
+                button.onClick.AddListener(() => ShowHero(heroSlotClasses[slot]));
                 RectTransform pic = Rect("Portrait", heroRect, new Vector2(30f, 30f), Vector2.zero);
                 pic.anchorMin = pic.anchorMax = new Vector2(0f, 0.5f);
                 pic.pivot = new Vector2(0f, 0.5f);
                 pic.anchoredPosition = new Vector2(3f, 0f);
                 Image picImage = pic.gameObject.AddComponent<Image>();
-                picImage.sprite = HeroOrbUI.PortraitFor(memberType);
                 picImage.preserveAspect = true;
                 picImage.raycastTarget = false;
-                CharacterClassSO memberClass = Data.HeroRosterSO.Find(memberType);
-                string shortName = memberClass != null ? ShortName(memberClass.CharacterName) : memberType.ToString();
-                TMP_Text label = Text("Label", heroRect, shortName, 15f, UITheme.CreamText, Vector2.zero, new Vector2(96f, 34f));
+                heroPictures[i] = picImage;
+                TMP_Text label = Text("Label", heroRect, string.Empty, 15f, UITheme.CreamText, Vector2.zero, new Vector2(96f, 34f));
                 label.rectTransform.anchoredPosition = new Vector2(16f, 0f);
                 label.fontStyle = FontStyles.Bold;
+                label.textWrappingMode = TextWrappingModes.NoWrap;
+                label.enableAutoSizing = true;
+                label.fontSizeMin = 11f;
+                label.fontSizeMax = 15f;
+                heroLabels[i] = label;
                 heroButtons[i] = heroRect.gameObject;
             }
+            RebindHeroButtons();
 
             string[] tabNames = { "Stats", "Skills & Level", "Features" };
             float[] tabWidths = { 110f, 170f, 130f };
@@ -515,13 +556,14 @@ namespace CastleOfTheD20.UI
             if (hero != null) Refresh(hero);
         }
 
-        /// <summary>"Sir Roland the Brave" -> "Roland", "Scholar Elisa Star-Eye" -> "Elisa", "Sylvaine the Veiled" -> "Sylvaine".</summary>
+        /// <summary>"Sir Roland the Brave" -> "Roland", "Scholar Elisa Star-Eye" -> "Elisa", "Sylvaine the Veiled" -> "Sylvaine",
+        /// "Captain Bram "Powderbeard" Vance" -> "Bram", "Sister Maren" -> "Maren".</summary>
         public static string ShortName(string fullName)
         {
             if (string.IsNullOrEmpty(fullName)) return string.Empty;
             string[] words = fullName.Split(' ');
             int start = 0;
-            if (words.Length > 1 && (words[0] == "Sir" || words[0] == "Scholar" || words[0] == "Sister" || words[0] == "Lady")) start = 1;
+            if (words.Length > 1 && (words[0] == "Sir" || words[0] == "Scholar" || words[0] == "Sister" || words[0] == "Lady" || words[0] == "Captain" || words[0] == "Brother")) start = 1;
             return words[start];
         }
 

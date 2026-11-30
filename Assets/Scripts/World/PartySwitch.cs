@@ -27,8 +27,25 @@ namespace CastleOfTheD20.World
         /// <summary>The hero answering to a portrait slot (0 = F1): the party in fixed roster order.</summary>
         public static CharacterClassType SlotClass(int slot)
         {
-            CharacterClassType[] members = PartySpawner.Members;
+            CharacterClassType[] members = CurrentMembers();
             return members[Mathf.Clamp(slot, 0, members.Length - 1)];
+        }
+
+        /// <summary>
+        /// The party that travels now, in portrait order: the same heroes <see cref="PartySpawner"/> builds. A leader
+        /// who is not in the stored party (no party picked, an older save) travels with their own default crew.
+        /// Read live, so the portraits and the hero sheet follow a party picked after they were built (2026-11-30).
+        /// </summary>
+        public static CharacterClassType[] CurrentMembers()
+        {
+            CharacterClassType[] members = PartySpawner.Members;
+            PlayerUnit leader = Party.Leader;
+            if (leader != null && !leader.IsCompanion && leader.CharacterClass != null)
+            {
+                CharacterClassType leaderType = leader.CharacterClass.ClassType;
+                if (Array.IndexOf(members, leaderType) < 0) members = PartySpawner.MembersFor(leaderType);
+            }
+            return members;
         }
 
         /// <summary>
