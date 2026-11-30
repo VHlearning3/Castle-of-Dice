@@ -63,6 +63,9 @@ namespace CastleOfTheD20.Dialogue
         /// <summary>Whether a conversation is currently active.</summary>
         public bool IsInDialogue => isInDialogue;
 
+        /// <summary>Whether any conversation is open (without auto-creating the controller).</summary>
+        public static bool IsAnyDialogueOpen => instance != null && instance.isInDialogue;
+
         /// <summary>
         /// Combat debuff tags gained from dialogues. They live in <see cref="StoryFlags"/>, so a bonus won in
         /// the village (Baldur's [Lore]) survives scene changes and is saved.

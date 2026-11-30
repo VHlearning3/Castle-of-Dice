@@ -124,6 +124,11 @@ namespace CastleOfTheD20.UI
         private readonly List<GameObject> spawnedButtons = new List<GameObject>();
         private string currentFullText = "";
 
+        // The choices wait until the line is fully shown (BG3 style, Vili 2026-11-30)
+        private CanvasGroup optionsCanvasGroup;
+        private bool continueWanted;
+        private bool pressStartedWhileTyping;
+
         #endregion
 
         #region Unity Lifecycle
@@ -672,27 +677,91 @@ namespace CastleOfTheD20.UI
             {
                 StopCoroutine(activeTypewriterCoroutine);
             }
-            activeTypewriterCoroutine = StartCoroutine(TypewriterRoutine(currentFullText));
+            activeTypewriterCoroutine = null;
+            pressStartedWhileTyping = false;
 
-            // 4. Build Choice Options
+            // 4. Build Choice Options (hidden while the line types out)
             BuildOptions(node);
+            SetChoicesRevealed(false);
+
+            activeTypewriterCoroutine = StartCoroutine(TypewriterRoutine(currentFullText));
         }
 
         private IEnumerator TypewriterRoutine(string fullText)
         {
-            if (dialogueBodyText == null) yield break;
-
-            dialogueBodyText.text = "";
-            for (int i = 0; i < fullText.Length; i++)
+            if (dialogueBodyText != null)
             {
-                dialogueBodyText.text += fullText[i];
-                yield return new WaitForSecondsRealtime(typewriterSpeed);
+                dialogueBodyText.text = "";
+                for (int i = 0; i < fullText.Length; i++)
+                {
+                    dialogueBodyText.text += fullText[i];
+                    yield return new WaitForSecondsRealtime(typewriterSpeed);
+                }
             }
+
+            activeTypewriterCoroutine = null;
+            SetChoicesRevealed(true);
+        }
+
+        /// <summary>Whether the current line is still typing out.</summary>
+        public bool IsTyping => activeTypewriterCoroutine != null;
+
+        /// <summary>
+        /// Shows the whole line at once and reveals the choices (a click during the typewriter, BG3 style).
+        /// </summary>
+        public void CompleteTyping()
+        {
+            if (activeTypewriterCoroutine != null)
+            {
+                StopCoroutine(activeTypewriterCoroutine);
+                activeTypewriterCoroutine = null;
+            }
+            if (dialogueBodyText != null) dialogueBodyText.text = currentFullText;
+            SetChoicesRevealed(true);
+        }
+
+        /// <summary>Whether the choices (or Continue) can be seen and clicked.</summary>
+        public bool ChoicesRevealed { get; private set; } = true;
+
+        private void SetChoicesRevealed(bool revealed)
+        {
+            ChoicesRevealed = revealed;
+            if (optionsContainer != null)
+            {
+                if (optionsCanvasGroup == null)
+                {
+                    optionsCanvasGroup = optionsContainer.GetComponent<CanvasGroup>();
+                    if (optionsCanvasGroup == null) optionsCanvasGroup = optionsContainer.gameObject.AddComponent<CanvasGroup>();
+                }
+                optionsCanvasGroup.alpha = revealed ? 1f : 0f;
+                optionsCanvasGroup.interactable = revealed;
+                optionsCanvasGroup.blocksRaycasts = revealed;
+            }
+            if (continueButton != null && continueWanted)
+            {
+                continueButton.gameObject.SetActive(revealed);
+            }
+        }
+
+        private void Update()
+        {
+            if (!IsTyping)
+            {
+                // A new press after the line is shown is a real choice again
+                if (pressStartedWhileTyping && GameInput.GetLeftMouseButtonDown()) pressStartedWhileTyping = false;
+                return;
+            }
+            if (!GameInput.GetLeftMouseButtonDown() && !GameInput.GetKeyDown(KeyCode.Space) && !GameInput.GetKeyDown(KeyCode.Return)) return;
+
+            // This press only finishes the line; it must not also pick a choice that appears under the cursor
+            pressStartedWhileTyping = GameInput.GetLeftMouseButtonDown();
+            CompleteTyping();
         }
 
         private void BuildOptions(DialogueNodeSO node)
         {
             ClearSpawnedButtons();
+            continueWanted = false;
 
             if (optionsContainer != null)
             {
@@ -826,6 +895,7 @@ namespace CastleOfTheD20.UI
             else
             {
                 // No options: show continue button
+                continueWanted = true;
                 if (continueButton != null)
                 {
                     continueButton.gameObject.SetActive(true);
@@ -940,19 +1010,26 @@ namespace CastleOfTheD20.UI
 
         private void OnOptionSelected(DialogueOption option)
         {
-            // If text is still typing, finish typing immediately on first click
-            if (dialogueBodyText != null && dialogueBodyText.text.Length < currentFullText.Length)
-            {
-                if (activeTypewriterCoroutine != null) StopCoroutine(activeTypewriterCoroutine);
-                dialogueBodyText.text = currentFullText;
-            }
+            // The mouse press that skipped the typewriter does not also choose (BG3 style)
+            if (SwallowSkipClick()) return;
+            if (IsTyping) CompleteTyping();
 
             DialogueController.Instance?.SelectOption(option);
         }
 
         private void OnContinueClicked()
         {
+            if (SwallowSkipClick()) return;
+            if (IsTyping) CompleteTyping();
+
             DialogueController.Instance?.EndDialogue();
+        }
+
+        private bool SwallowSkipClick()
+        {
+            if (!pressStartedWhileTyping) return false;
+            pressStartedWhileTyping = false;
+            return true;
         }
 
         /// <summary>
