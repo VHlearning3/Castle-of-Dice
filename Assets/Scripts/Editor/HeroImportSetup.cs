@@ -62,6 +62,13 @@ namespace CastleOfTheD20.Editor
         private const string WrenCtrl = AnimatorsDir + "/Hero_Druid_Wren_Animator.controller";
         private const string WrenPrefab = PrefabsDir + "/Hero_Druid_Wren.prefab";
 
+        private const string VesperDir = "Assets/Characters/Heroes/Warlock_Vesper";
+        private const string VesperFbx = VesperDir + "/Warlock_Vesper.fbx";
+        private const string VesperTex = VesperDir + "/Vesper_Atlas_2k.png";
+        private const string VesperMat = VesperDir + "/M_Warlock_Vesper.mat";
+        private const string VesperCtrl = AnimatorsDir + "/Hero_Warlock_Vesper_Animator.controller";
+        private const string VesperPrefab = PrefabsDir + "/Hero_Warlock_Vesper.prefab";
+
         private const string Ual1Fbx = UalDir + "/UAL1_Standard.fbx";
         private const string Ual2Fbx = UalDir + "/UAL2_Standard.fbx";
 
@@ -69,6 +76,7 @@ namespace CastleOfTheD20.Editor
         private const string BowPrefab = "Assets/PREFABS/AssetLibrary/Bows/Bow_01_Longbow.prefab";
         private const string AxePrefab = "Assets/PREFABS/AssetLibrary/Axes/Axe_01_Bearded.prefab";
         private const string StaffPrefab = "Assets/PREFABS/AssetLibrary/Staves/Staff_05_AntlerEmerald.prefab";
+        private const string TomePrefab = "Assets/PREFABS/AssetLibrary/Items/Book_02_ArcaneTome.prefab";
 
         public static void SetupMarenAndKestrel()
         {
@@ -88,6 +96,7 @@ namespace CastleOfTheD20.Editor
             ConfigureTexture(FennickTex);
             ConfigureTexture(LuteTex);
             ConfigureTexture(WrenTex);
+            ConfigureTexture(VesperTex);
 
             // 2. Materials (URP Lit matte matching M_BlondeElf)
             Material matMaren = CreateOrUpdateHeroMaterial(MarenMat, "M_Cleric_Maren", MarenTex);
@@ -96,6 +105,7 @@ namespace CastleOfTheD20.Editor
             Material matFennick = CreateOrUpdateHeroMaterial(FennickMat, "M_Bard_Fennick", FennickTex);
             Material matLute = CreateOrUpdateHeroMaterial(LuteMat, "M_Bard_Lute", LuteTex);
             Material matWren = CreateOrUpdateHeroMaterial(WrenMat, "M_Druid_Wren", WrenTex);
+            Material matVesper = CreateOrUpdateHeroMaterial(VesperMat, "M_Warlock_Vesper", VesperTex);
 
             // 3. Hero FBXs -> Humanoid Avatar + Material Remap
             Avatar marenAvatar = ConfigureHeroModel(MarenFbx, "M_Cleric_Maren", matMaren);
@@ -104,6 +114,7 @@ namespace CastleOfTheD20.Editor
             Avatar fennickAvatar = ConfigureHeroModel(FennickFbx, "M_Bard_Fennick", matFennick);
             ConfigurePropPrefab(LuteFbx, "M_Bard_Lute", matLute, LutePrefab, "Bard_Lute");
             Avatar wrenAvatar = ConfigureHeroModel(WrenFbx, "M_Druid_Wren", matWren);
+            Avatar vesperAvatar = ConfigureHeroModel(VesperFbx, "M_Warlock_Vesper", matVesper);
 
             // 4. Animation FBXs -> Humanoid
             ConfigureAnimFbx(Ual1Fbx, null, new HashSet<string> { "Idle_Loop", "Walk_Loop", "Jog_Fwd_Loop", "Idle_Talking_Loop" });
@@ -147,12 +158,15 @@ namespace CastleOfTheD20.Editor
                 playLute = AssetDatabase.LoadAllAssetsAtPath(FennickPlayFbx).OfType<AnimationClip>().FirstOrDefault(c => !c.name.StartsWith("__preview__"));
             AnimationClip druidCast = FindClip(clips, "Farm_PlantSeed", "Spell_Simple_Shoot");
             Debug.Log($"[HeroImportSetup] Wren clips: Attack={cast?.name}, CastSpell={druidCast?.name}");
+            AnimationClip warlockThrow = FindClip(clips, "OverhandThrow", "Spell_Simple_Shoot");
+            Debug.Log($"[HeroImportSetup] Vesper clips: Attack={cast?.name}, CastSpell={warlockThrow?.name}");
 
             AnimatorController marenCtrl = BuildHeroController(MarenCtrl, idle, walk, run, melee, cast, hit, die, victory, drink);
             AnimatorController kestrelCtrl = BuildHeroController(KestrelCtrl, idle, walk, run, bowShoot, cast, hit, die, victory, drink);
             AnimatorController grisaCtrl = BuildHeroController(GrisaCtrl, idle, walk, run, heavyAtk, brawlCast, hit, die, victory, drink);
             AnimatorController fennickCtrl = BuildHeroController(FennickCtrl, idle, walk, run, playLute, playLute, hit, die, victory, drink);
             AnimatorController wrenCtrl = BuildHeroController(WrenCtrl, idle, walk, run, cast, druidCast, hit, die, victory, drink);
+            AnimatorController vesperCtrl = BuildHeroController(VesperCtrl, idle, walk, run, cast, warlockThrow, hit, die, victory, drink);
 
             // 6. Build Prefabs with mounted AssetLibrary weapons (world-aligned grip in T-pose!)
             BuildHeroPrefab(MarenPrefab, "Hero_Cleric_Maren", MarenFbx, marenAvatar, marenCtrl,
@@ -186,6 +200,13 @@ namespace CastleOfTheD20.Editor
                 new Vector3(0.055f, -0.045f, 0.025f),
                 Quaternion.LookRotation(new Vector3(0.30f, 0.82f, -0.48f).normalized, new Vector3(-0.62f, 0.62f, -0.48f).normalized),
                 Vector3.one * 0.80f,
+                180f);
+
+            BuildHeroPrefab(VesperPrefab, "Hero_Warlock_Vesper", VesperFbx, vesperAvatar, vesperCtrl,
+                TomePrefab, "hand_l",
+                new Vector3(0.055f, -0.052f, 0.022f),
+                Quaternion.LookRotation(new Vector3(0.20f, 0.90f, -0.38f).normalized, new Vector3(-0.75f, 0.35f, -0.56f).normalized),
+                Vector3.one * 0.78f,
                 180f);
 
             AssetDatabase.SaveAssets();
@@ -225,6 +246,7 @@ namespace CastleOfTheD20.Editor
                 CaptureHeroSet("Grisa", GrisaPrefab, GrisaCtrl, "Attack", "CastSpell", cam);
                 CaptureHeroSet("Fennick", FennickPrefab, FennickCtrl, "Attack", "Idle", cam);
                 CaptureHeroSet("Wren", WrenPrefab, WrenCtrl, "Attack", "CastSpell", cam);
+                CaptureHeroSet("Vesper", VesperPrefab, VesperCtrl, "Attack", "CastSpell", cam);
             }
             finally
             {
