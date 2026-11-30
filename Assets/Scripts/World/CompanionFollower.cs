@@ -32,7 +32,8 @@ namespace CastleOfTheD20.World
         private const float RetargetDistance = 0.75f;
         private const float StuckSeconds = 3f;
         private const float StuckProgress = 0.3f;
-        private const float FloorDifference = 4f;
+        /// <summary>A companion this much higher or lower than the leader is on another floor.</summary>
+        public const float FloorDifference = 4f;
 
         [Tooltip("0 = left of the leader's path, 1 = right.")]
         [SerializeField] private int slotIndex;

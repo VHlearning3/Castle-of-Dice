@@ -140,6 +140,30 @@ namespace CastleOfTheD20.Tests
         }
 
         [Test]
+        public void Encounter_BringsACompanionLeftUpstairs_BesideTheLeader()
+        {
+            // Vili 2026-11-30: the cellar hatch moves only the leader and the rats attack at once
+            PlayerUnit roland = Hero("Character_Warrior_SirRoland", new Vector2Int(5, 5), false);
+            PlayerUnit elisa = Hero("Character_Mage_Elira", new Vector2Int(6, 5), true);
+            roland.transform.position = new Vector3(0f, -49.8f, -5f);
+            elisa.transform.position = new Vector3(3f, 0f, 20f);
+
+            Assert.IsTrue(DungeonRoomController.BringAlongIfLeftBehind(elisa, roland), "upstairs is another floor");
+            Assert.Less(Mathf.Abs(elisa.transform.position.y - roland.transform.position.y), 1f);
+            Assert.Less(Vector3.Distance(elisa.transform.position, roland.transform.position), 3f);
+
+            // A companion walking right behind stays where they are
+            Vector3 near = roland.transform.position + new Vector3(1.5f, 0f, -1f);
+            elisa.transform.position = near;
+            Assert.IsFalse(DungeonRoomController.BringAlongIfLeftBehind(elisa, roland));
+            Assert.AreEqual(near, elisa.transform.position);
+
+            // Far behind on the same floor counts too
+            elisa.transform.position = roland.transform.position + new Vector3(30f, 0f, 0f);
+            Assert.IsTrue(DungeonRoomController.BringAlongIfLeftBehind(elisa, roland));
+        }
+
+        [Test]
         public void Awareness_TheNoisiestSneaks_TheSharpestKeepsWatch()
         {
             PlayerUnit roland = Hero("Character_Warrior_SirRoland", new Vector2Int(1, 1), false);
