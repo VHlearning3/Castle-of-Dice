@@ -63,7 +63,7 @@ namespace CastleOfTheD20.Tests.PlayMode
                 foreach (Rect other in rects) Assert.IsFalse(r.Overlaps(other), card.name + " does not cover another card");
                 rects.Add(r);
             }
-            Assert.IsFalse(BeginButton().interactable, "Begin waits for three heroes");
+            Assert.IsFalse(BeginButton(menu).interactable, "Begin waits for three heroes");
 
             CharacterClassSO maren = roster.ClassFor(CharacterClassType.Cleric);
             CharacterClassSO grisa = roster.ClassFor(CharacterClassType.Barbarian);
@@ -75,7 +75,7 @@ namespace CastleOfTheD20.Tests.PlayMode
             menu.PickHero(grisa);
             menu.PickHero(wren);
             Assert.AreEqual(new[] { maren, grisa, wren }, new List<CharacterClassSO>(menu.PartyPicks).ToArray());
-            Assert.IsTrue(BeginButton().interactable);
+            Assert.IsTrue(BeginButton(menu).interactable);
             yield return Shot("party_picker.png");
 
             menu.BeginPickedAdventure();
@@ -106,10 +106,12 @@ namespace CastleOfTheD20.Tests.PlayMode
             Assert.AreSame(model.GetComponent<Animator>(), hero.UnitAnimator, type + " animates its own model");
         }
 
-        private static UnityEngine.UI.Button BeginButton()
+        private static UnityEngine.UI.Button BeginButton(MainMenuController menu)
         {
-            GameObject modal = GameObject.Find("ClassSelectionModal");
-            return modal.transform.Find("Begin_Btn").GetComponent<UnityEngine.UI.Button>();
+            // The modal's name differs between the scene's own menu and one built at runtime: go through a card
+            Transform begin = menu.PickerCards[0].parent.Find("Begin_Btn");
+            Assert.IsNotNull(begin, "Choose Your Hero has a Begin Adventure button");
+            return begin.GetComponent<UnityEngine.UI.Button>();
         }
 
         private static Rect ScreenRect(RectTransform rt)
