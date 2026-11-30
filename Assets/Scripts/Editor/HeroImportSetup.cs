@@ -76,6 +76,7 @@ namespace CastleOfTheD20.Editor
         private const string BowPrefab = "Assets/PREFABS/AssetLibrary/Bows/Bow_01_Longbow.prefab";
         private const string AxePrefab = "Assets/PREFABS/AssetLibrary/Axes/Axe_01_Bearded.prefab";
         private const string StaffPrefab = "Assets/PREFABS/AssetLibrary/Staves/Staff_05_AntlerEmerald.prefab";
+        private const string WarlockCastClip = "Spell_Simple_Idle_Loop";
         private const string TomePrefab = "Assets/PREFABS/AssetLibrary/Items/Book_02_ArcaneTome.prefab";
 
         public static void SetupMarenAndKestrel()
@@ -158,7 +159,8 @@ namespace CastleOfTheD20.Editor
                 playLute = AssetDatabase.LoadAllAssetsAtPath(FennickPlayFbx).OfType<AnimationClip>().FirstOrDefault(c => !c.name.StartsWith("__preview__"));
             AnimationClip druidCast = FindClip(clips, "Farm_PlantSeed", "Spell_Simple_Shoot");
             Debug.Log($"[HeroImportSetup] Wren clips: Attack={cast?.name}, CastSpell={druidCast?.name}");
-            AnimationClip warlockThrow = FindClip(clips, "OverhandThrow", "Spell_Simple_Shoot");
+            // CastSpell = channelled hex (left palm out, right fist keeps the tome). OverhandThrow opened the tome hand and crouched low.
+            AnimationClip warlockThrow = FindClip(clips, WarlockCastClip, "Spell_Simple_Shoot");
             Debug.Log($"[HeroImportSetup] Vesper clips: Attack={cast?.name}, CastSpell={warlockThrow?.name}");
 
             AnimatorController marenCtrl = BuildHeroController(MarenCtrl, idle, walk, run, melee, cast, hit, die, victory, drink);
@@ -202,20 +204,72 @@ namespace CastleOfTheD20.Editor
                 Vector3.one * 0.80f,
                 180f);
 
-            BuildHeroPrefab(VesperPrefab, "Hero_Warlock_Vesper", VesperFbx, vesperAvatar, vesperCtrl,
-                TomePrefab, "hand_l",
-                new Vector3(0.055f, -0.052f, 0.022f),
-                Quaternion.LookRotation(new Vector3(0.20f, 0.90f, -0.38f).normalized, new Vector3(-0.75f, 0.35f, -0.56f).normalized),
-                Vector3.one * 0.78f,
-                180f);
+            BuildVesperPrefab(vesperAvatar, vesperCtrl);
 
             AssetDatabase.SaveAssets();
             Debug.Log("[HeroImportSetup] SetupAllHeroes completed cleanly.");
         }
 
+        // Tome in the RIGHT hand: Spell_Simple_Shoot (Attack) opens and extends the left hand, which left the
+        // book stuck to the back of the open palm. Values mirror the old hand_l grip across X.
+        private static void BuildVesperPrefab(Avatar vesperAvatar, AnimatorController vesperCtrl)
+        {
+            BuildHeroPrefab(VesperPrefab, "Hero_Warlock_Vesper", VesperFbx, vesperAvatar, vesperCtrl,
+                TomePrefab, "hand_r",
+                new Vector3(-0.055f, -0.052f, 0.022f),
+                Quaternion.LookRotation(new Vector3(-0.20f, 0.90f, -0.38f).normalized, new Vector3(0.75f, 0.35f, -0.56f).normalized),
+                Vector3.one * 0.78f,
+                180f);
+        }
+
+        /// <summary>Re-imports Vesper only (texture, material, FBX avatar) and rebuilds her prefab with the existing controller.</summary>
+        public static void SetupVesper()
+        {
+            ConfigureTexture(VesperTex);
+            Material matVesper = CreateOrUpdateHeroMaterial(VesperMat, "M_Warlock_Vesper", VesperTex);
+            Avatar vesperAvatar = ConfigureHeroModel(VesperFbx, "M_Warlock_Vesper", matVesper);
+            var ctrl = AssetDatabase.LoadAssetAtPath<AnimatorController>(VesperCtrl);
+            if (ctrl == null) throw new Exception("Missing controller " + VesperCtrl);
+            var clips = new Dictionary<string, AnimationClip>(StringComparer.OrdinalIgnoreCase);
+            CollectClips(Ual1Fbx, clips);
+            CollectClips(Ual2Fbx, clips);
+            AnimationClip castClip = FindClip(clips, WarlockCastClip, "Spell_Simple_Shoot");
+            var castState = ctrl.layers[0].stateMachine.states.Select(s => s.state).FirstOrDefault(s => s.name == "CastSpell");
+            if (castState == null || castClip == null) throw new Exception("Vesper CastSpell state or clip missing");
+            castState.motion = castClip;
+            EditorUtility.SetDirty(ctrl);
+            Debug.Log($"[HeroImportSetup] Vesper CastSpell = {castClip.name}");
+            BuildVesperPrefab(vesperAvatar, ctrl);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[HeroImportSetup] SetupVesper completed cleanly.");
+        }
+
+        /// <summary>Review shots for Vesper only (includes the CastSpell pose) into D:\Unity\_shots\2026-11-30_vesper_fix.</summary>
+        public static void CaptureVesperShots()
+        {
+            CaptureShots(@"D:\Unity\_shots\2026-11-30_vesper_fix", () => CaptureHeroSet("Vesper", VesperPrefab, VesperCtrl, "Attack", "CastSpell", null));
+        }
+
         public static void CaptureHeroReviewShots()
         {
-            Directory.CreateDirectory(ShotsDir);
+            CaptureShots(ShotsDir, () =>
+            {
+                CaptureHeroSet("Maren", MarenPrefab, MarenCtrl, "Attack", "CastSpell", null);
+                CaptureHeroSet("Kestrel", KestrelPrefab, KestrelCtrl, "Attack", "Idle", null);
+                CaptureHeroSet("Grisa", GrisaPrefab, GrisaCtrl, "Attack", "CastSpell", null);
+                CaptureHeroSet("Fennick", FennickPrefab, FennickCtrl, "Attack", "Idle", null);
+                CaptureHeroSet("Wren", WrenPrefab, WrenCtrl, "Attack", "CastSpell", null);
+                CaptureHeroSet("Vesper", VesperPrefab, VesperCtrl, "Attack", "CastSpell", null);
+            });
+        }
+
+        private static Camera s_cam;
+        private static string s_shotsDir = ShotsDir;
+
+        private static void CaptureShots(string dir, Action body)
+        {
+            s_shotsDir = dir;
+            Directory.CreateDirectory(dir);
 
             // Create clean lighting in active untitled scene (never saved!)
             var lightKeyGo = new GameObject("PreviewKey");
@@ -239,26 +293,25 @@ namespace CastleOfTheD20.Editor
             cam.nearClipPlane = 0.05f;
             cam.farClipPlane = 50f;
 
+            s_cam = cam;
             try
             {
-                CaptureHeroSet("Maren", MarenPrefab, MarenCtrl, "Attack", "CastSpell", cam);
-                CaptureHeroSet("Kestrel", KestrelPrefab, KestrelCtrl, "Attack", "Idle", cam);
-                CaptureHeroSet("Grisa", GrisaPrefab, GrisaCtrl, "Attack", "CastSpell", cam);
-                CaptureHeroSet("Fennick", FennickPrefab, FennickCtrl, "Attack", "Idle", cam);
-                CaptureHeroSet("Wren", WrenPrefab, WrenCtrl, "Attack", "CastSpell", cam);
-                CaptureHeroSet("Vesper", VesperPrefab, VesperCtrl, "Attack", "CastSpell", cam);
+                body();
             }
             finally
             {
+                s_cam = null;
                 UnityEngine.Object.DestroyImmediate(camGo);
                 UnityEngine.Object.DestroyImmediate(lightKeyGo);
                 UnityEngine.Object.DestroyImmediate(lightFillGo);
             }
-            Debug.Log("[HeroImportSetup] CaptureHeroReviewShots completed to " + ShotsDir);
+            Debug.Log("[HeroImportSetup] Review shots completed to " + dir);
         }
 
         private static void CaptureHeroSet(string label, string prefabPath, string ctrlPath, string combatState, string altState, Camera cam)
         {
+            if (cam == null) cam = s_cam;
+            string shotsDir = s_shotsDir;
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
             var ctrl = AssetDatabase.LoadAssetAtPath<AnimatorController>(ctrlPath);
             if (prefab == null || ctrl == null) throw new Exception("Missing prefab or controller for " + label);
@@ -284,10 +337,10 @@ namespace CastleOfTheD20.Editor
                         AnimationMode.SampleAnimationClip(anim.gameObject, idleClip, 0.1f);
                         AnimationMode.EndSampling();
                     }
-                    RenderView(cam, new Vector3(0f, 0.90f, 0f), 180f, 8f, 3.6f, Path.Combine(ShotsDir, $"Unity_{label}_front.png"), 900, 1100);
-                    RenderView(cam, new Vector3(0f, 0.90f, 0f), 145f, 10f, 3.6f, Path.Combine(ShotsDir, $"Unity_{label}_3quarter.png"), 900, 1100);
-                    RenderView(cam, new Vector3(0f, 0.90f, 0f), 0f, 8f, 3.6f, Path.Combine(ShotsDir, $"Unity_{label}_back.png"), 900, 1100);
-                    RenderView(cam, new Vector3(0f, 1.56f, 0f), 165f, 5f, 1.15f, Path.Combine(ShotsDir, $"Unity_{label}_face.png"), 900, 900);
+                    RenderView(cam, new Vector3(0f, 0.90f, 0f), 180f, 8f, 3.6f, Path.Combine(shotsDir, $"Unity_{label}_front.png"), 900, 1100);
+                    RenderView(cam, new Vector3(0f, 0.90f, 0f), 145f, 10f, 3.6f, Path.Combine(shotsDir, $"Unity_{label}_3quarter.png"), 900, 1100);
+                    RenderView(cam, new Vector3(0f, 0.90f, 0f), 0f, 8f, 3.6f, Path.Combine(shotsDir, $"Unity_{label}_back.png"), 900, 1100);
+                    RenderView(cam, new Vector3(0f, 1.56f, 0f), 165f, 5f, 1.15f, Path.Combine(shotsDir, $"Unity_{label}_face.png"), 900, 900);
 
                     // Sample Combat / Attack pose (peak frame) using fresh instance so EditMode skinning never stalls
                     if (states.TryGetValue(combatState, out var atkClip) && atkClip != null)
@@ -299,7 +352,7 @@ namespace CastleOfTheD20.Editor
                         AnimationMode.EndSampling();
                         foreach (var smr in inst.GetComponentsInChildren<SkinnedMeshRenderer>())
                             smr.forceMatrixRecalculationPerRender = true;
-                        RenderView(cam, new Vector3(0f, 0.92f, 0f), 215f, 10f, 3.5f, Path.Combine(ShotsDir, $"Unity_{label}_combat.png"), 1000, 1100);
+                        RenderView(cam, new Vector3(0f, 0.92f, 0f), 215f, 10f, 3.5f, Path.Combine(shotsDir, $"Unity_{label}_combat.png"), 1000, 1100);
                     }
 
                     // Sample Walk / Alt pose
@@ -308,7 +361,21 @@ namespace CastleOfTheD20.Editor
                         AnimationMode.BeginSampling();
                         AnimationMode.SampleAnimationClip(anim.gameObject, walkClip, walkClip.length * 0.35f);
                         AnimationMode.EndSampling();
-                        RenderView(cam, new Vector3(0f, 0.90f, 0f), 145f, 10f, 3.6f, Path.Combine(ShotsDir, $"Unity_{label}_walk.png"), 900, 1100);
+                        RenderView(cam, new Vector3(0f, 0.90f, 0f), 145f, 10f, 3.6f, Path.Combine(shotsDir, $"Unity_{label}_walk.png"), 900, 1100);
+                        // Second walk phase (other leg forward) for the long-coat heroes
+                        AnimationMode.BeginSampling();
+                        AnimationMode.SampleAnimationClip(anim.gameObject, walkClip, walkClip.length * 0.85f);
+                        AnimationMode.EndSampling();
+                        RenderView(cam, new Vector3(0f, 0.90f, 0f), 215f, 10f, 3.6f, Path.Combine(shotsDir, $"Unity_{label}_walk2.png"), 900, 1100);
+                    }
+
+                    // Sample the alternate combat state (CastSpell) when it differs from Idle
+                    if (altState != "Idle" && states.TryGetValue(altState, out var altClip) && altClip != null)
+                    {
+                        AnimationMode.BeginSampling();
+                        AnimationMode.SampleAnimationClip(anim.gameObject, altClip, altClip.length * 0.45f);
+                        AnimationMode.EndSampling();
+                        RenderView(cam, new Vector3(0f, 0.92f, 0f), 150f, 10f, 3.5f, Path.Combine(shotsDir, $"Unity_{label}_cast.png"), 1000, 1100);
                     }
                 }
                 finally
