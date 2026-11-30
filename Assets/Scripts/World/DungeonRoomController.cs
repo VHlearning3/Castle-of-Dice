@@ -767,6 +767,12 @@ namespace CastleOfTheD20.World
                 if (companion == null || companion == leader || !companion.IsCompanion || !companion.IsAlive) continue;
                 if (!companion.gameObject.activeInHierarchy || companion.gameObject.scene != leader.gameObject.scene) continue;
                 if (participants.Contains(companion)) continue;
+
+                // A door inside the scene (the village cellar hatch) moves only the leader, and a fight right behind it
+                // starts before the followers catch up: a companion left on another floor or far behind steps in
+                // beside the leader first (Vili, 2026-11-30: the cellar rats fought the leader alone)
+                BringAlongIfLeftBehind(companion, leader);
+
                 if (grid != null)
                 {
                     if (Mathf.Abs(companion.transform.position.y - grid.transform.position.y) > 3.5f) continue;
@@ -777,6 +783,33 @@ namespace CastleOfTheD20.World
                 participants.Add(companion);
                 Debug.Log($"[DungeonRoomController] {companion.UnitName} joins the fight.");
             }
+        }
+
+        /// <summary>
+        /// Puts <paramref name="companion"/> beside <paramref name="leader"/> when it stands on another floor or farther
+        /// than a companion may trail (<see cref="CompanionFollower.TeleportDistance"/>). Returns whether it was moved.
+        /// </summary>
+        public static bool BringAlongIfLeftBehind(PlayerUnit companion, PlayerUnit leader)
+        {
+            if (companion == null || leader == null || companion == leader) return false;
+
+            Vector3 pos = companion.transform.position;
+            Vector3 leaderPos = leader.transform.position;
+            float dx = pos.x - leaderPos.x, dz = pos.z - leaderPos.z;
+            bool otherFloor = Mathf.Abs(pos.y - leaderPos.y) > CompanionFollower.FloorDifference;
+            bool farBehind = dx * dx + dz * dz > CompanionFollower.TeleportDistance * CompanionFollower.TeleportDistance;
+            if (!otherFloor && !farBehind) return false;
+
+            CompanionFollower follower = companion.GetComponent<CompanionFollower>();
+            if (follower != null)
+            {
+                follower.PlaceBeside(leader);
+            }
+            else
+            {
+                companion.transform.position = leaderPos - leader.transform.forward * 0.9f;
+            }
+            return true;
         }
 
         #region Surprise

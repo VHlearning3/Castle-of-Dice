@@ -10,8 +10,8 @@ namespace CastleOfTheD20.World
     /// Builds the party's companions at runtime (Vili, 2026-11-29). Every zone scene keeps its one hand-placed hero
     /// (the leader); this clones that hero once per companion, gives each clone its own class and progression store
     /// and a <see cref="CompanionFollower"/>. No scene or prefab is changed, so the village stays as Vili built it.
-    /// Companions fight in the leader's encounters (phase 4); a fight they are not part of (a village brawl) they sit
-    /// out hidden, and they come back beside the leader afterwards.
+    /// Companions fight in the leader's encounters (phase 4), village brawls included (2026-11-30); a fight they are
+    /// not part of they sit out hidden, and they come back beside the leader afterwards.
     /// </summary>
     public class PartySpawner : MonoBehaviour
     {
