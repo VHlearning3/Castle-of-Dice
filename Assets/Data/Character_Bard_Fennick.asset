@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cfc45501685e3d542a881c6d78bc9a1f, type: 3}
+  m_Name: Character_Bard_Fennick
+  m_EditorClassIdentifier: CastleOfTheD20.Runtime::CastleOfTheD20.Data.CharacterClassSO
+  classType: 7
+  characterName: Fennick Larkspur
+  backgroundLore: A travelling bard who plays the Foaming Tankard for his supper.
+    His lute heals friends and his tongue cuts foes, and he wants the castle's story
+    for his next song.
+  baseMaxHealth: 22
+  baseArmorClass: 12
+  baseMovementRange: 4
+  primaryAttributeBonus: 3
+  startingAbilities:
+  - {fileID: 11400000, guid: b624833eace115177915b71cf2f52ba7, type: 2}
+  - {fileID: 11400000, guid: 0f7d151ae7050e43c1ff72255770a5dd, type: 2}
+  - {fileID: 11400000, guid: 88e1d96f6f4287f12bffdd8e1baa84dd, type: 2}
+  - {fileID: 11400000, guid: d5b4337753c46a4ae69ca7e2fa92b55b, type: 2}
+  level4Ability: {fileID: 11400000, guid: de0499b693df6f60c1f4ed885106f6e7, type: 2}
+  characterPortrait: {fileID: 0}
+  characterPrefab: {fileID: 0}

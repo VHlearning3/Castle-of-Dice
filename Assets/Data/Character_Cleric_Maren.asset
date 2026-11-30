@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cfc45501685e3d542a881c6d78bc9a1f, type: 3}
+  m_Name: Character_Cleric_Maren
+  m_EditorClassIdentifier: CastleOfTheD20.Runtime::CastleOfTheD20.Data.CharacterClassSO
+  classType: 4
+  characterName: Sister Maren
+  backgroundLore: A cleric of the dawn from the village chapel. She carries a flanged
+    mace and a prayer for every wound, and she has sworn to see the castle's dead
+    laid to rest.
+  baseMaxHealth: 26
+  baseArmorClass: 15
+  baseMovementRange: 3
+  primaryAttributeBonus: 3
+  startingAbilities:
+  - {fileID: 11400000, guid: d23f3aea3e0d5e1a64ff51df21c44256, type: 2}
+  - {fileID: 11400000, guid: 07d25ecd2702c0a158859e25d9c7a516, type: 2}
+  - {fileID: 11400000, guid: 54f3ac85685837021f72ffcc65ea97a1, type: 2}
+  - {fileID: 11400000, guid: 010ba994e17f785b1fe12d1a19226bd2, type: 2}
+  level4Ability: {fileID: 11400000, guid: c0b0021674cddf6fab9dc3682820ecfe, type: 2}
+  characterPortrait: {fileID: 0}
+  characterPrefab: {fileID: 0}

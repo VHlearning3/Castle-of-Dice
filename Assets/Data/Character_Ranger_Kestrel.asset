@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cfc45501685e3d542a881c6d78bc9a1f, type: 3}
+  m_Name: Character_Ranger_Kestrel
+  m_EditorClassIdentifier: CastleOfTheD20.Runtime::CastleOfTheD20.Data.CharacterClassSO
+  classType: 5
+  characterName: Kestrel Thornwood
+  backgroundLore: A ranger of the Whispering Woods who has tracked the castle's beasts
+    for years. Her longbow rarely misses and the forest hides her when she asks.
+  baseMaxHealth: 24
+  baseArmorClass: 13
+  baseMovementRange: 5
+  primaryAttributeBonus: 3
+  startingAbilities:
+  - {fileID: 11400000, guid: 8255036d303644ae32f89da8823b94bf, type: 2}
+  - {fileID: 11400000, guid: c405ce768810d7462c05a520f39ee6be, type: 2}
+  - {fileID: 11400000, guid: da83fa46815af44e90eb612a6337b393, type: 2}
+  - {fileID: 11400000, guid: 3346a6bbfe27395e87a3c7f8798b4c7f, type: 2}
+  level4Ability: {fileID: 11400000, guid: 7e1a1421725e80a024715374a97b892e, type: 2}
+  characterPortrait: {fileID: 0}
+  characterPrefab: {fileID: 0}

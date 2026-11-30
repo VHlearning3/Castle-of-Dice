@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cfc45501685e3d542a881c6d78bc9a1f, type: 3}
+  m_Name: Character_Warlock_Vesper
+  m_EditorClassIdentifier: CastleOfTheD20.Runtime::CastleOfTheD20.Data.CharacterClassSO
+  classType: 9
+  characterName: Vesper Hale
+  backgroundLore: A warlock bound to a patron she will not name. Her arcane tome
+    burns with eldritch fire, and she wants what the King keeps in his tower.
+  baseMaxHealth: 22
+  baseArmorClass: 12
+  baseMovementRange: 3
+  primaryAttributeBonus: 3
+  startingAbilities:
+  - {fileID: 11400000, guid: 73f193cc88702da914cefb1a5416f394, type: 2}
+  - {fileID: 11400000, guid: 236f6a1e55139da690c882bd03f6b78c, type: 2}
+  - {fileID: 11400000, guid: 4c92df6a3d34241b0f50edad36dba09c, type: 2}
+  - {fileID: 11400000, guid: 727a6032769b950c3bd4da0b20fac930, type: 2}
+  level4Ability: {fileID: 11400000, guid: 9f5f58ca164e7f4a8b8e1fefe4761da9, type: 2}
+  characterPortrait: {fileID: 0}
+  characterPrefab: {fileID: 0}

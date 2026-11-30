@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cfc45501685e3d542a881c6d78bc9a1f, type: 3}
+  m_Name: Character_Druid_Wren
+  m_EditorClassIdentifier: CastleOfTheD20.Runtime::CastleOfTheD20.Data.CharacterClassSO
+  classType: 8
+  characterName: Wren of the Blackfen
+  backgroundLore: A druid raised in the Blackfen marsh. Thorns and vines answer her
+    antler staff, and the storm comes when she calls it.
+  baseMaxHealth: 22
+  baseArmorClass: 12
+  baseMovementRange: 3
+  primaryAttributeBonus: 3
+  startingAbilities:
+  - {fileID: 11400000, guid: 1b7c35904086590cff9a892377899e3b, type: 2}
+  - {fileID: 11400000, guid: b7316813ce2ddfb12f28083c40828156, type: 2}
+  - {fileID: 11400000, guid: 3b710210be0b2d7d12a60acfe30dd751, type: 2}
+  - {fileID: 11400000, guid: f9fc726498d5bdd5a34ae1b3ffec5dfd, type: 2}
+  level4Ability: {fileID: 11400000, guid: 29cdd6a97cab19081df54028ebade931, type: 2}
+  characterPortrait: {fileID: 0}
+  characterPrefab: {fileID: 0}
