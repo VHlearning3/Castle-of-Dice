@@ -102,8 +102,8 @@ namespace CastleOfTheD20.Editor
                     {
                         PrefabPath = "Assets/PREFABS/AssetLibrary/Swords/Sword_01_Longsword.prefab",
                         BoneName = "spine_03",
-                        LocalPos = new Vector3(-0.085f, 0.21f, 0.145f),
-                        LocalEuler = new Vector3(-4f, 0f, -148f),
+                        LocalPos = new Vector3(0.115f, 0.24f, -0.145f),
+                        LocalEuler = new Vector3(6f, 0f, 152f),
                         Scale = 0.85f,
                     }
                 },
@@ -178,6 +178,7 @@ namespace CastleOfTheD20.Editor
             {
                 Name = "ElfWaitress",
                 TargetPrefab = "Assets/PREFABS/NPCs/NPC_Elf_Waitress.prefab",
+                TargetWorldHeight = 2.95f,
                 ModelYawOffset = 0f,
                 PreserveTargetController = true,
             },
@@ -441,6 +442,7 @@ namespace CastleOfTheD20.Editor
                 // Determine visual container ("Visuals" child if it exists, otherwise root)
                 Transform visualsParent = targetRoot.transform.Find("Visuals") ?? targetRoot.transform;
                 Animator rootAnim = targetRoot.GetComponent<Animator>();
+                RuntimeAnimatorController savedTargetCtrl = targetRoot.GetComponentInChildren<Animator>(true)?.runtimeAnimatorController;
 
                 // Capture Mesh + Material of Tray_Beer / Tray_Bread (on ElfWaitress) without restructuring nested PrefabInstance
                 var savedTrays = new List<(string name, Mesh mesh, Material[] mats, string bone, Vector3 worldScale)>();
@@ -510,9 +512,11 @@ namespace CastleOfTheD20.Editor
                     childAnim.avatar = avatar;
                     if (!e.PreserveTargetController || childAnim.runtimeAnimatorController == null)
                     {
-                        // Note: for newly added childAnim on PreserveTargetController prefabs (like TavernPatron),
-                        // caller should load NPC_Tavern_Patron_Animator if present
-                        if (e.PreserveTargetController && e.TargetPrefab.Contains("/Tavern/"))
+                        if (e.PreserveTargetController && savedTargetCtrl != null)
+                        {
+                            childAnim.runtimeAnimatorController = savedTargetCtrl;
+                        }
+                        else if (e.PreserveTargetController && e.TargetPrefab.Contains("/Tavern/"))
                         {
                             var tavernCtrl = AssetDatabase.LoadAssetAtPath<AnimatorController>(
                                 "Assets/Characters/Animators/NPC_Tavern_Patron_Animator.controller");
@@ -537,7 +541,7 @@ namespace CastleOfTheD20.Editor
                         var trayGo = new GameObject(tName);
                         trayGo.transform.SetParent(bone, false);
                         trayGo.transform.localPosition = new Vector3(0.02f, 0.04f, 0.01f);
-                        trayGo.transform.localEulerAngles = new Vector3(90f, 0f, 0f);
+                        trayGo.transform.localEulerAngles = new Vector3(-90f, 0f, 0f);
                         Vector3 bs = bone.lossyScale;
                         trayGo.transform.localScale = new Vector3(
                             worldScale.x / Mathf.Max(1e-4f, Mathf.Abs(bs.x)),
