@@ -203,7 +203,8 @@ namespace CastleOfTheD20.UI
         private void RefreshContinueButton()
         {
             if (mainMenuPanel == null) return;
-            Transform continueTr = mainMenuPanel.transform.Find("Menu_Buttons/Continue_Btn");
+            Transform continueTr = mainMenuPanel.transform.Find("Menu_Art/Menu_Buttons/Continue_Btn")
+                ?? mainMenuPanel.transform.Find("Menu_Buttons/Continue_Btn");
             Button continueBtn = continueTr != null ? continueTr.GetComponent<Button>() : null;
             if (continueBtn != null)
             {
@@ -673,6 +674,9 @@ namespace CastleOfTheD20.UI
             bg.color = new Color(0.06f, 0.07f, 0.1f, 0.96f);
             bg.raycastTarget = true;
 
+            // The painted title screen from the concept art (2026-11-30); the old text layout is the fallback
+            if (TryBuildArtMenu(panel)) return;
+
             // Title
             GameObject titleObj = new GameObject("Title_Text");
             titleObj.transform.SetParent(panel.transform, false);
@@ -751,7 +755,7 @@ namespace CastleOfTheD20.UI
             cg.blocksRaycasts = true;
 
             // Wire Menu_Buttons
-            Transform btnContainer = panel.transform.Find("Menu_Buttons");
+            Transform btnContainer = panel.transform.Find("Menu_Art/Menu_Buttons") ?? panel.transform.Find("Menu_Buttons");
             if (btnContainer != null)
             {
                 Transform newGameTr = btnContainer.Find("NewGame_Btn");
@@ -790,7 +794,24 @@ namespace CastleOfTheD20.UI
                         btn.onClick.AddListener(OpenRules);
                     }
                 }
+
+                Button optionsBtn = btnContainer.Find("Options_Btn")?.GetComponent<Button>();
+                if (optionsBtn != null)
+                {
+                    optionsBtn.onClick.RemoveListener(OpenOptions);
+                    optionsBtn.onClick.AddListener(OpenOptions);
+                }
+
+                Button quitBtn = btnContainer.Find("Quit_Btn")?.GetComponent<Button>();
+                if (quitBtn != null)
+                {
+                    quitBtn.onClick.RemoveListener(QuitGame);
+                    quitBtn.onClick.AddListener(QuitGame);
+                }
             }
+
+            if (optionsPanel == null) optionsPanel = panel.transform.Find("OptionsModal")?.gameObject;
+            if (quitNotePanel == null) quitNotePanel = panel.transform.Find("QuitNoteModal")?.gameObject;
 
             Transform creditTr = panel.transform.Find("MusicCredit_Btn");
             if (creditTr != null)

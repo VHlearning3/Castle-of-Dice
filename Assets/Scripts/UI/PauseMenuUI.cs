@@ -213,7 +213,7 @@ namespace CastleOfTheD20.UI
             "<b>Saving</b>: pray at the rune shrine in the Castle Hall or save from this menu outside a fight.";
 
         // Gold-framed dark panel like the level-up window and the HUD cards (Vili, 2026-10-07)
-        private const string PanelSprite = "Assets/UI/Sprites/UI_Fantasy_Panel_Dark.png";
+        internal const string PanelSprite = "Assets/UI/Sprites/UI_Fantasy_Panel_Dark.png";
         private const string DividerSprite = "Assets/UI/Sprites/UI_Fantasy_Divider_Gold.png";
         private const string ButtonSprite = "Assets/UI/Sprites/UI_Fantasy_Button_Normal.png";
         private const string ButtonHoverSprite = "Assets/UI/Sprites/UI_Fantasy_Button_Hover.png";
@@ -275,7 +275,7 @@ namespace CastleOfTheD20.UI
         }
 
         /// <summary>Shows a theme sprite as a 9-sliced frame, or a plain colour if the sprite is missing.</summary>
-        private static void Framed(Image image, string spritePath, Color fallback)
+        internal static void Framed(Image image, string spritePath, Color fallback)
         {
             Sprite sprite = UITheme.GetSprite(spritePath);
             if (sprite != null)
@@ -290,7 +290,7 @@ namespace CastleOfTheD20.UI
             }
         }
 
-        private static void Divider(Transform parent, string name, Vector2 pos, float width)
+        internal static void Divider(Transform parent, string name, Vector2 pos, float width)
         {
             GameObject obj = new GameObject(name, typeof(RectTransform), typeof(Image));
             obj.transform.SetParent(parent, false);
@@ -303,7 +303,7 @@ namespace CastleOfTheD20.UI
         }
 
         /// <summary>A framed fantasy button: the gold-rimmed plate brightens on hover, the label carries the colour.</summary>
-        private static Button MenuButton(Transform parent, string name, string label, Vector2 pos, Color textColor)
+        internal static Button MenuButton(Transform parent, string name, string label, Vector2 pos, Color textColor)
         {
             Button btn = UIFactory.CreateTextButton(parent, name, label, pos, new Vector2(340f, 52f), UITheme.PanelSlate);
             Image img = (Image)btn.targetGraphic;
@@ -330,7 +330,7 @@ namespace CastleOfTheD20.UI
             return btn;
         }
 
-        private static TextMeshProUGUI Text(Transform parent, string name, string text, Vector2 pos, float size, Color color)
+        internal static TextMeshProUGUI Text(Transform parent, string name, string text, Vector2 pos, float size, Color color)
         {
             GameObject obj = new GameObject(name, typeof(RectTransform));
             obj.transform.SetParent(parent, false);
@@ -351,7 +351,7 @@ namespace CastleOfTheD20.UI
         /// A volume row: the name on the left and the percentage on the right, with the slider on its own line
         /// below (the old label sat behind the slider and only an "S" showed).
         /// </summary>
-        private static Slider Slider(Transform parent, string label, Vector2 pos, UnityEngine.Events.UnityAction<float> onChanged, out TextMeshProUGUI valueText)
+        internal static Slider Slider(Transform parent, string label, Vector2 pos, UnityEngine.Events.UnityAction<float> onChanged, out TextMeshProUGUI valueText)
         {
             const float rowWidth = 400f;
 
