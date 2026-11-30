@@ -149,6 +149,9 @@ namespace CastleOfTheD20.World
                 if (marker == null) marker = gameObject.AddComponent<QuestGiverMarker>();
                 marker.Configure(quest.QuestID);
             }
+
+            // BG3 (2026-11-30): beaten in a brawl earlier, still out cold until the party's next long rest
+            if (NpcBrawlerUnit.IsVillagerKnockedOut(this)) NpcBrawlerUnit.LieKnockedOut(this);
         }
 
         private void OnDestroy()

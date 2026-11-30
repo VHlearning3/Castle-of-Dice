@@ -318,6 +318,8 @@ namespace CastleOfTheD20.Economy
         {
             items.Clear();
             RestoreFromSave(startingGold, startingScrap, startingRerollScrolls);
+            // BG3 rests (2026-11-30): a new adventure carries enough food for two long rests
+            World.PartyRest.GiveStartingRations(this);
         }
 
         /// <summary>

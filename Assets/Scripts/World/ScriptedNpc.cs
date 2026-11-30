@@ -65,6 +65,9 @@ namespace CastleOfTheD20.World
             (CombatScrolls.EmbersScrollId, "Scroll of Embers", 50),
             (Economy.ShopManager.REROLL_RUNE_ID, "Rune of Fate", 60),
             (Economy.ShopManager.GREATER_POTION_ID, "Greater Health Potion", 40),
+            // BG3 rests (2026-11-30): food for the camp, and a way back for the fallen
+            (PartyRest.RationsId, "Camp Rations", 5),
+            (PartyRest.RevivifyId, "Scroll of Revivify", 100),
         };
 
         public static DialogueNodeSO BuildMerchant()

@@ -23,7 +23,7 @@ namespace CastleOfTheD20.World
 
         #region Constants
 
-        /// <summary>Seconds a beaten NPC stays down before getting back up.</summary>
+        /// <summary>Seconds a beaten NPC stays down before getting back up (no longer used: BG3, 2026-11-30).</summary>
         public const float RecoveryDelay = 2.5f;
 
         /// <summary>
@@ -31,6 +31,12 @@ namespace CastleOfTheD20.World
         /// party piles in on purpose, it is a joke, not a fair fight; the villager only lasts a little longer).
         /// </summary>
         public const int HitPointsPerCompanion = 6;
+
+        /// <summary>
+        /// Story flag prefix of a villager knocked out in a brawl (BG3, Vili 2026-11-30): they stay unconscious,
+        /// across zone changes and reloads, until the party's next long rest.
+        /// </summary>
+        public const string KnockedOutFlagPrefix = "KnockedOut:";
 
         private const int BrawlGridSize = 12;
         private const float BrawlTileSize = 1.6f;
@@ -248,6 +254,8 @@ namespace CastleOfTheD20.World
             StopAllCoroutines();
             TurnManager.OnCombatEnded -= HandleCombatEnded;
             if (Active == this) Active = null;
+            knockedOutBodies.Remove(this);
+            if (npc != null) StoryFlags.Remove(KnockedOutFlag(npc));
 
             ClearTile();
             ReleaseGrid();
@@ -297,13 +305,106 @@ namespace CastleOfTheD20.World
             // Defeat waits for the Defeat modal: Try Again calls Restart, Return to Village calls Recover
             if (!isVictory) return;
 
-            // Clear the grid now; the NPC stays down for a moment before getting back up
+            // BG3 (2026-11-30): the beaten villager stays unconscious until the party's next long rest. The brawl is
+            // over, so this body no longer counts as the running brawl (a later real fight's defeat is no brawl).
             ClearTile();
             ReleaseGrid();
-            if (Application.isPlaying && isActiveAndEnabled)
+            TurnManager.OnCombatEnded -= HandleCombatEnded;
+            Active = null;
+            if (!knockedOutBodies.Contains(this)) knockedOutBodies.Add(this);
+            if (npc != null) StoryFlags.Set(KnockedOutFlag(npc));
+        }
+
+        private static readonly List<NpcBrawlerUnit> knockedOutBodies = new List<NpcBrawlerUnit>(4);
+        private static readonly List<VillageNPC> lyingVillagers = new List<VillageNPC>(4);
+        private static readonly List<Quaternion> lyingRotations = new List<Quaternion>(4);
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetKnockedOutStatics()
+        {
+            knockedOutBodies.Clear();
+            lyingVillagers.Clear();
+            lyingRotations.Clear();
+        }
+
+        /// <summary>The story flag that keeps <paramref name="villager"/> knocked out until a long rest.</summary>
+        public static string KnockedOutFlag(VillageNPC villager)
+        {
+            if (villager == null) return KnockedOutFlagPrefix;
+            return KnockedOutFlagPrefix + villager.gameObject.scene.name + "/" + villager.NpcName;
+        }
+
+        /// <summary>Whether <paramref name="villager"/> lies knocked out from an earlier brawl.</summary>
+        public static bool IsVillagerKnockedOut(VillageNPC villager)
+        {
+            return villager != null && StoryFlags.Has(KnockedOutFlag(villager));
+        }
+
+        /// <summary>
+        /// A villager beaten before the zone was left (or the game reloaded) lies where they stand again, out cold
+        /// and not to be talked to, until the next long rest. Called by <see cref="VillageNPC"/> on start.
+        /// </summary>
+        public static void LieKnockedOut(VillageNPC villager)
+        {
+            if (villager == null || lyingVillagers.Contains(villager)) return;
+            lyingVillagers.Add(villager);
+            lyingRotations.Add(villager.transform.rotation);
+            villager.IsInteractable = false;
+            Animator animator = villager.GetComponentInChildren<Animator>();
+            if (AnimatorHas(animator, "Die"))
             {
-                StartCoroutine(RecoverAfterDelay());
+                animator.SetTrigger("Die");
             }
+            else
+            {
+                villager.transform.rotation = Quaternion.AngleAxis(-90f, villager.transform.right) * villager.transform.rotation;
+            }
+        }
+
+        /// <summary>
+        /// The party's long rest: every villager knocked out in a brawl comes to and can be talked to again.
+        /// </summary>
+        public static void WakeAllKnockedOut()
+        {
+            for (int i = knockedOutBodies.Count - 1; i >= 0; i--)
+            {
+                if (knockedOutBodies[i] != null) knockedOutBodies[i].Recover();
+            }
+            knockedOutBodies.Clear();
+
+            for (int i = 0; i < lyingVillagers.Count; i++)
+            {
+                VillageNPC villager = lyingVillagers[i];
+                if (villager == null) continue;
+                villager.transform.rotation = lyingRotations[i];
+                Animator animator = villager.GetComponentInChildren<Animator>();
+                if (animator != null && animator.isActiveAndEnabled)
+                {
+                    animator.Rebind();
+                    animator.Update(0f);
+                }
+                villager.IsInteractable = true;
+            }
+            lyingVillagers.Clear();
+            lyingRotations.Clear();
+
+            var flags = new List<string>();
+            StoryFlags.CaptureTo(flags);
+            for (int i = 0; i < flags.Count; i++)
+            {
+                if (flags[i].StartsWith(KnockedOutFlagPrefix, System.StringComparison.Ordinal)) StoryFlags.Remove(flags[i]);
+            }
+        }
+
+        private static bool AnimatorHas(Animator animator, string parameterName)
+        {
+            if (animator == null || animator.runtimeAnimatorController == null) return false;
+            AnimatorControllerParameter[] parameters = animator.parameters;
+            for (int i = 0; i < parameters.Length; i++)
+            {
+                if (parameters[i].name == parameterName) return true;
+            }
+            return false;
         }
 
         private IEnumerator RecoverAfterDelay()

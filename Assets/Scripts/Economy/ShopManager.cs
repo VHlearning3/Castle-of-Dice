@@ -69,7 +69,8 @@ namespace CastleOfTheD20.Economy
         /// <summary>Buy-tab stock order, by ItemID.</summary>
         public static readonly string[] BuyStockOrder =
         {
-            SMALL_POTION_ID, GREATER_POTION_ID, POISON_VIAL_ID, REROLL_RUNE_ID, SHARPENED_BLADE_ID, RUNIC_ARMOR_ID
+            SMALL_POTION_ID, GREATER_POTION_ID, POISON_VIAL_ID, REROLL_RUNE_ID, SHARPENED_BLADE_ID, RUNIC_ARMOR_ID,
+            World.PartyRest.RationsId
         };
 
         #endregion

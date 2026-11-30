@@ -359,7 +359,7 @@ namespace CastleOfTheD20.UI
             GameObject go = existing != null ? existing.gameObject : new GameObject(MenuBarName, typeof(RectTransform));
             go.transform.SetParent(canvas, false);
             menuBar = (RectTransform)go.transform;
-            Place(menuBar, Vector2.zero, Vector2.zero, new Vector2(18f, 16f), new Vector2(5 * 84f + 4 * 8f, 76f));
+            Place(menuBar, Vector2.zero, Vector2.zero, new Vector2(18f, 16f), new Vector2(6 * 84f + 5 * 8f, 76f));
 
             MenuEntry[] entries =
             {
@@ -368,6 +368,8 @@ namespace CastleOfTheD20.UI
                 new MenuEntry { Name = "Menu_Quests", Label = "QUESTS", Key = "J", Icon = "Menu_Quests", Action = ToggleJournal },
                 new MenuEntry { Name = "Menu_Map", Label = "MAP", Key = "M", Icon = "Menu_Map", Action = ToggleMap },
                 new MenuEntry { Name = "Menu_Log", Label = "LOG", Key = "L", Icon = "Menu_Log", Action = CombatLogPanel.Toggle },
+                // BG3 rests (2026-11-30): short rest, long rest at camp, Scroll of Revivify
+                new MenuEntry { Name = "Menu_Rest", Label = "REST", Key = "R", Icon = "Menu_Rest", Action = World.RestMenu.Toggle },
             };
             for (int i = 0; i < entries.Length; i++)
             {

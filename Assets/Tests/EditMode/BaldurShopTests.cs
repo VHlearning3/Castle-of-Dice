@@ -226,7 +226,7 @@ namespace CastleOfTheD20.Tests
         [Test]
         public void BuyStock_ListsSixItems_InCatalog()
         {
-            Assert.AreEqual(6, ShopManager.BuyStockOrder.Length);
+            Assert.AreEqual(7, ShopManager.BuyStockOrder.Length, "six of Baldur's own and the Camp Rations (2026-11-30)");
             foreach (string id in ShopManager.BuyStockOrder)
             {
                 Assert.IsNotNull(inventory.FindItemByID(id), $"Stock item '{id}' must resolve from the item catalog.");

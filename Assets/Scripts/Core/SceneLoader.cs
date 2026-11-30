@@ -367,7 +367,8 @@ namespace CastleOfTheD20.Core
             return null;
         }
 
-        private GameLocation ParseLocationFromSceneName(string sceneName)
+        /// <summary>The zone a scene name belongs to (also used to name shrines for fast travel).</summary>
+        public static GameLocation ParseLocationFromSceneName(string sceneName)
         {
             string lower = sceneName.ToLowerInvariant();
             if (lower.Contains("tavern")) return GameLocation.Tavern;

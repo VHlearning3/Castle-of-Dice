@@ -99,7 +99,7 @@ namespace CastleOfTheD20.Tests
         }
 
         [Test]
-        public void SavePoint_RestoresFullHealthAndPersistsViaSaveSystem()
+        public void SavePoint_SavesButNoLongerHeals()
         {
             GameObject shrineObj = new GameObject("TestShrine");
             shrineObj.transform.SetParent(testContainer.transform);
@@ -115,13 +115,12 @@ namespace CastleOfTheD20.Tests
             player.TakeDamage(10);
             Assert.Less(player.CurrentHP, player.MaxHP);
 
-            // Communing with shrine restores full HP
+            // BG3 (2026-11-30): a shrine saves (and is a waypoint); health comes back by resting
+            int hpBefore = player.CurrentHP;
             sp.Interact(player);
 
-            Assert.AreEqual(player.MaxHP, player.CurrentHP, "Communing with SavePoint must restore health to 100%.");
+            Assert.AreEqual(hpBefore, player.CurrentHP, "Shrines no longer heal: rest for that.");
             Assert.IsTrue(SaveSystem.HasSavedGame(), "SaveSystem should record saved game state in PlayerPrefs.");
-
-            Debug.Log("<color=#00e676>[PASS]</color> SavePoint restores 100% HP and persists game via SaveSystem.");
         }
 
         [Test]

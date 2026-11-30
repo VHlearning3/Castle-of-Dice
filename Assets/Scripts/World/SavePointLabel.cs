@@ -12,7 +12,7 @@ namespace CastleOfTheD20.World
     public class SavePointLabel : MonoBehaviour
     {
         public const string SavedText = "Game Saved";
-        public const string CaptionText = "Rest & Save";
+        public const string CaptionText = "Save & Travel";
         public const float SavedSeconds = 3f;
 
         private const float BobHeight = 0.06f;

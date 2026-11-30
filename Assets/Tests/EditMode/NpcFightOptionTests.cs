@@ -28,6 +28,8 @@ namespace CastleOfTheD20.Tests
             {
                 NpcBrawlerUnit.Active.Recover();
             }
+            // Villagers left knocked out by a test wake up, and their story flags go
+            NpcBrawlerUnit.WakeAllKnockedOut();
 
             for (int i = spawned.Count - 1; i >= 0; i--)
             {
@@ -242,7 +244,7 @@ namespace CastleOfTheD20.Tests
         }
 
         [Test]
-        public void Begin_GetsTheLastBeatenVillagerUpBeforeTheNextFight()
+        public void BeatenVillager_StaysOutCold_UntilTheLongRest()
         {
             SetUpBattlefield();
             Vector3 home = npc.transform.position;
@@ -254,13 +256,21 @@ namespace CastleOfTheD20.Tests
             VillageNPC other = otherGo.AddComponent<VillageNPC>();
             NpcBrawlerUnit second = TrackBrawl(NpcBrawlerUnit.Begin(other, player));
 
+            // BG3 (2026-11-30): the first villager stays knocked out while another fight starts
             Assert.IsNotNull(second);
+            Assert.IsTrue(first != null && first.IsKnockedOut, "The beaten villager stays down.");
+            Assert.IsFalse(npc.IsInteractable, "and cannot be talked to");
+            Assert.IsTrue(NpcBrawlerUnit.IsVillagerKnockedOut(npc), "the knock-out is a story flag, so it lasts");
+            Assert.IsTrue(turnManager.IsCombatActive);
+            Assert.AreSame(second, NpcBrawlerUnit.Active);
+
+            // The party's long rest brings them round
+            NpcBrawlerUnit.WakeAllKnockedOut();
             Assert.IsTrue(first == null, "The first villager's combat body is removed.");
             Assert.IsTrue(npc.transform.parent == null);
             Assert.AreEqual(home, npc.transform.position);
             Assert.IsTrue(npc.IsInteractable);
-            Assert.IsTrue(turnManager.IsCombatActive);
-            Assert.AreSame(second, NpcBrawlerUnit.Active);
+            Assert.IsFalse(NpcBrawlerUnit.IsVillagerKnockedOut(npc));
         }
 
         [Test]
