@@ -132,6 +132,10 @@ namespace CastleOfTheD20.World
         private bool[] doorwayDoorHit = new bool[0];
         private readonly Vector3[] doorwayViewPoints = new Vector3[6];
         private static readonly List<Collider> colliderBuffer = new List<Collider>();
+        private CameraRoomVolume activeRoom;
+        private readonly List<Vector3> roomLookPoints = new List<Vector3>(2);
+        private readonly List<Renderer> roomRenderers = new List<Renderer>(64);
+        private readonly List<Collider> roomColliders = new List<Collider>(64);
         private bool doorwaysCollected;
         private int doorwayScanFrame;
         private float doorwayRescanAt = -1f;
@@ -342,6 +346,14 @@ namespace CastleOfTheD20.World
             currentZoom = Mathf.SmoothDamp(currentZoom, targetZoom, ref zoomVelocity, 0.12f, Mathf.Infinity, dt);
 
             Vector3 desiredFocus = target.position + panOffset;
+            // Indoors (cellar) the view stays inside the room, so the fight never slides off screen
+            activeRoom = CameraRoomVolume.Containing(target.position);
+            if (activeRoom != null && panOffset.sqrMagnitude > 0.0001f)
+            {
+                desiredFocus = activeRoom.ClampFocus(desiredFocus);
+                panOffset = desiredFocus - target.position;
+                panOffset.y = 0f;
+            }
             smoothFocus = Vector3.SmoothDamp(smoothFocus, desiredFocus, ref focusVelocity, smoothTime, maxSpeed, Time.deltaTime);
 
             PlaceCamera(smoothFocus, dt, false);
@@ -575,9 +587,36 @@ namespace CastleOfTheD20.World
                 CutAwayForCompanions(cameraPoint, now);
             }
 
+            CutAwayRoom(heroLook, cameraPoint, focus, now);
+
             RestoreStaleCutAway(now);
             return allowed;
         }
+
+        /// <summary>
+        /// Indoor rooms (Vili, 2026-11-30, village cellar): the walls on the camera's side go as a whole and pillars
+        /// in front of anyone fighting are cut away, see <see cref="CameraRoomVolume"/>.
+        /// </summary>
+        private void CutAwayRoom(Vector3 heroLook, Vector3 cameraPoint, Vector3 focus, float now)
+        {
+            if (activeRoom == null || !activeRoom.isActiveAndEnabled) return;
+
+            roomLookPoints.Clear();
+            roomLookPoints.Add(heroLook);
+            roomLookPoints.Add(focus + Vector3.up * 0.1f);
+            roomRenderers.Clear();
+            roomColliders.Clear();
+            activeRoom.CollectHidden(cameraPoint, roomLookPoints, roomRenderers, roomColliders);
+
+            for (int i = 0; i < roomRenderers.Count; i++) CutAway(roomRenderers[i], now);
+            for (int i = 0; i < roomColliders.Count; i++)
+            {
+                if (roomColliders[i] != null) cutColliders[roomColliders[i]] = now;
+            }
+        }
+
+        /// <summary>The room the camera is treating as indoors right now, or null outdoors.</summary>
+        public CameraRoomVolume ActiveRoom => activeRoom;
 
         /// <summary>
         /// Party (Vili, 2026-11-29): walls between the camera and a companion are hidden too, so the whole party
