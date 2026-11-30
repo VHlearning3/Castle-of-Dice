@@ -2077,8 +2077,8 @@ namespace CastleOfTheD20.UI
 
             string description = action == RowAction.ClassFeature && activePlayer != null
                 ? (activePlayer.IsArcaneRecoveryReady
-                    ? "<b>Arcane Recovery</b>: the ability with the longest cooldown is ready again (once per fight)."
-                    : "<b>Action Surge</b>: take one more action this turn, once per fight.")
+                    ? $"<b>{ClassFeatures.RecoveryName(activePlayer)}</b>: the ability with the longest cooldown is ready again (once per fight)."
+                    : $"<b>{ClassFeatures.ActionSurgeName(activePlayer)}</b>: take one more action this turn, once per fight.")
                 : RowActionDescription(action.Value);
             rowHintText.text = HintCardText(description, RowCostLabel(action.Value));
             if (hintCard != null && !hintCard.activeSelf) hintCard.SetActive(true);
@@ -2123,7 +2123,7 @@ namespace CastleOfTheD20.UI
         {
             string cost = IsBonusRowAction(action) ? "<color=#F39A33>Bonus action</color>" : "<color=#8FD18F>Action</color>";
             if (action == RowAction.ClassFeature) cost += " · once per fight";
-            else if ((action == RowAction.Dash || action == RowAction.Disengage) && IsBonusRowAction(action)) cost += " · Cunning Action";
+            else if ((action == RowAction.Dash || action == RowAction.Disengage) && IsBonusRowAction(action)) cost += " · " + ClassFeatures.CunningActionName(activePlayer);
             return cost;
         }
 
@@ -2137,8 +2137,8 @@ namespace CastleOfTheD20.UI
                 case RowAction.Disengage: return "<b>Disengage</b>: walk away from enemies this turn without giving free attacks.";
                 case RowAction.Warding: return "<b>Scroll of Warding</b>: a mana shield stops the next two blows.";
                 case RowAction.Embers: return "<b>Scroll of Embers</b>: 2d4 fire to every enemy (DEX save DC 13 for half).";
-                case RowAction.ClassFeature: return "<b>Action Surge</b> (Sir Roland): take one more action this turn, once per fight. "
-                    + "<b>Arcane Recovery</b> (Elisa): an ability on cooldown is ready again, once per fight.";
+                case RowAction.ClassFeature: return "<b>Action Surge</b> (Sir Roland, Bram, Grisa): take one more action this turn, once per fight. "
+                    + "<b>Arcane Recovery</b> (Elisa, Maren, Fennick, Wren, Vesper): an ability on cooldown is ready again, once per fight.";
                 case RowAction.Help: return "<b>Help</b>: get a downed ally next to you back on their feet with 1 HP.";
                 default: return "<b>Poison Vial</b>: coat your blade; your next hit deals extra poison damage.";
             }
