@@ -86,6 +86,13 @@ namespace CastleOfTheD20.Audio
         public const string Elisa = "elisa";
         public const string Sylvaine = "sylvaine";
         public const string Narrator = "narrator";
+        public const string Bram = "bram";
+        public const string Maren = "maren";
+        public const string Kestrel = "kestrel";
+        public const string Grisa = "grisa";
+        public const string Fennick = "fennick";
+        public const string Wren = "wren";
+        public const string Vesper = "vesper";
 
         /// <summary>The bark folder of a combatant, or null when it has no voice.</summary>
         public static string SlugFor(CombatUnit unit)
@@ -98,8 +105,12 @@ namespace CastleOfTheD20.Audio
                 {
                     case CharacterClassType.Mage: return Elisa;
                     case CharacterClassType.Rogue: return Sylvaine;
-                    default: return Roland;
+                    case CharacterClassType.Warrior: return Roland;
                 }
+                // The heroes added on 2026-11-30 are matched by the class name, so their barks work as soon as the
+                // class exists (CharacterClassType.Pirate / Cleric / ...), without another change here.
+                string slug = SlugForClassName(hero.CharacterClass.ClassType.ToString());
+                return slug ?? Roland;
             }
             if (unit is CursedCommanderBoss) return "commander";
             if (unit is ShadowMageMalakorBoss) return "witch";
@@ -112,6 +123,22 @@ namespace CastleOfTheD20.Audio
             if (Has(name, "Aldous")) return "aldous";
             if (Has(name, "Cultist") || Has(name, "Acolyte")) return "cultist";
             return null;
+        }
+
+        /// <summary>The bark folder of a hero class by its <see cref="CharacterClassType"/> name, or null.</summary>
+        public static string SlugForClassName(string className)
+        {
+            switch (className)
+            {
+                case "Pirate": return Bram;
+                case "Cleric": return Maren;
+                case "Ranger": return Kestrel;
+                case "Barbarian": return Grisa;
+                case "Bard": return Fennick;
+                case "Druid": return Wren;
+                case "Warlock": return Vesper;
+                default: return null;
+            }
         }
 
         private static bool Has(string text, string part)

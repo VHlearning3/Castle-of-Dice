@@ -117,6 +117,9 @@ BARKS = {
     }),
 }
 
+from barks_heroes import HERO_BARKS  # the heroes added on 2026-11-30
+BARKS.update(HERO_BARKS)
+
 
 def bark_jobs():
     jobs = []
