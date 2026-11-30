@@ -76,6 +76,30 @@ namespace CastleOfTheD20.Combat
             set => PlayerDataSO.Session = value;
         }
 
+        // Party (Vili, 2026-11-29): a companion keeps its own progression store instead of the leader's session
+        private PlayerDataSO companionData;
+        private bool isCompanion;
+
+        /// <summary>
+        /// This hero's own progression store: a companion's store (even one that was thrown away, so a companion
+        /// never writes into the leader's session), otherwise the leader's session (<see cref="ProgressionData"/>).
+        /// </summary>
+        public PlayerDataSO OwnProgression => isCompanion ? companionData : ProgressionData;
+
+        /// <summary>True for a hero that travels with the leader (built by the party, not placed in the scene).</summary>
+        public bool IsCompanion => isCompanion;
+
+        /// <summary>
+        /// Turns this hero into a companion that reads and writes <paramref name="data"/> (its class comes from the
+        /// store's selected class). Call before the hero initializes.
+        /// </summary>
+        public void MakeCompanion(PlayerDataSO data)
+        {
+            companionData = data;
+            isCompanion = true;
+            if (data != null && data.SelectedClass != null) characterClass = data.SelectedClass;
+        }
+
         /// <summary>
         /// Max HP gained above the class baseline from Hero's Resilience and the Giant Elixir. The HP every level
         /// gives (<see cref="LevelHitPoints"/>) is not part of it: it follows from the level.
@@ -207,7 +231,7 @@ namespace CastleOfTheD20.Combat
         {
             if (isApplyingProgression) return;
 
-            PlayerDataSO data = ProgressionData;
+            PlayerDataSO data = OwnProgression;
             if (data != null)
             {
                 data.SyncFromPlayer(this);
@@ -302,6 +326,7 @@ namespace CastleOfTheD20.Combat
         protected override void Awake()
         {
             base.Awake();
+            Party.Register(this);
             OnHealthChanged += ReportHealthToSession;
 
             // The Shadow Cloak's dusky look while it is worn
@@ -316,6 +341,7 @@ namespace CastleOfTheD20.Combat
 
         private void OnDestroy()
         {
+            Party.Unregister(this);
             OnHealthChanged -= ReportHealthToSession;
             Economy.MagicItems.OnWornChanged -= HandleMagicItemWorn;
         }
@@ -329,7 +355,7 @@ namespace CastleOfTheD20.Combat
         private void ReportHealthToSession(int current, int max)
         {
             if (isApplyingProgression || !hasBaseline) return;
-            PlayerDataSO session = ProgressionData;
+            PlayerDataSO session = OwnProgression;
             if (session != null)
             {
                 session.CurrentHP = current > 0 && current < max ? current : -1;
@@ -567,6 +593,157 @@ namespace CastleOfTheD20.Combat
 
         #endregion
 
+        #region Downed and Help (party, Vili 2026-11-29)
+
+        private bool isDowned;
+
+        /// <summary>
+        /// Knocked out in a party fight: at 0 HP but still lying on the grid while a friend fights on. A downed
+        /// hero takes no turns and enemies leave them be; a friend's Help (or winning the fight) gets them up.
+        /// </summary>
+        public bool IsDowned => isDowned;
+
+        /// <summary>HP a downed hero gets up with (Help, or the end of a won fight).</summary>
+        public const int HelpUpHP = 1;
+
+        /// <summary>
+        /// A hero who falls while another hero still fights stays on the battlefield, downed, instead of vanishing.
+        /// The last hero to fall (the fight is lost) leaves as before, so the defeat screen works as it always did.
+        /// </summary>
+        protected override void HideOnDeath()
+        {
+            if (AnotherHeroStillFights())
+            {
+                isDowned = true;
+                UI.CombatUIController.Instance?.LogCombatMessage($"<color=#FF7B6B>{unitName} is down!</color> An ally next to them can Help them up.");
+                if (Application.isPlaying)
+                {
+                    World.FloatingCombatText.Instance?.ShowText(transform.position + Vector3.up * 2.2f, "DOWNED", new Color(1f, 0.45f, 0.35f));
+                }
+                return;
+            }
+            base.HideOnDeath();
+        }
+
+        private bool AnotherHeroStillFights()
+        {
+            TurnManager tm = TurnManager.Instance;
+            if (tm == null || !tm.IsCombatActive) return false;
+            IReadOnlyList<CombatUnit> units = tm.ActiveUnits;
+            bool inThisFight = false;
+            bool otherAlive = false;
+            for (int i = 0; i < units.Count; i++)
+            {
+                if (ReferenceEquals(units[i], this)) inThisFight = true;
+                else if (units[i] is PlayerUnit other && other != null && other.IsAlive) otherAlive = true;
+            }
+            return inThisFight && otherAlive;
+        }
+
+        /// <summary>
+        /// Gets a downed hero back on their feet with <paramref name="hp"/> HP (an ally's Help, a won fight).
+        /// Returns false when the hero is not downed.
+        /// </summary>
+        public bool GetUpFromDowned(int hp = HelpUpHP)
+        {
+            if (!isDowned) return false;
+            isDowned = false;
+            isDead = false;
+            currentHP = Mathf.Clamp(hp, 1, maxHP);
+            StandUpOnAFreeTile();
+            ResetDownedPose();
+            TurnManager.Instance?.WatchForDeath(this);
+            NotifyHealthChanged();
+            UI.CombatUIController.Instance?.LogCombatMessage($"<color=#8FD18F>{unitName} gets back up</color> with {currentHP} HP.");
+            return true;
+        }
+
+        /// <summary>Brings the hero back at full health (Try Again), downed or gone.</summary>
+        public override void Revive()
+        {
+            bool wasDowned = isDowned;
+            isDowned = false;
+            base.Revive();
+            if (wasDowned) ResetDownedPose();
+        }
+
+        // The tile the hero fell on may have been taken while they lay there: stand up on the nearest free one
+        private void StandUpOnAFreeTile()
+        {
+            GridManager grid = GridManager.Instance;
+            if (grid == null || grid.Tiles.Count == 0) return;
+            GridTile here = grid.GetTileAt(GridPosition);
+            if (here != null && here.IsWalkable && (!here.IsOccupied || here.OccupyingUnit == this || here.OccupyingUnit == null))
+            {
+                MoveToTile(here);
+                return;
+            }
+            for (int radius = 1; radius <= 3; radius++)
+            {
+                List<GridTile> ring = grid.GetTilesInRadius(GridPosition, radius);
+                for (int i = 0; i < ring.Count; i++)
+                {
+                    GridTile tile = ring[i];
+                    if (tile != null && tile.IsWalkable && !tile.IsOccupied)
+                    {
+                        MoveToTile(tile);
+                        return;
+                    }
+                }
+            }
+        }
+
+        private void ResetDownedPose()
+        {
+            Animator animator = UnitAnimator;
+            if (animator != null && animator.isActiveAndEnabled)
+            {
+                animator.Rebind();
+                animator.Update(0f);
+            }
+        }
+
+        /// <summary>A downed ally on a tile next to this hero, or null.</summary>
+        public PlayerUnit FindDownedAllyInReach()
+        {
+            TurnManager tm = TurnManager.Instance;
+            GridManager grid = GridManager.Instance;
+            if (tm == null || grid == null) return null;
+            IReadOnlyList<CombatUnit> units = tm.ActiveUnits;
+            for (int i = 0; i < units.Count; i++)
+            {
+                if (units[i] is PlayerUnit ally && ally != null && ally != this && ally.IsDowned
+                    && grid.GetDistance(GridPosition, ally.GridPosition) <= 1)
+                {
+                    return ally;
+                }
+            }
+            return null;
+        }
+
+        /// <summary>Whether the Help action is open: the action is free and a downed ally lies next to the hero.</summary>
+        public bool CanHelp => IsAlive && !HasActedThisTurn && FindDownedAllyInReach() != null;
+
+        /// <summary>
+        /// The Help action: spends the action to get an adjacent downed ally up with 1 HP. Returns the ally helped,
+        /// or null.
+        /// </summary>
+        public PlayerUnit HelpUp()
+        {
+            if (!CanHelp) return null;
+            PlayerUnit ally = FindDownedAllyInReach();
+            HasActedThisTurn = true;
+            FaceTowards(ally.transform.position);
+            ally.GetUpFromDowned(HelpUpHP);
+            if (Application.isPlaying)
+            {
+                World.FloatingCombatText.Instance?.ShowText(ally.transform.position + Vector3.up * 2.2f, "HELPED UP", new Color(0.55f, 0.9f, 0.55f));
+            }
+            return ally;
+        }
+
+        #endregion
+
         #region Basic Actions: Dash, Dodge, Disengage
 
         /// <summary>
@@ -738,7 +915,7 @@ namespace CastleOfTheD20.Combat
         public override void InitializeUnit()
         {
             // Each zone scene has its own hero prefab: adopt the class chosen for this adventure
-            PlayerDataSO session = ProgressionData;
+            PlayerDataSO session = OwnProgression;
             if (session != null && session.SelectedClass != null)
             {
                 characterClass = session.SelectedClass;
@@ -795,9 +972,10 @@ namespace CastleOfTheD20.Combat
         public void SetCharacterClass(CharacterClassSO newClass)
         {
             characterClass = newClass;
-            if (ProgressionData != null)
+            PlayerDataSO data = OwnProgression;
+            if (data != null)
             {
-                ProgressionData.SelectedClass = newClass;
+                data.SelectedClass = newClass;
             }
             InitializeUnit();
         }

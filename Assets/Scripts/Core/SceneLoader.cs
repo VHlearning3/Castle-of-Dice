@@ -205,7 +205,7 @@ namespace CastleOfTheD20.Core
 
             // 1. Sync current player state to PlayerDataSO before leaving current scene
             EnsurePlayerDataReference();
-            PlayerUnit existingPlayer = FindAnyObjectByType<PlayerUnit>();
+            PlayerUnit existingPlayer = Party.Leader;
             if (existingPlayer != null && playerData != null)
             {
                 playerData.SyncFromPlayer(existingPlayer);
@@ -263,7 +263,7 @@ namespace CastleOfTheD20.Core
 
             // 2. Position player at the designated spawn point or StartSpawnPoint
             PlaceHeroAtSpawn(activeTargetSpawnName);
-            PlayerUnit player = FindAnyObjectByType<PlayerUnit>();
+            PlayerUnit player = Party.Leader;
 
             // Continue: the hero goes back to the spot where the game was saved
             SaveSystem.ApplyPendingPosition(sceneName);
@@ -289,8 +289,8 @@ namespace CastleOfTheD20.Core
         public bool PlaceHeroAtSpawn(string spawnName)
         {
             Transform targetSpawn = FindTargetSpawnTransform(spawnName);
-            PlayerUnit player = FindAnyObjectByType<PlayerUnit>();
-            PlayerExplorationMovement movement = FindAnyObjectByType<PlayerExplorationMovement>();
+            PlayerUnit player = Party.Leader;
+            PlayerExplorationMovement movement = Party.LeaderMovement;
             if (targetSpawn == null || player == null) return false;
 
             Vector3 spawnPos = targetSpawn.position;

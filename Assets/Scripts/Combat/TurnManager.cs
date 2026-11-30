@@ -178,7 +178,8 @@ namespace CastleOfTheD20.Combat
             List<EnemyUnit> enemies = new List<EnemyUnit>(FindObjectsByType<EnemyUnit>(FindObjectsSortMode.None));
 
             // Prune dead, uninitialized, or inactive units
-            players.RemoveAll(p => p == null || !p.IsAlive || !p.gameObject.activeInHierarchy);
+            // Companions sit fights out until the whole party fights (party phase 4)
+            players.RemoveAll(p => p == null || !p.IsAlive || !p.gameObject.activeInHierarchy || p.IsCompanion);
             enemies.RemoveAll(e => e == null || !e.IsAlive || !e.gameObject.activeInHierarchy);
 
             if (players.Count > 0 && enemies.Count > 0)
@@ -708,6 +709,12 @@ namespace CastleOfTheD20.Combat
             }
             if (isVictory)
             {
+                // Party (2026-11-29): a hero downed in a won fight gets back up with 1 HP
+                foreach (var unit in activeUnits)
+                {
+                    if (unit is PlayerUnit downed && downed != null && downed.IsDowned) downed.GetUpFromDowned(PlayerUnit.HelpUpHP);
+                }
+
                 if (awardScrapOnVictory)
                 {
                     AwardCombatVictoryScrap();
@@ -735,8 +742,25 @@ namespace CastleOfTheD20.Combat
 
             if (isCombatActive)
             {
-                CheckCombatEndConditions();
+                // Party (2026-11-29): a hero who falls on their own turn (a free attack, burning ground) while friends
+                // fight on hands the turn over instead of leaving the bar waiting on them
+                if (!CheckCombatEndConditions() && ReferenceEquals(unit, currentActiveUnit)
+                    && unit is PlayerUnit && currentState == TurnState.PlayerTurn)
+                {
+                    GridManager.Instance?.ClearAllHighlights();
+                    EndActiveUnitTurn();
+                }
             }
+        }
+
+        /// <summary>
+        /// Listens again for <paramref name="unit"/> falling (a downed hero who got back up can fall again).
+        /// </summary>
+        public void WatchForDeath(CombatUnit unit)
+        {
+            if (unit == null || !isCombatActive || !activeUnits.Contains(unit)) return;
+            unit.OnUnitDied -= HandleUnitDied;
+            unit.OnUnitDied += HandleUnitDied;
         }
 
         private void UnsubscribeFromUnitDeaths()

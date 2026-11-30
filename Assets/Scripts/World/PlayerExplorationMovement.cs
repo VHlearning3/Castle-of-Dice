@@ -83,6 +83,15 @@ namespace CastleOfTheD20.World
             set => moveSpeed = Mathf.Max(0f, value);
         }
 
+        /// <summary>
+        /// Party (Vili, 2026-11-29): a companion walks only where <see cref="CompanionFollower"/> sends it. It reads
+        /// no input, never moves the camera or the click marker and never snaps to the spawn point.
+        /// </summary>
+        public bool IsCompanion { get; set; }
+
+        /// <summary>Multiplies the walking speed (a companion jogs to catch up). 1 = normal.</summary>
+        public float SpeedMultiplier { get; set; } = 1f;
+
         #endregion
 
         #region Sneaking
@@ -206,6 +215,8 @@ namespace CastleOfTheD20.World
                 animator = GetComponentInChildren<Animator>();
             }
 
+            if (IsCompanion) return;
+
             // Guarantee exploration input is active and not suspended
             GameInput.SetExplorationInputEnabled(true);
 
@@ -282,7 +293,7 @@ namespace CastleOfTheD20.World
                 return;
             }
 
-            HandleSneakToggle();
+            if (!IsCompanion) HandleSneakToggle();
             HandleLocomotion();
         }
 
@@ -322,6 +333,7 @@ namespace CastleOfTheD20.World
         private Vector3 PollRawInput()
         {
             // WASD pans the camera now (Baldur's Gate 3 controls); the hero walks by mouse click or gamepad stick
+            if (IsCompanion) return Vector3.zero;
             Vector2 move2D = GameInput.GetGamepadMoveVector();
             return new Vector3(move2D.x, 0f, move2D.y);
         }
@@ -407,7 +419,7 @@ namespace CastleOfTheD20.World
                     verticalVelocity += gravity * Time.deltaTime;
                 }
 
-                float speed = IsSneaking ? moveSpeed * SneakSpeedFactor : moveSpeed;
+                float speed = (IsSneaking ? moveSpeed * SneakSpeedFactor : moveSpeed) * Mathf.Max(0f, SpeedMultiplier);
                 Vector3 motion = moveDirection * speed + Vector3.up * verticalVelocity;
                 characterController.Move(motion * Time.deltaTime);
             }
@@ -479,7 +491,7 @@ namespace CastleOfTheD20.World
             pendingInteraction = null;
             pathCornerCount = 0;
             pathCornerIndex = 0;
-            ClickMoveMarker.Hide();
+            if (!IsCompanion) ClickMoveMarker.Hide();
         }
 
         private bool BeginMove(Vector3 point, Interactable interaction, bool showMarker)
@@ -518,7 +530,7 @@ namespace CastleOfTheD20.World
             nextStuckCheckTime = Time.time + StuckCheckInterval;
             stuckCheckPosition = from;
 
-            if (showMarker) ClickMoveMarker.Show(pathCorners[pathCornerCount - 1]);
+            if (showMarker && !IsCompanion) ClickMoveMarker.Show(pathCorners[pathCornerCount - 1]);
             return true;
         }
 
@@ -641,7 +653,8 @@ namespace CastleOfTheD20.World
                 }
             }
 
-            // Keep camera synced immediately
+            // Keep camera synced immediately (it follows the leader, not a companion)
+            if (IsCompanion) return;
             CameraFollow camFollow = FindAnyObjectByType<CameraFollow>();
             if (camFollow != null)
             {
@@ -744,7 +757,7 @@ namespace CastleOfTheD20.World
                 Debug.Log($"[PlayerExplorationMovement] GamePlayMode changed to: {mode}.");
             }
 
-            if (mode == GamePlayMode.Combat && autoSnapOnCombat)
+            if (mode == GamePlayMode.Combat && autoSnapOnCombat && !IsCompanion)
             {
                 if (GridManager.Instance != null && Mathf.Abs(transform.position.y - GridManager.Instance.transform.position.y) <= 3.5f)
                 {

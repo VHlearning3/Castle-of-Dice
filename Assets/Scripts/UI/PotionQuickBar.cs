@@ -251,10 +251,22 @@ namespace CastleOfTheD20.UI
         {
             if (!built) return;
 
+            // Party (2026-11-29): the flask is drunk by the hero whose turn it is in a fight
+            TurnManager tm = TurnManager.Instance;
+            if (tm != null && tm.IsCombatActive)
+            {
+                PlayerUnit acting = Party.Acting;
+                if (acting != null) trackedPlayer = acting;
+            }
+            else if (trackedPlayer != null && trackedPlayer.IsCompanion)
+            {
+                trackedPlayer = null;
+            }
+
             if (trackedPlayer == null && Time.unscaledTime >= nextPlayerLookup)
             {
                 nextPlayerLookup = Time.unscaledTime + 1f;
-                trackedPlayer = FindAnyObjectByType<PlayerUnit>();
+                trackedPlayer = Party.Leader;
             }
 
             UpdateVisibility();
@@ -318,7 +330,7 @@ namespace CastleOfTheD20.UI
 
         private void OnSlotClicked(Slot slot)
         {
-            if (trackedPlayer == null) trackedPlayer = FindAnyObjectByType<PlayerUnit>();
+            if (trackedPlayer == null) trackedPlayer = Party.Acting;
 
             InventoryManager inventory = InventoryManager.Instance;
             ItemSO item = inventory != null ? inventory.FindItemByID(slot.ItemID) : null;

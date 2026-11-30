@@ -164,7 +164,7 @@ namespace CastleOfTheD20.World
             DialogueController.OnDialogueUpdated -= HandleDialogueUpdated;
             DialogueController.OnDialogueEnded -= HandleDialogueEnded;
             if (!tridentHandedOver) return;
-            ThroneRoomEnding.PlayTowerCleansedEnding(endingHero != null ? endingHero : FindAnyObjectByType<PlayerUnit>());
+            ThroneRoomEnding.PlayTowerCleansedEnding(endingHero != null ? endingHero : Party.Leader);
         }
 
         private void OnDestroy()

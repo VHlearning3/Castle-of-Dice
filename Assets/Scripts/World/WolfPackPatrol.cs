@@ -74,7 +74,7 @@ namespace CastleOfTheD20.World
             }
             SetWalking(true);
 
-            if (hero == null) hero = FindAnyObjectByType<PlayerUnit>();
+            if (hero == null) hero = Party.Leader;
             if (hero == null || !hero.IsAlive || room.HeroGoesUnnoticed) return;
             if (!HeroIsNear(out Vector3 pack)) return;
             StartFight(pack);

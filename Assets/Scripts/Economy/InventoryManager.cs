@@ -105,7 +105,7 @@ namespace CastleOfTheD20.Economy
                     {
                         // Older saves kept a quest's Sharpened Blade in the bag, where it could never be used:
                         // apply it now instead (audit 2026-10-06)
-                        ShopManager.ApplyUpgrade(item, FindAnyObjectByType<PlayerUnit>(), Mathf.Max(1, item.StatBonusValue) * itemCounts[i]);
+                        ShopManager.ApplyUpgrade(item, Party.Leader, Mathf.Max(1, item.StatBonusValue) * itemCounts[i]);
                         continue;
                     }
 
@@ -496,7 +496,7 @@ namespace CastleOfTheD20.Economy
 
             if (target == null)
             {
-                target = FindAnyObjectByType<PlayerUnit>();
+                target = Party.Leader;
             }
 
             if (target == null)

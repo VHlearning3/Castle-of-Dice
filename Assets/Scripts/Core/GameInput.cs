@@ -474,18 +474,52 @@ namespace CastleOfTheD20.Core
         }
 
         /// <summary>
-        /// True during the frame the encounter debug overlay hotkey [F3] was pressed (Editor and development builds).
+        /// True during the frame the encounter debug overlay hotkey [F8] was pressed (Editor and development builds).
+        /// It was F3 until the party took F1-F3 for its portraits (2026-11-29).
         /// </summary>
         public static bool IsDebugOverlayHotkeyPressed()
         {
-            if (Keyboard.current != null && Keyboard.current.f3Key.wasPressedThisFrame)
+            if (Keyboard.current != null && Keyboard.current.f8Key.wasPressedThisFrame)
             {
                 return true;
             }
 
             try
             {
-                return Input.GetKeyDown(KeyCode.F3);
+                return Input.GetKeyDown(KeyCode.F8);
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// True during the frame the party portrait hotkey F1 / F2 / F3 (<paramref name="slot"/> 0 / 1 / 2) was
+        /// pressed: take control of that hero (BG3 controls, 2026-11-29).
+        /// </summary>
+        public static bool IsPartySlotHotkeyPressed(int slot)
+        {
+            if (Keyboard.current != null)
+            {
+                var k = Keyboard.current;
+                switch (slot)
+                {
+                    case 0: if (k.f1Key.wasPressedThisFrame) return true; break;
+                    case 1: if (k.f2Key.wasPressedThisFrame) return true; break;
+                    case 2: if (k.f3Key.wasPressedThisFrame) return true; break;
+                }
+            }
+
+            try
+            {
+                switch (slot)
+                {
+                    case 0: return Input.GetKeyDown(KeyCode.F1);
+                    case 1: return Input.GetKeyDown(KeyCode.F2);
+                    case 2: return Input.GetKeyDown(KeyCode.F3);
+                    default: return false;
+                }
             }
             catch
             {

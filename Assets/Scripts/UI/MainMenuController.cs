@@ -270,7 +270,7 @@ namespace CastleOfTheD20.UI
 
             if (savedClass != null)
             {
-                PlayerUnit player = FindAnyObjectByType<PlayerUnit>();
+                PlayerUnit player = Party.Leader;
                 if (player != null)
                 {
                     player.SetCharacterClass(savedClass);
@@ -512,12 +512,13 @@ namespace CastleOfTheD20.UI
             else
             {
                 PlayerDataSO.Session.ResetData();
+                PlayerDataSO.ClearCompanionData();
                 SaveSystem.ClearSave();
                 StoryFlags.Clear();
             }
             DifficultySettings.Current = selectedDifficulty;
 
-            PlayerUnit player = FindAnyObjectByType<PlayerUnit>();
+            PlayerUnit player = Party.Leader;
             if (player != null)
             {
                 player.SetCharacterClass(chosenClass);

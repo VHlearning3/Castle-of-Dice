@@ -136,7 +136,7 @@ namespace CastleOfTheD20.World
 
             if (player == null)
             {
-                player = FindAnyObjectByType<PlayerUnit>();
+                player = Party.Leader;
             }
 
             if (player == null)

@@ -210,6 +210,8 @@ namespace CastleOfTheD20.World
             s_active = this;
             DungeonRoomController.OnRoomCombatStarted += HandleRoomCombatStarted;
             SceneManager.sceneLoaded += HandleSceneLoaded;
+            TurnManager.OnUnitTurnStarted += HandlePartyTurnStarted;
+            TurnManager.OnCombatEnded += HandlePartyCombatEnded;
             ScheduleDoorwayScan();
         }
 
@@ -217,12 +219,30 @@ namespace CastleOfTheD20.World
         {
             DungeonRoomController.OnRoomCombatStarted -= HandleRoomCombatStarted;
             SceneManager.sceneLoaded -= HandleSceneLoaded;
+            TurnManager.OnUnitTurnStarted -= HandlePartyTurnStarted;
+            TurnManager.OnCombatEnded -= HandlePartyCombatEnded;
             RestoreAllCutAway();
             doorwayRenderers.Clear();
             doorwayDoors.Clear();
             doorwayColliders.Clear();
             doorwayColliderDoors.Clear();
             if (s_active == this) s_active = null;
+        }
+
+        /// <summary>Party (2026-11-29): on a hero's turn the camera glides over to that hero, as in BG3.</summary>
+        private void HandlePartyTurnStarted(CombatUnit unit)
+        {
+            if (unit is PlayerUnit hero && hero != null && target != hero.transform && hero.gameObject.activeInHierarchy)
+            {
+                SetTarget(hero.transform);
+            }
+        }
+
+        /// <summary>After a fight the camera goes back to the leader the player walks with.</summary>
+        private void HandlePartyCombatEnded(bool victory)
+        {
+            PlayerUnit leader = Party.Leader;
+            if (leader != null && target != leader.transform) SetTarget(leader.transform);
         }
 
         private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
@@ -552,10 +572,51 @@ namespace CastleOfTheD20.World
                 }
 
                 CutAwayDoorways(heroLook, cameraPoint, now);
+                CutAwayForCompanions(cameraPoint, now);
             }
 
             RestoreStaleCutAway(now);
             return allowed;
+        }
+
+        /// <summary>
+        /// Party (Vili, 2026-11-29): walls between the camera and a companion are hidden too, so the whole party
+        /// stays in view. Companions never pull the camera in; only the leader does.
+        /// </summary>
+        private void CutAwayForCompanions(Vector3 cameraPoint, float now)
+        {
+            IReadOnlyList<PlayerUnit> members = Party.Members;
+            for (int m = 0; m < members.Count; m++)
+            {
+                PlayerUnit member = members[m];
+                if (member == null || member.transform == target || !member.IsCompanion) continue;
+
+                Vector3 look = member.transform.position + Vector3.up * Mathf.Max(lookAtHeightOffset, 1.2f);
+                Vector3 toCamera = cameraPoint - look;
+                float length = toCamera.magnitude;
+                if (length < 0.01f) continue;
+
+                int mask = ~((1 << UnitLayer) | (1 << InteractableLayer) | (1 << GridTileLayer) | (1 << 2));
+                int count = Physics.SphereCastNonAlloc(look, sightRadius, toCamera / length, sightHits, length, mask, QueryTriggerInteraction.Ignore);
+                for (int i = 0; i < count; i++)
+                {
+                    Collider col = sightHits[i].collider;
+                    if (col == null || sightHits[i].distance <= 0f || col is TerrainCollider) continue;
+                    if (col.transform.IsChildOf(member.transform) || (target != null && col.transform.IsChildOf(target))) continue;
+                    if (col.GetComponentInParent<CombatUnit>() != null) continue;
+
+                    Renderer[] renderers = GetOccluderRenderers(col);
+                    bool cutAny = false;
+                    for (int r = 0; r < renderers.Length; r++)
+                    {
+                        Renderer rend = renderers[r];
+                        if (rend == null || rend.bounds.Contains(look)) continue;
+                        CutAway(rend, now);
+                        cutAny = true;
+                    }
+                    if (cutAny) cutColliders[col] = now;
+                }
+            }
         }
 
         /// <summary>
@@ -969,7 +1030,7 @@ namespace CastleOfTheD20.World
         /// </summary>
         private void FindPlayerTarget()
         {
-            PlayerUnit playerUnit = FindAnyObjectByType<PlayerUnit>();
+            PlayerUnit playerUnit = Party.Leader;
             if (playerUnit != null)
             {
                 target = playerUnit.transform;

@@ -261,7 +261,7 @@ namespace CastleOfTheD20.World
         {
             if (hero == null)
             {
-                PlayerUnit p = FindAnyObjectByType<PlayerUnit>();
+                PlayerUnit p = Party.Leader;
                 if (p == null) return;
                 hero = p.transform;
                 controller = p.GetComponent<CharacterController>();
@@ -321,7 +321,7 @@ namespace CastleOfTheD20.World
         {
             if (hero == null)
             {
-                PlayerUnit p = FindAnyObjectByType<PlayerUnit>();
+                PlayerUnit p = Party.Leader;
                 if (p == null) return;
                 hero = p.transform;
             }

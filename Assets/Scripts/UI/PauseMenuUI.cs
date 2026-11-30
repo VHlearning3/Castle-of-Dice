@@ -130,7 +130,7 @@ namespace CastleOfTheD20.UI
 
         private void SaveGame()
         {
-            PlayerUnit hero = FindAnyObjectByType<PlayerUnit>();
+            PlayerUnit hero = Party.Leader;
             SaveSystem.SaveGame(PlayerDataSO.Session, hero);
             statusText.text = "Game saved.";
         }

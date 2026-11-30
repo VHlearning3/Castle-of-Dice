@@ -8,13 +8,80 @@ using CastleOfTheD20.Data;
 namespace CastleOfTheD20.Core
 {
     /// <summary>
+    /// One hero's own progression in a party save (version 6, Vili 2026-11-29). Gold, items, quests, flags and
+    /// the position stay shared in <see cref="PlayerSaveData"/>.
+    /// </summary>
+    [Serializable]
+    public class HeroSaveData
+    {
+        /// <summary>Hero class (<see cref="CharacterClassType"/>; -1 = unknown).</summary>
+        public int characterClass = -1;
+        public int currentLevel = 1;
+        public int experience = 0;
+        public bool hasTough = false;
+        public int maxHPBonus = 0;
+        public int attributeBonusModifier = 0;
+        public int permanentWeaponDamageBonus = 0;
+        public int permanentArmorClassBonus = 0;
+        public List<int> upgradedAbilityIndices = new List<int>();
+        /// <summary>HP when saved (-1 = full health).</summary>
+        public int currentHP = -1;
+        /// <summary>Knocked out and waiting to be helped up.</summary>
+        public bool downed = false;
+        /// <summary>Joined the adventure (the leader and recruited heroes).</summary>
+        public bool recruited = true;
+        /// <summary>Travels in the active party of three (benched heroes wait at the camp).</summary>
+        public bool inParty = true;
+
+        /// <summary>Copies a progression store into a save entry.</summary>
+        public static HeroSaveData From(PlayerDataSO data, int classType)
+        {
+            HeroSaveData hero = new HeroSaveData { characterClass = classType };
+            if (data == null) return hero;
+            hero.currentLevel = data.CurrentLevel;
+            hero.experience = data.Experience;
+            hero.hasTough = data.HasTough;
+            hero.maxHPBonus = data.MaxHPBonus;
+            hero.attributeBonusModifier = data.AttributeBonusModifier;
+            hero.permanentWeaponDamageBonus = data.WeaponDamageBonus;
+            hero.permanentArmorClassBonus = data.ArmorClassBonus;
+            hero.upgradedAbilityIndices = new List<int>(data.UpgradedAbilityIndices);
+            hero.currentHP = data.CurrentHP;
+            return hero;
+        }
+
+        /// <summary>Writes this entry into a progression store (gold and scrap are not touched).</summary>
+        public void ApplyTo(PlayerDataSO data)
+        {
+            if (data == null) return;
+            int gold = data.Gold;
+            int scrap = data.ScrapMetal;
+            data.ResetData();
+            data.Gold = gold;
+            data.ScrapMetal = scrap;
+            data.CurrentLevel = currentLevel;
+            data.Experience = experience;
+            data.HasTough = hasTough;
+            data.MaxHPBonus = maxHPBonus;
+            data.AttributeBonusModifier = attributeBonusModifier;
+            data.WeaponDamageBonus = permanentWeaponDamageBonus;
+            data.ArmorClassBonus = permanentArmorClassBonus;
+            data.CurrentHP = currentHP;
+            if (upgradedAbilityIndices != null)
+            {
+                foreach (int slot in upgradedAbilityIndices) data.RegisterUpgradedAbility(slot);
+            }
+        }
+    }
+
+    /// <summary>
     /// Save data DTO serialized to JSON and persisted in PlayerPrefs for WebGL compatibility.
     /// </summary>
     [Serializable]
     public class PlayerSaveData
     {
         /// <summary>Current save format. Version 1 saves (no field) load with defaults for new fields.</summary>
-        public const int CurrentVersion = 5;
+        public const int CurrentVersion = 6;
 
         public int saveVersion = CurrentVersion;
         public int currentLevel = 1;
@@ -67,6 +134,16 @@ namespace CastleOfTheD20.Core
         public int experience = 0;
         /// <summary>The Tough feat (+2 Max HP per level).</summary>
         public bool hasTough = false;
+
+        // Version 6: the party (Vili, 2026-11-29). The version 5 hero fields above keep holding the leader, so
+        // older code keeps reading them; party[leaderIndex] matches them.
+        /// <summary>Every hero of the adventure, the leader included.</summary>
+        public List<HeroSaveData> party = new List<HeroSaveData>();
+        /// <summary>Index of the leader (the controlled hero) in <see cref="party"/>.</summary>
+        public int leaderIndex = 0;
+
+        /// <summary>The leader's entry, or null when the party list is empty.</summary>
+        public HeroSaveData Leader => party != null && leaderIndex >= 0 && leaderIndex < party.Count ? party[leaderIndex] : null;
     }
 
     /// <summary>
@@ -154,6 +231,11 @@ namespace CastleOfTheD20.Core
             {
                 save.characterClass = (int)player.CharacterClass.ClassType;
             }
+            else if (dataSO != null && dataSO.HeroClassType.HasValue)
+            {
+                // No hero in the scene (an ending screen): the leader's class from the session store
+                save.characterClass = (int)dataSO.HeroClassType.Value;
+            }
 
             if (InventoryManager.Instance != null)
             {
@@ -196,6 +278,8 @@ namespace CastleOfTheD20.Core
             {
                 save.currentHP = dataSO.CurrentHP;
             }
+
+            CaptureParty(save);
 
             StoryFlags.CaptureTo(save.storyFlags);
             save.difficulty = (int)DifficultySettings.Current;
@@ -274,6 +358,8 @@ namespace CastleOfTheD20.Core
                 GameManager.Instance.RestoreCampaignProgress(save.defeatedBosses, save.clearedWings, save.claimedRewards);
             }
 
+            RestoreCompanions(save);
+
             AdventureStats.Restore(save.statTurnsTaken, save.statNaturalTwenties, save.statDeaths);
             StoryFlags.Restore(save.storyFlags);
             DifficultySettings.Restore(save.difficulty);
@@ -341,7 +427,107 @@ namespace CastleOfTheD20.Core
             }
             save.experience = Mathf.Max(save.experience, ExperienceTable.XpForLevel(save.currentLevel));
 
+            MigrateParty(save);
+
             return save;
+        }
+
+        /// <summary>The three heroes the adventure starts with.</summary>
+        private static readonly CharacterClassType[] OriginalHeroes =
+        {
+            CharacterClassType.Warrior, CharacterClassType.Mage, CharacterClassType.Rogue
+        };
+
+        /// <summary>
+        /// Version 1-5 saves hold one hero. In version 6 that hero leads the party and the other two original heroes
+        /// join at the same level and XP. Baldur's upgrades, the class quest's +1 damage, picked level-up bonuses and
+        /// the HP carried belong to the original hero only. Also repairs a damaged party list.
+        /// </summary>
+        public static void MigrateParty(PlayerSaveData save)
+        {
+            if (save == null) return;
+            if (save.party == null) save.party = new List<HeroSaveData>();
+            for (int i = save.party.Count - 1; i >= 0; i--)
+            {
+                if (save.party[i] == null) save.party.RemoveAt(i);
+            }
+
+            if (save.party.Count == 0)
+            {
+                save.party.Add(LeaderEntryFromRoot(save));
+                save.leaderIndex = 0;
+
+                if (save.characterClass >= 0 && save.characterClass < OriginalHeroes.Length)
+                {
+                    for (int i = 0; i < OriginalHeroes.Length; i++)
+                    {
+                        if ((int)OriginalHeroes[i] == save.characterClass) continue;
+                        save.party.Add(new HeroSaveData
+                        {
+                            characterClass = (int)OriginalHeroes[i],
+                            currentLevel = save.currentLevel,
+                            experience = save.experience,
+                        });
+                    }
+                }
+            }
+
+            if (save.leaderIndex < 0 || save.leaderIndex >= save.party.Count) save.leaderIndex = 0;
+
+            foreach (HeroSaveData hero in save.party)
+            {
+                if (hero.upgradedAbilityIndices == null) hero.upgradedAbilityIndices = new List<int>();
+                hero.currentLevel = Mathf.Clamp(hero.currentLevel, 1, PlayerUnit.MaxLevel);
+                hero.experience = Mathf.Max(hero.experience, ExperienceTable.XpForLevel(hero.currentLevel));
+            }
+        }
+
+        private static HeroSaveData LeaderEntryFromRoot(PlayerSaveData save)
+        {
+            return new HeroSaveData
+            {
+                characterClass = save.characterClass,
+                currentLevel = save.currentLevel,
+                experience = save.experience,
+                hasTough = save.hasTough,
+                maxHPBonus = save.maxHPBonus,
+                attributeBonusModifier = save.attributeBonusModifier,
+                permanentWeaponDamageBonus = save.permanentWeaponDamageBonus,
+                permanentArmorClassBonus = save.permanentArmorClassBonus,
+                upgradedAbilityIndices = new List<int>(save.upgradedAbilityIndices ?? new List<int>()),
+                currentHP = save.currentHP,
+            };
+        }
+
+        /// <summary>Writes the leader (from the root fields) and every companion store into the party list.</summary>
+        private static void CaptureParty(PlayerSaveData save)
+        {
+            save.party.Clear();
+            save.party.Add(LeaderEntryFromRoot(save));
+            save.leaderIndex = 0;
+
+            List<PlayerDataSO> companions = new List<PlayerDataSO>(4);
+            PlayerDataSO.GetCompanionData(companions);
+            foreach (PlayerDataSO companion in companions)
+            {
+                CharacterClassType? type = companion.HeroClassType;
+                if (!type.HasValue || (int)type.Value == save.characterClass) continue;
+                save.party.Add(HeroSaveData.From(companion, (int)type.Value));
+            }
+        }
+
+        /// <summary>Fills the companion stores from every party entry except the leader's.</summary>
+        private static void RestoreCompanions(PlayerSaveData save)
+        {
+            PlayerDataSO.ClearCompanionData();
+            if (save.party == null) return;
+            for (int i = 0; i < save.party.Count; i++)
+            {
+                HeroSaveData hero = save.party[i];
+                if (i == save.leaderIndex || hero == null || hero.characterClass < 0) continue;
+                if (hero.characterClass == save.characterClass) continue;
+                hero.ApplyTo(PlayerDataSO.CompanionData((CharacterClassType)hero.characterClass));
+            }
         }
 
         /// <summary>
@@ -354,14 +540,14 @@ namespace CastleOfTheD20.Core
             hasPendingPosition = false;
 
             Quaternion rotation = Quaternion.Euler(0f, pendingRotationY, 0f);
-            World.PlayerExplorationMovement movement = UnityEngine.Object.FindAnyObjectByType<World.PlayerExplorationMovement>();
+            World.PlayerExplorationMovement movement = Party.LeaderMovement;
             if (movement != null)
             {
                 movement.TeleportTo(pendingPosition, rotation);
             }
             else
             {
-                PlayerUnit hero = UnityEngine.Object.FindAnyObjectByType<PlayerUnit>();
+                PlayerUnit hero = Party.Leader;
                 if (hero == null) return false;
 
                 CharacterController cc = hero.GetComponent<CharacterController>();

@@ -173,7 +173,7 @@ namespace CastleOfTheD20.Dialogue
         {
             if (room == null) return;
             DialogueController.Instance?.EndDialogue();
-            PlayerUnit hero = UnityEngine.Object.FindAnyObjectByType<PlayerUnit>();
+            PlayerUnit hero = Party.Leader;
             room.StartCoroutine(StartNextFrame(room, hero));
         }
 

@@ -258,7 +258,7 @@ namespace CastleOfTheD20.World
             }
 
             // Paths for click-to-move are updated in the background with the wall gone
-            Combat.PlayerUnit hero = FindAnyObjectByType<Combat.PlayerUnit>();
+            Combat.PlayerUnit hero = Combat.Party.Leader;
             RuntimeNavMesh.RefreshAsync(hero != null ? hero.transform : null);
             UI.LockpickMinigameUI.ShowToast("The gold was only an illusion. Behind it the north wall sinks away, revealing a hidden chamber and a great mirror.");
             opening = null;
