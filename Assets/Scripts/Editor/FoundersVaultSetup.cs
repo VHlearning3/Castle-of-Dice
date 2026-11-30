@@ -38,11 +38,14 @@ namespace CastleOfTheD20.Editor
         public static readonly Vector3 ArrivalPoint = new Vector3(0f, 0.5f, -12.5f);
         public static readonly Vector3 SealCentre = new Vector3(0f, 0f, -8.5f);
         public static readonly Vector3 AltarCentre = new Vector3(0f, 0f, 12.5f);
-        public const float ChaliceSpacing = 1.15f, AltarTopHeight = 1.15f;
+        public const float ChaliceSpacing = 1.15f, AltarTopHeight = 1.15f, ChaliceScale = 1.6f;
 
-        // Great Hall: the north wall's inner face is at z = 39; the stair head stands between the two north torches
-        public static readonly Vector3 HallEntrancePosition = new Vector3(-21.5f, 0f, 39f);
-        public static readonly Vector3 HallArrivalPoint = new Vector3(-21.5f, 0.5f, 31.5f);
+        // Great Hall: the stair head stands free in the north-west quarter (between the window bays and the west pillar
+        // row, clear of the armoury on the north wall), its arch turned east toward the nave
+        public static readonly Vector3 HallEntrancePosition = new Vector3(-24f, 0f, 12f);
+        public const float HallEntranceYaw = -90f;
+        public static readonly Vector3 HallArrivalPoint = new Vector3(-17.5f, 0.5f, 12f);
+        public const float HallArrivalYaw = 90f;
 
         public const string ArchitectureRoot = "Vault_Architecture";
         public const string PropsRoot = "Vault_Props";
@@ -142,7 +145,7 @@ namespace CastleOfTheD20.Editor
                 { "FV_Water", Own("M_FV_Water", new Color(0.60f, 0.78f, 0.88f), DetailWater, 0.4f, 0.1f, 0.6f, 1f) },
                 { "FV_SealStone", Existing("Assets/Materials/NewZones/M_Dun_StoneTrim.mat") },
                 { "FV_SealRune", Own("M_FV_SealRune", new Color(0.50f, 0.80f, 1f), DetailIron, 0.5f, 1.6f) },
-                { "FV_HallWall", Existing(HallWallsSetup.MaterialPath) },
+                { "FV_HallWall", Existing("Assets/Materials/Doors/M_Door_Stone.mat") }, // the hall stone needs UVs; the door stone is triplanar
                 { "FV_DoorStone", Existing("Assets/Materials/Doors/M_Door_Stone.mat") },
                 { "FV_DoorStoneTrim", Existing("Assets/Materials/Doors/M_Door_StoneTrim.mat") },
                 { "FV_StairStone", Existing("Assets/Materials/Doors/M_Stair_Stone.mat") },
@@ -290,6 +293,11 @@ namespace CastleOfTheD20.Editor
                 if (b.size.y > 0.01f) scale = targetHeight / b.size.y;
             }
             go.transform.localScale = Vector3.one * scale;
+            // The pack's UCX_ collision meshes are not readable and break the runtime NavMesh: switch them off
+            foreach (Transform child in go.GetComponentsInChildren<Transform>(true))
+            {
+                if (child != null && child != go.transform && child.name.StartsWith("UCX_")) child.gameObject.SetActive(false);
+            }
             // Sit on the floor (the placed point's height)
             Bounds after = WorldBounds(go);
             float floorY = parent != null ? parent.TransformPoint(pos).y : pos.y;
@@ -363,6 +371,7 @@ namespace CastleOfTheD20.Editor
                 go.transform.SetParent(altar, false);
                 go.transform.localPosition = new Vector3(x, AltarTopHeight, 0.1f);
                 go.transform.localRotation = Quaternion.Euler(0f, 180f, 0f); // fronts toward the hall side (-Z)
+                go.transform.localScale = Vector3.one * ChaliceScale; // read at the game camera's distance
                 Collider old = go.GetComponent<Collider>();
                 if (old != null) Object.DestroyImmediate(old);
                 var click = go.AddComponent<BoxCollider>();
@@ -655,12 +664,13 @@ namespace CastleOfTheD20.Editor
             var root = new GameObject(FoundersVaultZone.HallEntranceRoot);
             SceneManager.MoveGameObjectToScene(root, scene);
             root.transform.position = HallEntrancePosition;
+            // Built facing -Z (arch side) and then turned as a whole
 
             GameObject model = Model("Vault_Stair_Head");
             if (model != null)
             {
                 var inst = (GameObject)PrefabUtility.InstantiatePrefab(model, root.transform);
-                inst.name = "Stair_Head_Model";
+                inst.name = HallDoorsSetup.StairsModelName; // the hall's stair exits carry this name (like the Tower stairs)
                 inst.transform.localPosition = Vector3.zero;
                 // Turn it so its deep side (the arch) points into the hall (-Z): try the four quarter turns
                 float bestYaw = 0f, bestZ = float.MaxValue;
@@ -691,6 +701,8 @@ namespace CastleOfTheD20.Editor
             door.InitializeSceneTeleporter(FoundersVaultZone.SceneName, FoundersVaultZone.SpawnFromHall, "FoundersVault",
                 "Descend into the Founder's Vault", 4.5f, true);
 
+            root.transform.rotation = Quaternion.Euler(0f, HallEntranceYaw, 0f);
+
             var light = new GameObject("Stair_Light");
             light.transform.SetParent(root.transform, false);
             light.transform.localPosition = new Vector3(0f, 3.4f, -2.2f);
@@ -704,7 +716,7 @@ namespace CastleOfTheD20.Editor
             var spawn = new GameObject(FoundersVaultZone.SpawnHallFromVault);
             SceneManager.MoveGameObjectToScene(spawn, scene);
             spawn.transform.position = HallArrivalPoint;
-            spawn.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
+            spawn.transform.rotation = Quaternion.Euler(0f, HallArrivalYaw, 0f);
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
@@ -746,8 +758,9 @@ namespace CastleOfTheD20.Editor
             Shot(folder, "vault_guardian", AltarCentre + new Vector3(4.6f, 1.4f, 0.4f), 15f, 200f, 6f, 45f);
 
             EditorSceneManager.OpenScene(FrameworkScenePath, OpenSceneMode.Single);
-            Shot(folder, "hall_entrance", HallEntrancePosition + new Vector3(0f, 2.5f, -3f), 25f, 0f, 16f, 50f);
-            Shot(folder, "hall_entrance_wide", HallEntrancePosition + new Vector3(0f, 2f, -6f), 40f, 30f, 32f, 55f);
+            Shot(folder, "hall_entrance", HallEntrancePosition + new Vector3(3f, 2.5f, 0f), 25f, -90f, 16f, 50f);
+            Shot(folder, "hall_topdown", new Vector3(0f, 0f, 0f), 89f, 0f, 95f, 50f);
+            Shot(folder, "hall_entrance_wide", HallEntrancePosition + new Vector3(4f, 2f, 0f), 40f, -60f, 30f, 55f);
             Debug.Log("[FoundersVaultSetup] Shots written to " + folder);
         }
 

@@ -15,7 +15,7 @@ MonoBehaviour:
   itemID: chalice_clay_mug
   itemName: Cracked Clay Mug
   description: "A cracked clay mug. Its clay matches the vault's foundation stones."
-  itemIcon: {fileID: 0}
+  itemIcon: {fileID: 21300000, guid: 700a339f52b74863be1637011ccb0e72, type: 3}
   itemType: 3
   buyPriceGold: 4
   sellPriceGold: 2

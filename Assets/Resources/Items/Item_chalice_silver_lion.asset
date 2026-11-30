@@ -15,7 +15,7 @@ MonoBehaviour:
   itemID: chalice_silver_lion
   itemName: Silver Lion Goblet
   description: "A silver goblet engraved with the lion crest of the noble house."
-  itemIcon: {fileID: 0}
+  itemIcon: {fileID: 21300000, guid: 3a59e4c1bfb044dd8c774f948ee2606a, type: 3}
   itemType: 3
   buyPriceGold: 160
   sellPriceGold: 80

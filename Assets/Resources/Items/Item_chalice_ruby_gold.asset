@@ -15,7 +15,7 @@ MonoBehaviour:
   itemID: chalice_ruby_gold
   itemName: Ruby Gold Chalice
   description: "A gleaming gold chalice set with rubies. Not a speck of dust on it."
-  itemIcon: {fileID: 0}
+  itemIcon: {fileID: 21300000, guid: f664ddafb5294be0ba7fa027332144de, type: 3}
   itemType: 3
   buyPriceGold: 300
   sellPriceGold: 150

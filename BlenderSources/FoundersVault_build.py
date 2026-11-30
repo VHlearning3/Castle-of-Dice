@@ -182,8 +182,8 @@ def crystal_wine(coll):
     b = MB()
     b.lathe([(0.11, 0.0), (0.11, 0.01), (0.02, 0.02), (0.012, 0.05), (0.012, 0.20), (0.05, 0.22), (0.11, 0.29),
              (0.12, 0.36), (0.10, 0.42), (0.093, 0.42), (0.11, 0.36), (0.10, 0.29), (0.0, 0.23)], M_GLASS, segs=14)
-    # the crimson liquid: a solid that fills the bowl to 0.34 m, its flat top never ripples
-    b.lathe([(0.0, 0.235), (0.095, 0.29), (0.108, 0.34)], M_CRIMSON, segs=14, cap_top=True, cap_bottom=False)
+    # the crimson liquid: a solid that fills the bowl almost to the rim, its flat top never ripples
+    b.lathe([(0.0, 0.235), (0.095, 0.29), (0.112, 0.34), (0.106, 0.385)], M_CRIMSON, segs=14, cap_top=True, cap_bottom=False)
     return b.to_object("Chalice_crystal_wine", coll)
 
 
@@ -275,7 +275,7 @@ def export(ob, name):
     bpy.context.view_layer.objects.active = ob
     bpy.ops.export_scene.fbx(filepath=os.path.join(OUT_DIR, name + ".fbx"), use_selection=True,
                              apply_scale_options='FBX_SCALE_NONE', axis_forward='-Z', axis_up='Y',
-                             object_types={'MESH', 'EMPTY'}, mesh_smooth_type='FACE', bake_space_transform=False)
+                             object_types={'MESH', 'EMPTY'}, mesh_smooth_type='FACE', bake_space_transform=True)
     return os.path.join(OUT_DIR, name + ".fbx")
 
 

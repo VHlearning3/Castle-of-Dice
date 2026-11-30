@@ -83,7 +83,7 @@ namespace CastleOfTheD20.Features.FoundersChalice
             DialogueNodeSO start = NewNode(def.InspectText);
             inspectOption = new DialogueOption(ChaliceVaultTexts.OptionInspect, null);
             drinkOption = ChaliceVaultState.CanDrink ? new DialogueOption(ChaliceVaultTexts.OptionDrink, null) : null;
-            takeOption = ChaliceVaultState.CanTake ? new DialogueOption(ChaliceVaultTexts.OptionTake, null, false, 10, "", null, DialogueActionTrigger.TAG_CLOSE_DIALOGUE) : null;
+            takeOption = ChaliceVaultState.CanTake ? new DialogueOption(ChaliceVaultTexts.OptionTake, null) : null;
             var options = new List<DialogueOption> { inspectOption };
             if (drinkOption != null) options.Add(drinkOption);
             if (takeOption != null) options.Add(takeOption);
@@ -112,7 +112,7 @@ namespace CastleOfTheD20.Features.FoundersChalice
                 DialogueNodeSO closer = NewNode(vault.Inspect(def));
                 var options = new List<DialogueOption>();
                 if (drinkOption != null) options.Add(drinkOption = new DialogueOption(ChaliceVaultTexts.OptionDrink, null));
-                if (takeOption != null) options.Add(takeOption = new DialogueOption(ChaliceVaultTexts.OptionTake, null, false, 10, "", null, DialogueActionTrigger.TAG_CLOSE_DIALOGUE));
+                if (takeOption != null) options.Add(takeOption = new DialogueOption(ChaliceVaultTexts.OptionTake, null));
                 options.Add(Leave(ChaliceVaultTexts.OptionLeave));
                 closer.SetOptions(options);
                 dialogue.RedirectTo(closer);
@@ -121,7 +121,8 @@ namespace CastleOfTheD20.Features.FoundersChalice
             {
                 string heroName = asker != null ? asker.UnitName : "your hero";
                 DialogueNodeSO confirm = NewNode(ChaliceVaultTexts.ConfirmDrink(heroName, def.DisplayName));
-                confirmOption = new DialogueOption(ChaliceVaultTexts.OptionConfirmDrink, null, false, 10, "", null, DialogueActionTrigger.TAG_CLOSE_DIALOGUE);
+                // No close tag: the close action would end the talk before this option is seen; a null next node ends it after
+                confirmOption = new DialogueOption(ChaliceVaultTexts.OptionConfirmDrink, null);
                 confirm.SetOptions(new List<DialogueOption> { confirmOption, Leave(ChaliceVaultTexts.OptionCancelDrink) });
                 dialogue.RedirectTo(confirm);
             }

@@ -464,7 +464,7 @@ namespace CastleOfTheD20.Features.FoundersChalice
             DialogueNodeSO calm = guardian.NewNode(ChaliceVaultTexts.GuardianCalm);
             calm.SetOptions(new List<DialogueOption> { new DialogueOption("[Leave]", null, false, 10, "", null, DialogueActionTrigger.TAG_CLOSE_DIALOGUE) });
             var giveBack = new DialogueOption(ChaliceVaultTexts.OptionReturn, calm);
-            var keep = new DialogueOption(ChaliceVaultTexts.OptionKeep, null, false, 10, "", null, DialogueActionTrigger.TAG_CLOSE_DIALOGUE);
+            var keep = new DialogueOption(ChaliceVaultTexts.OptionKeep, null); // no close tag: it would end the talk before this is seen
             warn.SetOptions(new List<DialogueOption> { giveBack, keep });
 
             bool keepIt = false;

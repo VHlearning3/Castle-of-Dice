@@ -15,7 +15,7 @@ MonoBehaviour:
   itemID: chalice_crystal_wine
   itemName: Crystal Wine Glass
   description: "A fine crystal wine glass. Whatever glowed inside it is gone."
-  itemIcon: {fileID: 0}
+  itemIcon: {fileID: 21300000, guid: 602e3b11c03e43459413cd0dc4a47caa, type: 3}
   itemType: 3
   buyPriceGold: 80
   sellPriceGold: 40
