@@ -1,0 +1,24 @@
+{
+  "hero": "Warlock",
+  "clip": "Idle_Loop",
+  "head": [-0.039357, 2.688418, 0.032143],
+  "forward": [0, 0, 1],
+  "headForward": [0, 0, 1],
+  "materials": [
+    {"name": "m0_M_Warlock_Vesper", "texture": "D:/Unity/castle-merge15/Assets/Characters/Heroes/Warlock_Vesper/Vesper_Atlas_2k.png", "color": [1, 1, 1], "metallic": 0, "smoothness": 0},
+    {"name": "m1_M_Warlock_Vesper", "texture": "D:/Unity/castle-merge15/Assets/Characters/Heroes/Warlock_Vesper/Vesper_Atlas_2k.png", "color": [1, 1, 1], "metallic": 0, "smoothness": 0},
+    {"name": "m2_M_Warlock_Vesper", "texture": "D:/Unity/castle-merge15/Assets/Characters/Heroes/Warlock_Vesper/Vesper_Atlas_2k.png", "color": [1, 1, 1], "metallic": 0, "smoothness": 0},
+    {"name": "m3_M_Warlock_Vesper", "texture": "D:/Unity/castle-merge15/Assets/Characters/Heroes/Warlock_Vesper/Vesper_Atlas_2k.png", "color": [1, 1, 1], "metallic": 0, "smoothness": 0},
+    {"name": "m4_M_Warlock_Vesper", "texture": "D:/Unity/castle-merge15/Assets/Characters/Heroes/Warlock_Vesper/Vesper_Atlas_2k.png", "color": [1, 1, 1], "metallic": 0, "smoothness": 0},
+    {"name": "m5_M_Warlock_Vesper", "texture": "D:/Unity/castle-merge15/Assets/Characters/Heroes/Warlock_Vesper/Vesper_Atlas_2k.png", "color": [1, 1, 1], "metallic": 0, "smoothness": 0},
+    {"name": "m6_M_AL_Plaster_080808", "texture": "D:/Unity/castle-merge15/Assets/Materials/VillageStyle/Textures/VS_Detail_Plaster.png", "color": [0.42, 0.42, 0.42], "metallic": 0, "smoothness": 0.05},
+    {"name": "m7_M_AL_Plaster_12120F", "texture": "D:/Unity/castle-merge15/Assets/Materials/VillageStyle/Textures/VS_Detail_Plaster.png", "color": [0.92, 0.88, 0.76], "metallic": 0, "smoothness": 0.05},
+    {"name": "m8_M_AL_Plaster_101011", "texture": "D:/Unity/castle-merge15/Assets/Materials/VillageStyle/Textures/VS_Detail_Plaster.png", "color": [0.8, 0.81, 0.83], "metallic": 0, "smoothness": 0.05},
+    {"name": "m9_M_AL_Plaster_0F0C13_Shiny", "texture": "D:/Unity/castle-merge15/Assets/Materials/VillageStyle/Textures/VS_Detail_Plaster.png", "color": [0.75, 0.62, 0.95], "metallic": 0, "smoothness": 0.55},
+    {"name": "m10_M_AL_Plaster_0E0D0A", "texture": "D:/Unity/castle-merge15/Assets/Materials/VillageStyle/Textures/VS_Detail_Plaster.png", "color": [0.7, 0.64, 0.5], "metallic": 0, "smoothness": 0.05},
+    {"name": "m11_M_AL_Plaster_080503", "texture": "D:/Unity/castle-merge15/Assets/Materials/VillageStyle/Textures/VS_Detail_Plaster.png", "color": [0.38, 0.24, 0.16], "metallic": 0, "smoothness": 0.05},
+    {"name": "m12_M_AL_Plaster_0F0303", "texture": "D:/Unity/castle-merge15/Assets/Materials/VillageStyle/Textures/VS_Detail_Plaster.png", "color": [0.75, 0.14, 0.16], "metallic": 0, "smoothness": 0.05}
+  ],
+  "min": [0.683001, -0.02899, -0.586397],
+  "max": [-0.781998, 3.119459, 0.741174]
+}

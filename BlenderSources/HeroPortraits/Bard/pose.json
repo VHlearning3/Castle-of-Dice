@@ -1,0 +1,20 @@
+{
+  "hero": "Bard",
+  "clip": "Idle_Loop",
+  "head": [-0.047448, 2.778592, 0.042298],
+  "forward": [0, 0, 1],
+  "headForward": [0, 0, 1],
+  "materials": [
+    {"name": "m0_M_Bard_Fennick", "texture": "D:/Unity/castle-merge15/Assets/Characters/Heroes/Bard_Fennick/Fennick_Atlas_2k.png", "color": [1, 1, 1], "metallic": 0, "smoothness": 0},
+    {"name": "m1_M_Bard_Fennick", "texture": "D:/Unity/castle-merge15/Assets/Characters/Heroes/Bard_Fennick/Fennick_Atlas_2k.png", "color": [1, 1, 1], "metallic": 0, "smoothness": 0},
+    {"name": "m2_M_Bard_Fennick", "texture": "D:/Unity/castle-merge15/Assets/Characters/Heroes/Bard_Fennick/Fennick_Atlas_2k.png", "color": [1, 1, 1], "metallic": 0, "smoothness": 0},
+    {"name": "m3_M_Bard_Fennick", "texture": "D:/Unity/castle-merge15/Assets/Characters/Heroes/Bard_Fennick/Fennick_Atlas_2k.png", "color": [1, 1, 1], "metallic": 0, "smoothness": 0},
+    {"name": "m4_M_Bard_Fennick", "texture": "D:/Unity/castle-merge15/Assets/Characters/Heroes/Bard_Fennick/Fennick_Atlas_2k.png", "color": [1, 1, 1], "metallic": 0, "smoothness": 0},
+    {"name": "m5_M_Bard_Fennick", "texture": "D:/Unity/castle-merge15/Assets/Characters/Heroes/Bard_Fennick/Fennick_Atlas_2k.png", "color": [1, 1, 1], "metallic": 0, "smoothness": 0},
+    {"name": "m6_M_Bard_Fennick", "texture": "D:/Unity/castle-merge15/Assets/Characters/Heroes/Bard_Fennick/Fennick_Atlas_2k.png", "color": [1, 1, 1], "metallic": 0, "smoothness": 0},
+    {"name": "m7_M_Bard_Lute", "texture": "D:/Unity/castle-merge15/Assets/Characters/Heroes/Bard_Fennick/Bard_Lute_1k.png", "color": [1, 1, 1], "metallic": 0, "smoothness": 0},
+    {"name": "m8_M_Bard_Fennick", "texture": "D:/Unity/castle-merge15/Assets/Characters/Heroes/Bard_Fennick/Fennick_Atlas_2k.png", "color": [1, 1, 1], "metallic": 0, "smoothness": 0}
+  ],
+  "min": [1.121082, -0.018941, -0.621072],
+  "max": [-0.622926, 3.308972, 0.636319]
+}
