@@ -52,6 +52,9 @@ namespace CastleOfTheD20.Core
         /// <summary>Vargrave Undercroft, the old family castle under the Skull Gate, the cult's base.</summary>
         Undercroft = 13,
 
+        /// <summary>The Founder's Vault under the castle, down the Great Hall's stairs (Founder's Chalice, 2026-11-30).</summary>
+        FoundersVault = 14,
+
         /// <summary>Alias for CrownHall (Wing 3 Final Boss Chamber).</summary>
         ThroneRoom = CrownHall
     }

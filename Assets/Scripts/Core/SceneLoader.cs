@@ -355,6 +355,8 @@ namespace CastleOfTheD20.Core
         {
             string lower = sceneName.ToLowerInvariant();
             if (lower.Contains("tavern")) return GameLocation.Tavern;
+            // The Founder's Vault before "hall" and "cellar"
+            if (CastleOfTheD20.Features.FoundersChalice.FoundersVaultZone.IsVaultScene(sceneName)) return GameLocation.FoundersVault;
             // The vampire subplot's zones come first: "Elowen's Tower" must not read as the castle's Treasure Tower
             if (lower.Contains("blackfen") || lower.Contains("marsh")) return GameLocation.Swamp;
             if (lower.Contains("manor")) return GameLocation.Manor;
