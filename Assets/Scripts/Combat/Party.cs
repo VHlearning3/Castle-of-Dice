@@ -105,6 +105,42 @@ namespace CastleOfTheD20.Combat
             }
         }
 
+        /// <summary>
+        /// The first registered hero on their feet who is not <paramref name="except"/> (the leader first, then the
+        /// companions), or null when nobody else stands.
+        /// </summary>
+        public static PlayerUnit FirstStandingOtherThan(PlayerUnit except)
+        {
+            for (int i = 0; i < registered.Count; i++)
+            {
+                PlayerUnit hero = registered[i];
+                if (hero == null || ReferenceEquals(hero, except)) continue;
+                if (hero.gameObject.activeInHierarchy && hero.IsAlive && !hero.IsDowned && !hero.IsDead) return hero;
+            }
+            return null;
+        }
+
+        /// <summary>The first registered hero lying downed (hidden ones excluded), or null.</summary>
+        public static PlayerUnit FirstDowned()
+        {
+            for (int i = 0; i < registered.Count; i++)
+            {
+                PlayerUnit hero = registered[i];
+                if (hero != null && hero.gameObject.activeInHierarchy && hero.IsDowned) return hero;
+            }
+            return null;
+        }
+
+        /// <summary>Whether any registered hero is dead for good.</summary>
+        public static bool AnyDead()
+        {
+            for (int i = 0; i < registered.Count; i++)
+            {
+                if (registered[i] != null && registered[i].IsDead) return true;
+            }
+            return false;
+        }
+
         /// <summary>The leader's exploration movement (walks, teleports), or null.</summary>
         public static World.PlayerExplorationMovement LeaderMovement
         {
