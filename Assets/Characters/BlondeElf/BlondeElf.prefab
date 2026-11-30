@@ -65,6 +65,10 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: -8486582973765724800, guid: bbeecb54cfb32444883faed64d588cfd, type: 3}
+      propertyPath: m_UpdateWhenOffscreen
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8486582973765724800, guid: bbeecb54cfb32444883faed64d588cfd, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 1d71a64d1d99b0c48be297d9857848b7, type: 2}
@@ -76,6 +80,10 @@ PrefabInstance:
       propertyPath: m_Controller
       value: 
       objectReference: {fileID: 9100000, guid: fca323926c5358a4692c56e861ba23aa, type: 2}
+    - target: {fileID: 5866666021909216657, guid: bbeecb54cfb32444883faed64d588cfd, type: 3}
+      propertyPath: m_CullingMode
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 5866666021909216657, guid: bbeecb54cfb32444883faed64d588cfd, type: 3}
       propertyPath: m_ApplyRootMotion
       value: 0
