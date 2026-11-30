@@ -34,6 +34,9 @@ namespace CastleOfTheD20.UI
         // Party (2026-11-29): one button per party member above the page tabs
         private readonly Image[] heroBacks = new Image[3];
         private readonly GameObject[] heroButtons = new GameObject[3];
+        private readonly Image[] heroPictures = new Image[3];
+        private readonly TMP_Text[] heroLabels = new TMP_Text[3];
+        private readonly CharacterClassType[] heroTypes = new CharacterClassType[3];
         private Tab tab = Tab.Stats;
         private PlayerUnit shownHero;
 
@@ -202,10 +205,28 @@ namespace CastleOfTheD20.UI
             for (int i = 0; i < heroButtons.Length; i++)
             {
                 if (heroButtons[i] == null) continue;
-                PlayerUnit member = PartyFrameUI.HeroFor(World.PartySwitch.SlotClass(i));
+                BindHeroButton(i, World.PartySwitch.SlotClass(i));
+                PlayerUnit member = PartyFrameUI.HeroFor(heroTypes[i]);
                 heroButtons[i].SetActive(member != null);
                 if (heroBacks[i] != null) heroBacks[i].color = member == hero ? new Color(0.55f, 0.42f, 0.14f, 1f) : new Color(0.10f, 0.09f, 0.12f, 0.95f);
             }
+        }
+
+        /// <summary>
+        /// Points hero button <paramref name="index"/> at <paramref name="classType"/>: the crew picked on the main
+        /// menu, not the three founders the sheet was first built with (2026-11-30).
+        /// </summary>
+        private void BindHeroButton(int index, CharacterClassType classType)
+        {
+            if (heroTypes[index] == classType) return;
+            heroTypes[index] = classType;
+            if (heroPictures[index] != null) heroPictures[index].sprite = HeroOrbUI.PortraitFor(classType);
+            if (heroLabels[index] != null)
+            {
+                CharacterClassSO memberClass = Data.HeroRosterSO.Find(classType);
+                heroLabels[index].text = memberClass != null ? ShortName(memberClass.CharacterName) : classType.ToString();
+            }
+            if (heroButtons[index] != null) heroButtons[index].name = "Hero_" + classType;
         }
 
         /// <summary>Shows the sheet of the party member of <paramref name="classType"/>.</summary>
@@ -432,7 +453,8 @@ namespace CastleOfTheD20.UI
                 heroBacks[i] = back;
                 Button button = heroRect.gameObject.AddComponent<Button>();
                 button.targetGraphic = back;
-                button.onClick.AddListener(() => ShowHero(memberType));
+                int buttonIndex = i;
+                button.onClick.AddListener(() => ShowHero(heroTypes[buttonIndex]));
                 RectTransform pic = Rect("Portrait", heroRect, new Vector2(30f, 30f), Vector2.zero);
                 pic.anchorMin = pic.anchorMax = new Vector2(0f, 0.5f);
                 pic.pivot = new Vector2(0f, 0.5f);
@@ -441,12 +463,14 @@ namespace CastleOfTheD20.UI
                 picImage.sprite = HeroOrbUI.PortraitFor(memberType);
                 picImage.preserveAspect = true;
                 picImage.raycastTarget = false;
-                CharacterClassSO memberClass = Data.HeroRosterSO.Find(memberType);
-                string shortName = memberClass != null ? ShortName(memberClass.CharacterName) : memberType.ToString();
-                TMP_Text label = Text("Label", heroRect, shortName, 15f, UITheme.CreamText, Vector2.zero, new Vector2(96f, 34f));
+                TMP_Text label = Text("Label", heroRect, string.Empty, 15f, UITheme.CreamText, Vector2.zero, new Vector2(96f, 34f));
                 label.rectTransform.anchoredPosition = new Vector2(16f, 0f);
                 label.fontStyle = FontStyles.Bold;
                 heroButtons[i] = heroRect.gameObject;
+                heroPictures[i] = picImage;
+                heroLabels[i] = label;
+                heroTypes[i] = (CharacterClassType)(-1);
+                BindHeroButton(i, memberType);
             }
 
             string[] tabNames = { "Stats", "Skills & Level", "Features" };

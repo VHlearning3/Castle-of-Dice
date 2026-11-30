@@ -10,19 +10,40 @@ using CastleOfTheD20.Combat;
 namespace CastleOfTheD20.UI
 {
     /// <summary>
-    /// Displays detailed, beautifully styled tabletop D&D ability cards and tooltips
-    /// when hovering over or selecting combat ability buttons.
-    /// Features enlarged dark slate framed overlay with burnished gold border,
-    /// dedicated framed ability icon slot, structured combat stats, and full description text
-    /// formatted in clear English with zero clipping or text overflow.
+    /// The ability card shown when the pointer rests on an ability slot, laid out like Baldur's Gate 3's tooltips
+    /// (Vili, 2026-11-30): a 480 px dark card with a thin gold border; the icon and the name (one line, never
+    /// wrapped) with "Action · Class" under it; the big effect line ("2d6 + 3 Damage"); the description; then the
+    /// Range / Target / Roll / Cooldown rows. Every row is sized by the layout, so the card grows with its text and
+    /// nothing spills out. The card sits above the hovered slot and is kept inside the canvas.
     /// </summary>
     public class AbilityTooltipUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     {
         #region Serialized Fields
 
         [Header("Slot Identity")]
-        [Tooltip("Ability slot index (0 to 3) this tooltip listener is attached to.")]
+        [Tooltip("Ability slot index (0 to 4) this tooltip listener is attached to.")]
         [SerializeField] private int slotIndex = 0;
+
+        #endregion
+
+        #region Layout
+
+        /// <summary>Card width in canvas units (the 1920x1080 reference canvas).</summary>
+        public const float CardWidth = 480f;
+        public const float TitleFontSize = 28f;
+        public const float TitleMinFontSize = 20f;
+        public const float SubtitleFontSize = 16f;
+        public const float EffectFontSize = 21f;
+        public const float BodyFontSize = 17f;
+        public const float RowFontSize = 16f;
+        public const float IconSize = 64f;
+        private const float EdgeMargin = 12f;
+        private const float GapAboveSlot = 14f;
+
+        private static readonly Color CardBorder = new Color(0.62f, 0.48f, 0.26f, 1f);
+        private static readonly Color CardFill = new Color(0.075f, 0.062f, 0.050f, 0.97f);
+        private static readonly Color DividerColour = new Color(0.62f, 0.48f, 0.26f, 0.55f);
+        private static readonly Color MutedText = new Color(0.70f, 0.66f, 0.58f, 1f);
 
         #endregion
 
@@ -30,37 +51,34 @@ namespace CastleOfTheD20.UI
 
         private static GameObject tooltipOverlayInstance;
         private static RectTransform tooltipRect;
-        private static Image tooltipBgImage;
         private static Image tooltipIconImage;
         private static TMP_Text titleText;
         private static TMP_Text subtitleText;
-        private static TMP_Text typeAndRangeText;
-        private static TMP_Text formulaText;
+        private static TMP_Text effectText;
         private static TMP_Text descriptionText;
+        private static TMP_Text propertiesText;
 
-        private static Sprite panelDarkSprite;
         private static Sprite slotFrameSprite;
-        private static Sprite dividerGoldSprite;
         private static Sprite defaultIconSprite;
+        private static readonly Vector3[] Corners = new Vector3[4];
 
         #endregion
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            tooltipOverlayInstance = null;
+            tooltipRect = null;
+        }
+
         /// <summary>
         /// Explicitly inject theme sprites from CombatUIController for runtime and WebGL compatibility.
+        /// The card draws its own background, so only the icon frame and the fallback icon are used.
         /// </summary>
         public static void SetThemeSprites(Sprite panelDark, Sprite slotFrame, Sprite dividerGold, Sprite defaultIcon)
         {
-            if (panelDark != null) panelDarkSprite = panelDark;
             if (slotFrame != null) slotFrameSprite = slotFrame;
-            if (dividerGold != null) dividerGoldSprite = dividerGold;
             if (defaultIcon != null) defaultIconSprite = defaultIcon;
-
-            if (tooltipBgImage != null && panelDarkSprite != null)
-            {
-                tooltipBgImage.sprite = panelDarkSprite;
-                tooltipBgImage.type = Image.Type.Sliced;
-                tooltipBgImage.color = Color.white;
-            }
         }
 
         public int SlotIndex
@@ -71,7 +89,7 @@ namespace CastleOfTheD20.UI
 
         public void OnPointerEnter(PointerEventData eventData)
         {
-            ShowTooltipForSlot(slotIndex, transform.position);
+            ShowTooltipForSlot(slotIndex, transform as RectTransform);
         }
 
         public void OnPointerExit(PointerEventData eventData)
@@ -79,104 +97,93 @@ namespace CastleOfTheD20.UI
             HideTooltip();
         }
 
-        /// <summary>
-        /// Populates and displays the enlarged, styled ability card directly above the hovered button.
-        /// </summary>
-        public static void ShowTooltipForSlot(int slot, Vector3 screenWorldPos)
+        /// <summary>Tests: the card and its texts.</summary>
+        public static RectTransform CardRect => tooltipRect;
+        public static TMP_Text Title => titleText;
+        public static TMP_Text[] Texts => new[] { titleText, subtitleText, effectText, descriptionText, propertiesText };
+        public static bool IsShown => tooltipOverlayInstance != null && tooltipOverlayInstance.activeSelf;
+
+        /// <summary>Older callers: a world position (the slot's centre).</summary>
+        public static void ShowTooltipForSlot(int slot, Vector3 worldPos)
+        {
+            if (!Fill(slot)) return;
+            Place(worldPos, 0f);
+        }
+
+        /// <summary>Fills the card for ability <paramref name="slot"/> and shows it above <paramref name="anchor"/>.</summary>
+        public static void ShowTooltipForSlot(int slot, RectTransform anchor)
+        {
+            if (anchor == null || !Fill(slot)) return;
+            anchor.GetWorldCorners(Corners);
+            Vector3 topCentre = (Corners[1] + Corners[2]) * 0.5f;
+            Place(topCentre, GapAboveSlot);
+        }
+
+        private static bool Fill(int slot)
         {
             PlayerUnit player = Party.Acting;
-            if (player == null || player.ActiveAbilities == null || slot < 0 || slot >= player.ActiveAbilities.Count)
-            {
-                return;
-            }
-
+            if (player == null || player.ActiveAbilities == null || slot < 0 || slot >= player.ActiveAbilities.Count) return false;
             AbilitySO ability = player.ActiveAbilities[slot];
-            if (ability == null) return;
+            if (ability == null) return false;
 
             EnsureTooltipOverlayExists();
-            if (tooltipOverlayInstance == null) return;
+            if (tooltipOverlayInstance == null) return false;
 
-            // 1. Ability Title & Subtitle
-            if (titleText != null)
-            {
-                titleText.text = ability.AbilityName;
-            }
+            string className = player.CharacterClass != null ? player.CharacterClass.ClassName : "Combat";
+            bool bonus = ActionEconomy.IsBonusAction(ability);
+            string cost = ActionEconomy.CostLabel(ActionEconomy.GetCost(ability));
+            string costColour = bonus ? "#F2A93B" : "#6FCF6F";
 
-            string archetypeStr = player.CharacterClass != null ? player.CharacterClass.ClassName : "Combat";
-            string targetStr = GetTargetLabel(ability);
+            titleText.text = ability.AbilityName;
+            subtitleText.text = $"<color={costColour}>{cost}</color>   <color=#7A705F>•</color>   {className} Ability";
 
-            if (subtitleText != null)
-            {
-                subtitleText.text = $"<color=#EBC76B>{archetypeStr} Ability</color>  •  <color=#94A3B8>{targetStr}</color>";
-            }
+            Sprite icon = ability.AbilityIcon != null ? ability.AbilityIcon : defaultIconSprite;
+            tooltipIconImage.sprite = icon;
+            tooltipIconImage.enabled = icon != null;
 
-            // 2. Framed Ability Icon
-            if (tooltipIconImage != null)
-            {
-                Sprite iconToUse = ability.AbilityIcon;
-                if (iconToUse == null && defaultIconSprite != null)
-                {
-                    iconToUse = defaultIconSprite;
-                }
+            effectText.text = GetPotencyLabel(ability, player.PrimaryAttributeBonus, player.WeaponDamageBonus, player.MaxHP);
 
-                if (iconToUse != null)
-                {
-                    tooltipIconImage.sprite = iconToUse;
-                    tooltipIconImage.enabled = true;
-                    tooltipIconImage.preserveAspect = true;
-                }
-                else
-                {
-                    tooltipIconImage.enabled = false;
-                }
-            }
+            descriptionText.text = string.IsNullOrEmpty(ability.Description)
+                ? "A specialized combat maneuver honed in the dungeons of the Castle."
+                : ability.Description;
 
-            // 3. Range & Target Profile
-            if (typeAndRangeText != null)
-            {
-                typeAndRangeText.text = $"<color=#F6D578>Range:</color> {GetRangeLabel(ability)}   |   <color=#F6D578>Targeting:</color> {targetStr}";
-            }
-
-            // 4. Attack Check & Damage / Potency Formula
-            if (formulaText != null)
-            {
-                formulaText.text = BuildStatsText(ability, player.PrimaryAttributeBonus, player.WeaponDamageBonus, player.MaxHP,
-                    HeroAttributes.GetAttackBonus(player), HeroAttributes.GetSaveDC(player));
-            }
-
-            // 5. Full Ability Description (Generously wrapped, never clipped)
-            if (descriptionText != null)
-            {
-                descriptionText.text = string.IsNullOrEmpty(ability.Description)
-                    ? "A specialized combat maneuver honed in the dungeons of the Castle."
-                    : ability.Description;
-            }
+            propertiesText.text = BuildPropertyRows(ability, HeroAttributes.GetAttackBonus(player), HeroAttributes.GetSaveDC(player));
 
             tooltipOverlayInstance.SetActive(true);
             tooltipOverlayInstance.transform.SetAsLastSibling();
+            LayoutRebuilder.ForceRebuildLayoutImmediate(tooltipRect);
+            return true;
+        }
 
-            // Force layout recalculation so rect height fits all content lines dynamically
-            if (tooltipRect != null)
-            {
-                LayoutRebuilder.ForceRebuildLayoutImmediate(tooltipRect);
+        /// <summary>Range / Target / Roll / Cooldown, one per line, the label in gold.</summary>
+        public static string BuildPropertyRows(AbilitySO ability, int attackBonus, int saveDC)
+        {
+            if (ability == null) return string.Empty;
+            const string L = "<color=#C9A86A>";
+            string rows = $"{L}Range</color>   {GetRangeLabel(ability)}\n"
+                        + $"{L}Target</color>   {GetTargetLabel(ability)}\n"
+                        + $"{L}Roll</color>   {GetCheckLabel(ability, attackBonus, saveDC)}";
+            int cooldown = AbilityCooldowns.GetCooldownTurns(ability);
+            if (cooldown > 0) rows += $"\n{L}Cooldown</color>   {TurnsText(cooldown)}";
+            return rows;
+        }
 
-                float width = tooltipRect.rect.width > 0 ? tooltipRect.rect.width : 440f;
-                float height = tooltipRect.rect.height > 0 ? tooltipRect.rect.height : 200f;
-                float halfW = width * 0.5f;
+        /// <summary>Puts the card's bottom edge <paramref name="gap"/> above <paramref name="worldPoint"/>, inside the canvas.</summary>
+        private static void Place(Vector3 worldPoint, float gap)
+        {
+            RectTransform canvasRect = tooltipRect.parent as RectTransform;
+            if (canvasRect == null) return;
+            Vector2 local = canvasRect.InverseTransformPoint(worldPoint);
+            Rect bounds = canvasRect.rect;
+            float width = tooltipRect.rect.width;
+            float height = tooltipRect.rect.height;
+            float halfW = width * 0.5f;
 
-                // Smart positioning: Center above button with clamp to prevent screen border clipping
-                float clampedX = Mathf.Clamp(screenWorldPos.x, halfW + 16f, Screen.width - halfW - 16f);
-                float targetY = screenWorldPos.y + 65f;
-
-                if (targetY + height > Screen.height - 16f)
-                {
-                    targetY = Screen.height - height - 16f;
-                }
-                targetY = Mathf.Max(16f, targetY);
-
-                tooltipRect.pivot = new Vector2(0.5f, 0f);
-                tooltipRect.position = new Vector3(clampedX, targetY, 0f);
-            }
+            float x = Mathf.Clamp(local.x, bounds.xMin + halfW + EdgeMargin, bounds.xMax - halfW - EdgeMargin);
+            float y = local.y + gap;
+            if (y + height > bounds.yMax - EdgeMargin) y = bounds.yMax - EdgeMargin - height;
+            y = Mathf.Max(bounds.yMin + EdgeMargin, y);
+            tooltipRect.localPosition = new Vector3(x, y, 0f);
         }
 
         /// <summary>
@@ -348,14 +355,60 @@ namespace CastleOfTheD20.UI
 
         private static void LoadThemeSprites()
         {
-            if (panelDarkSprite == null)
-                panelDarkSprite = UITheme.GetSprite("Assets/UI/Sprites/UI_Fantasy_Panel_Dark.png");
             if (slotFrameSprite == null)
                 slotFrameSprite = UITheme.GetSprite("Assets/UI/Sprites/UI_Fantasy_Slot_Frame.png");
-            if (dividerGoldSprite == null)
-                dividerGoldSprite = UITheme.GetSprite("Assets/UI/Sprites/UI_Fantasy_Divider_Gold.png");
             if (defaultIconSprite == null)
                 defaultIconSprite = UITheme.GetSprite("Assets/UI/Sprites/UI_Icon_Sword.png");
+        }
+
+        private static Canvas FindCanvas()
+        {
+            var combatUI = UnityEngine.Object.FindAnyObjectByType<CombatUIController>();
+            if (combatUI != null)
+            {
+                Canvas c = combatUI.GetComponentInParent<Canvas>();
+                if (c != null) return c.rootCanvas;
+            }
+            var hud = UnityEngine.Object.FindAnyObjectByType<PlayerHUD>();
+            if (hud != null)
+            {
+                Canvas c = hud.GetComponentInParent<Canvas>();
+                if (c != null) return c.rootCanvas;
+            }
+            Canvas[] canvases = UnityEngine.Object.FindObjectsByType<Canvas>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+            foreach (var c in canvases)
+            {
+                if (c.isRootCanvas && c.renderMode == RenderMode.ScreenSpaceOverlay) return c;
+            }
+            return canvases.Length > 0 ? canvases[0] : null;
+        }
+
+        private static TMP_Text NewText(string name, Transform parent, float size, Color colour, FontStyles style = FontStyles.Normal)
+        {
+            GameObject go = new GameObject(name, typeof(RectTransform), typeof(TextMeshProUGUI));
+            go.transform.SetParent(parent, false);
+            TMP_Text text = go.GetComponent<TMP_Text>();
+            text.fontSize = size;
+            text.fontStyle = style;
+            text.color = colour;
+            text.alignment = TextAlignmentOptions.TopLeft;
+            text.enableAutoSizing = false;
+            text.textWrappingMode = TextWrappingModes.Normal;
+            text.overflowMode = TextOverflowModes.Overflow;
+            text.raycastTarget = false;
+            text.richText = true;
+            return text;
+        }
+
+        private static void Divider(Transform parent)
+        {
+            GameObject go = new GameObject("Tooltip_Divider", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(LayoutElement));
+            go.transform.SetParent(parent, false);
+            LayoutElement le = go.GetComponent<LayoutElement>();
+            le.minHeight = le.preferredHeight = 1.5f;
+            Image img = go.GetComponent<Image>();
+            img.color = DividerColour;
+            img.raycastTarget = false;
         }
 
         private static void EnsureTooltipOverlayExists()
@@ -363,62 +416,40 @@ namespace CastleOfTheD20.UI
             if (tooltipOverlayInstance != null) return;
 
             LoadThemeSprites();
-
-            Canvas canvas = null;
-            var combatUI = UnityEngine.Object.FindAnyObjectByType<CombatUIController>();
-            if (combatUI != null)
-            {
-                canvas = combatUI.GetComponentInParent<Canvas>();
-            }
-
-            if (canvas == null)
-            {
-                var hud = UnityEngine.Object.FindAnyObjectByType<PlayerHUD>();
-                if (hud != null)
-                {
-                    canvas = hud.GetComponentInParent<Canvas>();
-                }
-            }
-
-            if (canvas == null)
-            {
-                Canvas[] canvases = UnityEngine.Object.FindObjectsByType<Canvas>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
-                foreach (var c in canvases)
-                {
-                    if (c.isRootCanvas && c.renderMode == RenderMode.ScreenSpaceOverlay)
-                    {
-                        canvas = c;
-                        break;
-                    }
-                }
-                if (canvas == null && canvases.Length > 0) canvas = canvases[0];
-            }
+            Canvas canvas = FindCanvas();
             if (canvas == null) return;
 
-            // 1. Root Overlay Box
+            // 1. The card: a gold border image with the dark fill inset 2 px behind the content
             GameObject overlay = new GameObject("AbilityTooltipOverlay", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
             overlay.transform.SetParent(canvas.transform, false);
             tooltipRect = overlay.GetComponent<RectTransform>();
-            tooltipRect.sizeDelta = new Vector2(440f, 200f);
+            tooltipRect.anchorMin = tooltipRect.anchorMax = new Vector2(0.5f, 0.5f);
             tooltipRect.pivot = new Vector2(0.5f, 0f);
+            tooltipRect.sizeDelta = new Vector2(CardWidth, 200f);
 
-            tooltipBgImage = overlay.GetComponent<Image>();
-            if (panelDarkSprite != null)
-            {
-                tooltipBgImage.sprite = panelDarkSprite;
-                tooltipBgImage.type = Image.Type.Sliced;
-                tooltipBgImage.color = Color.white;
-            }
-            else
-            {
-                tooltipBgImage.color = new Color(0.06f, 0.08f, 0.12f, 0.96f);
-            }
-            tooltipBgImage.raycastTarget = false;
+            Image border = overlay.GetComponent<Image>();
+            border.sprite = HudShapes.RoundedSquare;
+            border.type = Image.Type.Sliced;
+            border.color = CardBorder;
+            border.raycastTarget = false;
 
-            // Layout & Content Size Fitter
+            GameObject fillGo = new GameObject("Card_Fill", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(LayoutElement));
+            fillGo.transform.SetParent(overlay.transform, false);
+            fillGo.GetComponent<LayoutElement>().ignoreLayout = true;
+            RectTransform fillRect = (RectTransform)fillGo.transform;
+            fillRect.anchorMin = Vector2.zero;
+            fillRect.anchorMax = Vector2.one;
+            fillRect.offsetMin = new Vector2(2f, 2f);
+            fillRect.offsetMax = new Vector2(-2f, -2f);
+            Image fill = fillGo.GetComponent<Image>();
+            fill.sprite = HudShapes.RoundedSquare;
+            fill.type = Image.Type.Sliced;
+            fill.color = CardFill;
+            fill.raycastTarget = false;
+
             VerticalLayoutGroup mainLayout = overlay.AddComponent<VerticalLayoutGroup>();
-            mainLayout.padding = new RectOffset(16, 16, 14, 14);
-            mainLayout.spacing = 6f;
+            mainLayout.padding = new RectOffset(22, 22, 18, 18);
+            mainLayout.spacing = 10f;
             mainLayout.childControlWidth = true;
             mainLayout.childControlHeight = true;
             mainLayout.childForceExpandWidth = true;
@@ -428,37 +459,23 @@ namespace CastleOfTheD20.UI
             csf.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
             csf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
-            LayoutElement le = overlay.AddComponent<LayoutElement>();
-            le.minHeight = 180f;
-
-            // 2. Header Row (Framed Icon + Title & Subtitle Column)
-            GameObject headerRow = new GameObject("Tooltip_Header_Row", typeof(RectTransform), typeof(HorizontalLayoutGroup), typeof(LayoutElement));
+            // 2. Header: framed icon + name / cost column
+            GameObject headerRow = new GameObject("Tooltip_Header_Row", typeof(RectTransform), typeof(HorizontalLayoutGroup));
             headerRow.transform.SetParent(overlay.transform, false);
-
-            LayoutElement headerLE = headerRow.GetComponent<LayoutElement>();
-            headerLE.minHeight = 48f;
-            headerLE.preferredHeight = 48f;
-
             HorizontalLayoutGroup headerLayout = headerRow.GetComponent<HorizontalLayoutGroup>();
-            headerLayout.spacing = 12f;
+            headerLayout.spacing = 14f;
             headerLayout.childAlignment = TextAnchor.MiddleLeft;
-            headerLayout.childControlWidth = false;
-            headerLayout.childControlHeight = false;
+            headerLayout.childControlWidth = true;
+            headerLayout.childControlHeight = true;
             headerLayout.childForceExpandWidth = false;
             headerLayout.childForceExpandHeight = false;
 
-            // 2A. Framed Ability Icon Slot
             GameObject iconSlot = new GameObject("Ability_Icon_Slot", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(LayoutElement));
             iconSlot.transform.SetParent(headerRow.transform, false);
-            RectTransform slotRect = iconSlot.GetComponent<RectTransform>();
-            slotRect.sizeDelta = new Vector2(48f, 48f);
-
             LayoutElement slotLE = iconSlot.GetComponent<LayoutElement>();
-            slotLE.minWidth = 48f;
-            slotLE.minHeight = 48f;
-            slotLE.preferredWidth = 48f;
-            slotLE.preferredHeight = 48f;
-
+            slotLE.minWidth = slotLE.preferredWidth = IconSize;
+            slotLE.minHeight = slotLE.preferredHeight = IconSize;
+            slotLE.flexibleWidth = 0f;
             Image slotImg = iconSlot.GetComponent<Image>();
             if (slotFrameSprite != null)
             {
@@ -466,109 +483,60 @@ namespace CastleOfTheD20.UI
                 slotImg.type = Image.Type.Sliced;
                 slotImg.color = Color.white;
             }
+            else
+            {
+                slotImg.color = CardBorder;
+            }
+            slotImg.raycastTarget = false;
 
             GameObject iconChild = new GameObject("Ability_Icon", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
             iconChild.transform.SetParent(iconSlot.transform, false);
             RectTransform iconRect = iconChild.GetComponent<RectTransform>();
             iconRect.anchorMin = Vector2.zero;
             iconRect.anchorMax = Vector2.one;
-            iconRect.sizeDelta = new Vector2(-10f, -10f);
-            iconRect.anchoredPosition = Vector2.zero;
-
+            iconRect.offsetMin = new Vector2(6f, 6f);
+            iconRect.offsetMax = new Vector2(-6f, -6f);
             tooltipIconImage = iconChild.GetComponent<Image>();
             tooltipIconImage.preserveAspect = true;
             tooltipIconImage.raycastTarget = false;
 
-            // 2B. Title & Subtitle Column
             GameObject titleCol = new GameObject("Title_Column", typeof(RectTransform), typeof(VerticalLayoutGroup), typeof(LayoutElement));
             titleCol.transform.SetParent(headerRow.transform, false);
-
             LayoutElement colLE = titleCol.GetComponent<LayoutElement>();
-            colLE.preferredWidth = 320f;
-            colLE.minHeight = 44f;
-
+            colLE.flexibleWidth = 1f;
+            colLE.minWidth = colLE.preferredWidth = CardWidth - 44f - IconSize - 14f;
             VerticalLayoutGroup colLayout = titleCol.GetComponent<VerticalLayoutGroup>();
             colLayout.spacing = 2f;
+            colLayout.childAlignment = TextAnchor.MiddleLeft;
             colLayout.childControlWidth = true;
-            colLayout.childControlHeight = false;
+            colLayout.childControlHeight = true;
             colLayout.childForceExpandWidth = true;
             colLayout.childForceExpandHeight = false;
 
-            // Title
-            GameObject titleObj = new GameObject("Tooltip_Title", typeof(RectTransform), typeof(TextMeshProUGUI));
-            titleObj.transform.SetParent(titleCol.transform, false);
-            titleText = titleObj.GetComponent<TextMeshProUGUI>();
-            titleText.fontSize = 18f;
-            titleText.fontStyle = FontStyles.Bold;
-            titleText.color = UITheme.GoldAccent; // #F6D578
-            titleText.alignment = TextAlignmentOptions.TopLeft;
-            titleText.enableAutoSizing = false;
-            titleText.raycastTarget = false;
+            // The name never wraps: a long one shrinks (down to 20) and only then ends in "..."
+            titleText = NewText("Tooltip_Title", titleCol.transform, TitleFontSize, new Color(0.98f, 0.93f, 0.80f, 1f), FontStyles.Bold);
+            titleText.textWrappingMode = TextWrappingModes.NoWrap;
+            titleText.enableAutoSizing = true;
+            titleText.fontSizeMax = TitleFontSize;
+            titleText.fontSizeMin = TitleMinFontSize;
+            titleText.overflowMode = TextOverflowModes.Ellipsis;
+            titleText.characterSpacing = 1f;
 
-            // Subtitle
-            GameObject subObj = new GameObject("Tooltip_Subtitle", typeof(RectTransform), typeof(TextMeshProUGUI));
-            subObj.transform.SetParent(titleCol.transform, false);
-            subtitleText = subObj.GetComponent<TextMeshProUGUI>();
-            subtitleText.fontSize = 11.5f;
-            subtitleText.color = new Color(0.58f, 0.64f, 0.72f, 1f);
-            subtitleText.alignment = TextAlignmentOptions.TopLeft;
-            subtitleText.enableAutoSizing = false;
-            subtitleText.raycastTarget = false;
+            subtitleText = NewText("Tooltip_Subtitle", titleCol.transform, SubtitleFontSize, MutedText);
+            subtitleText.textWrappingMode = TextWrappingModes.NoWrap;
 
-            // 3. Ornate Filigree Gold Divider
-            GameObject divObj = new GameObject("Tooltip_Divider", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(LayoutElement));
-            divObj.transform.SetParent(overlay.transform, false);
-            LayoutElement divLE = divObj.GetComponent<LayoutElement>();
-            divLE.minHeight = 3f;
-            divLE.preferredHeight = 3f;
+            Divider(overlay.transform);
 
-            Image divImg = divObj.GetComponent<Image>();
-            if (dividerGoldSprite != null)
-            {
-                divImg.sprite = dividerGoldSprite;
-                divImg.type = Image.Type.Simple;
-                divImg.color = Color.white;
-            }
-            divImg.raycastTarget = false;
+            // 3. What it does, big; then the description
+            effectText = NewText("Tooltip_Effect", overlay.transform, EffectFontSize, UITheme.GoldAccent, FontStyles.Bold);
+            descriptionText = NewText("Tooltip_Desc", overlay.transform, BodyFontSize, UITheme.ParchmentText);
+            descriptionText.lineSpacing = 4f;
 
-            // 4. Stats Container (Range & Hit Formula)
-            GameObject statsObj = new GameObject("Stats_Container", typeof(RectTransform), typeof(VerticalLayoutGroup));
-            statsObj.transform.SetParent(overlay.transform, false);
-            VerticalLayoutGroup statsLayout = statsObj.GetComponent<VerticalLayoutGroup>();
-            statsLayout.spacing = 3f;
-            statsLayout.childControlWidth = true;
-            statsLayout.childControlHeight = false;
-            statsLayout.childForceExpandWidth = true;
-            statsLayout.childForceExpandHeight = false;
+            Divider(overlay.transform);
 
-            // Range / Targeting
-            GameObject typeObj = new GameObject("Tooltip_TypeRange", typeof(RectTransform), typeof(TextMeshProUGUI));
-            typeObj.transform.SetParent(statsObj.transform, false);
-            typeAndRangeText = typeObj.GetComponent<TextMeshProUGUI>();
-            typeAndRangeText.fontSize = 12.5f;
-            typeAndRangeText.color = UITheme.SoftText;
-            typeAndRangeText.enableAutoSizing = false;
-            typeAndRangeText.raycastTarget = false;
-
-            // Formula / Potency
-            GameObject formulaObj = new GameObject("Tooltip_Formula", typeof(RectTransform), typeof(TextMeshProUGUI));
-            formulaObj.transform.SetParent(statsObj.transform, false);
-            formulaText = formulaObj.GetComponent<TextMeshProUGUI>();
-            formulaText.fontSize = 12.5f;
-            formulaText.color = new Color(0.95f, 0.85f, 0.70f, 1f);
-            formulaText.enableAutoSizing = false;
-            formulaText.raycastTarget = false;
-
-            // 5. Description Paragraph (Generous space, no truncation)
-            GameObject descObj = new GameObject("Tooltip_Desc", typeof(RectTransform), typeof(TextMeshProUGUI));
-            descObj.transform.SetParent(overlay.transform, false);
-            descriptionText = descObj.GetComponent<TextMeshProUGUI>();
-            descriptionText.fontSize = 12.5f;
-            descriptionText.color = UITheme.ParchmentText; // #EDE6D8
-            descriptionText.lineSpacing = 2f;
-            descriptionText.textWrappingMode = TextWrappingModes.Normal;
-            descriptionText.enableAutoSizing = false;
-            descriptionText.raycastTarget = false;
+            // 4. Range / Target / Roll / Cooldown
+            propertiesText = NewText("Tooltip_Properties", overlay.transform, RowFontSize, new Color(0.86f, 0.83f, 0.76f, 1f));
+            propertiesText.lineSpacing = 6f;
 
             tooltipOverlayInstance = overlay;
             tooltipOverlayInstance.SetActive(false);
