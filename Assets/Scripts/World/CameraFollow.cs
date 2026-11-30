@@ -899,6 +899,13 @@ namespace CastleOfTheD20.World
                 if (parentRenderer != null) found = new[] { parentRenderer };
             }
 
+            // People stay visible (Vili, 2026-11-30): a villager standing between the camera and the hero vanished
+            if (IsCharacter(found))
+            {
+                occluderCache[col] = NoRenderers;
+                return NoRenderers;
+            }
+
             // Keep only solid meshes; particles, lines, text and huge groups stay as they are
             int keep = 0;
             for (int i = 0; i < found.Length; i++)
@@ -916,6 +923,17 @@ namespace CastleOfTheD20.World
 
             occluderCache[col] = result;
             return result;
+        }
+
+        /// <summary>A collider whose renderers include a skinned mesh belongs to a character (villager, patron, cat), never to a wall.</summary>
+        public static bool IsCharacter(Renderer[] renderers)
+        {
+            if (renderers == null) return false;
+            for (int i = 0; i < renderers.Length; i++)
+            {
+                if (renderers[i] is SkinnedMeshRenderer) return true;
+            }
+            return false;
         }
 
         private void CutAway(Renderer rend, float now)

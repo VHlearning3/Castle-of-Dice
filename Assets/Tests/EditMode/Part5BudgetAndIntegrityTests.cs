@@ -138,7 +138,8 @@ namespace CastleOfTheD20.Tests.EditMode
             try
             {
                 int tris = CountTris(inst);
-                Assert.LessOrEqual(tris, 5000, $"Elf_Waitress tris ({tris}) exceeded 5000 cap.");
+                // 5500 (Vili, 2026-11-30): real fingers instead of cone hands cost ~400 tris; the two trays are ~850
+                Assert.LessOrEqual(tris, 5500, $"Elf_Waitress tris ({tris}) exceeded 5500 cap.");
                 Assert.Greater(tris, 2500);
                 AssertAnimatorStates(inst.GetComponentInChildren<Animator>(), true, "Idle", "Walk", "Serve", "Attack", "Die");
                 AssertValidMaterials(inst);

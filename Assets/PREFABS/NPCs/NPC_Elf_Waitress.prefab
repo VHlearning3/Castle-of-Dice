@@ -43,6 +43,7 @@ GameObject:
   - component: {fileID: 4135462995877847390}
   - component: {fileID: 6546479410649546056}
   - component: {fileID: 4628656602186304367}
+  - component: {fileID: 7310442981150043001}
   m_Layer: 0
   m_Name: Tray_Bread
   m_TagString: Untagged
@@ -133,6 +134,7 @@ GameObject:
   - component: {fileID: 8130254708777055391}
   - component: {fileID: 8821612138455552109}
   - component: {fileID: 1283921113072949082}
+  - component: {fileID: 7310442981150043002}
   m_Layer: 0
   m_Name: Tray_Beer
   m_TagString: Untagged
@@ -378,3 +380,29 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -4637660801141151282, guid: ed77996e6a97b874685331a7362e3a65, type: 3}
   m_PrefabInstance: {fileID: 5121083364575209630}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &7310442981150043001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3992963857966697537}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c2e3c86252d748848a8f59983a99c26e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  lift: 0.02
+--- !u!114 &7310442981150043002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4563824804829694056}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c2e3c86252d748848a8f59983a99c26e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  lift: 0.02
