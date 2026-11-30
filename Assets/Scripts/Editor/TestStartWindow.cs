@@ -39,6 +39,7 @@ namespace CastleOfTheD20.Editor
             { "Zone_10_ElowensTower", "Elowen's Tower" },
             { "Skull_Cave_Entrance_area", "The Skull Gate (mummy)" },
             { "Zone_11_VargraveUndercroft", "Vargrave Undercroft (Mother Hollow)" },
+            { "Zone_12_FoundersVault", "The Founder's Vault (Founder's Chalice)" },
         };
 
         private static readonly string[] HeroLabels = { "Sir Roland (Warrior)", "Elisa Star-Eye (Mage)", "Sylvaine (Rogue)" };

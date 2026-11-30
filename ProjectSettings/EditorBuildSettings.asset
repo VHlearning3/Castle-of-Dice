@@ -47,6 +47,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Zone_11_VargraveUndercroft.unity
     guid: d1976da1a6ba7074ab75283188346746
+  - enabled: 1
+    path: Assets/Scenes/Zone_12_FoundersVault.unity
+    guid: fb600678064d9bb48b2916392221cb05
   m_configObjects:
     com.unity.addressableassets: {fileID: 11400000, guid: cfe9e009cdc7de0468d34c7f9bec323c, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

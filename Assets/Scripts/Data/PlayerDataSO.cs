@@ -152,6 +152,7 @@ namespace CastleOfTheD20.Data
             upgradedAbilityIndices.Clear();
             upgradedAbilityIndices.AddRange(other.upgradedAbilityIndices);
             currentHP = other.currentHP;
+            lifeState = other.lifeState;
         }
 
         /// <summary>
@@ -201,6 +202,9 @@ namespace CastleOfTheD20.Data
         [Header("Health")]
         [Tooltip("Hero HP carried between zones and saves (-1 = full health).")]
         [SerializeField] private int currentHP = -1;
+
+        [Tooltip("Up (0), downed (1) or dead (2), carried between zones and saves (BG3 rules, 2026-11-30).")]
+        [SerializeField] private int lifeState = 0;
 
         #endregion
 
@@ -292,6 +296,13 @@ namespace CastleOfTheD20.Data
             set => currentHP = value > 0 ? value : -1;
         }
 
+        /// <summary>Whether the hero is up, downed or dead (BG3 rules, Vili 2026-11-30).</summary>
+        public HeroLifeState LifeState
+        {
+            get => (HeroLifeState)Mathf.Clamp(lifeState, 0, 2);
+            set => lifeState = (int)value;
+        }
+
         #endregion
 
         #region Management Methods
@@ -312,6 +323,7 @@ namespace CastleOfTheD20.Data
             gold = 0;
             scrapMetal = 0;
             currentHP = -1;
+            lifeState = 0;
         }
 
         /// <summary>
@@ -341,6 +353,9 @@ namespace CastleOfTheD20.Data
             {
                 player.SetCurrentHP(carriedHP);
             }
+
+            // Downed or dead lasts past the fight, the zone change and a reload (BG3)
+            player.ApplySavedLifeState(LifeState);
         }
 
         /// <summary>
@@ -358,6 +373,7 @@ namespace CastleOfTheD20.Data
             permanentArmorClassBonus = player.ArmorClassBonus;
             player.GetUpgradedAbilitySlots(upgradedAbilityIndices);
             CurrentHP = player.IsAlive ? player.CurrentHP : -1;
+            LifeState = player.LifeState;
         }
 
         #endregion

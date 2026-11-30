@@ -255,7 +255,7 @@ namespace CastleOfTheD20.Tests
             SaveSystem.SaveGame(sessionData, null);
 
             string json = PlayerPrefs.GetString(TestKey);
-            StringAssert.Contains("\"saveVersion\": 6", json);
+            StringAssert.Contains("\"saveVersion\": 7", json);
             StringAssert.Contains("\"party\"", json);
 
             // Forget everything, then load
@@ -265,7 +265,7 @@ namespace CastleOfTheD20.Tests
 
             PlayerSaveData save = SaveSystem.LoadGame(sessionData, null);
 
-            Assert.AreEqual(6, save.saveVersion);
+            Assert.AreEqual(PlayerSaveData.CurrentVersion, save.saveVersion);
             Assert.AreEqual((int)CharacterClassType.Rogue, save.characterClass, "without a hero in the scene the session's class is saved");
             Assert.AreEqual(3, save.party.Count);
             Assert.AreEqual((int)CharacterClassType.Rogue, save.Leader.characterClass);

@@ -1444,6 +1444,10 @@ namespace CastleOfTheD20.UI
                     zoneTitleText.text = DungeonMapUIController.GetZoneDisplayName(location);
                     if (zoneSubtitleText != null) zoneSubtitleText.text = CastleOfTheD20.World.VargraveZones.Subtitle(location);
                     break;
+                case GameLocation.FoundersVault:
+                    zoneTitleText.text = CastleOfTheD20.Features.FoundersChalice.ChaliceVaultTexts.ZoneName;
+                    if (zoneSubtitleText != null) zoneSubtitleText.text = CastleOfTheD20.Features.FoundersChalice.ChaliceVaultTexts.ZoneSubtitle;
+                    break;
                 default:
                     zoneTitleText.text = "Castle of Dice";
                     if (zoneSubtitleText != null) zoneSubtitleText.text = "Adventure Campaign";

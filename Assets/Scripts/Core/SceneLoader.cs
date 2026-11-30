@@ -104,6 +104,12 @@ namespace CastleOfTheD20.Core
         /// <summary>
         /// Asynchronously loads a target zone scene and places the player at the scene's StartSpawnPoint.
         /// </summary>
+        /// <summary>
+        /// Set when a save was just loaded into the session (Game Over's Load Autosave): the next load must not write
+        /// the departing hero back over it. Cleared by that load.
+        /// </summary>
+        public bool SkipNextPlayerSync { get; set; }
+
         public void LoadScene(string sceneName, string targetSpawnName = "")
         {
             if (isLoading)
@@ -206,7 +212,11 @@ namespace CastleOfTheD20.Core
             // 1. Sync current player state to PlayerDataSO before leaving current scene
             EnsurePlayerDataReference();
             PlayerUnit existingPlayer = Party.Leader;
-            if (existingPlayer != null && playerData != null)
+            if (SkipNextPlayerSync)
+            {
+                SkipNextPlayerSync = false;
+            }
+            else if (existingPlayer != null && playerData != null)
             {
                 playerData.SyncFromPlayer(existingPlayer);
             }
@@ -280,7 +290,13 @@ namespace CastleOfTheD20.Core
             {
                 cam.SnapToTarget();
             }
+
+            // 5. BG3 (2026-11-30): an automatic save on arriving in a zone
+            if (AutosaveOnZoneChange && player != null && Application.isPlaying) SaveSystem.Autosave("entered " + sceneName);
         }
+
+        /// <summary>Whether arriving in a zone writes the automatic save (on by default).</summary>
+        public static bool AutosaveOnZoneChange { get; set; } = true;
 
         /// <summary>
         /// Puts the hero on the named spawn point of the active scene (falls back to the StartSpawnPoint or the
@@ -355,6 +371,8 @@ namespace CastleOfTheD20.Core
         {
             string lower = sceneName.ToLowerInvariant();
             if (lower.Contains("tavern")) return GameLocation.Tavern;
+            // The Founder's Vault before "hall" and "cellar"
+            if (CastleOfTheD20.Features.FoundersChalice.FoundersVaultZone.IsVaultScene(sceneName)) return GameLocation.FoundersVault;
             // The vampire subplot's zones come first: "Elowen's Tower" must not read as the castle's Treasure Tower
             if (lower.Contains("blackfen") || lower.Contains("marsh")) return GameLocation.Swamp;
             if (lower.Contains("manor")) return GameLocation.Manor;

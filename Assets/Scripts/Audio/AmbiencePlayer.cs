@@ -43,6 +43,7 @@ namespace CastleOfTheD20.Audio
                 case GameLocation.AlchemistTower: return "Amb_Tower";
                 case GameLocation.SkullCave: return "Amb_Crypt";
                 case GameLocation.Undercroft: return "Amb_Crypt";
+                case GameLocation.FoundersVault: return "Amb_Crypt";
                 default: return null;
             }
         }

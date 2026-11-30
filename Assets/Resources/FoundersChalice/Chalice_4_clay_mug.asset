@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d6bdbf8fffe94b93a72c556e78f88039, type: 3}
+  m_Name: Chalice_4_clay_mug
+  m_EditorClassIdentifier: CastleOfTheD20.Runtime::CastleOfTheD20.Features.FoundersChalice.ChaliceDefinitionSO
+  chaliceId: clay_mug
+  displayName: Cracked Clay Mug
+  altarSlot: 4
+  isCorrect: 1
+  deathType: 0
+  inspectText: "Cheap, rough, and chipped. Filled with plain clear water."
+  checkSkills:
+  - 6
+  checkDC: 10
+  clueText: "The clay matches the exact masonry of the cellar's original foundation. It was made here, by the founder's own hands."
+  barkText: "This clay is the same as the foundation stones. The founder made it."
+  item: {fileID: 11400000, guid: 3d5a2d62531644debe7060611277c960, type: 2}

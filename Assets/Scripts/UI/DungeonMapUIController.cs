@@ -365,6 +365,7 @@ namespace CastleOfTheD20.UI
                 case GameLocation.Library:
                     return KeyLibrary;
                 case GameLocation.CastleHall:
+                case GameLocation.FoundersVault: // under the Great Hall, on its card
                     return KeyHall;
                 case GameLocation.Tower:
                     return KeyTower;
@@ -396,6 +397,7 @@ namespace CastleOfTheD20.UI
                 case GameLocation.AlchemistTower: return CastleOfTheD20.World.VargraveZones.TowerName;
                 case GameLocation.SkullCave: return CastleOfTheD20.World.VargraveZones.SkullName;
                 case GameLocation.Undercroft: return CastleOfTheD20.World.VargraveZones.UndercroftName;
+                case GameLocation.FoundersVault: return CastleOfTheD20.Features.FoundersChalice.ChaliceVaultTexts.ZoneName;
                 default: return "Castle of Dice";
             }
         }

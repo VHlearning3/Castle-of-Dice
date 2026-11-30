@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe3e3279a02f3a74db8358204f715f94, type: 3}
+  m_Name: Item_chalice_ruby_gold
+  m_EditorClassIdentifier: CastleOfTheD20.Runtime::CastleOfTheD20.Data.ItemSO
+  itemID: chalice_ruby_gold
+  itemName: Ruby Gold Chalice
+  description: "A gleaming gold chalice set with rubies. Not a speck of dust on it."
+  itemIcon: {fileID: 21300000, guid: f664ddafb5294be0ba7fa027332144de, type: 3}
+  itemType: 3
+  buyPriceGold: 300
+  sellPriceGold: 150
+  statBonusValue: 0
+  isConsumable: 0

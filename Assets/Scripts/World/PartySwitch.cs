@@ -55,17 +55,21 @@ namespace CastleOfTheD20.World
 
         /// <summary>
         /// Puts the player in control of <paramref name="classType"/>. Returns false (and shows why) when that hero
-        /// already leads, is not in the party or control cannot move now.
+        /// already leads, is not in the party or control cannot move now. <paramref name="force"/> skips the checks
+        /// on what the player is doing (a scripted death moves control away from a dying leader mid-scene).
+        /// A hero who is downed or dead cannot take control.
         /// </summary>
-        public static bool SwitchTo(CharacterClassType classType, bool showMessage = true)
+        public static bool SwitchTo(CharacterClassType classType, bool showMessage = true, bool force = false)
         {
-            if (!CanSwitch(out string reason))
+            string reason = null;
+            if (!force && !CanSwitch(out reason))
             {
                 if (showMessage && reason != null) LockpickMinigameUI.ShowToast(reason);
                 return false;
             }
 
             PlayerUnit leader = Party.Leader;
+            if (leader == null || leader.IsCompanion || leader.CharacterClass == null) return false;
             CharacterClassType leaderType = leader.CharacterClass.ClassType;
             if (leaderType == classType) return false;
 
@@ -73,6 +77,11 @@ namespace CastleOfTheD20.World
             if (companion == null || !companion.gameObject.activeInHierarchy || companion.CharacterClass == null)
             {
                 if (showMessage) LockpickMinigameUI.ShowToast("That hero is not with you.");
+                return false;
+            }
+            if (companion.IsDowned || companion.IsDead || !companion.IsAlive)
+            {
+                if (showMessage) LockpickMinigameUI.ShowToast(companion.UnitName + " is down and cannot lead.");
                 return false;
             }
 

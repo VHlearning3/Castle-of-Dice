@@ -97,6 +97,12 @@ namespace CastleOfTheD20.World
         /// <summary>Whether the door waits for a story flag the save does not have yet.</summary>
         public bool IsStoryLocked => !string.IsNullOrEmpty(requiredStoryFlag) && !StoryFlags.Has(requiredStoryFlag);
 
+        /// <summary>What a zone door says while a party member lies downed.</summary>
+        public static string DownedAllyMessage(PlayerUnit downed)
+        {
+            return (downed != null ? downed.UnitName : "An ally") + " is down. Help them up first.";
+        }
+
         /// <summary>Whether guards still stand in front of this door.</summary>
         public bool IsGuarded => guardRoom != null && !guardRoom.IsCleared;
 
@@ -291,6 +297,17 @@ namespace CastleOfTheD20.World
             if (Time.timeSinceLevelLoad < 0.6f)
             {
                 return;
+            }
+
+            // BG3 (2026-11-30): nobody is left lying behind; a downed ally is helped up first
+            if (!string.IsNullOrEmpty(targetSceneName))
+            {
+                PlayerUnit downed = Party.FirstDowned();
+                if (downed != null)
+                {
+                    CastleOfTheD20.UI.LockpickMinigameUI.ShowToast(DownedAllyMessage(downed));
+                    return;
+                }
             }
 
             // Only the Rogue may take the secret door onto the Hidden Trail

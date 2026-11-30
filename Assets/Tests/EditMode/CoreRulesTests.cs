@@ -163,7 +163,7 @@ namespace CastleOfTheD20.Tests
             PlayerUnit hero = CreateUnit<PlayerUnit>("Hero");
             hero.TakeDamage(hero.MaxHP + 5);
             Assert.IsFalse(hero.IsAlive);
-            Assert.IsFalse(hero.gameObject.activeSelf);
+            Assert.IsTrue(hero.IsDowned, "BG3 (2026-11-30): a fallen hero lies downed instead of vanishing");
 
             hero.Revive();
 
