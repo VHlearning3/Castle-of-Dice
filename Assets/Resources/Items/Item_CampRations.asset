@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CastleOfTheD20.Data.ItemSO
   itemID: camp_rations
   itemName: Camp Rations
-  description: 'Food for the road, worth 10 camp supplies. A long rest at camp uses 40 (four rations).'
+  description: 'Food for the road: 10 camp supplies. A long rest at camp uses 40.'
   itemIcon: {fileID: 21300000, guid: ee520123062d4e93bf8aa002149bcb27, type: 3}
   itemType: 3
   buyPriceGold: 5

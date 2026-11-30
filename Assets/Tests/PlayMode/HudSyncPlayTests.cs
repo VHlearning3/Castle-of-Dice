@@ -147,6 +147,8 @@ namespace CastleOfTheD20.Tests.PlayMode
 
                 // A player reads the panel before clicking; by then the lost fight's last enemy turn has run out
                 yield return new WaitForSecondsRealtime(1.5f);
+                // BG3 (2026-11-30): with an automatic save Try Again loads it; this run checks the in-place restart
+                PlayerPrefs.DeleteKey(SaveSystem.AutosaveKey);
                 InvokePrivate(DefeatUIController.Instance, "OnRetryClicked");
                 yield return Frames(10);
                 Step("Defeat panel closed after Try Again", !DefeatPanelOpen());

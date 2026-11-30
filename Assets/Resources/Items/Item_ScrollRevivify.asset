@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CastleOfTheD20.Data.ItemSO
   itemID: scroll_revivify
   itemName: Scroll of Revivify
-  description: 'Read it over a fallen friend and they return to life with 1 HP. Use it from the REST menu [R].'
+  description: 'Brings a fallen friend back with 1 HP. Read it from the REST menu [R].'
   itemIcon: {fileID: 21300000, guid: 2877e8a48d08427bae9f5994e6ffb662, type: 3}
   itemType: 3
   buyPriceGold: 100

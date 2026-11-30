@@ -113,7 +113,8 @@ namespace CastleOfTheD20.Tests.PlayMode
             yield return Frames(20);
             yield return Shot($"SavePoint_{tag}_Label.png");
 
-            shrine.Interact(hero);
+            // BG3 waypoints (2026-11-30): using the shrine opens its menu; its [Save] runs CommuneAndSave
+            shrine.CommuneAndSave(hero);
             Assert.IsTrue(shrine.Label.IsShowingSaved, $"{tag}: \"Game Saved\" shows after the save.");
             yield return WaitSeconds(0.6f);
             yield return Shot($"SavePoint_{tag}_GameSaved.png");

@@ -86,7 +86,9 @@ namespace CastleOfTheD20.Tests.PlayMode
             yield return null;
             Assert.AreEqual(TurnState.Defeat, tm.CurrentState, "The hero lost the fight.");
 
-            // Try Again at once, before the lost fight's enemy turn has run out
+            // Try Again at once, before the lost fight's enemy turn has run out. BG3 (2026-11-30): with an automatic
+            // save the button loads it; this test keeps the restart that is used when there is none.
+            PlayerPrefs.DeleteKey(SaveSystem.AutosaveKey);
             turns.Clear();
             TurnManager.OnUnitTurnStarted += RecordTurn;
             InvokePrivate(DefeatUIController.Instance, "OnRetryClicked");
@@ -119,6 +121,43 @@ namespace CastleOfTheD20.Tests.PlayMode
                 $"Nothing ended the hero's turn while the hero did nothing for 3 s (turns: {Describe(turns)}).");
             Assert.IsTrue(tm.IsCombatActive && tm.CurrentActiveUnit == hero && tm.CurrentState == TurnState.PlayerTurn,
                 $"The hero's turn is still waiting for the hero 3 s later (turns: {Describe(turns)}).");
+        }
+
+        [UnityTest, Timeout(300000)]
+        public IEnumerator LoadAutosave_StartsOverFromJustBeforeTheFight()
+        {
+            // BG3 (2026-11-30): every real fight writes the automatic save first, and Game Over's Load Autosave
+            // brings the party back to that moment with the health it walked in with
+            yield return StartAdventure();
+            yield return Travel("Zone_2_ForestPath");
+            DungeonRoomController room = ZombieRoom();
+            Assert.IsNotNull(room, "The Forest Path zombie encounter exists.");
+            PlayerUnit hero = Hero();
+            hero.SetCurrentHP(hero.MaxHP - 5);
+            int hpBefore = hero.CurrentHP;
+            PlayerPrefs.DeleteKey(SaveSystem.AutosaveKey);
+            yield return BeginFight(room);
+            Assert.IsTrue(SaveSystem.HasAutosave, "The fight wrote the automatic save.");
+
+            foreach (CombatUnit unit in new List<CombatUnit>(TurnManager.Instance.ActiveUnits))
+            {
+                if (unit is PlayerUnit fighter && fighter.IsAlive) FellHeroNow(fighter);
+            }
+            for (int i = 0; i < 5; i++) yield return null;
+            Assert.IsTrue(DefeatPanelOpen(), "The Game Over window opened.");
+
+            InvokePrivate(DefeatUIController.Instance, "OnRetryClicked");
+            for (int i = 0; i < 3; i++) yield return null;
+            yield return WaitForLoad();
+            for (int i = 0; i < 10; i++) yield return null;
+            StoryPanelUI.CloseIfOpen();
+
+            Assert.AreEqual("Zone_2_ForestPath", SceneManager.GetActiveScene().name, "Back in the zone of the fight.");
+            Assert.IsFalse(DefeatPanelOpen(), "The Game Over window closed.");
+            hero = Hero();
+            Assert.IsNotNull(hero);
+            Assert.IsTrue(hero.IsAlive && !hero.IsDowned, "The hero stands again.");
+            Assert.AreEqual(hpBefore, hero.CurrentHP, "with the health the hero had before the fight, not full health");
         }
 
         [UnityTest, Timeout(300000)]
