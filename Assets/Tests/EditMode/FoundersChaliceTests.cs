@@ -12,6 +12,7 @@ namespace CastleOfTheD20.Tests.EditMode
     public class FoundersChaliceTests
     {
         private readonly List<GameObject> spawned = new List<GameObject>();
+        private readonly List<PlayerDataSO> stores = new List<PlayerDataSO>();
 
         [SetUp]
         public void SetUp()
@@ -27,6 +28,8 @@ namespace CastleOfTheD20.Tests.EditMode
         {
             for (int i = 0; i < spawned.Count; i++) if (spawned[i] != null) Object.DestroyImmediate(spawned[i]);
             spawned.Clear();
+            for (int i = 0; i < stores.Count; i++) if (stores[i] != null) Object.DestroyImmediate(stores[i]);
+            stores.Clear();
             StoryFlags.Clear();
             Party.Clear();
             ChalicePassiveChecks.Forced = ChalicePassiveChecks.ForcedOutcome.None;
@@ -39,6 +42,11 @@ namespace CastleOfTheD20.Tests.EditMode
             spawned.Add(go);
             go.AddComponent<StatusEffectController>();
             PlayerUnit hero = go.AddComponent<PlayerUnit>();
+            // Each test hero keeps its own progression store: a death reported to the shared session store would
+            // leave the next test class's hero lying down
+            PlayerDataSO store = ScriptableObject.CreateInstance<PlayerDataSO>();
+            stores.Add(store);
+            hero.MakeCompanion(store);
             hero.InitializeUnit();
             CharacterClassSO cls = ScriptableObject.CreateInstance<CharacterClassSO>();
             cls.Initialize(type, name, "Test", 20, 12, 4, 3, new List<AbilitySO> { ScriptableObject.CreateInstance<AbilitySO>() });

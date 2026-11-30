@@ -38,7 +38,7 @@ ModelImporter:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: FV_HallWall
-    second: {fileID: 2100000, guid: 667bd26ea5903694588514e6c86debda, type: 2}
+    second: {fileID: 2100000, guid: b8dff55ea0607ec4b8b887b80e51b3b5, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

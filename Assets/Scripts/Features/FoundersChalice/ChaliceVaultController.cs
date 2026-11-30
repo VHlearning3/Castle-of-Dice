@@ -129,22 +129,7 @@ namespace CastleOfTheD20.Features.FoundersChalice
             }
         }
 
-        #region Fallen heroes stay fallen
-
-        private void Update()
-        {
-            // A hero who died in the vault stays down until the right chalice (the party code shows companions
-            // again whenever exploring resumes); a save made mid-puzzle restores the deaths the same way.
-            if (busy || ChaliceVaultState.Phase != VaultPhase.Active) return;
-            ChaliceVaultState.GetFallen(fallenBuffer);
-            for (int i = 0; i < fallenBuffer.Count; i++)
-            {
-                PlayerUnit body = FindHero(fallenBuffer[i]);
-                if (body == null || body == Party.Leader) continue;
-                if (body.IsAlive) ChaliceDeathBridge.KillOutright(body);
-                else if (body.gameObject.activeSelf) body.gameObject.SetActive(false);
-            }
-        }
+        #region Party
 
         /// <summary>The party member of this class (the leader or a companion, hidden ones too), or null.</summary>
         public static PlayerUnit FindHero(CharacterClassType type)
@@ -182,17 +167,10 @@ namespace CastleOfTheD20.Features.FoundersChalice
             if (guardian != null) guardian.Say(ChaliceVaultTexts.GuardianIntro, hero);
         }
 
-        /// <summary>Raised before the vault autosaves (another save system can do it instead and return true).</summary>
-        public static Func<bool> AutosaveOverride;
-
-        /// <summary>Saves through the game's one save slot (the same call as the shrine and the pause menu).</summary>
+        /// <summary>Autosaves into the game's autosave slot (the player's own save is left alone).</summary>
         public static void RequestAutosave()
         {
-            if (AutosaveOverride != null && AutosaveOverride()) return;
-            PlayerUnit leader = Party.Leader;
-            if (leader == null || PlayerDataSO.Session == null) return;
-            SaveSystem.SaveGame(PlayerDataSO.Session, leader);
-            LockpickMinigameUI.ShowToast("Autosaved.");
+            if (ChaliceDeathBridge.Autosave()) LockpickMinigameUI.ShowToast("Autosaved.");
         }
 
         #endregion
@@ -333,51 +311,37 @@ namespace CastleOfTheD20.Features.FoundersChalice
 
         private IEnumerator ResolveWrong(PlayerUnit drinker, CharacterClassType drinkerType, ChaliceDefinitionSO def)
         {
-            // Who takes over: the first living companion in portrait order
-            CharacterClassType? next = null;
-            CharacterClassType[] order = PartySpawner.Members;
-            for (int i = 0; i < order.Length; i++)
-            {
-                if (order[i] == drinkerType) continue;
-                PlayerUnit candidate = FindHero(order[i]);
-                if (candidate != null && candidate.IsAlive && candidate.gameObject.activeInHierarchy) { next = order[i]; break; }
-            }
-
+            // Control moves first, so the leader's camera, HUD and clicks never point at a corpse: PartySwitch trades
+            // identities and places, which leaves the drinker's identity standing at the altar on a companion body.
+            // (KillOutright would hand control over too; doing it here lets the remains be cast from the right body.)
+            PlayerUnit next = Party.FirstStandingOtherThan(drinker);
             PlayerUnit body = drinker;
-            if (next.HasValue)
+            if (next != null && next.CharacterClass != null && PartySwitch.SwitchTo(next.CharacterClass.ClassType, false, true))
             {
-                // Control moves first, so the leader's camera, HUD and clicks never point at a corpse: PartySwitch trades
-                // identities and places, which leaves the drinker's identity standing at the altar on a companion body
-                GameInput.SetExplorationInputEnabled(true);
-                if (PartySwitch.SwitchTo(next.Value, false))
-                {
-                    body = FindHero(drinkerType);
-                }
-                GameInput.SetExplorationInputEnabled(false);
+                PlayerUnit moved = FindHero(drinkerType);
+                if (moved != null) body = moved;
             }
 
             if (body != null)
             {
                 ChaliceDeathPresenter.Play(body, def.DeathType);
                 ChaliceVaultState.MarkFallen(drinkerType);
-                ChaliceDeathBridge.KillOutright(body);
-                OnHeroKilled?.Invoke(body, def);
-                CombatUIController.Instance?.LogCombatMessage("<color=#FF7B6B>" + ChaliceVaultTexts.DeathLine(body.UnitName, def.DeathType) + "</color>");
+                PlayerUnit dead = ChaliceDeathBridge.KillOutright(body, "<color=#FF7B6B>" + ChaliceVaultTexts.DeathLine(body.UnitName, def.DeathType) + "</color>");
+                OnHeroKilled?.Invoke(dead != null ? dead : body, def);
             }
             if (guardian != null) guardian.Bark(ChaliceVaultTexts.GuardianPoorly);
             yield return new WaitForSeconds(deathPauseSeconds);
 
             if (AliveCount() == 0)
             {
-                // The vault keeps the run's deaths in its flags only; the Game Over flow decides what comes back
                 ChaliceDeathBridge.GameOver(ChaliceVaultTexts.GameOverMessage);
                 yield break;
             }
 
-            if (next.HasValue)
+            PlayerUnit leader = Party.Leader;
+            if (leader != null && leader.CharacterClass != null && leader.CharacterClass.ClassType != drinkerType)
             {
-                PlayerUnit leader = Party.Leader;
-                if (leader != null) LockpickMinigameUI.ShowToast("You now lead as " + leader.UnitName + ".");
+                LockpickMinigameUI.ShowToast("You now lead as " + leader.UnitName + ".");
             }
             GameInput.SetExplorationInputEnabled(true);
         }
@@ -389,10 +353,13 @@ namespace CastleOfTheD20.Features.FoundersChalice
         public void ForgetDeaths(bool resetPuzzle)
         {
             ChaliceVaultState.GetFallen(fallenBuffer);
-            for (int i = 0; i < fallenBuffer.Count; i++) ChaliceDeathPresenter.ClearRemains(fallenBuffer[i]);
+            for (int i = 0; i < fallenBuffer.Count; i++)
+            {
+                ChaliceDeathPresenter.ClearRemains(fallenBuffer[i]);
+                ChaliceDeathBridge.Revive(FindHero(fallenBuffer[i]));
+            }
             ChaliceVaultState.ClearFallen();
             if (resetPuzzle) ChaliceVaultState.ResetAll();
-            Party.ReviveAll();
             ApplyState();
         }
 
@@ -494,10 +461,9 @@ namespace CastleOfTheD20.Features.FoundersChalice
         /// <summary>The Guardian draws his sword: the door is sealed and the fight begins.</summary>
         public void TurnGuardianHostile()
         {
+            if (guardian != null) guardian.Bark(ChaliceVaultTexts.GuardianHostile);
             ChaliceVaultState.MarkGuardianHostile();
             ApplyState();
-            if (guardian != null) guardian.Bark(ChaliceVaultTexts.GuardianHostile);
-            CombatUIController.Instance?.LogCombatMessage("<color=#FF7B6B>" + ChaliceVaultTexts.GuardianName + ": " + ChaliceVaultTexts.GuardianHostile + "</color>");
             if (guardianFight != null)
             {
                 guardianFight.ResetEncounter();

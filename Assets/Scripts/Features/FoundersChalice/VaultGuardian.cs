@@ -35,6 +35,8 @@ namespace CastleOfTheD20.Features.FoundersChalice
         public void Bark(string text, float seconds = 4.5f)
         {
             if (string.IsNullOrEmpty(text)) return;
+            UI.CombatUIController.Instance?.LogCombatMessage("<color=#9FC8FF>" + ChaliceVaultTexts.GuardianName + ":</color> " + text);
+            if (!isActiveAndEnabled) return; // the ghost has stepped aside (his fighting form took his place)
             if (bubble == null)
             {
                 Transform anchor = barkAnchor != null ? barkAnchor : transform;
@@ -42,7 +44,6 @@ namespace CastleOfTheD20.Features.FoundersChalice
                 if (bubble == null) bubble = anchor.gameObject.AddComponent<SpeechBubble>();
             }
             bubble.Show(text, seconds);
-            UI.CombatUIController.Instance?.LogCombatMessage("<color=#9FC8FF>" + ChaliceVaultTexts.GuardianName + ":</color> " + text);
         }
 
         /// <summary>Opens a conversation with one line and a single way out.</summary>
