@@ -14,6 +14,8 @@ namespace CastleOfTheD20.Combat
     /// - Sylvaine: Cunning Action (L2, Dash and Disengage as a bonus action), Assassinate (L3, Advantage against
     ///   enemies that have not acted yet; a hit on a surprised enemy is a critical), Uncanny Dodge (L5, her
     ///   reaction halves one hit per round).
+    /// - Captain Bram (pirate, 2026-11-30): Quick Reload (L2, one extra action per fight, works like Action Surge),
+    ///   Lucky Devil (L3, crits on 19-20), Double Charge (L5, Blunderbuss Blast rolls one more die).
     /// The per-fight uses live on <see cref="PlayerUnit"/>.
     /// </summary>
     public static class ClassFeatures
@@ -30,6 +32,10 @@ namespace CastleOfTheD20.Combat
         public const int AssassinateLevel = 3;
         public const int UncannyDodgeLevel = 5;
 
+        public const int QuickReloadLevel = 2;
+        public const int LuckyDevilLevel = 3;
+        public const int DoubleChargeLevel = 5;
+
         /// <summary>Extra Attack's damage dice: 1d6 (+ STR and the blade's bonus).</summary>
         public const int ExtraAttackDiceSides = 6;
 
@@ -38,8 +44,10 @@ namespace CastleOfTheD20.Combat
             return hero != null && hero.CharacterClass != null && hero.CharacterClass.ClassType == type && hero.Level >= level;
         }
 
-        public static bool HasActionSurge(PlayerUnit hero) => Has(hero, CharacterClassType.Warrior, ActionSurgeLevel);
-        public static bool HasImprovedCritical(PlayerUnit hero) => Has(hero, CharacterClassType.Warrior, ImprovedCriticalLevel);
+        /// <summary>Roland's Action Surge, or the pirate's Quick Reload (the same extra action once per fight).</summary>
+        public static bool HasActionSurge(PlayerUnit hero) => Has(hero, CharacterClassType.Warrior, ActionSurgeLevel) || Has(hero, CharacterClassType.Pirate, QuickReloadLevel);
+        /// <summary>Roland's Improved Critical, or the pirate's Lucky Devil (crits on 19-20).</summary>
+        public static bool HasImprovedCritical(PlayerUnit hero) => Has(hero, CharacterClassType.Warrior, ImprovedCriticalLevel) || Has(hero, CharacterClassType.Pirate, LuckyDevilLevel);
         public static bool HasExtraAttack(PlayerUnit hero) => Has(hero, CharacterClassType.Warrior, ExtraAttackLevel);
 
         public static bool HasArcaneRecovery(PlayerUnit hero) => Has(hero, CharacterClassType.Mage, ArcaneRecoveryLevel);
@@ -49,6 +57,8 @@ namespace CastleOfTheD20.Combat
         public static bool HasCunningAction(PlayerUnit hero) => Has(hero, CharacterClassType.Rogue, CunningActionLevel);
         public static bool HasAssassinate(PlayerUnit hero) => Has(hero, CharacterClassType.Rogue, AssassinateLevel);
         public static bool HasUncannyDodge(PlayerUnit hero) => Has(hero, CharacterClassType.Rogue, UncannyDodgeLevel);
+
+        public static bool HasDoubleCharge(PlayerUnit hero) => Has(hero, CharacterClassType.Pirate, DoubleChargeLevel);
 
         /// <summary>Lowest natural d20 that is a critical hit for <paramref name="hero"/> (19 with Improved Critical).</summary>
         public static int CriticalThreshold(PlayerUnit hero) => HasImprovedCritical(hero) ? 19 : 20;
@@ -74,7 +84,8 @@ namespace CastleOfTheD20.Combat
                 roll.isSuccess = true;
                 roll.isCriticalSuccess = true;
                 roll.isCriticalFail = false;
-                UI.CombatUIController.Instance?.LogCombatMessage($"Improved Critical! A natural {roll.rawRoll} is a critical hit.");
+                string feature = hero.CharacterClass != null && hero.CharacterClass.ClassType == CharacterClassType.Pirate ? "Lucky Devil" : "Improved Critical";
+                UI.CombatUIController.Instance?.LogCombatMessage($"{feature}! A natural {roll.rawRoll} is a critical hit.");
                 return roll;
             }
 
@@ -92,14 +103,17 @@ namespace CastleOfTheD20.Combat
         /// </summary>
         public static int RollEmpoweredSpellDice(CombatUnit caster, AbilitySO ability)
         {
-            if (!(caster is PlayerUnit hero) || !HasEmpoweredSpells(hero) || ability == null) return 0;
-            if (!IsFrostbite(ability) && !IsFireball(ability)) return 0;
+            if (!(caster is PlayerUnit hero) || ability == null) return 0;
+            bool empowered = HasEmpoweredSpells(hero) && (IsFrostbite(ability) || IsFireball(ability));
+            bool doubleCharge = HasDoubleCharge(hero) && IsBlunderbussBlast(ability);
+            if (!empowered && !doubleCharge) return 0;
             int sides = ability.DamageDiceSides > 0 ? ability.DamageDiceSides : 6;
             return DiceSystem.RollDamage(1, sides);
         }
 
         public static bool IsFrostbite(AbilitySO ability) => ability != null && ability.BaseAbilityID.IndexOf("frost", StringComparison.OrdinalIgnoreCase) >= 0;
         public static bool IsFireball(AbilitySO ability) => ability != null && ability.BaseAbilityID.IndexOf("fireball", StringComparison.OrdinalIgnoreCase) >= 0;
+        public static bool IsBlunderbussBlast(AbilitySO ability) => ability != null && ability.BaseAbilityID.IndexOf("blunderbuss_blast", StringComparison.OrdinalIgnoreCase) >= 0;
         public static bool IsSwordSlash(AbilitySO ability) => ability != null && ability.BaseAbilityID.IndexOf("sword_slash", StringComparison.OrdinalIgnoreCase) >= 0;
 
         /// <summary>The feature a class gains at <paramref name="level"/> ("" when none), for the level-up window.</summary>
@@ -121,6 +135,11 @@ namespace CastleOfTheD20.Combat
                     if (level == CunningActionLevel) return "Cunning Action: Dash and Disengage as a bonus action";
                     if (level == AssassinateLevel) return "Assassinate: Advantage on foes yet to act; surprised foes take crits";
                     if (level == UncannyDodgeLevel) return "Uncanny Dodge: your reaction halves one hit per round";
+                    break;
+                case CharacterClassType.Pirate:
+                    if (level == QuickReloadLevel) return "Quick Reload: one extra action per fight";
+                    if (level == LuckyDevilLevel) return "Lucky Devil: critical hits on 19-20";
+                    if (level == DoubleChargeLevel) return "Double Charge: Blunderbuss Blast 3d6";
                     break;
             }
             return string.Empty;

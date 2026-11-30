@@ -98,6 +98,7 @@ namespace CastleOfTheD20.Audio
                 {
                     case CharacterClassType.Mage: return Elisa;
                     case CharacterClassType.Rogue: return Sylvaine;
+                    case CharacterClassType.Pirate: return null; // no recorded barks yet
                     default: return Roland;
                 }
             }

@@ -20,11 +20,15 @@ namespace CastleOfTheD20.Combat
             if (id.Contains("war_cry")) return 2;
             if (id.Contains("blink")) return 2;
             if (id.Contains("shadow_step") || id.Contains("shadowstep")) return 2; // every other turn (Vili, 2026-10-12)
+            if (id.Contains("grapeshot")) return 2;
+            if (id.Contains("dirty_trick")) return 2;
+            if (id.Contains("rum_swig")) return 3;
 
             // Level 4 abilities (B8)
             if (id.Contains("retaliation")) return 3;
             if (id.Contains("arcane_chains")) return 3;
             if (id.Contains("poison_cloud")) return 3;
+            if (id.Contains("powder_keg")) return 3;
             return 0;
         }
     }

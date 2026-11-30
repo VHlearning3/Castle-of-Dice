@@ -130,6 +130,12 @@ namespace CastleOfTheD20.Combat
                 halfOnSave = true;
                 return true;
             }
+            if (id.Contains("grapeshot") || id.Contains("powder_keg"))
+            {
+                attribute = HeroAttribute.Dexterity;
+                halfOnSave = true;
+                return true;
+            }
             if (id.Contains("poison_cloud"))
             {
                 attribute = HeroAttribute.Constitution;

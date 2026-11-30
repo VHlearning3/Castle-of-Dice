@@ -123,6 +123,9 @@ namespace CastleOfTheD20.Core
                 case CharacterClassType.Rogue:
                     return skill == HeroSkill.Stealth || skill == HeroSkill.SleightOfHand || skill == HeroSkill.Acrobatics
                         || skill == HeroSkill.Perception || skill == HeroSkill.Persuasion;
+                case CharacterClassType.Pirate:
+                    return skill == HeroSkill.Acrobatics || skill == HeroSkill.Athletics || skill == HeroSkill.Intimidation
+                        || skill == HeroSkill.Persuasion;
                 default:
                     return false;
             }
@@ -145,6 +148,8 @@ namespace CastleOfTheD20.Core
                     return attribute == HeroAttribute.Intelligence || attribute == HeroAttribute.Wisdom;
                 case CharacterClassType.Rogue:
                     return attribute == HeroAttribute.Dexterity || attribute == HeroAttribute.Intelligence;
+                case CharacterClassType.Pirate:
+                    return attribute == HeroAttribute.Dexterity || attribute == HeroAttribute.Constitution;
                 default:
                     return false;
             }
@@ -288,7 +293,8 @@ namespace CastleOfTheD20.Core
         {
             { 3, 0, 2, -1, 1, 1 },  // Warrior: STR
             { -1, 1, 0, 3, 2, 0 },  // Mage: INT
-            { 0, 3, 1, 1, 0, 2 }    // Rogue: DEX
+            { 0, 3, 1, 1, 0, 2 },   // Rogue: DEX
+            { 1, 3, 2, -1, 0, 1 }   // Pirate: DEX
         };
 
         /// <summary>The attribute a class adds to its attacks and level-up growth.</summary>
@@ -298,6 +304,7 @@ namespace CastleOfTheD20.Core
             {
                 case CharacterClassType.Mage: return HeroAttribute.Intelligence;
                 case CharacterClassType.Rogue: return HeroAttribute.Dexterity;
+                case CharacterClassType.Pirate: return HeroAttribute.Dexterity;
                 default: return HeroAttribute.Strength;
             }
         }
@@ -311,7 +318,7 @@ namespace CastleOfTheD20.Core
             CharacterClassType classType = hero.CharacterClass.ClassType;
             if (attribute == GetPrimaryAttribute(classType)) return hero.PrimaryAttributeBonus;
 
-            int row = Math.Max(0, Math.Min(2, (int)classType));
+            int row = Math.Max(0, Math.Min(ClassModifiers.GetLength(0) - 1, (int)classType));
             return ClassModifiers[row, (int)attribute];
         }
 
