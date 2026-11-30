@@ -75,7 +75,7 @@ namespace CastleOfTheD20.Tests.PlayMode
                 if (r.bossIdentifier == BossChoices.CommanderBossId) room = r;
             }
             Assert.IsNotNull(room, "The Courtyard has the Commander's room.");
-            PlayerUnit hero = UnityEngine.Object.FindAnyObjectByType<PlayerUnit>();
+            PlayerUnit hero = Party.Leader;
             room.BeginEncounter(hero);
             yield return Frames(30);
             Assert.IsTrue(DialogueController.Instance.IsInDialogue, "The Commander greets the hero first.");
@@ -131,7 +131,7 @@ namespace CastleOfTheD20.Tests.PlayMode
         public IEnumerator Baldur_ShopChoice_OpensTheShopTheFirstTime()
         {
             yield return StartAdventure("Character_Warrior_SirRoland");
-            PlayerUnit hero = UnityEngine.Object.FindAnyObjectByType<PlayerUnit>();
+            PlayerUnit hero = Party.Leader;
 
             VillageNPC baldur = null;
             foreach (VillageNPC npc in UnityEngine.Object.FindObjectsByType<VillageNPC>(FindObjectsSortMode.None))
@@ -177,7 +177,7 @@ namespace CastleOfTheD20.Tests.PlayMode
                 if (npc.NpcKind == ScriptedNpc.Kind.TrappedMerchant) pip = npc;
             }
             Assert.IsNotNull(pip, "Pip haunts the Great Hall.");
-            PlayerUnit hero = UnityEngine.Object.FindAnyObjectByType<PlayerUnit>();
+            PlayerUnit hero = Party.Leader;
             Economy.InventoryManager inventory = Economy.InventoryManager.Instance;
             inventory.AddGold(200 - inventory.CurrentGold);
             inventory.AddScrapMetal(6);
@@ -261,7 +261,7 @@ namespace CastleOfTheD20.Tests.PlayMode
             yield return StartAdventure("Character_Warrior_SirRoland");
             yield return GoToLibrarySideDoor();
             DoorTeleporter door = SideDoor();
-            PlayerUnit hero = UnityEngine.Object.FindAnyObjectByType<PlayerUnit>();
+            PlayerUnit hero = Party.Leader;
 
             door.PerformTeleport(hero.gameObject);
             yield return Frames(5);
@@ -277,7 +277,7 @@ namespace CastleOfTheD20.Tests.PlayMode
         {
             yield return StartAdventure("Character_Rogue_Corvo");
             yield return GoToLibrarySideDoor();
-            PlayerUnit hero = UnityEngine.Object.FindAnyObjectByType<PlayerUnit>();
+            PlayerUnit hero = Party.Leader;
 
             SideDoor().PerformTeleport(hero.gameObject);
             yield return Frames(2);
@@ -293,7 +293,7 @@ namespace CastleOfTheD20.Tests.PlayMode
             }
             Assert.IsNotNull(back, "The trail has its door back to the Library.");
             yield return WaitSeconds(1.5f);
-            hero = UnityEngine.Object.FindAnyObjectByType<PlayerUnit>();
+            hero = Party.Leader;
             back.PerformTeleport(hero.gameObject);
             yield return Frames(2);
             yield return WaitForLoad();

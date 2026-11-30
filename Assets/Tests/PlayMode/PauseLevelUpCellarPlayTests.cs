@@ -53,7 +53,7 @@ namespace CastleOfTheD20.Tests.PlayMode
         public IEnumerator LevelUpCard_TakesTheClick()
         {
             yield return StartAdventure();
-            PlayerUnit hero = Object.FindAnyObjectByType<PlayerUnit>();
+            PlayerUnit hero = Party.Leader;
 
             PlayerProgressionManager.Instance.GrantBonusLevel("Level-up click test");
             yield return null;
@@ -115,7 +115,7 @@ namespace CastleOfTheD20.Tests.PlayMode
             // Down the hatch: the teleporter ignores the first moments after a scene load
             float settle = Time.realtimeSinceStartup + 2.5f;
             while (Time.realtimeSinceStartup < settle) yield return null;
-            PlayerUnit hero = Object.FindAnyObjectByType<PlayerUnit>();
+            PlayerUnit hero = Party.Leader;
             GameObject.Find("Village_Cellar_Hatch").GetComponent<DoorTeleporter>().Interact(hero);
             float until = Time.realtimeSinceStartup + 10f;
             while (Time.realtimeSinceStartup < until && (TurnManager.Instance == null || !TurnManager.Instance.IsCombatActive)) yield return null;

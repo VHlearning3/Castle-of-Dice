@@ -191,7 +191,7 @@ namespace CastleOfTheD20.Tests.PlayMode
             DefeatUIController defeat = UnityEngine.Object.FindAnyObjectByType<DefeatUIController>();
             if (defeat != null) defeat.Hide();
             if (room != null) room.ResetEncounter();
-            PlayerUnit hero = UnityEngine.Object.FindAnyObjectByType<PlayerUnit>(FindObjectsInactive.Include);
+            PlayerUnit hero = Party.LeaderIncludingInactive;
             if (hero != null && !hero.IsAlive) hero.Revive();
             GameManager.Instance?.SetMode(GamePlayMode.Exploration);
             yield return Frames(3);
@@ -357,7 +357,7 @@ namespace CastleOfTheD20.Tests.PlayMode
             yield return Frames(10);
         }
 
-        private static PlayerUnit Hero() => UnityEngine.Object.FindAnyObjectByType<PlayerUnit>();
+        private static PlayerUnit Hero() => Party.Leader;
 
         private static string Short(PlayerUnit hero)
         {

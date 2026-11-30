@@ -304,7 +304,7 @@ namespace CastleOfTheD20.Tests.PlayMode
             foreach (DungeonRoomController room in Object.FindObjectsByType<DungeonRoomController>(FindObjectsSortMode.None))
                 if (keepRoomKey == null || room.roomKey != keepRoomKey) room.gameObject.SetActive(false);
 
-            hero = Object.FindAnyObjectByType<PlayerUnit>();
+            hero = Party.Leader;
             cc = hero != null ? hero.GetComponent<CharacterController>() : null;
             if (cc == null) Assert.Inconclusive("The hero has no CharacterController to walk with.");
             float settle = Time.realtimeSinceStartup + 1.2f;

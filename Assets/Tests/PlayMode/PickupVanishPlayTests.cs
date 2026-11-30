@@ -352,7 +352,7 @@ namespace CastleOfTheD20.Tests.PlayMode
             StoryPanelUI.CloseIfOpen();
         }
 
-        private static PlayerUnit Hero() => UnityEngine.Object.FindAnyObjectByType<PlayerUnit>();
+        private static PlayerUnit Hero() => Party.Leader;
 
         private IEnumerator Shot(string file, Vector3 target)
         {

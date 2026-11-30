@@ -243,7 +243,7 @@ namespace CastleOfTheD20.Tests.PlayMode
 
         private static GameObject Hero()
         {
-            PlayerUnit unit = UnityEngine.Object.FindAnyObjectByType<PlayerUnit>();
+            PlayerUnit unit = Party.Leader;
             return unit != null ? unit.gameObject : null;
         }
 

@@ -113,7 +113,7 @@ namespace CastleOfTheD20.Tests.PlayMode
             for (int i = 0; i < 10; i++) yield return null;
             StoryPanelUI.CloseIfOpen();
 
-            hero = Object.FindAnyObjectByType<PlayerUnit>();
+            hero = Party.Leader;
             cc = hero != null ? hero.GetComponent<CharacterController>() : null;
             if (cc == null) Assert.Inconclusive("The hero has no CharacterController to walk with.");
 

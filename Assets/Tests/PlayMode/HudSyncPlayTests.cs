@@ -468,7 +468,7 @@ namespace CastleOfTheD20.Tests.PlayMode
 
         #region Helpers
 
-        private static PlayerUnit Hero() => UnityEngine.Object.FindAnyObjectByType<PlayerUnit>();
+        private static PlayerUnit Hero() => Party.Leader;
 
         private static DungeonRoomController FindRoom(Predicate<DungeonRoomController> which)
         {

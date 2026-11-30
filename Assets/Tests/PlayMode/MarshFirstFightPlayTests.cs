@@ -133,7 +133,7 @@ namespace CastleOfTheD20.Tests.PlayMode
 
         private static bool InCombat() => TurnManager.Instance != null && TurnManager.Instance.IsCombatActive;
 
-        private static PlayerUnit Hero() => PlayerHUD.FindHero() ?? Object.FindAnyObjectByType<PlayerUnit>();
+        private static PlayerUnit Hero() => PlayerHUD.FindHero() ?? Party.Leader;
 
         private static IEnumerator WaitForLoad()
         {

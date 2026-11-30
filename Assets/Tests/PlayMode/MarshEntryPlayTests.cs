@@ -165,7 +165,7 @@ namespace CastleOfTheD20.Tests.PlayMode
 
         private static DungeonMapUIController MapUI() => UnityEngine.Object.FindAnyObjectByType<DungeonMapUIController>(FindObjectsInactive.Include);
 
-        private static PlayerUnit Hero() => PlayerHUD.FindHero() ?? UnityEngine.Object.FindAnyObjectByType<PlayerUnit>();
+        private static PlayerUnit Hero() => PlayerHUD.FindHero() ?? Party.Leader;
 
         private static void Teleport(PlayerUnit hero, Vector3 pos)
         {

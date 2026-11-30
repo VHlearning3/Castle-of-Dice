@@ -373,7 +373,7 @@ namespace CastleOfTheD20.Tests.PlayMode
             yield return Frames(30);
         }
 
-        private static PlayerUnit Hero() => UnityEngine.Object.FindAnyObjectByType<PlayerUnit>();
+        private static PlayerUnit Hero() => Party.Leader;
 
         private static GameObject Find(string name)
         {

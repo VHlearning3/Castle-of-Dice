@@ -231,7 +231,7 @@ namespace CastleOfTheD20.Tests.PlayMode
 
         #region Helpers
 
-        private static PlayerUnit Hero() => PlayerHUD.FindHero() ?? UnityEngine.Object.FindAnyObjectByType<PlayerUnit>();
+        private static PlayerUnit Hero() => PlayerHUD.FindHero() ?? Party.Leader;
 
         private static IEnumerator Frames(int n)
         {

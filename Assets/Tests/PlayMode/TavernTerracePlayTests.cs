@@ -176,7 +176,7 @@ namespace CastleOfTheD20.Tests.PlayMode
             yield return null;
         }
 
-        private static PlayerUnit Hero() => UnityEngine.Object.FindAnyObjectByType<PlayerUnit>();
+        private static PlayerUnit Hero() => Party.Leader;
 
         private static Camera GameCamera()
         {

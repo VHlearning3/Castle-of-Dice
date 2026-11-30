@@ -70,7 +70,7 @@ namespace CastleOfTheD20.Tests.PlayMode
             Assert.AreEqual(2, sign.BrazierCount, "A brazier on each end of the arch.");
             Assert.Greater(sign.transform.position.y, archBounds.max.y, "The sign hangs above the arch.");
 
-            PlayerUnit hero = Object.FindAnyObjectByType<PlayerUnit>();
+            PlayerUnit hero = Party.Leader;
             CharacterController cc = hero != null ? hero.GetComponent<CharacterController>() : null;
             if (cc == null) Assert.Inconclusive("The hero has no CharacterController to walk with.");
             cc.enabled = false;

@@ -147,7 +147,7 @@ namespace CastleOfTheD20.Tests.PlayMode
             Assert.AreEqual("Zone_5_CastleHall", SceneManager.GetActiveScene().name, "arriving does not bounce the hero straight back up");
         }
 
-        private static PlayerUnit Hero() => UnityEngine.Object.FindAnyObjectByType<PlayerUnit>();
+        private static PlayerUnit Hero() => Party.Leader;
 
         private static float Flat(Vector3 v)
         {
