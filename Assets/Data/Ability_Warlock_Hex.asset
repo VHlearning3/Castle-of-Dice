@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 572b656da3536bf41b5acdac8e62357b, type: 3}
+  m_Name: Ability_Warlock_Hex
+  m_EditorClassIdentifier: Assembly-CSharp::CastleOfTheD20.Data.AbilitySO
+  abilityID: warlock_hex
+  abilityName: Hex
+  description: 'Curse a foe up to 5 tiles away: 1d6 + CHA necrotic damage on a hit, and the curse eats at it (Poison) for 3 turns.'
+  abilityIcon: {fileID: 21300000, guid: 85878090ef54b4512a91bed3dca36987, type: 3}
+  targetType: 0
+  range: 5
+  areaOfEffectRadius: 0
+  baseValue: 0
+  damageDiceCount: 1
+  damageDiceSides: 6
+  addsAttributeToDamage: 1
+  requiresCheck: 1
+  appliedEffect: 1
+  effectDurationTurns: 3
+  animationTriggerName: CastSpell
+  targetsAllies: 0

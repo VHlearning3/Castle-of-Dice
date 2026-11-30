@@ -26,6 +26,13 @@ namespace CastleOfTheD20.Combat
             {
                 return ActionCost.BonusAction;
             }
+
+            // New heroes (2026-11-30): D&D bonus actions
+            if (id.Contains("healing_word") || id.Contains("barbarian_rage") || id.Contains("reckless_attack") || id.Contains("bardic_inspiration")
+                || id.Contains("misty_step") || id.Contains("camouflage"))
+            {
+                return ActionCost.BonusAction;
+            }
             return ActionCost.Action;
         }
 

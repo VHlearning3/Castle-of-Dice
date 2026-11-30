@@ -296,6 +296,20 @@ namespace CastleOfTheD20.UI
             {
                 return "Teleport without provoking attacks; Advantage on your next attack";
             }
+            if (id.Contains("misty_step"))
+            {
+                return "Teleport without provoking attacks";
+            }
+            if (ability.HealsTarget)
+            {
+                string heal = $"Heals {ability.GetDamageFormula(attributeBonus)} HP";
+                return ability.AppliedEffect != StatusEffectType.None ? $"{heal}; {ability.AppliedEffect} for {TurnsText(ability.EffectDurationTurns)}" : heal;
+            }
+            if (ability.TargetType == AbilityTargetType.Self && ability.DamageDiceCount <= 0 && ability.BaseValue > 0 && !id.Contains("iron_will"))
+            {
+                string heal = $"Heals {ability.BaseValue} HP";
+                return ability.AppliedEffect != StatusEffectType.None ? $"{heal}; {ability.AppliedEffect} for {TurnsText(ability.EffectDurationTurns)}" : heal;
+            }
             if (id.Contains("blink"))
             {
                 return ability.IsRank2

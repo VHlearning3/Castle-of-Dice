@@ -106,7 +106,7 @@ namespace CastleOfTheD20.Combat
             // mage_fireball etc.), otherwise the generic cast or swing
             if (caster.UnitAnimator != null && !caster.TrySetAnimatorTrigger(ability.BaseAbilityID))
             {
-                if (ability.TargetType == AbilityTargetType.Self || id.Contains("cast") || id.Contains("spell") || id.Contains("fireball") || id.Contains("frost") || id.Contains("shield") || id.Contains("blink") || id.Contains("mana") || id.Contains("chains"))
+                if (ability.TargetType == AbilityTargetType.Self || ability.TargetsAllies || ability.AnimationTriggerName == "CastSpell" || id.Contains("cast") || id.Contains("spell") || id.Contains("fireball") || id.Contains("frost") || id.Contains("shield") || id.Contains("blink") || id.Contains("mana") || id.Contains("chains"))
                 {
                     caster.UnitAnimator.SetTrigger("CastSpell");
                 }
@@ -138,9 +138,15 @@ namespace CastleOfTheD20.Combat
             {
                 return ExecuteManaShield(caster, ability);
             }
-            if (id.Contains("blink"))
+            if (id.Contains("blink") || id.Contains("misty_step"))
             {
                 return ExecuteBlink(caster, ability, targetGridPos, grid);
+            }
+
+            // --- New heroes: heals and buffs on a friendly hero (Healing Word, Bardic Inspiration, Barkskin ...) ---
+            if (ability.TargetsAllies)
+            {
+                return ExecuteAllyAbility(caster, ability, targetGridPos, grid);
             }
             if (id.Contains("smoke_bomb"))
             {
@@ -724,8 +730,9 @@ namespace CastleOfTheD20.Combat
                         CombatTerrain.FreezePlus(grid, target.GridPosition, CombatTerrain.FrostIceRounds);
                     }
 
-                    // Sword Slash (spec): half of the damage also cleaves an enemy next to the warrior
-                    if (ability.AbilityID.IndexOf("sword_slash", StringComparison.OrdinalIgnoreCase) >= 0)
+                    // Sword Slash (spec) and Grisa's Cleaving Axe: half of the damage also cleaves an enemy next to the hero
+                    if (ability.AbilityID.IndexOf("sword_slash", StringComparison.OrdinalIgnoreCase) >= 0
+                        || ability.AbilityID.IndexOf("cleaving_axe", StringComparison.OrdinalIgnoreCase) >= 0)
                     {
                         CleaveAdjacentEnemy(caster, target, damage / 2, grid);
                     }
@@ -784,6 +791,52 @@ namespace CastleOfTheD20.Combat
                 caster.TrySetAnimatorTrigger("Attack");
                 target.TakeDamage(damage, hitCheck.isCriticalSuccess);
             });
+        }
+
+        /// <summary>
+        /// Heals or buffs a friendly hero within range (the caster counts): Base Value plus the dice (and the
+        /// attribute bonus when the ability adds it) restore hit points, and the ability's effect lands on them.
+        /// </summary>
+        private bool ExecuteAllyAbility(CombatUnit caster, AbilitySO ability, Vector2Int targetGridPos, GridManager grid)
+        {
+            CombatUnit target = FindAllyUnit(caster, targetGridPos, grid);
+            if (target == null)
+            {
+                Debug.Log($"[AbilityExecutor] {ability.AbilityName} needs a friendly hero at {targetGridPos}.");
+                return false;
+            }
+
+            if (ability.HealsTarget)
+            {
+                int healed = ability.RollDamage(GetCasterAttributeBonus(caster));
+                Debug.Log($"[AbilityExecutor] {caster.UnitName}'s {ability.AbilityName} heals {target.UnitName} for {healed}.");
+                UI.CombatUIController.Instance?.LogCombatMessage(target == caster
+                    ? $"{caster.UnitName}'s {ability.AbilityName} restores {healed} HP."
+                    : $"{caster.UnitName}'s {ability.AbilityName} restores {healed} HP to {target.UnitName}.");
+                target.Heal(healed);
+            }
+
+            ApplyAbilityStatusEffect(target, ability);
+            return true;
+        }
+
+        /// <summary>The living friendly hero (or the caster) standing on <paramref name="gridPos"/>, or null.</summary>
+        public static CombatUnit FindAllyUnit(CombatUnit caster, Vector2Int gridPos, GridManager grid)
+        {
+            if (caster == null) return null;
+            if (caster.GridPosition == gridPos) return caster;
+
+            CombatUnit unit = grid != null ? grid.GetTileAt(gridPos)?.OccupyingUnit : null;
+            if (unit != null && unit.IsAlive && !IsHostileTo(caster, unit)) return unit;
+
+            if (TurnManager.Instance != null)
+            {
+                foreach (CombatUnit other in TurnManager.Instance.ActiveUnits)
+                {
+                    if (other != null && other.IsAlive && other.GridPosition == gridPos && !IsHostileTo(caster, other)) return other;
+                }
+            }
+            return null;
         }
 
         private bool ExecuteSelfAbility(CombatUnit caster, AbilitySO ability)

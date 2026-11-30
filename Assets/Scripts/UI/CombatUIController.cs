@@ -1218,7 +1218,7 @@ namespace CastleOfTheD20.UI
 
             int slot = selectedAbilitySlot >= 0 ? selectedAbilitySlot : 0;
             AbilitySO ability = activePlayer.GetAbility(slot);
-            bool aimed = ability != null && ability.TargetType != AbilityTargetType.Self && !ability.TargetsEmptyTile;
+            bool aimed = ability != null && ability.TargetType != AbilityTargetType.Self && !ability.TargetsEmptyTile && !ability.TargetsAllies;
 
             // Rebuild the text only when what it depends on changes (no per-frame strings)
             int signature = enemy.ArmorClass * 397 ^ HeroAttributes.GetAttackBonus(activePlayer) * 31
@@ -2591,6 +2591,19 @@ namespace CastleOfTheD20.UI
                 return;
             }
 
+            // Heals and buffs: show the friendly heroes (and the caster) in range
+            if (ability.TargetsAllies)
+            {
+                List<GridTile> inRange = grid.GetTilesInRadius(activePlayer.GridPosition, ability.Range);
+                grid.HighlightTiles(inRange, TileHighlightType.TargetArea);
+                foreach (GridTile t in inRange)
+                {
+                    if (AbilityExecutor.FindAllyUnit(activePlayer, t.GridPosition, grid) != null) t.ApplyHighlight(TileHighlightType.Reachable);
+                }
+                activePlayer.CurrentTile?.ApplyHighlight(TileHighlightType.Reachable);
+                return;
+            }
+
             // 1. Direct attack range
             List<GridTile> targetableTiles = grid.GetTilesInRadius(activePlayer.GridPosition, ability.Range);
             grid.HighlightTiles(targetableTiles, TileHighlightType.TargetArea);
@@ -2804,6 +2817,28 @@ namespace CastleOfTheD20.UI
                 if (activePlayer.UseAbility(slotIndex, targetPos, AbilityExecutor.Instance))
                 {
                     LogCombatMessage($"{activePlayer.UnitName} used {ability.AbilityName}!");
+                    selectedAbilitySlot = -1;
+                    RefreshAbilityBar();
+                    UpdateMovementHighlights();
+                }
+                return;
+            }
+
+            // Heals and buffs land only on a friendly hero (or the caster) already in range
+            if (ability.TargetsAllies)
+            {
+                if (AbilityExecutor.FindAllyUnit(activePlayer, targetPos, grid) == null)
+                {
+                    LogCombatMessage($"{ability.AbilityName} needs a friendly hero as its target.");
+                    return;
+                }
+                if (grid.GetDistance(casterPos, targetPos) > ability.Range)
+                {
+                    LogCombatMessage($"Too far for {ability.AbilityName}! (Range: {ability.Range})");
+                    return;
+                }
+                if (activePlayer.UseAbility(slotIndex, targetPos, AbilityExecutor.Instance))
+                {
                     selectedAbilitySlot = -1;
                     RefreshAbilityBar();
                     UpdateMovementHighlights();

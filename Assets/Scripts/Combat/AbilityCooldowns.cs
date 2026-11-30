@@ -25,6 +25,15 @@ namespace CastleOfTheD20.Combat
             if (id.Contains("retaliation")) return 3;
             if (id.Contains("arcane_chains")) return 3;
             if (id.Contains("poison_cloud")) return 3;
+
+            // New heroes (2026-11-30): heals, wards and crowd control recharge; level 4 abilities every third turn
+            if (id.Contains("healing_word") || id.Contains("song_of_healing") || id.Contains("swamp_mend")) return 2;
+            if (id.Contains("shield_of_faith") || id.Contains("barkskin") || id.Contains("armor_of_shadows")) return 3;
+            if (id.Contains("camouflage") || id.Contains("barbarian_rage") || id.Contains("bardic_inspiration")) return 3;
+            if (id.Contains("entangle") || id.Contains("misty_step") || id.Contains("ground_slam") || id.Contains("thunderwave")) return 2;
+            if (id.Contains("volley")) return 2;
+            if (id.Contains("radiant_burst") || id.Contains("piercing_shot") || id.Contains("skull_splitter")
+                || id.Contains("hypnotic_lullaby") || id.Contains("call_lightning") || id.Contains("hunger_of_hadar")) return 3;
             return 0;
         }
     }
