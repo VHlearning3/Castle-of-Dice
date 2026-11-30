@@ -85,16 +85,21 @@ namespace CastleOfTheD20.Tests
             Assert.IsNotNull(ghost.GetComponent<ScriptedNpc>(), "he still talks (the riddle)");
             Transform visual = ghost.transform.Find("Visuals");
             Assert.IsNotNull(visual.GetComponent<GhostFloat>(), "he drifts and his wisp sways");
-            Assert.IsNull(visual.GetComponentInChildren<Animator>(true), "no skeleton rig");
-            bool tail = false, eyes = false;
+            // Since 30.11.2026 the ghost is the UBC Sir Aldric (Roland's armour, NPC kit): rigged for UAL idles, a single
+            // transparent ghost material whose atlas fades the legs into mist.
+            Assert.IsNotNull(visual.GetComponentInChildren<Animator>(true), "UBC ghost knight with the UAL animator");
+            bool ghostMat = false;
             foreach (Renderer r in visual.GetComponentsInChildren<Renderer>(true))
             {
                 StringAssert.DoesNotContain("Skeleton", r.name);
-                if (r.name == "Ghost_Tail_3") tail = true;
-                if (r.name == "Ghost_Eyes") eyes = true;
-                foreach (Material m in r.sharedMaterials) StringAssert.StartsWith("M_Ghost_", m.name, r.name);
+                foreach (Material m in r.sharedMaterials)
+                    if (m != null && m.name == "M_NPC_SirAldric")
+                    {
+                        ghostMat = true;
+                        Assert.AreEqual((int)UnityEngine.Rendering.RenderQueue.Transparent, m.renderQueue, "see-through ghost");
+                    }
             }
-            Assert.IsTrue(tail && eyes, "a wisp instead of legs, and glowing eyes");
+            Assert.IsTrue(ghostMat, "the ghost material of the new model");
             Assert.Less(Vector3.Distance(ghost.transform.position, HallVaultSetup.GhostFloorPosition + Vector3.up * 1.4f), 0.01f, "in front of the vault door");
         }
 
