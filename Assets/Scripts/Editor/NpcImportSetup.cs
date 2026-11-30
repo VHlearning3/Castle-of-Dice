@@ -141,7 +141,9 @@ namespace CastleOfTheD20.Editor
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat; RenderSettings.ambientLight = new Color(0.42f, 0.44f, 0.48f);
             var cam = new GameObject("Cam").AddComponent<Camera>(); cam.clearFlags = CameraClearFlags.SolidColor;
             cam.backgroundColor = new Color(0.30f, 0.32f, 0.36f); cam.fieldOfView = 28f;
-            var built = Entries.Where(e => File.Exists(e.Prefab)).ToList();
+            // every NPC prefab under Root, also the ones Gemini's setup builds
+            var built = Directory.GetFiles(Root, "NPC_*.prefab", SearchOption.AllDirectories).Select(p => p.Replace(Path.DirectorySeparatorChar, '/')).OrderBy(p => p)
+                .Select(p => new Entry { Name = Path.GetFileNameWithoutExtension(p).Substring(4) }).Where(e => File.Exists(e.Prefab)).ToList();
             var insts = new List<GameObject>();
             for (int i = 0; i < built.Count; i++)
             {
