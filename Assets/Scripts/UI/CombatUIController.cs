@@ -421,8 +421,12 @@ namespace CastleOfTheD20.UI
         private const float EndButtonX = PotionSlotX + SlotSize + 20f;
         public const float EndButtonSize = 104f;
         private const float EconomyRowY = BarHeight * 0.5f + 24f;
-        private const float MoveSegmentX = 378f;
-        private const float MoveSegmentWidth = 250f;
+        // Move bar (Vili, 2026-11-30: clearer and bigger): 320 x 42, "MOVE", a tile-ticked gold bar and "left/max"
+        public const float MoveSegmentX = 392f;
+        public const float MoveSegmentWidth = 320f;
+        public const float MoveSegmentHeight = 42f;
+        private const float MoveLabelWidth = 96f;
+        private const float MoveCountWidth = 58f;
         public const string PotionSlotName = "Potion_Slot";
         public const string LockedSlotName = "Ability_Slot_Locked";
         private const string NewFifthAbilityFlag = "HudSeenFifthAbility";
@@ -445,6 +449,10 @@ namespace CastleOfTheD20.UI
         private TMP_Text moveCount;
         private TMP_Text moveLabel;
         private Image moveBack;
+        private RectTransform moveTrack;
+        private readonly List<Image> moveTicks = new List<Image>();
+        private int moveTicksShown = -1;
+        private int moveCountShownLeft = -1, moveCountShownRange = -1;
         private readonly Image[] economyIcons = new Image[3];
         private readonly TMP_Text[] economyLabels = new TMP_Text[3];
         private GameObject newBadge;
@@ -478,13 +486,14 @@ namespace CastleOfTheD20.UI
 
             moveButton.transform.SetParent(combatActionBar.transform, false);
             RectTransform rect = moveButton.GetComponent<RectTransform>();
-            SetLeftMiddle(rect, new Vector2(MoveSegmentX, EconomyRowY), new Vector2(MoveSegmentWidth, 30f));
+            SetLeftMiddle(rect, new Vector2(MoveSegmentX, EconomyRowY), new Vector2(MoveSegmentWidth, MoveSegmentHeight));
 
             moveBack = moveButton.GetComponent<Image>();
             if (moveBack != null)
             {
                 moveBack.sprite = HudShapes.RoundedSquare;
                 moveBack.type = Image.Type.Sliced;
+                moveBack.pixelsPerUnitMultiplier = 2f;
                 moveBack.color = new Color(0f, 0f, 0f, 0.45f);
                 moveBack.raycastTarget = true;
                 moveButton.targetGraphic = moveBack;
@@ -503,23 +512,40 @@ namespace CastleOfTheD20.UI
             labelRect.anchorMin = new Vector2(0f, 0f);
             labelRect.anchorMax = new Vector2(0f, 1f);
             labelRect.pivot = new Vector2(0f, 0.5f);
-            labelRect.anchoredPosition = new Vector2(10f, 0f);
-            labelRect.sizeDelta = new Vector2(64f, 0f);
+            labelRect.anchoredPosition = new Vector2(12f, 0f);
+            labelRect.sizeDelta = new Vector2(MoveLabelWidth - 12f, 0f);
             labelRect.localScale = Vector3.one;
             moveLabel.text = "Move";
             StyleRowLabel(moveLabel);
+            moveLabel.fontSize = 20f;
+            moveLabel.characterSpacing = 1f;
+            moveLabel.fontStyle = FontStyles.Bold | FontStyles.UpperCase;
+
+            // A thin gold frame around the dark backing, so the bar reads as one control
+            Image frame = EnsureImage(moveButton.transform, "Move_Frame", HudShapes.RoundedFrame, new Color(0.78f, 0.62f, 0.32f, 0.9f));
+            frame.type = Image.Type.Sliced;
+            frame.pixelsPerUnitMultiplier = 2f;
+            RectTransform frameRect = frame.rectTransform;
+            frameRect.anchorMin = Vector2.zero;
+            frameRect.anchorMax = Vector2.one;
+            frameRect.offsetMin = Vector2.zero;
+            frameRect.offsetMax = Vector2.zero;
+            frame.transform.SetAsFirstSibling();
 
             Image track = EnsureImage(moveButton.transform, "Move_Track", HudShapes.RoundedSquare, new Color(0.05f, 0.05f, 0.07f, 0.9f));
             track.type = Image.Type.Sliced;
+            track.pixelsPerUnitMultiplier = 3f;
             RectTransform trackRect = track.rectTransform;
             trackRect.anchorMin = new Vector2(0f, 0.5f);
             trackRect.anchorMax = new Vector2(1f, 0.5f);
             trackRect.pivot = new Vector2(0f, 0.5f);
-            trackRect.offsetMin = new Vector2(76f, -5f);
-            trackRect.offsetMax = new Vector2(-40f, 5f);
+            trackRect.offsetMin = new Vector2(MoveLabelWidth + 4f, -9f);
+            trackRect.offsetMax = new Vector2(-MoveCountWidth - 6f, 9f);
+            moveTrack = trackRect;
 
             Image fill = EnsureImage(track.transform, "Move_Fill", HudShapes.RoundedSquare, UITheme.GoldAccent);
             fill.type = Image.Type.Sliced;
+            fill.pixelsPerUnitMultiplier = 3f;
             moveFill = fill.rectTransform;
             moveFill.anchorMin = Vector2.zero;
             moveFill.anchorMax = Vector2.one;
@@ -533,10 +559,13 @@ namespace CastleOfTheD20.UI
             countRect.anchorMin = new Vector2(1f, 0f);
             countRect.anchorMax = new Vector2(1f, 1f);
             countRect.pivot = new Vector2(1f, 0.5f);
-            countRect.anchoredPosition = new Vector2(-8f, 0f);
-            countRect.sizeDelta = new Vector2(30f, 0f);
+            countRect.anchoredPosition = new Vector2(-10f, 0f);
+            countRect.sizeDelta = new Vector2(MoveCountWidth, 0f);
             StyleRowLabel(moveCount);
+            moveCount.fontSize = 21f;
             moveCount.alignment = TextAlignmentOptions.MidlineRight;
+            moveTicksShown = -1;
+            moveCountShownLeft = moveCountShownRange = -1;
         }
 
         /// <summary>"● Action  ▲ Bonus  [Move ▬▬ 4]  ◆ Reaction" above the slots: lit while still free this turn.</summary>
@@ -545,7 +574,7 @@ namespace CastleOfTheD20.UI
             if (combatActionBar == null) return;
             Sprite[] marks = { HudShapes.Disc, HudShapes.Triangle, HudShapes.Diamond };
             string[] names = { "Action", "Bonus", "Reaction" };
-            float[] xs = { SlotsStartX + 8f, SlotsStartX + 118f, MoveSegmentX + MoveSegmentWidth + 18f };
+            float[] xs = { SlotsStartX + 8f, SlotsStartX + 118f, MoveSegmentX + MoveSegmentWidth + 16f };
             for (int i = 0; i < 3; i++)
             {
                 string objectName = "Economy_" + names[i];
@@ -2466,7 +2495,13 @@ namespace CastleOfTheD20.UI
                 moveLabel.text = moveModeActive ? "Cancel" : "Move";
                 moveLabel.color = canMove || moveModeActive ? UITheme.CreamText : SpentGrey;
             }
-            if (moveCount != null) moveCount.text = left < CooldownStrings.Length ? CooldownStrings[left] : left.ToString();
+            if (moveCount != null && (left != moveCountShownLeft || range != moveCountShownRange))
+            {
+                moveCountShownLeft = left;
+                moveCountShownRange = range;
+                moveCount.text = left + "<color=#9A8F78>/" + range + "</color>";
+            }
+            LayoutMoveTicks(range);
             if (moveFill != null)
             {
                 float ratio = range > 0 ? Mathf.Clamp01((float)left / range) : 0f;
@@ -2480,6 +2515,35 @@ namespace CastleOfTheD20.UI
             if (moveBack != null)
             {
                 moveBack.color = moveModeActive ? new Color(0.55f, 0.42f, 0.12f, 0.85f) : new Color(0f, 0f, 0f, 0.45f);
+            }
+        }
+
+        /// <summary>One dark notch between every two tiles of reach, so "4 tiles" reads as four cells.</summary>
+        private void LayoutMoveTicks(int range)
+        {
+            if (moveTrack == null || range == moveTicksShown) return;
+            moveTicksShown = range;
+            int needed = Mathf.Clamp(range - 1, 0, 12);
+            for (int i = 0; i < Mathf.Max(needed, moveTicks.Count); i++)
+            {
+                if (i >= moveTicks.Count)
+                {
+                    Image tick = EnsureImage(moveTrack, "Move_Tick_" + i, null, new Color(0.05f, 0.04f, 0.03f, 0.95f));
+                    tick.raycastTarget = false;
+                    moveTicks.Add(tick);
+                }
+                Image t = moveTicks[i];
+                bool on = i < needed;
+                t.gameObject.SetActive(on);
+                if (!on) continue;
+                RectTransform r = t.rectTransform;
+                float at = (i + 1f) / range;
+                r.anchorMin = new Vector2(at, 0f);
+                r.anchorMax = new Vector2(at, 1f);
+                r.pivot = new Vector2(0.5f, 0.5f);
+                r.anchoredPosition = Vector2.zero;
+                r.sizeDelta = new Vector2(3f, 0f);
+                t.transform.SetAsLastSibling();
             }
         }
 

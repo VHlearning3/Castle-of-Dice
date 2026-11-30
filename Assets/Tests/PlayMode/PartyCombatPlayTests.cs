@@ -93,7 +93,7 @@ namespace CastleOfTheD20.Tests.PlayMode
             PartyFrameUI frame = PlayerHUD.Instance.transform.Find(PartyFrameUI.RootName)?.GetComponent<PartyFrameUI>();
             Assert.IsNotNull(frame);
             frame.Refresh();
-            Assert.IsFalse(frame.IsShown, "in a fight the turn order lists the party; the portraits step aside");
+            Assert.IsTrue(frame.IsShown, "in a fight the party's portraits stay on the left, under the turn order (Vili 2026-11-30)");
             yield return Shot("fight_start");
 
             // 2. Each hero's turn hands the bar and the camera to that hero

@@ -210,11 +210,14 @@ namespace CastleOfTheD20.Core
             {
                 bonus += GetProficiencyBonus(hero);
             }
-            return bonus + Economy.MagicItems.SavingThrowBonus;
+            return bonus + Economy.MagicItems.SavingThrowBonusFor(hero);
         }
 
         /// <summary>Bonus a death save gets: no attribute, only worn magic items.</summary>
         public static int GetDeathSaveBonus() => Economy.MagicItems.SavingThrowBonus;
+
+        /// <summary>Death save bonus for <paramref name="hero"/>: the shield counts for its wearer only.</summary>
+        public static int GetDeathSaveBonus(PlayerUnit hero) => Economy.MagicItems.SavingThrowBonusFor(hero);
 
         /// <summary>Attribute score shown on the character sheet: 10 + 2 x modifier (+3 reads as 16).</summary>
         public static int GetScore(int modifier) => 10 + modifier * 2;

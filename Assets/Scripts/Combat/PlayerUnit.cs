@@ -267,7 +267,7 @@ namespace CastleOfTheD20.Combat
         /// Total effective Armor Class including class baseline, permanent gear bonuses and the Oathkeeper Shield.
         /// </summary>
         public override int ArmorClass => base.ArmorClass + permanentArmorClassBonus + DifficultySettings.HeroArmorBonus
-            + Economy.MagicItems.ArmorBonus;
+            + Economy.MagicItems.ArmorBonusFor(this);
 
         /// <summary>
         /// Tiles the hero can walk this turn: the class's movement and the Boots of Striding, halved by Frostbite,
@@ -277,7 +277,7 @@ namespace CastleOfTheD20.Combat
         {
             get
             {
-                int baseRange = movementRange + Economy.MagicItems.MovementBonus;
+                int baseRange = movementRange + Economy.MagicItems.MovementBonusFor(this);
                 int range = StatusEffects != null ? StatusEffects.GetEffectiveMovementRange(baseRange) : baseRange;
                 return isDashing ? range * 2 : range;
             }
@@ -560,7 +560,7 @@ namespace CastleOfTheD20.Combat
             if (!IsAlive) return;
 
             UI.CombatUIController.Instance?.LogCombatMessage($"{unitName} is at Death's Door! (death save, DC {DeathSaveDC})");
-            RerollableRoll.Roll(HeroAttributes.GetDeathSaveBonus(), DeathSaveDC, AdvantageType.None, ResolveDeathsDoor, "Death's Door");
+            RerollableRoll.Roll(HeroAttributes.GetDeathSaveBonus(this), DeathSaveDC, AdvantageType.None, ResolveDeathsDoor, "Death's Door");
         }
 
         private bool ShouldUseDeathsDoor(int amount)

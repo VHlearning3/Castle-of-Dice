@@ -16,7 +16,7 @@ namespace CastleOfTheD20.UI
     /// and armour upgrades on top, then one row per item: potions, scrolls, poison, the Rune of Fate and quest
     /// items. [I], [Esc] or the close button shuts it. Builds its own overlay canvas on first use.
     /// </summary>
-    public class InventoryUI : MonoBehaviour
+    public partial class InventoryUI : MonoBehaviour
     {
         public static InventoryUI Instance { get; private set; }
 
@@ -33,9 +33,6 @@ namespace CastleOfTheD20.UI
         /// <summary>Shown when the bag is asked for in a conversation or another window.</summary>
         public const string NotNowMessage = "Close the other window to open your bag.";
 
-        private const float PanelWidth = 900f;
-        private const float PanelHeight = 760f;
-        private const float RowHeight = 74f;
 
         private static readonly Color RowColor = new Color(0.10f, 0.11f, 0.15f, 0.92f);
         private static readonly Color IconBackColor = new Color(0.20f, 0.17f, 0.12f, 1f);
@@ -45,13 +42,6 @@ namespace CastleOfTheD20.UI
         private RectTransform combatList;
         private TMP_Text combatGoldText;
         private readonly List<GameObject> combatRows = new List<GameObject>();
-        private RectTransform listContent;
-        private TMP_Text goldText;
-        private TMP_Text scrapText;
-        private TMP_Text weaponText;
-        private TMP_Text armorText;
-        private TMP_Text emptyText;
-        private readonly List<GameObject> rows = new List<GameObject>();
         private bool isBuilt;
         private int openedFrame;
         private int closedFrame = -1;
@@ -258,109 +248,8 @@ namespace CastleOfTheD20.UI
             return gm != null && gm.CurrentMode == GamePlayMode.Combat && TurnManager.Instance != null && TurnManager.Instance.IsCombatActive;
         }
 
-        private void Refresh()
-        {
-            InventoryManager inventory = InventoryManager.Instance;
-            PlayerUnit hero = Party.Leader;
-
-            goldText.text = $"<color=#FFD34D>Gold</color>  {(inventory != null ? inventory.CurrentGold : 0)}";
-            scrapText.text = $"<color=#C9CED6>Scrap</color>  {(inventory != null ? inventory.ScrapMetalCount : 0)}";
-            weaponText.text = $"<color=#E8A07A>Weapon</color>  +{(hero != null ? hero.WeaponDamageBonus : 0)} damage";
-            armorText.text = $"<color=#9CC3E6>Armour</color>  +{(hero != null ? hero.ArmorClassBonus : 0)} AC";
-
-            for (int i = 0; i < rows.Count; i++)
-            {
-                if (rows[i] != null) Destroy(rows[i]);
-            }
-            rows.Clear();
-
-            List<Entry> entries = CollectEntries(inventory);
-            emptyText.gameObject.SetActive(entries.Count == 0);
-            for (int i = 0; i < entries.Count; i++)
-            {
-                rows.Add(BuildRow(entries[i]));
-            }
-        }
-
-        private GameObject BuildRow(Entry entry)
-        {
-            RectTransform row = Rect("Row_" + entry.Name, listContent, new Vector2(PanelWidth - 80f, RowHeight), Vector2.zero);
-            row.gameObject.AddComponent<Image>().color = RowColor;
-            LayoutElement layout = row.gameObject.AddComponent<LayoutElement>();
-            layout.preferredHeight = RowHeight;
-            layout.minHeight = RowHeight;
-
-            RectTransform iconBack = Rect("Icon", row, new Vector2(56f, 56f), Vector2.zero);
-            iconBack.anchorMin = iconBack.anchorMax = new Vector2(0f, 0.5f);
-            iconBack.pivot = new Vector2(0f, 0.5f);
-            iconBack.anchoredPosition = new Vector2(10f, 0f);
-            Image back = iconBack.gameObject.AddComponent<Image>();
-            back.color = IconBackColor;
-            if (entry.Icon != null)
-            {
-                back.color = Color.clear; // the icons carry their own frame
-                RectTransform iconRect = Rect("Sprite", iconBack, new Vector2(60f, 60f), Vector2.zero);
-                Image icon = iconRect.gameObject.AddComponent<Image>();
-                icon.sprite = entry.Icon;
-                icon.preserveAspect = true;
-            }
-            else
-            {
-                TMP_Text letter = Text("Letter", iconBack, entry.Name.Length > 0 ? entry.Name.Substring(0, 1) : "?", 30f, UITheme.GoldAccent, Vector2.zero, new Vector2(56f, 56f));
-                letter.fontStyle = FontStyles.Bold;
-            }
-
-            TMP_Text name = Text("Name", row, entry.Count > 1 ? $"{entry.Name}  <color=#FFD34D>x{entry.Count}</color>" : entry.Name,
-                22f, UITheme.CreamText, Vector2.zero, new Vector2(PanelWidth - 190f, 30f));
-            name.alignment = TextAlignmentOptions.Left;
-            name.fontStyle = FontStyles.Bold;
-            RectTransform nameRect = name.rectTransform;
-            nameRect.anchorMin = nameRect.anchorMax = new Vector2(0f, 1f);
-            nameRect.pivot = new Vector2(0f, 1f);
-            nameRect.anchoredPosition = new Vector2(80f, -6f);
-
-            TMP_Text desc = Text("Description", row, entry.Description ?? string.Empty, 17f, UITheme.SoftText, Vector2.zero, new Vector2(PanelWidth - 190f, 38f));
-            desc.alignment = TextAlignmentOptions.TopLeft;
-            desc.textWrappingMode = TextWrappingModes.Normal;
-            RectTransform descRect = desc.rectTransform;
-            descRect.anchorMin = descRect.anchorMax = new Vector2(0f, 1f);
-            descRect.pivot = new Vector2(0f, 1f);
-            descRect.anchoredPosition = new Vector2(80f, -34f);
-
-            // Worn magic items can be taken off and put back on (the Shadow Cloak hides the hero from every fight)
-            if (entry.Type == ItemType.Wondrous && MagicItems.IsMagicItem(entry.ItemID))
-            {
-                name.rectTransform.sizeDelta = new Vector2(PanelWidth - 330f, 30f);
-                desc.rectTransform.sizeDelta = new Vector2(PanelWidth - 330f, 38f);
-                BuildWearButton(row, entry.ItemID);
-            }
-            return row.gameObject;
-        }
-
         /// <summary>Label of a magic item's toggle: what pressing it does.</summary>
         public static string WearButtonLabel(string itemId) => MagicItems.IsWorn(itemId) ? "Take off" : "Wear";
-
-        private void BuildWearButton(RectTransform row, string itemId)
-        {
-            bool worn = MagicItems.IsWorn(itemId);
-            RectTransform buttonRect = Rect("Wear_Toggle", row, new Vector2(120f, 40f), Vector2.zero);
-            buttonRect.anchorMin = buttonRect.anchorMax = new Vector2(1f, 0.5f);
-            buttonRect.pivot = new Vector2(1f, 0.5f);
-            buttonRect.anchoredPosition = new Vector2(-12f, 0f);
-            Image image = buttonRect.gameObject.AddComponent<Image>();
-            image.color = worn ? new Color(0.30f, 0.24f, 0.16f, 1f) : new Color(0.18f, 0.40f, 0.22f, 1f);
-            Button button = buttonRect.gameObject.AddComponent<Button>();
-            button.targetGraphic = image;
-            TMP_Text label = Text("Label", buttonRect, WearButtonLabel(itemId), 18f, UITheme.CreamText, Vector2.zero, new Vector2(120f, 40f));
-            label.fontStyle = FontStyles.Bold;
-            button.onClick.AddListener(() =>
-            {
-                bool nowWorn = MagicItems.ToggleWorn(itemId);
-                LockpickMinigameUI.ShowToast(nowWorn ? "You put it on." : "You take it off and pack it away.");
-                SFXManager.Instance?.PlaySFX(SFXClipType.ButtonClick, Vector3.zero);
-                Refresh();
-            });
-        }
 
         #endregion
 
@@ -627,80 +516,7 @@ namespace CastleOfTheD20.UI
             scaler.matchWidthOrHeight = 0.5f;
             gameObject.AddComponent<GraphicRaycaster>();
 
-            // Full-screen dimmer; its "Modal" name keeps the world click raycaster from reaching through
-            modalRoot = new GameObject("InventoryModal", typeof(RectTransform));
-            modalRoot.transform.SetParent(transform, false);
-            RectTransform dimRect = (RectTransform)modalRoot.transform;
-            dimRect.anchorMin = Vector2.zero;
-            dimRect.anchorMax = Vector2.one;
-            dimRect.offsetMin = Vector2.zero;
-            dimRect.offsetMax = Vector2.zero;
-            modalRoot.AddComponent<Image>().color = new Color(0f, 0f, 0f, 0.55f);
-
-            RectTransform panel = Rect("InventoryModal_Panel", modalRoot.transform, new Vector2(PanelWidth, PanelHeight), Vector2.zero);
-            Image panelImage = panel.gameObject.AddComponent<Image>();
-            Sprite panelSprite = UITheme.GetSprite("Assets/UI/Sprites/UI_Fantasy_Panel_Dark.png");
-            if (panelSprite != null)
-            {
-                panelImage.sprite = panelSprite;
-                panelImage.type = Image.Type.Sliced;
-                panelImage.color = Color.white;
-            }
-            else
-            {
-                panelImage.color = UITheme.PanelSlate;
-            }
-
-            TMP_Text title = Text("Title", panel, "Bag", 38f, UITheme.GoldAccent, new Vector2(0f, PanelHeight * 0.5f - 46f), new Vector2(600f, 50f));
-            title.fontStyle = FontStyles.Bold;
-
-            // Close button, top-right
-            RectTransform close = Rect("Close", panel, new Vector2(44f, 44f), new Vector2(PanelWidth * 0.5f - 40f, PanelHeight * 0.5f - 40f));
-            Image closeImage = close.gameObject.AddComponent<Image>();
-            closeImage.color = new Color(0.35f, 0.12f, 0.10f, 1f);
-            Button closeButton = close.gameObject.AddComponent<Button>();
-            closeButton.targetGraphic = closeImage;
-            closeButton.onClick.AddListener(Close);
-            Text("X", close, "X", 24f, UITheme.CreamText, Vector2.zero, new Vector2(44f, 44f)).fontStyle = FontStyles.Bold;
-
-            // Purse and upgrades
-            float statsY = PanelHeight * 0.5f - 104f;
-            goldText = Text("Gold", panel, string.Empty, 21f, UITheme.CreamText, new Vector2(-300f, statsY), new Vector2(200f, 32f));
-            scrapText = Text("Scrap", panel, string.Empty, 21f, UITheme.CreamText, new Vector2(-100f, statsY), new Vector2(200f, 32f));
-            weaponText = Text("Weapon", panel, string.Empty, 21f, UITheme.CreamText, new Vector2(100f, statsY), new Vector2(220f, 32f));
-            armorText = Text("Armour", panel, string.Empty, 21f, UITheme.CreamText, new Vector2(310f, statsY), new Vector2(200f, 32f));
-
-            // Item list (scrolls when long)
-            float listHeight = PanelHeight - 210f;
-            RectTransform viewport = Rect("List", panel, new Vector2(PanelWidth - 60f, listHeight), new Vector2(0f, -60f));
-            viewport.gameObject.AddComponent<RectMask2D>();
-            Image viewportImage = viewport.gameObject.AddComponent<Image>();
-            viewportImage.color = new Color(0f, 0f, 0f, 0.001f);
-
-            listContent = Rect("Content", viewport, new Vector2(PanelWidth - 60f, 0f), Vector2.zero);
-            listContent.anchorMin = new Vector2(0f, 1f);
-            listContent.anchorMax = new Vector2(1f, 1f);
-            listContent.pivot = new Vector2(0.5f, 1f);
-            listContent.sizeDelta = new Vector2(0f, 0f);
-            VerticalLayoutGroup layout = listContent.gameObject.AddComponent<VerticalLayoutGroup>();
-            layout.spacing = 8f;
-            layout.padding = new RectOffset(10, 10, 4, 4);
-            layout.childControlHeight = true;
-            layout.childControlWidth = true;
-            layout.childForceExpandHeight = false;
-            layout.childForceExpandWidth = true;
-            listContent.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-
-            ScrollRect scroll = viewport.gameObject.AddComponent<ScrollRect>();
-            scroll.content = listContent;
-            scroll.horizontal = false;
-            scroll.movementType = ScrollRect.MovementType.Clamped;
-            scroll.scrollSensitivity = 30f;
-
-            emptyText = Text("Empty", viewport, "Your bag is empty. Baldur and Pip sell potions, scrolls and runes.", 20f, UITheme.SoftText, Vector2.zero, new Vector2(700f, 40f));
-
-            Text("Hint", panel, "[I] or [Esc]: close", 16f, UITheme.ParchmentText, new Vector2(0f, -PanelHeight * 0.5f + 28f), new Vector2(600f, 26f));
-
+            BuildBg3Modal();
             modalRoot.SetActive(false);
             BuildCombatPanel();
         }

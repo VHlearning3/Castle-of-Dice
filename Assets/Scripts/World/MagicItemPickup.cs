@@ -70,7 +70,8 @@ namespace CastleOfTheD20.World
 
             StoryFlags.Set(FoundFlag(itemId));
             if (!inventory.HasItem(item, 1)) inventory.AddItem(item, 1);
-            MagicItems.SetWorn(itemId, true);
+            // The finder wears it if their Special slot is free, else a companion, else it waits in the bag
+            Equipment.EquipFound(itemId, out _);
             Debug.Log($"[MagicItemPickup] Found {item.ItemName}.");
             return true;
         }

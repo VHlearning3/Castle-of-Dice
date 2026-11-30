@@ -10,7 +10,7 @@ namespace CastleOfTheD20.UI
     /// <summary>
     /// The A+C HUD layer (Vili, 2026-10-17; mockups konseptit/hud/HUD_AC_*). In a fight the screen shows only
     /// whose turn it is, the hero's own HP ring, the abilities and the target:
-    /// 1. Turn_Order (top left): "ROUND n" and every living fighter in turn order with portrait and HP bar;
+    /// 1. Turn_Order (top centre since 2026-11-30): "ROUND n" and a card per living fighter in turn order with portrait and HP bar;
     ///    the one acting is framed gold (hero) or red (enemy).
     /// 2. Turn_Banner (top centre): "YOUR TURN" in gold or "SHADOW WITCH'S TURN" in red, under the boss bar
     ///    when a boss is in the fight (Boss_Bar: name, HP, the King's Stone Form mark at half HP).
@@ -29,8 +29,14 @@ namespace CastleOfTheD20.UI
         public const string HintLineName = "Exploring_Hint";
 
         public const int MaxRailRows = 6;
+        // Turn order across the top centre, BG3 style (Vili, 2026-11-30): "ROUND n", then one card per fighter
         private const float RailWidth = 256f;
         private const float RailRowHeight = 66f;
+        public const float RailCardWidth = 116f;
+        public const float RailCardHeight = 102f;
+        private const float RailCardGap = 6f;
+        private const float RailRoundWidth = 84f;
+        public const float RailHeight = RailCardHeight + 14f;
         private const float LogLineSeconds = 6f;
         private const float LogFadeSeconds = 1.2f;
         public const float ExploringHeroCardHeight = 136f;
@@ -232,11 +238,13 @@ namespace CastleOfTheD20.UI
 
         private void BuildRail()
         {
-            rail = Panel(RailName, canvas, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(18f, -18f), new Vector2(RailWidth, 60f));
-            roundText = Txt("Round_Text", rail, 17f, UITheme.ParchmentText, TextAlignmentOptions.MidlineLeft);
+            rail = Panel(RailName, canvas, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -14f), new Vector2(400f, RailHeight));
+            roundText = Txt("Round_Text", rail, 17f, UITheme.ParchmentText, TextAlignmentOptions.Center);
             roundText.characterSpacing = 3f;
             roundText.fontStyle = FontStyles.Bold;
-            Place(roundText.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(18f, -10f), new Vector2(RailWidth - 36f, 28f));
+            roundText.textWrappingMode = TextWrappingModes.Normal;
+            roundText.overflowMode = TextOverflowModes.Overflow;
+            Place(roundText.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(8f, 0f), new Vector2(RailRoundWidth - 8f, 60f));
             rail.gameObject.SetActive(false);
         }
 
@@ -244,7 +252,7 @@ namespace CastleOfTheD20.UI
         {
             RectTransform root = new GameObject("Rail_Row_" + index, typeof(RectTransform)).GetComponent<RectTransform>();
             root.SetParent(rail, false);
-            Place(root, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(10f, -42f - index * (RailRowHeight + 4f)), new Vector2(RailWidth - 20f, RailRowHeight));
+            Place(root, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(RailRoundWidth + index * (RailCardWidth + RailCardGap), -7f), new Vector2(RailCardWidth, RailCardHeight));
 
             RailRow row = new RailRow { Root = root.gameObject };
             row.Highlight = Img("Row_Highlight", root, HudShapes.RoundedSquare, new Color(0.20f, 0.16f, 0.10f, 0.9f));
@@ -253,7 +261,7 @@ namespace CastleOfTheD20.UI
             Fill(row.Frame.rectTransform);
 
             Image portraitBack = Img("Portrait_Back", root, HudShapes.Disc, new Color(0.12f, 0.10f, 0.10f, 1f));
-            Place(portraitBack.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(8f, 0f), new Vector2(50f, 50f));
+            Place(portraitBack.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -6f), new Vector2(52f, 52f));
             Image mask = Img("Portrait_Mask", portraitBack.transform, HudShapes.Disc, Color.white);
             Fill(mask.rectTransform, 3f);
             Mask m = mask.gameObject.AddComponent<Mask>();
@@ -270,19 +278,20 @@ namespace CastleOfTheD20.UI
             row.Name = Txt("Name", root, 18f, UITheme.CreamText, TextAlignmentOptions.MidlineLeft);
             row.Name.fontStyle = FontStyles.Bold;
             row.Name.enableAutoSizing = true;
-            row.Name.fontSizeMin = 13f;
-            row.Name.fontSizeMax = 18f;
-            Place(row.Name.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(68f, -6f), new Vector2(RailWidth - 100f, 24f));
+            row.Name.fontSizeMin = 11f;
+            row.Name.fontSizeMax = 15f;
+            row.Name.alignment = TextAlignmentOptions.Center;
+            Place(row.Name.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -60f), new Vector2(RailCardWidth - 8f, 20f));
 
             Image track = Img("HP_Track", root, HudShapes.RoundedSquare, new Color(0.04f, 0.03f, 0.04f, 0.95f));
-            Place(track.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(68f, -33f), new Vector2(RailWidth - 104f, 7f));
+            Place(track.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -82f), new Vector2(RailCardWidth - 18f, 7f));
             row.HpFillImage = Img("HP_Fill", track.transform, HudShapes.RoundedSquare, HeroOrbUI.HealthyGreen);
             row.HpFill = row.HpFillImage.rectTransform;
             Fill(row.HpFill);
             row.HpFill.pivot = new Vector2(0f, 0.5f);
 
-            row.Effects = Txt("Effects", root, 13f, UITheme.SoftText, TextAlignmentOptions.MidlineLeft);
-            Place(row.Effects.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(68f, -42f), new Vector2(RailWidth - 100f, 20f));
+            row.Effects = Txt("Effects", root, 11f, UITheme.SoftText, TextAlignmentOptions.Center);
+            Place(row.Effects.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -88f), new Vector2(RailCardWidth - 6f, 14f));
             return row;
         }
 
@@ -544,7 +553,7 @@ namespace CastleOfTheD20.UI
                 {
                     if (units[i] != null && units[i].IsAlive) railUnits.Add(units[i]);
                 }
-                roundText.text = "ROUND " + Mathf.Max(1, tm.TurnCounter);
+                roundText.text = "ROUND\n<size=32>" + Mathf.Max(1, tm.TurnCounter) + "</size>";
 
                 while (rows.Count < railUnits.Count) rows.Add(BuildRailRow(rows.Count));
                 for (int i = 0; i < rows.Count; i++)
@@ -553,7 +562,7 @@ namespace CastleOfTheD20.UI
                     SetActive(rows[i].Root, used);
                     if (used) WriteRow(rows[i], railUnits[i], railUnits[i] == tm.CurrentActiveUnit);
                 }
-                rail.sizeDelta = new Vector2(RailWidth, 50f + railUnits.Count * (RailRowHeight + 4f));
+                rail.sizeDelta = new Vector2(RailRoundWidth + railUnits.Count * (RailCardWidth + RailCardGap) + 4f, RailHeight);
             }
 
             // HP and effects change on their own
@@ -670,7 +679,10 @@ namespace CastleOfTheD20.UI
             bool heroTurn = active is PlayerUnit;
             SetActive(banner.gameObject, active != null);
             if (active == null) return;
-            banner.anchoredPosition = new Vector2(0f, boss != null ? -88f : -16f);
+            // Boss bar on top, then the turn order, then the banner (2026-11-30)
+            float railTop = boss != null ? -88f : -14f;
+            if (rail.anchoredPosition.y != railTop) rail.anchoredPosition = new Vector2(0f, railTop);
+            banner.anchoredPosition = new Vector2(0f, railTop - RailHeight - 8f);
             // Party (2026-11-29): with several heroes the banner names whose turn it is
             int heroesFighting = 0;
             IReadOnlyList<CombatUnit> fighters = tm.ActiveUnits;

@@ -16,7 +16,7 @@ namespace CastleOfTheD20.UI
     /// worn magic items and features (Death's Door, Inspiration, the rogue's Expertise and Cunning Action).
     /// Built in code like the bag; it can be opened while exploring and in a fight.
     /// </summary>
-    public class CharacterSheetUI : MonoBehaviour
+    public partial class CharacterSheetUI : MonoBehaviour
     {
         public static CharacterSheetUI Instance { get; private set; }
 
@@ -47,7 +47,9 @@ namespace CastleOfTheD20.UI
         public Tab CurrentTab => tab;
 
         /// <summary>The text of the page on show.</summary>
-        public string BodyText => bodyText != null ? bodyText.text : string.Empty;
+        /// <summary>The page's words: on the Stats page the pills and attribute tiles first, then the text.</summary>
+        public string BodyText => (bodyText != null && tab == Tab.Stats ? StatsBlockText() + "\n" : string.Empty)
+            + (bodyText != null ? bodyText.text : string.Empty);
         private bool isBuilt;
         private int openedFrame;
         private int closedFrame = -1;
@@ -196,9 +198,11 @@ namespace CastleOfTheD20.UI
                     bodyText.text = BuildFeaturesText(hero);
                     break;
                 default:
-                    bodyText.text = BuildStatsLine(hero).Replace("     ", "\n") + "\n\n" + BuildAttributesText(hero) + "\n\n" + BuildAbilitiesText(hero);
+                    // The pills, attribute tiles and ability icons above carry the numbers (2026-11-30)
+                    bodyText.text = BuildAbilitiesText(hero);
                     break;
             }
+            RefreshStatsBlock(hero);
             for (int i = 0; i < tabBacks.Length; i++)
             {
                 if (tabBacks[i] != null) tabBacks[i].color = (int)tab == i ? new Color(0.55f, 0.42f, 0.14f, 1f) : new Color(0.10f, 0.09f, 0.12f, 0.95f);
@@ -526,6 +530,7 @@ namespace CastleOfTheD20.UI
             bodyText.alignment = TextAlignmentOptions.TopLeft;
             bodyText.textWrappingMode = TextWrappingModes.Normal;
             bodyText.lineSpacing = 2f;
+            BuildStatsBlock(panel, view);
 
             // Close button, top-right
             RectTransform close = Rect("Close", panel, new Vector2(40f, 40f), Vector2.zero);
