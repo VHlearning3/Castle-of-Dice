@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 572b656da3536bf41b5acdac8e62357b, type: 3}
+  m_Name: Ability_Ranger_PiercingShot
+  m_EditorClassIdentifier: Assembly-CSharp::CastleOfTheD20.Data.AbilitySO
+  abilityID: ranger_piercing_shot
+  abilityName: Piercing Shot
+  description: 'Level 4. A full-draw shot that punches through armour, up to 8 tiles: 2d8 + DEX damage on a hit.'
+  abilityIcon: {fileID: 21300000, guid: c9bf1646924f02f4a69024e4c0117804, type: 3}
+  targetType: 0
+  range: 8
+  areaOfEffectRadius: 0
+  baseValue: 0
+  damageDiceCount: 2
+  damageDiceSides: 8
+  addsAttributeToDamage: 1
+  requiresCheck: 1
+  appliedEffect: 0
+  effectDurationTurns: 0
+  animationTriggerName: Attack
+  targetsAllies: 0

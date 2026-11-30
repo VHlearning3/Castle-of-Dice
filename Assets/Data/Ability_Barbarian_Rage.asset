@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 572b656da3536bf41b5acdac8e62357b, type: 3}
+  m_Name: Ability_Barbarian_Rage
+  m_EditorClassIdentifier: Assembly-CSharp::CastleOfTheD20.Data.AbilitySO
+  abilityID: barbarian_rage
+  abilityName: Rage
+  description: 'Bonus action: fly into a rage. Heal 6 hit points, and for 3 turns every enemy that strikes you in melee takes 1d8 + STR back.'
+  abilityIcon: {fileID: 21300000, guid: de3dea1c9c963290d78968cdff7b2a09, type: 3}
+  targetType: 2
+  range: 0
+  areaOfEffectRadius: 0
+  baseValue: 6
+  damageDiceCount: 0
+  damageDiceSides: 0
+  addsAttributeToDamage: 0
+  requiresCheck: 0
+  appliedEffect: 8
+  effectDurationTurns: 3
+  animationTriggerName: Buff
+  targetsAllies: 0

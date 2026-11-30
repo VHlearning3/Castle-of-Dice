@@ -1270,7 +1270,7 @@ namespace CastleOfTheD20.Combat
             if (!CanUseAbility(slotIndex) || barrel == null || barrel.HasExploded || barrel.Tile == null) return false;
 
             AbilitySO ability = activeAbilities[slotIndex];
-            if (!ability.DealsDamage || ability.TargetType == AbilityTargetType.Self || ability.TargetsEmptyTile) return false;
+            if (!ability.DealsDamage || ability.TargetType == AbilityTargetType.Self || ability.TargetsEmptyTile || ability.TargetsAllies) return false;
 
             GridManager grid = GridManager.Instance;
             if (grid == null || grid.GetDistance(gridPosition, barrel.Tile.GridPosition) > ability.Range) return false;

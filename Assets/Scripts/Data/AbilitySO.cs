@@ -69,6 +69,10 @@ namespace CastleOfTheD20.Data
         [Tooltip("Mecanim Animator trigger parameter name executed during ability playback (e.g., 'Attack', 'CastSpell', 'Buff').")]
         [SerializeField] private string animationTriggerName = "Attack";
 
+        [Header("Allies")]
+        [Tooltip("Targets a friendly hero (or the caster) instead of a foe: Base Value plus damage dice heal them, and the status effect lands on them (new heroes, 2026-11-30).")]
+        [SerializeField] private bool targetsAllies = false;
+
         #endregion
 
         #region Public Properties
@@ -123,6 +127,12 @@ namespace CastleOfTheD20.Data
         /// <summary>Animator trigger parameter name.</summary>
         public string AnimationTriggerName => animationTriggerName;
 
+        /// <summary>Whether the ability targets a friendly hero (heal or buff) instead of a foe.</summary>
+        public bool TargetsAllies => targetsAllies;
+
+        /// <summary>An ally ability with a potency heals its target instead of hurting it (Healing Word, Swamp Mend).</summary>
+        public bool HealsTarget => targetsAllies && DealsDamage;
+
         /// <summary>
         /// Teleports (Blink, Shadow Step) target an empty tile, not a unit, even though their assets use SingleTarget.
         /// </summary>
@@ -130,7 +140,8 @@ namespace CastleOfTheD20.Data
             !string.IsNullOrEmpty(abilityID) &&
             (abilityID.IndexOf("blink", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
              abilityID.IndexOf("shadow_step", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
-             abilityID.IndexOf("shadowstep", System.StringComparison.OrdinalIgnoreCase) >= 0);
+             abilityID.IndexOf("shadowstep", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
+             abilityID.IndexOf("misty_step", System.StringComparison.OrdinalIgnoreCase) >= 0);
 
         /// <summary>Suffix that marks an ability upgraded to Rank 2 at level-up.</summary>
         public const string Rank2Suffix = "_rank2";
@@ -159,7 +170,28 @@ namespace CastleOfTheD20.Data
             if (id.Contains("shadow_step") || id.Contains("shadowstep")) return "+2 range";
             if (id.Contains("smoke_bomb")) return "5x5 cloud and Blind lasts 1 turn longer";
             if (id.Contains("iron_will")) return "Heals 3 more HP";
+            if (id.Contains("misty_step")) return "+2 range";
+            if (HealsTarget || IsSelfHealOnly) return "Heals 3 more HP";
+            if (Rank2ExtendsEffect) return "Effect lasts 1 turn longer";
             return "+3 damage";
+        }
+
+        /// <summary>A self buff whose Base Value is healing, not damage (Rage, Armor of Shadows).</summary>
+        private bool IsSelfHealOnly => targetType == AbilityTargetType.Self && !HasDamageDice && baseValue > 0;
+
+        /// <summary>
+        /// New heroes' buffs and control spells that deal no damage (Shield of Faith, Entangle, Hypnotic Lullaby ...):
+        /// Rank 2 makes their effect last a turn longer. The original heroes' special cases keep their own upgrades.
+        /// </summary>
+        private bool Rank2ExtendsEffect
+        {
+            get
+            {
+                if (DealsDamage || appliedEffect == StatusEffectType.None) return false;
+                string id = BaseAbilityID.ToLowerInvariant();
+                return !(id.Contains("shield_block") || id.Contains("mana_shield") || id.Contains("blink") || id.Contains("shadow_step")
+                    || id.Contains("shadowstep") || id.Contains("smoke_bomb") || id.Contains("iron_will") || id.Contains("misty_step"));
+            }
         }
 
         /// <summary>
@@ -169,8 +201,9 @@ namespace CastleOfTheD20.Data
         public AbilitySO CreateRank2()
         {
             string id = abilityID.ToLowerInvariant();
-            bool teleport = id.Contains("blink") || id.Contains("shadow_step") || id.Contains("shadowstep");
+            bool teleport = id.Contains("blink") || id.Contains("shadow_step") || id.Contains("shadowstep") || id.Contains("misty_step");
             bool smoke = id.Contains("smoke_bomb");
+            bool longer = smoke || Rank2ExtendsEffect;
 
             AbilitySO rank2 = CreateInstance<AbilitySO>();
             rank2.Initialize(
@@ -180,15 +213,16 @@ namespace CastleOfTheD20.Data
                 targetType,
                 teleport ? range + 2 : range,
                 smoke ? areaOfEffectRadius + 1 : areaOfEffectRadius,
-                baseValue + 3,
+                Rank2ExtendsEffect ? baseValue : baseValue + 3,
                 requiresCheck,
                 appliedEffect,
-                smoke ? effectDurationTurns + 1 : effectDurationTurns,
+                longer ? effectDurationTurns + 1 : effectDurationTurns,
                 animationTriggerName,
                 abilityIcon,
                 damageDiceCount,
                 damageDiceSides,
-                addsAttributeToDamage
+                addsAttributeToDamage,
+                targetsAllies
             );
             rank2.name = name + " [Rank 2]";
             return rank2;
@@ -212,7 +246,8 @@ namespace CastleOfTheD20.Data
             Sprite icon = null,
             int diceCount = 0,
             int diceSides = 0,
-            bool addAttribute = false)
+            bool addAttribute = false,
+            bool allies = false)
         {
             abilityID = id;
             abilityName = name;
@@ -229,6 +264,7 @@ namespace CastleOfTheD20.Data
             damageDiceCount = Mathf.Max(0, diceCount);
             damageDiceSides = Mathf.Max(0, diceSides);
             addsAttributeToDamage = addAttribute;
+            targetsAllies = allies;
         }
 
         /// <summary>

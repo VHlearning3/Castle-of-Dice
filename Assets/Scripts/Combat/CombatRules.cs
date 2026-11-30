@@ -142,6 +142,38 @@ namespace CastleOfTheD20.Combat
                 halfOnSave = false;
                 return true;
             }
+
+            // New heroes (2026-11-30)
+            if (id.Contains("sacred_flame") || id.Contains("call_lightning"))
+            {
+                attribute = HeroAttribute.Dexterity;
+                halfOnSave = !id.Contains("sacred_flame");
+                return true;
+            }
+            if (id.Contains("radiant_burst") || id.Contains("thunderwave") || id.Contains("hunger_of_hadar"))
+            {
+                attribute = HeroAttribute.Constitution;
+                halfOnSave = true;
+                return true;
+            }
+            if (id.Contains("ground_slam"))
+            {
+                attribute = HeroAttribute.Strength;
+                halfOnSave = true;
+                return true;
+            }
+            if (id.Contains("entangle"))
+            {
+                attribute = HeroAttribute.Strength;
+                halfOnSave = false;
+                return true;
+            }
+            if (id.Contains("vicious_mockery") || id.Contains("hypnotic_lullaby"))
+            {
+                attribute = HeroAttribute.Wisdom;
+                halfOnSave = false;
+                return true;
+            }
             return false;
         }
 

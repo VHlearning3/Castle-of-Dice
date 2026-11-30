@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 572b656da3536bf41b5acdac8e62357b, type: 3}
+  m_Name: Ability_Bard_HypnoticLullaby
+  m_EditorClassIdentifier: Assembly-CSharp::CastleOfTheD20.Data.AbilitySO
+  abilityID: bard_hypnotic_lullaby
+  abilityName: Hypnotic Lullaby
+  description: 'Level 4. A drowsy tune up to 5 tiles away: every enemy in the 3x3 area makes a WIS save or falls into a daze and cannot move for 2 turns.'
+  abilityIcon: {fileID: 21300000, guid: 2bfc768ad24ac04e96fe3a65c05c222a, type: 3}
+  targetType: 1
+  range: 5
+  areaOfEffectRadius: 1
+  baseValue: 0
+  damageDiceCount: 0
+  damageDiceSides: 0
+  addsAttributeToDamage: 0
+  requiresCheck: 1
+  appliedEffect: 7
+  effectDurationTurns: 2
+  animationTriggerName: CastSpell
+  targetsAllies: 0

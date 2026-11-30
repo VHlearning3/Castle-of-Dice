@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 572b656da3536bf41b5acdac8e62357b, type: 3}
+  m_Name: Ability_Ranger_Camouflage
+  m_EditorClassIdentifier: Assembly-CSharp::CastleOfTheD20.Data.AbilitySO
+  abilityID: ranger_camouflage
+  abilityName: Camouflage
+  description: 'Bonus action: melt into the undergrowth. Attacks against you have Disadvantage for 2 turns.'
+  abilityIcon: {fileID: 21300000, guid: 9b4948dd78a3012b80b9a6f1e9fad5a4, type: 3}
+  targetType: 2
+  range: 0
+  areaOfEffectRadius: 0
+  baseValue: 0
+  damageDiceCount: 0
+  damageDiceSides: 0
+  addsAttributeToDamage: 0
+  requiresCheck: 0
+  appliedEffect: 9
+  effectDurationTurns: 2
+  animationTriggerName: Buff
+  targetsAllies: 0
