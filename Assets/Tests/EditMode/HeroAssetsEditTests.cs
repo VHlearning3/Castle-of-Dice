@@ -39,6 +39,11 @@ namespace CastleOfTheD20.Tests
             "Assets/Characters/Heroes/Bard_Fennick/Bard_Fennick.fbx",
             "Assets/Characters/Animators/Hero_Bard_Fennick_Animator.controller",
             "Bard_Lute")]
+        [TestCase(
+            "Assets/PREFABS/Players/Hero_Druid_Wren.prefab",
+            "Assets/Characters/Heroes/Druid_Wren/Druid_Wren.fbx",
+            "Assets/Characters/Animators/Hero_Druid_Wren_Animator.controller",
+            "Staff_05_AntlerEmerald")]
         public void HeroPrefab_IsHumanoidWithValidMaterialsClipsAndBudget(
             string prefabPath, string fbxPath, string ctrlPath, string weaponName)
         {
