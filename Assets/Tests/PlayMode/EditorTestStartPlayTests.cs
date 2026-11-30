@@ -216,7 +216,7 @@ namespace CastleOfTheD20.Tests.PlayMode
             Assert.Less(Flat(Hero().transform.position - spawn.transform.position), 3f, "the hero stands at " + spawnName);
         }
 
-        private static PlayerUnit Hero() => UnityEngine.Object.FindAnyObjectByType<PlayerUnit>();
+        private static PlayerUnit Hero() => Party.Leader;
 
         private static float Flat(Vector3 v)
         {

@@ -120,7 +120,7 @@ namespace CastleOfTheD20.Tests.PlayMode
             // Fights would freeze exploration; these tests are about the gates
             foreach (DungeonRoomController room in Object.FindObjectsByType<DungeonRoomController>(FindObjectsSortMode.None)) room.gameObject.SetActive(false);
 
-            hero = Object.FindAnyObjectByType<PlayerUnit>();
+            hero = Party.Leader;
             cc = hero != null ? hero.GetComponent<CharacterController>() : null;
             if (cc == null) Assert.Inconclusive("The hero has no CharacterController to walk with.");
 

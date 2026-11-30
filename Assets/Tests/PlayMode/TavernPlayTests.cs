@@ -209,7 +209,7 @@ namespace CastleOfTheD20.Tests.PlayMode
             if (takeShots) yield return Shot(Path.Combine(shots, "Tavern_11_Back_Outside.png"));
         }
 
-        private static PlayerUnit Hero() => UnityEngine.Object.FindAnyObjectByType<PlayerUnit>();
+        private static PlayerUnit Hero() => Party.Leader;
 
         private static float Flat(Vector3 v)
         {

@@ -68,7 +68,7 @@ namespace CastleOfTheD20.Tests.PlayMode
             for (int i = 0; i < 20; i++) yield return null;
 
             PlayerProgressionManager progression = PlayerProgressionManager.Instance;
-            PlayerUnit hero = UnityEngine.Object.FindAnyObjectByType<PlayerUnit>();
+            PlayerUnit hero = Party.Leader;
             Assert.IsNotNull(progression);
             Assert.IsNotNull(hero);
 

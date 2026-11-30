@@ -1,0 +1,26 @@
+{
+  "hero": "Ranger",
+  "clip": "Idle_Loop",
+  "head": [-0.015841, 2.66895, -0.044047],
+  "forward": [0, 0, 1],
+  "headForward": [0, 0, 1],
+  "materials": [
+    {"name": "m0_M_Ranger_Kestrel", "texture": "D:/Unity/castle-merge15/Assets/Characters/Heroes/Ranger_Kestrel/Kestrel_Atlas_2k.png", "color": [1, 1, 1], "metallic": 0, "smoothness": 0},
+    {"name": "m1_M_Ranger_Kestrel", "texture": "D:/Unity/castle-merge15/Assets/Characters/Heroes/Ranger_Kestrel/Kestrel_Atlas_2k.png", "color": [1, 1, 1], "metallic": 0, "smoothness": 0},
+    {"name": "m2_M_Ranger_Kestrel", "texture": "D:/Unity/castle-merge15/Assets/Characters/Heroes/Ranger_Kestrel/Kestrel_Atlas_2k.png", "color": [1, 1, 1], "metallic": 0, "smoothness": 0},
+    {"name": "m3_M_Ranger_Kestrel", "texture": "D:/Unity/castle-merge15/Assets/Characters/Heroes/Ranger_Kestrel/Kestrel_Atlas_2k.png", "color": [1, 1, 1], "metallic": 0, "smoothness": 0},
+    {"name": "m4_M_Ranger_Kestrel", "texture": "D:/Unity/castle-merge15/Assets/Characters/Heroes/Ranger_Kestrel/Kestrel_Atlas_2k.png", "color": [1, 1, 1], "metallic": 0, "smoothness": 0},
+    {"name": "m5_M_Ranger_Kestrel", "texture": "D:/Unity/castle-merge15/Assets/Characters/Heroes/Ranger_Kestrel/Kestrel_Atlas_2k.png", "color": [1, 1, 1], "metallic": 0, "smoothness": 0},
+    {"name": "m6_M_Ranger_Kestrel", "texture": "D:/Unity/castle-merge15/Assets/Characters/Heroes/Ranger_Kestrel/Kestrel_Atlas_2k.png", "color": [1, 1, 1], "metallic": 0, "smoothness": 0},
+    {"name": "m7_M_Ranger_Kestrel", "texture": "D:/Unity/castle-merge15/Assets/Characters/Heroes/Ranger_Kestrel/Kestrel_Atlas_2k.png", "color": [1, 1, 1], "metallic": 0, "smoothness": 0},
+    {"name": "m8_M_AL_Wood_0C0804", "texture": "D:/Unity/castle-merge15/Assets/Materials/VillageStyle/Textures/VS_Detail_Wood.png", "color": [0.62, 0.4, 0.22], "metallic": 0, "smoothness": 0.1},
+    {"name": "m9_M_AL_Plaster_0B0403", "texture": "D:/Unity/castle-merge15/Assets/Materials/VillageStyle/Textures/VS_Detail_Plaster.png", "color": [0.55, 0.22, 0.16], "metallic": 0, "smoothness": 0.05},
+    {"name": "m10_M_AL_Plaster_080503", "texture": "D:/Unity/castle-merge15/Assets/Materials/VillageStyle/Textures/VS_Detail_Plaster.png", "color": [0.38, 0.24, 0.16], "metallic": 0, "smoothness": 0.05},
+    {"name": "m11_M_AL_Plaster_131210", "texture": "D:/Unity/castle-merge15/Assets/Materials/VillageStyle/Textures/VS_Detail_Plaster.png", "color": [0.93, 0.9, 0.8], "metallic": 0, "smoothness": 0.05},
+    {"name": "m12_M_AL_Wood_080503", "texture": "D:/Unity/castle-merge15/Assets/Materials/VillageStyle/Textures/VS_Detail_Wood.png", "color": [0.42, 0.27, 0.16], "metallic": 0, "smoothness": 0.1},
+    {"name": "m13_M_AL_Plaster_11100F", "texture": "D:/Unity/castle-merge15/Assets/Materials/VillageStyle/Textures/VS_Detail_Plaster.png", "color": [0.84, 0.82, 0.74], "metallic": 0, "smoothness": 0.05},
+    {"name": "m14_M_Ranger_Kestrel", "texture": "D:/Unity/castle-merge15/Assets/Characters/Heroes/Ranger_Kestrel/Kestrel_Atlas_2k.png", "color": [1, 1, 1], "metallic": 0, "smoothness": 0}
+  ],
+  "min": [1.031842, -0.023513, -0.861924],
+  "max": [-0.680025, 3.07621, 0.69691]
+}

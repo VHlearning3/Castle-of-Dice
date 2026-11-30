@@ -1,0 +1,24 @@
+{
+  "hero": "Barbarian",
+  "clip": "Idle_Loop",
+  "head": [-0.015841, 2.668949, -0.044049],
+  "forward": [0, 0, 1],
+  "headForward": [0, 0, 1],
+  "materials": [
+    {"name": "m0_M_Barbarian_Grisa", "texture": "D:/Unity/castle-merge15/Assets/Characters/Heroes/Barbarian_Grisa/Grisa_Atlas_2k.png", "color": [1, 1, 1], "metallic": 0, "smoothness": 0},
+    {"name": "m1_M_Barbarian_Grisa", "texture": "D:/Unity/castle-merge15/Assets/Characters/Heroes/Barbarian_Grisa/Grisa_Atlas_2k.png", "color": [1, 1, 1], "metallic": 0, "smoothness": 0},
+    {"name": "m2_M_Barbarian_Grisa", "texture": "D:/Unity/castle-merge15/Assets/Characters/Heroes/Barbarian_Grisa/Grisa_Atlas_2k.png", "color": [1, 1, 1], "metallic": 0, "smoothness": 0},
+    {"name": "m3_M_Barbarian_Grisa", "texture": "D:/Unity/castle-merge15/Assets/Characters/Heroes/Barbarian_Grisa/Grisa_Atlas_2k.png", "color": [1, 1, 1], "metallic": 0, "smoothness": 0},
+    {"name": "m4_M_Barbarian_Grisa", "texture": "D:/Unity/castle-merge15/Assets/Characters/Heroes/Barbarian_Grisa/Grisa_Atlas_2k.png", "color": [1, 1, 1], "metallic": 0, "smoothness": 0},
+    {"name": "m5_M_Barbarian_Grisa", "texture": "D:/Unity/castle-merge15/Assets/Characters/Heroes/Barbarian_Grisa/Grisa_Atlas_2k.png", "color": [1, 1, 1], "metallic": 0, "smoothness": 0},
+    {"name": "m6_M_AL_Wood_0A0604", "texture": "D:/Unity/castle-merge15/Assets/Materials/VillageStyle/Textures/VS_Detail_Wood.png", "color": [0.48, 0.3, 0.18], "metallic": 0, "smoothness": 0.1},
+    {"name": "m7_M_AL_Plaster_0A0403", "texture": "D:/Unity/castle-merge15/Assets/Materials/VillageStyle/Textures/VS_Detail_Plaster.png", "color": [0.52, 0.22, 0.16], "metallic": 0, "smoothness": 0.05},
+    {"name": "m8_M_AL_Iron_040405", "texture": "D:/Unity/castle-merge15/Assets/Materials/VillageStyle/Textures/VS_Detail_Iron.png", "color": [0.22, 0.22, 0.24], "metallic": 0, "smoothness": 0.4},
+    {"name": "m9_M_AL_Iron_0C0D0C", "texture": "D:/Unity/castle-merge15/Assets/Materials/VillageStyle/Textures/VS_Detail_Iron.png", "color": [0.62, 0.63, 0.62], "metallic": 0, "smoothness": 0.4},
+    {"name": "m10_M_AL_Iron_121212", "texture": "D:/Unity/castle-merge15/Assets/Materials/VillageStyle/Textures/VS_Detail_Iron.png", "color": [0.9, 0.9, 0.88], "metallic": 0, "smoothness": 0.4},
+    {"name": "m11_M_Barbarian_Grisa", "texture": "D:/Unity/castle-merge15/Assets/Characters/Heroes/Barbarian_Grisa/Grisa_Atlas_2k.png", "color": [1, 1, 1], "metallic": 0, "smoothness": 0},
+    {"name": "m12_M_Barbarian_Grisa", "texture": "D:/Unity/castle-merge15/Assets/Characters/Heroes/Barbarian_Grisa/Grisa_Atlas_2k.png", "color": [1, 1, 1], "metallic": 0, "smoothness": 0}
+  ],
+  "min": [0.484708, -0.015314, -0.661683],
+  "max": [-0.608289, 3.061433, 0.684223]
+}

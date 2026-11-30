@@ -770,10 +770,11 @@ namespace CastleOfTheD20.Combat
             if (!CanActionSurge) return false;
             actionSurgeUsedThisFight = true;
             hasActedThisTurn = false;
-            UI.CombatUIController.Instance?.LogCombatMessage($"{unitName} surges forward: Action Surge gives another action!");
+            string feature = ClassFeatures.ActionSurgeName(this);
+            UI.CombatUIController.Instance?.LogCombatMessage($"{unitName} surges forward: {feature} gives another action!");
             if (Application.isPlaying)
             {
-                World.FloatingCombatText.Instance?.ShowText(transform.position + Vector3.up * 2.4f, "ACTION SURGE!", new Color(1f, 0.75f, 0.35f));
+                World.FloatingCombatText.Instance?.ShowText(transform.position + Vector3.up * 2.4f, feature.ToUpperInvariant() + "!", new Color(1f, 0.75f, 0.35f));
             }
             return true;
         }
@@ -821,7 +822,7 @@ namespace CastleOfTheD20.Combat
                     break;
                 }
             }
-            UI.CombatUIController.Instance?.LogCombatMessage($"Arcane Recovery: {name} is ready again.");
+            UI.CombatUIController.Instance?.LogCombatMessage($"{ClassFeatures.RecoveryName(this)}: {name} is ready again.");
             return name;
         }
 
@@ -837,10 +838,11 @@ namespace CastleOfTheD20.Combat
 
             hasUsedReactionThisRound = true;
             int halved = amount / 2;
-            UI.CombatUIController.Instance?.LogCombatMessage($"Uncanny Dodge! {unitName} rolls with the blow: {amount} damage becomes {halved}.");
+            string feature = ClassFeatures.UncannyDodgeName(this);
+            UI.CombatUIController.Instance?.LogCombatMessage($"{feature}! {unitName} blunts the blow: {amount} damage becomes {halved}.");
             if (Application.isPlaying)
             {
-                World.FloatingCombatText.Instance?.ShowText(transform.position + Vector3.up * 2.4f, "UNCANNY DODGE!", new Color(0.7f, 0.9f, 1f));
+                World.FloatingCombatText.Instance?.ShowText(transform.position + Vector3.up * 2.4f, feature.ToUpperInvariant() + "!", new Color(0.7f, 0.9f, 1f));
             }
             return halved;
         }

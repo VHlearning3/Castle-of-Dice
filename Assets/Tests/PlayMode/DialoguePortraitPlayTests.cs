@@ -58,7 +58,7 @@ namespace CastleOfTheD20.Tests.PlayMode
         public IEnumerator Speakers_ShowTheirOwnFace_InThePortraitSlot()
         {
             yield return StartAdventure("Character_Rogue_Corvo");
-            PlayerUnit hero = UnityEngine.Object.FindAnyObjectByType<PlayerUnit>();
+            PlayerUnit hero = Party.Leader;
 
             VillageNPC baldur = null, othelia = null;
             foreach (VillageNPC npc in UnityEngine.Object.FindObjectsByType<VillageNPC>(FindObjectsSortMode.None))
@@ -83,7 +83,7 @@ namespace CastleOfTheD20.Tests.PlayMode
             yield return Frames(2);
             yield return WaitForLoad();
             StoryPanelUI.CloseIfOpen();
-            hero = UnityEngine.Object.FindAnyObjectByType<PlayerUnit>();
+            hero = Party.Leader;
             foreach (ScriptedNpc npc in UnityEngine.Object.FindObjectsByType<ScriptedNpc>(FindObjectsSortMode.None))
             {
                 npc.Interact(hero);
@@ -103,7 +103,7 @@ namespace CastleOfTheD20.Tests.PlayMode
                 if (r.bossIdentifier == BossChoices.CommanderBossId) room = r;
             }
             Assert.IsNotNull(room, "The Courtyard has the Commander's room.");
-            room.BeginEncounter(UnityEngine.Object.FindAnyObjectByType<PlayerUnit>());
+            room.BeginEncounter(Party.Leader);
             yield return Frames(30);
             yield return ExpectFace("CursedCommander", "Portrait_CursedCommander.png");
         }

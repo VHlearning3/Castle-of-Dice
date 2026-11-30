@@ -138,9 +138,113 @@ namespace CastleOfTheD20.Tests
             Assert.Greater(fiveHits, 10, "level 5 adds a second hit");
         }
 
-        private int SwingTenTimes(int level)
+        [Test]
+        public void NewHeroes_HaveAFeatureAtLevels2_3And5()
         {
-            PlayerUnit warrior = CreateHero("Character_Warrior_SirRoland");
+            foreach (CharacterClassType type in new[] { CharacterClassType.Cleric, CharacterClassType.Ranger, CharacterClassType.Barbarian,
+                CharacterClassType.Bard, CharacterClassType.Druid, CharacterClassType.Warlock, CharacterClassType.Pirate })
+            {
+                foreach (int level in new[] { 2, 3, 5 })
+                {
+                    StringAssert.Contains(":", ClassFeatures.FeatureAt(type, level), $"{type} level {level} has a named feature");
+                }
+                Assert.IsEmpty(ClassFeatures.FeatureAt(type, 4), $"{type}: level 4 brings the fifth ability instead");
+                Assert.IsEmpty(ClassFeatures.FeatureAt(type, 1));
+            }
+        }
+
+        [Test]
+        public void NewHeroes_FeaturesUnlockAtTheirLevels_AndStayWithTheirClass()
+        {
+            PlayerUnit maren = CreateHero("Character_Cleric_Maren");
+            PlayerUnit kestrel = CreateHero("Character_Ranger_Kestrel");
+            PlayerUnit grisa = CreateHero("Character_Barbarian_Grisa");
+            PlayerUnit fennick = CreateHero("Character_Bard_Fennick");
+            PlayerUnit wren = CreateHero("Character_Druid_Wren");
+            PlayerUnit vesper = CreateHero("Character_Warlock_Vesper");
+            PlayerUnit[] all = { maren, kestrel, grisa, fennick, wren, vesper };
+            foreach (PlayerUnit hero in all)
+            {
+                Assert.IsFalse(ClassFeatures.HasActionSurge(hero) || ClassFeatures.HasArcaneRecovery(hero) || ClassFeatures.HasCunningAction(hero),
+                    $"{hero.UnitName}: nothing at level 1");
+                hero.Level = 2;
+            }
+
+            Assert.IsTrue(ClassFeatures.HasArcaneRecovery(maren));
+            Assert.AreEqual("Channel Divinity", ClassFeatures.RecoveryName(maren));
+            Assert.IsTrue(kestrel.HasCunningAction);
+            Assert.AreEqual("Skirmisher", ClassFeatures.CunningActionName(kestrel));
+            Assert.IsTrue(ClassFeatures.HasActionSurge(grisa));
+            Assert.AreEqual("Frenzy", ClassFeatures.ActionSurgeName(grisa));
+            Assert.IsTrue(ClassFeatures.HasArcaneRecovery(fennick));
+            Assert.IsTrue(ClassFeatures.HasArcaneRecovery(wren));
+            Assert.IsTrue(ClassFeatures.HasArcaneRecovery(vesper));
+            Assert.IsFalse(ClassFeatures.HasActionSurge(maren) || ClassFeatures.HasArcaneRecovery(kestrel) || ClassFeatures.HasArcaneRecovery(grisa));
+
+            Assert.AreEqual(0, ClassFeatures.HealingBonus(maren));
+            Assert.AreEqual(20, ClassFeatures.CriticalThreshold(grisa));
+            Assert.IsFalse(ClassFeatures.HasUncannyDodge(fennick));
+            foreach (PlayerUnit hero in all) hero.Level = 3;
+            Assert.AreEqual(ClassFeatures.DiscipleOfLifeBonus, ClassFeatures.HealingBonus(maren), "Disciple of Life");
+            Assert.AreEqual(0, ClassFeatures.HealingBonus(wren));
+            Assert.AreEqual(19, ClassFeatures.CriticalThreshold(grisa), "Brutal Critical");
+            Assert.AreEqual(19, ClassFeatures.CriticalThreshold(vesper), "Hexblade's Curse");
+            Assert.AreEqual(20, ClassFeatures.CriticalThreshold(maren));
+            Assert.IsTrue(ClassFeatures.HasUncannyDodge(fennick), "Cutting Words");
+            Assert.AreEqual("Cutting Words", ClassFeatures.UncannyDodgeName(fennick));
+
+            AbilitySO aimed = kestrel.ActiveAbilities[FindSlot(kestrel, "ranger_aimed_shot")];
+            AbilitySO thorn = wren.ActiveAbilities[FindSlot(wren, "druid_thorn_whip")];
+            AbilitySO flame = maren.ActiveAbilities[FindSlot(maren, "cleric_sacred_flame")];
+            Assert.IsTrue(ClassFeatures.AddsDie(kestrel, aimed), "Hunter's Prey");
+            Assert.IsTrue(ClassFeatures.GrazesOnMiss(wren, thorn), "Grasping Thorns");
+            Assert.IsFalse(ClassFeatures.AddsDie(maren, flame), "Potent Spellcasting waits for level 5");
+            Assert.AreEqual(0, ClassFeatures.ExtraAttackDie(kestrel, aimed));
+
+            foreach (PlayerUnit hero in all) hero.Level = 5;
+            Assert.IsTrue(ClassFeatures.AddsDie(maren, flame), "Potent Spellcasting");
+            Assert.AreEqual(8, ClassFeatures.ExtraAttackDie(kestrel, aimed));
+            Assert.AreEqual(8, ClassFeatures.ExtraAttackDie(grisa, grisa.ActiveAbilities[FindSlot(grisa, "barbarian_cleaving_axe")]));
+            Assert.AreEqual(10, ClassFeatures.ExtraAttackDie(vesper, vesper.ActiveAbilities[FindSlot(vesper, "warlock_eldritch_blast")]));
+            Assert.IsTrue(ClassFeatures.AddsDie(fennick, fennick.ActiveAbilities[FindSlot(fennick, "bard_vicious_mockery")]));
+            Assert.IsTrue(ClassFeatures.AddsDie(wren, wren.ActiveAbilities[FindSlot(wren, "druid_call_lightning")]));
+            Assert.AreEqual(0, ClassFeatures.ExtraAttackDie(maren, flame), "the cleric has no Extra Attack");
+        }
+
+        [Test]
+        public void AgonizingBeams_EldritchBlastFiresTwice_AtLevel5()
+        {
+            int fourHits = SwingTenTimes(4, "Character_Warlock_Vesper", "warlock_eldritch_blast");
+            int fiveHits = SwingTenTimes(5, "Character_Warlock_Vesper", "warlock_eldritch_blast");
+            Assert.LessOrEqual(fourHits, 10, "one beam per cast at level 4");
+            Assert.Greater(fiveHits, 10, "level 5 adds a second beam");
+        }
+
+        [Test]
+        public void DiscipleOfLife_HealingWordRestoresMore()
+        {
+            PlayerUnit maren = CreateHero("Character_Cleric_Maren");
+            CreateUnit<AbilityExecutor>("CF_Executor");
+            int slot = FindSlot(maren, "cleric_healing_word");
+            maren.Level = 3;
+            int lowest = int.MaxValue;
+            for (int i = 0; i < 12; i++)
+            {
+                maren.TakeDamage(maren.CurrentHP - 1);
+                maren.ResetTurnFlags();
+                int before = maren.CurrentHP;
+                Assert.IsTrue(maren.UseAbility(slot, maren.GridPosition, AbilityExecutor.Instance));
+                lowest = Mathf.Min(lowest, maren.CurrentHP - before);
+                ResetCooldowns(maren);
+            }
+            Assert.GreaterOrEqual(lowest, 1 + ClassFeatures.DiscipleOfLifeBonus, "even a roll of 1 heals the bonus on top");
+        }
+
+        private int SwingTenTimes(int level) => SwingTenTimes(level, "Character_Warrior_SirRoland", "warrior_sword_slash");
+
+        private int SwingTenTimes(int level, string classAsset, string abilityId)
+        {
+            PlayerUnit warrior = CreateHero(classAsset);
             warrior.Level = level;
             CreateUnit<AbilityExecutor>("CF_Executor");
             EnemyUnit dummy = CreateUnit<EnemyUnit>("Dummy");
@@ -149,10 +253,11 @@ namespace CastleOfTheD20.Tests
 
             int hits = 0;
             dummy.OnHealthChanged += (hp, max) => hits++;
-            int slot = FindSlot(warrior, "warrior_sword_slash");
+            int slot = FindSlot(warrior, abilityId);
             for (int i = 0; i < 10; i++)
             {
                 warrior.ResetTurnFlags();
+                ResetCooldowns(warrior);
                 Assert.IsTrue(warrior.UseAbility(slot, dummy.GridPosition, AbilityExecutor.Instance));
             }
             Object.DestroyImmediate(AbilityExecutor.Instance.gameObject);
@@ -300,6 +405,13 @@ namespace CastleOfTheD20.Tests
         {
             MethodInfo m = typeof(PlayerUnit).GetMethod("StartCooldown", BindingFlags.Instance | BindingFlags.NonPublic);
             m.Invoke(hero, new object[] { ability });
+        }
+
+        private static void ResetCooldowns(PlayerUnit hero)
+        {
+            FieldInfo f = typeof(PlayerUnit).GetField("cooldowns", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.IsNotNull(f, "PlayerUnit.cooldowns");
+            ((System.Collections.IDictionary)f.GetValue(hero)).Clear();
         }
 
         private static int FindSlot(PlayerUnit hero, string id)

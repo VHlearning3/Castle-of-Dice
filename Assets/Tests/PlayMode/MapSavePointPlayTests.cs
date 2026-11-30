@@ -101,7 +101,7 @@ namespace CastleOfTheD20.Tests.PlayMode
             Assert.IsNotNull(shrine.Label, $"{tag}: the shrine got its floating label.");
             Assert.AreEqual(shrine.ShrineName, shrine.Label.Title.text);
 
-            PlayerUnit hero = UnityEngine.Object.FindAnyObjectByType<PlayerUnit>();
+            PlayerUnit hero = Party.Leader;
             Vector3 toShrine = shrine.transform.position - hero.transform.position;
             toShrine.y = 0f;
             Vector3 spot = shrine.transform.position - toShrine.normalized * 2.2f;

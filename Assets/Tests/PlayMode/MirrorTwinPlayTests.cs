@@ -227,7 +227,7 @@ namespace CastleOfTheD20.Tests.PlayMode
             Assert.IsTrue(StoryFlags.Has(ThroneRoomEnding.AdventureCompleteFlag), "the adventure is won without the King");
         }
 
-        private static PlayerUnit Hero() => UnityEngine.Object.FindAnyObjectByType<PlayerUnit>();
+        private static PlayerUnit Hero() => Party.Leader;
 
         private static void Teleport(Vector3 position, Quaternion rotation)
         {

@@ -215,7 +215,7 @@ namespace CastleOfTheD20.Tests.PlayMode
                 {
                     DefeatUIController defeat = UnityEngine.Object.FindAnyObjectByType<DefeatUIController>();
                     if (defeat != null) defeat.Hide();
-                    PlayerUnit fallen = UnityEngine.Object.FindAnyObjectByType<PlayerUnit>(FindObjectsInactive.Include);
+                    PlayerUnit fallen = Party.LeaderIncludingInactive;
                     if (fallen != null) fallen.Revive();
                     room.ResetEncounter();
                     room.TriggerEncounter();
@@ -356,7 +356,7 @@ namespace CastleOfTheD20.Tests.PlayMode
 
         #region Helpers
 
-        private static PlayerUnit Hero() => UnityEngine.Object.FindAnyObjectByType<PlayerUnit>();
+        private static PlayerUnit Hero() => Party.Leader;
 
         private static EnemyUnit NearestEnemy(PlayerUnit hero)
         {

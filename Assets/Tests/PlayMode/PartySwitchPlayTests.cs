@@ -114,6 +114,8 @@ namespace CastleOfTheD20.Tests.PlayMode
             CharacterSheetUI sheet = CharacterSheetUI.EnsureInstance();
             Assert.IsTrue(sheet.Open());
             Assert.AreSame(sceneHero, sheet.ShownHero);
+            // The sheet remembers its last page (an earlier test may have left it on Features): HP is on Stats
+            sheet.ShowTab(CharacterSheetUI.Tab.Stats);
             sheet.ShowHero(CharacterClassType.Warrior);
             Assert.AreSame(roland, sheet.ShownHero, "the Roland button shows Roland's sheet");
             StringAssert.Contains(roland.CurrentHP + "/" + roland.MaxHP, sheet.BodyText, "Roland's own HP on his page");

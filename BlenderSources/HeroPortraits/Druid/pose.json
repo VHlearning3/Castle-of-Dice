@@ -1,0 +1,27 @@
+{
+  "hero": "Druid",
+  "clip": "Idle_Loop",
+  "head": [-0.039357, 2.688418, 0.032143],
+  "forward": [0, 0, 1],
+  "headForward": [0, 0, 1],
+  "materials": [
+    {"name": "m0_M_Druid_Wren", "texture": "D:/Unity/castle-merge15/Assets/Characters/Heroes/Druid_Wren/Wren_Atlas_2k.png", "color": [1, 1, 1], "metallic": 0, "smoothness": 0},
+    {"name": "m1_M_Druid_Wren", "texture": "D:/Unity/castle-merge15/Assets/Characters/Heroes/Druid_Wren/Wren_Atlas_2k.png", "color": [1, 1, 1], "metallic": 0, "smoothness": 0},
+    {"name": "m2_M_Druid_Wren", "texture": "D:/Unity/castle-merge15/Assets/Characters/Heroes/Druid_Wren/Wren_Atlas_2k.png", "color": [1, 1, 1], "metallic": 0, "smoothness": 0},
+    {"name": "m3_M_Druid_Wren", "texture": "D:/Unity/castle-merge15/Assets/Characters/Heroes/Druid_Wren/Wren_Atlas_2k.png", "color": [1, 1, 1], "metallic": 0, "smoothness": 0},
+    {"name": "m4_M_AL_Wood_0A0704", "texture": "D:/Unity/castle-merge15/Assets/Materials/VillageStyle/Textures/VS_Detail_Wood.png", "color": [0.5, 0.33, 0.2], "metallic": 0, "smoothness": 0.1},
+    {"name": "m5_M_AL_Plaster_110F0C", "texture": "D:/Unity/castle-merge15/Assets/Materials/VillageStyle/Textures/VS_Detail_Plaster.png", "color": [0.85, 0.75, 0.58], "metallic": 0, "smoothness": 0.05},
+    {"name": "m6_M_AL_Iron_080809", "texture": "D:/Unity/castle-merge15/Assets/Materials/VillageStyle/Textures/VS_Detail_Iron.png", "color": [0.4, 0.42, 0.45], "metallic": 0, "smoothness": 0.4},
+    {"name": "m7_M_AL_Plaster_040611_Glow", "texture": "D:/Unity/castle-merge15/Assets/Materials/VillageStyle/Textures/VS_Detail_Plaster.png", "color": [0.2, 0.3, 0.85], "metallic": 0, "smoothness": 0.05},
+    {"name": "m8_M_AL_Plaster_121210", "texture": "D:/Unity/castle-merge15/Assets/Materials/VillageStyle/Textures/VS_Detail_Plaster.png", "color": [0.92, 0.89, 0.8], "metallic": 0, "smoothness": 0.05},
+    {"name": "m9_M_AL_Plaster_0B140E_Glow", "texture": "D:/Unity/castle-merge15/Assets/Materials/VillageStyle/Textures/VS_Detail_Plaster.png", "color": [0.55, 1, 0.7], "metallic": 0, "smoothness": 0.05},
+    {"name": "m10_M_AL_Iron_050505", "texture": "D:/Unity/castle-merge15/Assets/Materials/VillageStyle/Textures/VS_Detail_Iron.png", "color": [0.24, 0.24, 0.26], "metallic": 0, "smoothness": 0.4},
+    {"name": "m11_M_AL_Plaster_080503", "texture": "D:/Unity/castle-merge15/Assets/Materials/VillageStyle/Textures/VS_Detail_Plaster.png", "color": [0.38, 0.24, 0.16], "metallic": 0, "smoothness": 0.05},
+    {"name": "m12_M_AL_Iron_0E0E0F", "texture": "D:/Unity/castle-merge15/Assets/Materials/VillageStyle/Textures/VS_Detail_Iron.png", "color": [0.7, 0.72, 0.75], "metallic": 0, "smoothness": 0.4},
+    {"name": "m13_M_Druid_Wren", "texture": "D:/Unity/castle-merge15/Assets/Characters/Heroes/Druid_Wren/Wren_Atlas_2k.png", "color": [1, 1, 1], "metallic": 0, "smoothness": 0},
+    {"name": "m14_M_Druid_Wren", "texture": "D:/Unity/castle-merge15/Assets/Characters/Heroes/Druid_Wren/Wren_Atlas_2k.png", "color": [1, 1, 1], "metallic": 0, "smoothness": 0},
+    {"name": "m15_M_Druid_Wren", "texture": "D:/Unity/castle-merge15/Assets/Characters/Heroes/Druid_Wren/Wren_Atlas_2k.png", "color": [1, 1, 1], "metallic": 0, "smoothness": 0}
+  ],
+  "min": [0.775516, -0.035515, -0.559433],
+  "max": [-0.887829, 3.157714, 0.831884]
+}

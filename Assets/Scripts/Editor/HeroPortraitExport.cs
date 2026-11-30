@@ -39,7 +39,31 @@ namespace CastleOfTheD20.Editor
             new Pose { hero = CharacterClassType.Mage, clip = "idle", at = 0.5f },
             new Pose { hero = CharacterClassType.Rogue, clip = "Idle", at = 0.25f },
             new Pose { hero = CharacterClassType.Pirate, clip = "Idle_Loop", at = 0.3f },
+            // The six UBC heroes of 2026-11-30 share the UAL idle
+            new Pose { hero = CharacterClassType.Cleric, clip = "Idle", at = 0.3f },
+            new Pose { hero = CharacterClassType.Ranger, clip = "Idle", at = 0.3f },
+            new Pose { hero = CharacterClassType.Barbarian, clip = "Idle", at = 0.3f },
+            new Pose { hero = CharacterClassType.Bard, clip = "Idle", at = 0.3f },
+            new Pose { hero = CharacterClassType.Druid, clip = "Idle", at = 0.3f },
+            new Pose { hero = CharacterClassType.Warlock, clip = "Idle", at = 0.3f },
         };
+
+        /// <summary>Every hero with a portrait, in Choose Your Hero order.</summary>
+        public static readonly string[] PortraitHeroes =
+        {
+            "Warrior", "Mage", "Rogue", "Pirate", "Cleric", "Ranger", "Barbarian", "Bard", "Druid", "Warlock",
+        };
+
+        /// <summary>Batch: exports the six heroes of 2026-11-30 only (the first four keep their portraits).</summary>
+        public static void ExportNewHeroes()
+        {
+            foreach (CharacterClassType hero in new[] { CharacterClassType.Cleric, CharacterClassType.Ranger, CharacterClassType.Barbarian,
+                CharacterClassType.Bard, CharacterClassType.Druid, CharacterClassType.Warlock })
+            {
+                ExportHero(hero);
+            }
+            Debug.Log("[HeroPortraits] new heroes exported");
+        }
 
         /// <summary>Exports one hero's pose only (batch: the pirate's portrait without touching the others).</summary>
         public static void ExportHero(CharacterClassType hero)
@@ -90,7 +114,7 @@ namespace CastleOfTheD20.Editor
         public static void ImportPortraits()
         {
             AssetDatabase.Refresh();
-            foreach (string hero in new[] { "Warrior", "Mage", "Rogue", "Pirate" })
+            foreach (string hero in PortraitHeroes)
             {
                 TextureImporter imp = AssetImporter.GetAtPath($"Assets/Resources/HeroPortraits/{hero}.png") as TextureImporter;
                 if (imp == null) { Debug.LogError($"[HeroPortraits] {hero}.png missing"); continue; }
@@ -105,6 +129,31 @@ namespace CastleOfTheD20.Editor
                 imp.SaveAndReimport();
             }
             Debug.Log("[HeroPortraits] imported");
+        }
+
+        /// <summary>
+        /// Batch, after a render: imports the portraits and gives the six 2026-11-30 class assets their own
+        /// (Choose Your Hero cards, party frames and the combat hero orb read CharacterClassSO.CharacterPortrait).
+        /// Only that one field changes; the class assets are not rebuilt.
+        /// </summary>
+        public static void ImportAndAssignNewHeroPortraits()
+        {
+            ImportPortraits();
+            string[] assets = { "Character_Cleric_Maren", "Character_Ranger_Kestrel", "Character_Barbarian_Grisa",
+                "Character_Bard_Fennick", "Character_Druid_Wren", "Character_Warlock_Vesper" };
+            string[] heroes = { "Cleric", "Ranger", "Barbarian", "Bard", "Druid", "Warlock" };
+            for (int i = 0; i < assets.Length; i++)
+            {
+                var cls = AssetDatabase.LoadAssetAtPath<Data.CharacterClassSO>($"Assets/Data/{assets[i]}.asset");
+                Sprite sprite = AssetDatabase.LoadAssetAtPath<Sprite>($"Assets/Resources/HeroPortraits/{heroes[i]}.png");
+                if (cls == null || sprite == null) { Debug.LogError($"[HeroPortraits] {assets[i]} or {heroes[i]}.png missing"); continue; }
+                SerializedObject so = new SerializedObject(cls);
+                so.FindProperty("characterPortrait").objectReferenceValue = sprite;
+                so.ApplyModifiedPropertiesWithoutUndo();
+                EditorUtility.SetDirty(cls);
+                Debug.Log($"[HeroPortraits] {assets[i]} -> {heroes[i]}.png");
+            }
+            AssetDatabase.SaveAssets();
         }
 
         private static Dictionary<string, string> ParseOverrides(string s)
@@ -134,11 +183,8 @@ namespace CastleOfTheD20.Editor
             HeroClassModels models = go.GetComponent<HeroClassModels>();
             models.Apply(pose.hero);
 
-            GameObject model = null;
-            SerializedObject so = new SerializedObject(models);
-            string field = pose.hero == CharacterClassType.Mage ? "mageModel" : pose.hero == CharacterClassType.Rogue ? "rogueModel"
-                : pose.hero == CharacterClassType.Pirate ? "pirateModel" : "warriorModel";
-            model = so.FindProperty(field).objectReferenceValue as GameObject;
+            // The class's own model under Visuals (the four originals and the six heroes of 2026-11-30)
+            GameObject model = models.ModelOf(pose.hero);
             Animator animator = model.GetComponentInChildren<Animator>(true);
 
             AnimationClip clip = null;
@@ -212,6 +258,12 @@ namespace CastleOfTheD20.Editor
                     toWorld = r.transform.localToWorldMatrix;
                 }
 
+                if (m.normals == null || m.normals.Length != m.vertexCount)
+                {
+                    m = Object.Instantiate(m);
+                    m.RecalculateNormals();
+                }
+
                 obj.Append("o ").AppendLine(r.name.Replace(' ', '_'));
                 Vector3[] v = m.vertices;
                 Vector3[] n = m.normals;
@@ -222,10 +274,16 @@ namespace CastleOfTheD20.Editor
                     min = Vector3.Min(min, w); max = Vector3.Max(max, w);
                     obj.Append("v ").AppendLine(Vec(Obj(w), " "));
                 }
+                // Every mesh writes one vt and one vn per vertex (placeholders when it has none), so the shared
+                // OBJ indices stay aligned: a weapon without UVs used to shift the UVs and normals of every mesh
+                // after it (the 2026-11-30 heroes' robes, sleeves and vests came out garbled or missing)
                 bool hasUv = uv != null && uv.Length == v.Length;
                 bool hasN = n != null && n.Length == v.Length;
                 if (hasUv) foreach (Vector2 t in uv) obj.Append("vt ").Append(F(t.x)).Append(' ').AppendLine(F(t.y));
+                else for (int i = 0; i < v.Length; i++) obj.AppendLine("vt 0 0");
                 if (hasN) foreach (Vector3 nn in n) obj.Append("vn ").AppendLine(Vec(Obj(toWorld.MultiplyVector(nn).normalized), " "));
+                else for (int i = 0; i < v.Length; i++) obj.AppendLine("vn 0 1 0");
+                hasUv = hasN = true;
 
                 Material[] mats = r.sharedMaterials;
                 for (int s = 0; s < m.subMeshCount; s++)

@@ -27,5 +27,5 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 88e1d96f6f4287f12bffdd8e1baa84dd, type: 2}
   - {fileID: 11400000, guid: d5b4337753c46a4ae69ca7e2fa92b55b, type: 2}
   level4Ability: {fileID: 11400000, guid: de0499b693df6f60c1f4ed885106f6e7, type: 2}
-  characterPortrait: {fileID: 0}
+  characterPortrait: {fileID: 21300000, guid: 9508b6da3f32c0b46938c47899d96cf6, type: 3}
   characterPrefab: {fileID: 0}

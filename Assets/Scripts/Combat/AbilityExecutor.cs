@@ -715,7 +715,7 @@ namespace CastleOfTheD20.Combat
                 if (ability.AppliedEffect == StatusEffectType.Immobilized) AbilityVfx.PlayRangedBolt(caster, target, !save.isSuccess);
                 if (!chained.IsAlive) return true;
 
-                int saveDamage = ability.DealsDamage ? ability.RollDamage(bonus, chainer.WeaponDamageBonus) : 0;
+                int saveDamage = ability.DealsDamage ? ability.RollDamage(bonus, chainer.WeaponDamageBonus) + ClassFeatures.RollEmpoweredSpellDice(chainer, ability) : 0;
                 if (save.isSuccess)
                 {
                     if (halfOnSave && saveDamage / 2 > 0) chained.TakeDamage(saveDamage / 2);
@@ -749,13 +749,13 @@ namespace CastleOfTheD20.Combat
                     {
                         Debug.Log($"[AbilityExecutor] {ability.AbilityName} missed {target.UnitName}!");
 
-                        // Potent Frost (Elisa, level 3): even a miss chills the target for half damage
-                        if (target.IsAlive && ClassFeatures.IsFrostbite(ability) && caster is PlayerUnit frostMage && ClassFeatures.HasPotentFrost(frostMage))
+                        // Potent Frost (Elisa, level 3) and Grasping Thorns (Wren, level 3): even a miss deals half damage
+                        if (target.IsAlive && caster is PlayerUnit grazer && ClassFeatures.GrazesOnMiss(grazer, ability))
                         {
                             int grazed = (ability.RollDamage(bonus) + ClassFeatures.RollEmpoweredSpellDice(caster, ability)) / 2;
                             if (grazed > 0)
                             {
-                                UI.CombatUIController.Instance?.LogCombatMessage($"Potent Frost: the cold still bites {target.UnitName} for {grazed}.");
+                                UI.CombatUIController.Instance?.LogCombatMessage($"{ClassFeatures.GrazeName(grazer)}: {ability.AbilityName} still bites {target.UnitName} for {grazed}.");
                                 target.TakeDamage(grazed);
                             }
                         }
@@ -805,15 +805,21 @@ namespace CastleOfTheD20.Combat
         }
 
         /// <summary>
-        /// Extra Attack (Sir Roland, level 5): after Sword Slash, hit or miss, a second swing at the same foe (or
-        /// another next to him when it fell) for 1d6 + STR and the blade's bonus.
+        /// Extra Attack (level 5): after the class's signature attack, hit or miss, a second strike at the same foe
+        /// (a melee hero turns on another foe next to them when it fell): Roland's Sword Slash 1d6 + STR, Kestrel's
+        /// Aimed Shot 1d8 + DEX, Grisa's Cleaving Axe 1d8 + STR, Vesper's second Eldritch Blast beam 1d10 + CHA,
+        /// each with the weapon's bonus.
         /// </summary>
         private void TryExtraAttack(CombatUnit caster, AbilitySO ability, CombatUnit firstTarget, int bonus, GridManager grid)
         {
-            if (!(caster is PlayerUnit hero) || !ClassFeatures.IsSwordSlash(ability) || !ClassFeatures.HasExtraAttack(hero)) return;
+            if (!(caster is PlayerUnit hero)) return;
+            int die = ClassFeatures.ExtraAttackDie(hero, ability);
+            if (die <= 0) return;
+            string featureName = ClassFeatures.ExtraAttackName(hero);
+            bool melee = ability.Range <= 1;
 
             CombatUnit target = firstTarget != null && firstTarget.IsAlive ? firstTarget : null;
-            if (target == null)
+            if (target == null && melee)
             {
                 foreach (GridTile tile in grid.GetTilesInRadius(caster.GridPosition, radius: 1))
                 {
@@ -832,13 +838,13 @@ namespace CastleOfTheD20.Combat
                 hitCheck = ClassFeatures.AdjustHit(caster, target, hitCheck);
                 if (!hitCheck.isSuccess || !target.IsAlive)
                 {
-                    UI.CombatUIController.Instance?.LogCombatMessage($"Extra Attack misses {target.UnitName}.");
+                    UI.CombatUIController.Instance?.LogCombatMessage($"{featureName} misses {target.UnitName}.");
                     return;
                 }
 
-                int damage = DiceSystem.RollDamage(1, ClassFeatures.ExtraAttackDiceSides) + bonus + hero.WeaponDamageBonus;
+                int damage = DiceSystem.RollDamage(1, die) + bonus + hero.WeaponDamageBonus;
                 if (hitCheck.isCriticalSuccess) damage *= 2;
-                UI.CombatUIController.Instance?.LogCombatMessage($"Extra Attack hits {target.UnitName} for {damage}!");
+                UI.CombatUIController.Instance?.LogCombatMessage($"{featureName} hits {target.UnitName} for {damage}!");
                 caster.TrySetAnimatorTrigger("Attack");
                 target.TakeDamage(damage, hitCheck.isCriticalSuccess);
             });
@@ -859,7 +865,8 @@ namespace CastleOfTheD20.Combat
 
             if (ability.HealsTarget)
             {
-                int healed = ability.RollDamage(GetCasterAttributeBonus(caster));
+                // Disciple of Life (Maren, level 3): her healing restores a few HP more
+                int healed = ability.RollDamage(GetCasterAttributeBonus(caster)) + ClassFeatures.HealingBonus(caster);
                 Debug.Log($"[AbilityExecutor] {caster.UnitName}'s {ability.AbilityName} heals {target.UnitName} for {healed}.");
                 UI.CombatUIController.Instance?.LogCombatMessage(target == caster
                     ? $"{caster.UnitName}'s {ability.AbilityName} restores {healed} HP."

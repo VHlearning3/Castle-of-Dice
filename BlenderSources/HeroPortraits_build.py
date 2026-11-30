@@ -27,6 +27,13 @@ HEROES = {
     "Mage":    dict(bg=(0.20, 0.13, 0.46), edge=(0.025, 0.02, 0.06), rim=(0.55, 0.6, 1.0), key=1.0, yaw=26, frame=0.74, lift=0.08, motes=(0.75, 0.8, 1.0)),
     "Rogue":   dict(bg=(0.06, 0.30, 0.22), edge=(0.015, 0.035, 0.03), rim=(0.45, 1.0, 0.7), key=1.0, yaw=30, frame=0.72, lift=0.0, motes=(0.6, 1.0, 0.75)),
     "Pirate":  dict(bg=(0.07, 0.20, 0.36), edge=(0.015, 0.025, 0.05), rim=(1.0, 0.7, 0.35), key=0.6, yaw=-28, frame=0.72, lift=0.0, motes=(1.0, 0.8, 0.45)),
+    # The six heroes of 2026-11-30, each in the colour of their class
+    "Cleric":    dict(bg=(0.46, 0.36, 0.12), edge=(0.05, 0.035, 0.015), rim=(1.0, 0.9, 0.55), key=0.9, yaw=28, frame=0.72, lift=0.0, motes=(1.0, 0.92, 0.6)),
+    "Ranger":    dict(bg=(0.16, 0.30, 0.10), edge=(0.02, 0.035, 0.015), rim=(0.75, 1.0, 0.5), key=0.9, yaw=-30, frame=0.72, lift=0.0, motes=(0.85, 1.0, 0.6)),
+    "Barbarian": dict(bg=(0.40, 0.18, 0.06), edge=(0.045, 0.02, 0.01), rim=(1.0, 0.55, 0.3), key=0.8, yaw=-34, frame=0.72, lift=0.0, motes=(1.0, 0.65, 0.35)),
+    "Bard":      dict(bg=(0.36, 0.10, 0.28), edge=(0.04, 0.015, 0.035), rim=(1.0, 0.6, 0.9), key=0.9, yaw=30, frame=0.72, lift=0.0, motes=(1.0, 0.75, 0.95)),
+    "Druid":     dict(bg=(0.10, 0.28, 0.26), edge=(0.015, 0.035, 0.03), rim=(0.55, 1.0, 0.85), key=0.9, yaw=-28, frame=0.72, lift=0.0, motes=(0.65, 1.0, 0.85)),
+    "Warlock":   dict(bg=(0.26, 0.06, 0.34), edge=(0.03, 0.01, 0.04), rim=(0.8, 0.45, 1.0), key=0.8, yaw=28, frame=0.72, lift=0.0, motes=(0.85, 0.55, 1.0)),
 }
 
 
