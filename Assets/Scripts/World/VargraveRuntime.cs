@@ -297,8 +297,11 @@ namespace CastleOfTheD20.World
     }
 
     /// <summary>
-    /// Elowen's Tower has two floors: while the hero is downstairs the upper floor (and always the roof) is hidden from the
-    /// camera and its colliders let clicks through to the ground floor; upstairs it all comes back.
+    /// Elowen's Tower has two floors: while the hero is downstairs inside, the upper floor is hidden from the camera and
+    /// its colliders let clicks through to the ground floor; upstairs, or anywhere outside, it comes back.
+    /// The outside dressing (the shingle roof and the half-timbering, Vili 2026-11-30) shows only while the tower does not
+    /// stand between the hero and the camera: never from inside, and not while the hero walks behind the tower (the
+    /// camera then cuts the walls away and the roof would hide the hero). With <c>towerRadius</c> 0 it never shows.
     /// </summary>
     public class StoreyCutaway : MonoBehaviour
     {
@@ -306,15 +309,72 @@ namespace CastleOfTheD20.World
         [SerializeField] private Collider[] upperColliders = new Collider[0];
         [Tooltip("World height above which the hero counts as upstairs.")]
         [SerializeField] private float upstairsHeight = 4.5f;
+        [Tooltip("Roof and outer timbering: shown only while the tower does not block the hero, otherwise shadows only.")]
+        [SerializeField] private Renderer[] exteriorRenderers = new Renderer[0];
+        [SerializeField] private Vector3 towerCenter = Vector3.zero;
+        [Tooltip("Horizontal radius of the tower walls; inside it the hero counts as indoors (0 = always indoors).")]
+        [SerializeField] private float towerRadius;
+        [SerializeField] private float wallTop = 12f;
+        [SerializeField] private float roofBase = 11f;
+        [SerializeField] private float roofTop = 29f;
+        [SerializeField] private float roofRadius = 13f;
 
         private Transform hero;
+        private Transform cam;
         private int state = -1;
+
+        public Renderer[] ExteriorRenderers => exteriorRenderers;
+        public float TowerRadius => towerRadius;
 
         public void Configure(Renderer[] renderers, Collider[] colliders, float threshold)
         {
             upperRenderers = renderers;
             upperColliders = colliders;
             upstairsHeight = threshold;
+        }
+
+        public void ConfigureExterior(Renderer[] exterior, Vector3 center, float radius, float wallTopY, float roofBaseY, float roofTopY, float roofEaveRadius)
+        {
+            exteriorRenderers = exterior;
+            towerCenter = center;
+            towerRadius = radius;
+            wallTop = wallTopY;
+            roofBase = roofBaseY;
+            roofTop = roofTopY;
+            roofRadius = roofEaveRadius;
+        }
+
+        /// <summary>
+        /// What shows for a hero at <paramref name="heroPos"/> seen from <paramref name="cameraPos"/>: the upper floor
+        /// (bit 1) and the outside dressing (bit 2).
+        /// </summary>
+        public int VisibleParts(Vector3 heroPos, Vector3 cameraPos)
+        {
+            bool inside = towerRadius <= 0f || Flat(heroPos) < towerRadius;
+            bool upstairs = heroPos.y > upstairsHeight;
+            bool blocked = inside || TowerBlocks(heroPos + Vector3.up * 1.2f, cameraPos);
+            return (upstairs || !inside ? 1 : 0) | (blocked ? 0 : 2);
+        }
+
+        private float Flat(Vector3 p)
+        {
+            float dx = p.x - towerCenter.x, dz = p.z - towerCenter.z;
+            return Mathf.Sqrt(dx * dx + dz * dz);
+        }
+
+        // Samples the sight line against the wall cylinder and the roof cone (a straight cone is a little wider than the
+        // flared roof, so it errs on the side of hiding).
+        private bool TowerBlocks(Vector3 from, Vector3 to)
+        {
+            const int Samples = 32;
+            for (int i = 1; i <= Samples; i++)
+            {
+                Vector3 q = Vector3.Lerp(from, to, i / (float)Samples);
+                float d = Flat(q);
+                if (q.y <= wallTop && d < towerRadius) return true;
+                if (q.y > roofBase && q.y < roofTop && d < roofRadius * (1f - (q.y - roofBase) / (roofTop - roofBase))) return true;
+            }
+            return false;
         }
 
         private void Update()
@@ -325,10 +385,15 @@ namespace CastleOfTheD20.World
                 if (p == null) return;
                 hero = p.transform;
             }
-            int now = hero.position.y > upstairsHeight ? 1 : 0;
+            if (cam == null)
+            {
+                Camera c = Camera.main;
+                if (c != null) cam = c.transform;
+            }
+            int now = VisibleParts(hero.position, cam != null ? cam.position : hero.position + new Vector3(0f, 20f, -20f));
             if (now == state) return;
             state = now;
-            bool show = now == 1;
+            bool show = (now & 1) != 0;
             foreach (Renderer r in upperRenderers)
             {
                 if (r != null) r.shadowCastingMode = show ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
@@ -336,6 +401,11 @@ namespace CastleOfTheD20.World
             foreach (Collider c in upperColliders)
             {
                 if (c != null) c.enabled = show;
+            }
+            bool outside = (now & 2) != 0;
+            foreach (Renderer r in exteriorRenderers)
+            {
+                if (r != null) r.shadowCastingMode = outside ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
             }
         }
     }
