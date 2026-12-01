@@ -444,6 +444,12 @@ namespace CastleOfTheD20.World
         /// <summary>Whether the hero is walking to a clicked spot.</summary>
         public bool HasDestination { get; private set; }
 
+        /// <summary>
+        /// Whether the current walk found no NavMesh path and heads straight for the spot, sliding along whatever
+        /// is in the way (it can get stuck on a lantern or a barrel).
+        /// </summary>
+        public bool WalkingStraight { get; private set; }
+
         /// <summary>Whether a gamepad stick is steering the hero this frame.</summary>
         public bool IsSteeredDirectly { get; private set; }
 
@@ -503,9 +509,23 @@ namespace CastleOfTheD20.World
             pathCornerCount = 0;
             if (RuntimeNavMesh.EnsureCovers(from, point, transform))
             {
-                pathCornerCount = RuntimeNavMesh.FindPath(from, point, pathCorners);
+                pathCornerCount = RuntimeNavMesh.FindPath(from, point, pathCorners, out bool complete);
+                if (interaction != null && complete && pathCornerCount >= 2
+                    && interaction.DistanceTo(pathCorners[pathCornerCount - 1]) > interaction.InteractionRadius)
+                {
+                    complete = false; // gets somewhere, but not within reach of it
+                }
+                if (interaction != null && !complete)
+                {
+                    // The spot beside it is off the NavMesh (a gate's pivot up in its arch, a chest boxed in by
+                    // crates): walk to the nearest floor round it that a path really reaches (2026-12-01)
+                    Bounds around = ApproachBounds(interaction, out float standOff);
+                    int approach = RuntimeNavMesh.FindApproachPath(from, around, standOff, pathCorners);
+                    if (approach >= 2) pathCornerCount = approach;
+                }
             }
 
+            WalkingStraight = pathCornerCount < 2;
             if (pathCornerCount < 2)
             {
                 // No path found: walk straight and let the CharacterController slide along what is in the way
@@ -532,6 +552,39 @@ namespace CastleOfTheD20.World
 
             if (showMarker && !IsCompanion) ClickMoveMarker.Show(pathCorners[pathCornerCount - 1]);
             return true;
+        }
+
+        /// <summary>
+        /// What the hero walks round to find a spot in reach of <paramref name="target"/>: its own collider (reach
+        /// is measured to its side), else a point at its pivot; either way standing on the floor below it.
+        /// </summary>
+        private static Bounds ApproachBounds(Interactable target, out float standOff)
+        {
+            Collider col = target.GetComponent<Collider>();
+            Bounds around;
+            if (col != null && col.enabled && col.gameObject.activeInHierarchy && !(col is MeshCollider mesh && !mesh.convex))
+            {
+                around = col.bounds;
+                standOff = Mathf.Clamp(target.InteractionRadius * 0.4f, 0.6f, 1.2f);
+            }
+            else
+            {
+                around = new Bounds(target.transform.position, Vector3.zero);
+                standOff = Mathf.Clamp(target.InteractionRadius * 0.5f, 0.6f, 1.5f);
+            }
+
+            // Its foot: the floor under it, not a pivot up in an arch
+            Vector3 down = new Vector3(around.center.x, around.min.y + 0.5f, around.center.z);
+            int mask = ~((1 << 2) | (1 << 8) | (1 << 9));
+            if (Physics.Raycast(down, Vector3.down, out RaycastHit floor, 12f, mask, QueryTriggerInteraction.Ignore)
+                && floor.point.y < around.min.y + 0.6f)
+            {
+                Vector3 min = around.min, max = around.max;
+                min.y = floor.point.y;
+                max.y = Mathf.Max(max.y, min.y);
+                around.SetMinMax(min, max);
+            }
+            return around;
         }
 
         /// <summary>Direction to walk this frame towards the next path corner, or zero when the walk ended.</summary>

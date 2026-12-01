@@ -29,6 +29,9 @@ namespace CastleOfTheD20.World
         private static readonly List<NavMeshBuildSource> sources = new List<NavMeshBuildSource>();
         private static readonly List<NavMeshBuildMarkup> markups = new List<NavMeshBuildMarkup>();
         private static NavMeshPath path;
+        private const int ApproachDirections = 12;
+        private const float ApproachSampleRadius = 1.5f;
+        private static readonly Vector3[] approachCorners = new Vector3[64];
         private static AsyncOperation refreshing;
 
         /// <summary>
@@ -75,6 +78,16 @@ namespace CastleOfTheD20.World
         /// </summary>
         public static int FindPath(Vector3 from, Vector3 to, Vector3[] corners)
         {
+            return FindPath(from, to, corners, out _);
+        }
+
+        /// <summary>
+        /// As <see cref="FindPath(Vector3, Vector3, Vector3[])"/>; <paramref name="complete"/> tells whether the path
+        /// really reaches <paramref name="to"/> (a partial one stops where the NavMesh around it ends).
+        /// </summary>
+        public static int FindPath(Vector3 from, Vector3 to, Vector3[] corners, out bool complete)
+        {
+            complete = false;
             if (data == null) return 0;
 
             if (!NavMesh.SamplePosition(from, out NavMeshHit fromHit, 2.5f, NavMesh.AllAreas)) return 0;
@@ -84,7 +97,71 @@ namespace CastleOfTheD20.World
             if (!NavMesh.CalculatePath(fromHit.position, toHit.position, NavMesh.AllAreas, path)) return 0;
             if (path.status == NavMeshPathStatus.PathInvalid) return 0;
 
+            complete = path.status == NavMeshPathStatus.PathComplete;
             return path.GetCornersNonAlloc(corners);
+        }
+
+        /// <summary>
+        /// Walking path to a spot from which the hero can use something (a chest boxed in by crates, a gate whose
+        /// pivot sits up in its arch). Tries floor spots just outside <paramref name="target"/> all the way round,
+        /// at its foot, and keeps the shortest path that really gets there. Returns the corner count, or 0.
+        /// </summary>
+        public static int FindApproachPath(Vector3 from, Bounds target, float standOff, Vector3[] corners)
+        {
+            if (data == null) return 0;
+            if (!NavMesh.SamplePosition(from, out NavMeshHit fromHit, 2.5f, NavMesh.AllAreas)) return 0;
+            if (path == null) path = new NavMeshPath();
+
+            float footY = target.min.y;
+            float bestScore = float.MaxValue;
+            int bestCount = 0;
+            for (int i = -1; i < ApproachDirections; i++)
+            {
+                // First the side facing the hero, then all the way round
+                Vector3 dir;
+                if (i < 0)
+                {
+                    dir = from - target.center;
+                    dir.y = 0f;
+                    if (dir.sqrMagnitude < 0.01f) continue;
+                    dir.Normalize();
+                }
+                else
+                {
+                    float angle = i * (360f / ApproachDirections) * Mathf.Deg2Rad;
+                    dir = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
+                }
+
+                Vector3 far = target.center + dir * (target.extents.magnitude + 1f);
+                Vector3 spot = target.ClosestPoint(far) + dir * standOff;
+                spot.y = footY + 0.3f;
+                if (!NavMesh.SamplePosition(spot, out NavMeshHit hit, ApproachSampleRadius, NavMesh.AllAreas)) continue;
+                if (!NavMesh.CalculatePath(fromHit.position, hit.position, NavMesh.AllAreas, path)) continue;
+                if (path.status != NavMeshPathStatus.PathComplete) continue;
+
+                int count = path.GetCornersNonAlloc(approachCorners);
+                float length = 0f;
+                for (int c = 1; c < count; c++) length += Vector3.Distance(approachCorners[c - 1], approachCorners[c]);
+                float offX = hit.position.x - spot.x, offZ = hit.position.z - spot.z;
+                // Prefer the floor at the thing's foot (not a crate top or the storey below) and spots right beside it
+                float score = length + 4f * Mathf.Abs(hit.position.y - footY) + 2f * Mathf.Sqrt(offX * offX + offZ * offZ);
+                if (score >= bestScore) continue;
+                bestScore = score;
+                bestCount = Mathf.Min(count, corners.Length);
+                System.Array.Copy(approachCorners, corners, bestCount);
+            }
+            return bestCount;
+        }
+
+        /// <summary>
+        /// The sources the NavMesh would be built from inside <paramref name="bounds"/>, after the same filtering a
+        /// click uses (tests check that none of them needs a mesh the WebGL player cannot read).
+        /// </summary>
+        public static void CollectSources(Bounds bounds, Transform hero, List<NavMeshBuildSource> into)
+        {
+            CollectFor(bounds, hero);
+            into.Clear();
+            into.AddRange(sources);
         }
 
         /// <summary>
@@ -159,6 +236,19 @@ namespace CastleOfTheD20.World
                     if (component is Collider col && (col.isTrigger || col is CharacterController)) continue;
                     if (hero != null && component.transform.IsChildOf(hero)) continue;
                     if (component.GetComponentInParent<CombatUnit>() != null) continue;
+                }
+                if (source.shape == NavMeshBuildSourceShape.Mesh && source.sourceObject is Mesh mesh && !mesh.isReadable)
+                {
+                    // A WebGL player cannot read meshes imported without Read/Write (the LowPolyVillageAll pack's
+                    // UCX_ collision hulls on trees, rocks, barrels and plants): the NavMesh builder drops them with
+                    // an error and paths run straight through them. A box of the mesh's own bounds, turned and
+                    // scaled with it, keeps them in the way. Shapes that are walked on or through (arches, houses,
+                    // stairs, the tavern, the vault) are imported readable and keep their exact mesh.
+                    Bounds local = mesh.bounds;
+                    source.shape = NavMeshBuildSourceShape.Box;
+                    source.size = local.size;
+                    source.transform = source.transform * Matrix4x4.Translate(local.center);
+                    source.sourceObject = null;
                 }
                 sources[keep++] = source;
             }
