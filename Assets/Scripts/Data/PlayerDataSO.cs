@@ -144,6 +144,7 @@ namespace CastleOfTheD20.Data
             storedClassType = other.HeroClassType.HasValue ? (int)other.HeroClassType.Value : -1;
             currentLevel = other.currentLevel;
             experience = other.experience;
+            pendingLevelUps = other.pendingLevelUps;
             hasTough = other.hasTough;
             maxHPBonus = other.maxHPBonus;
             attributeBonusModifier = other.attributeBonusModifier;
@@ -182,6 +183,9 @@ namespace CastleOfTheD20.Data
 
         [Tooltip("Experience points earned this adventure (Vili, 2026-10-12).")]
         [SerializeField] private int experience = 0;
+
+        [Tooltip("Levels reached whose level-up pick is still to be made (playtest 2026-12-01: every hero levels).")]
+        [SerializeField] private int pendingLevelUps = 0;
 
         [Tooltip("The Tough feat (level 4 pick): +2 Max HP per level.")]
         [SerializeField] private bool hasTough = false;
@@ -243,6 +247,19 @@ namespace CastleOfTheD20.Data
             get => experience;
             set => experience = Mathf.Max(0, value);
         }
+
+        /// <summary>
+        /// Levels this hero has reached without making that level's pick yet (party XP, playtest 2026-12-01). The
+        /// party frame shows LEVEL UP on the hero while it is above 0; the next pick is for level CurrentLevel - n + 1.
+        /// </summary>
+        public int PendingLevelUps
+        {
+            get => pendingLevelUps;
+            set => pendingLevelUps = Mathf.Clamp(value, 0, PlayerUnit.MaxLevel - 1);
+        }
+
+        /// <summary>The level the hero's next waiting pick is for (0 when none waits).</summary>
+        public int NextPendingLevel => pendingLevelUps > 0 ? Mathf.Clamp(currentLevel - pendingLevelUps + 1, 2, PlayerUnit.MaxLevel) : 0;
 
         /// <summary>Whether the hero took the Tough feat (+2 Max HP per level).</summary>
         public bool HasTough
@@ -314,6 +331,7 @@ namespace CastleOfTheD20.Data
         {
             currentLevel = 1;
             experience = 0;
+            pendingLevelUps = 0;
             hasTough = false;
             maxHPBonus = 0;
             attributeBonusModifier = 0;

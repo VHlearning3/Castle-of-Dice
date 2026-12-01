@@ -136,7 +136,73 @@ namespace CastleOfTheD20.Core
             OnExperienceGained?.Invoke(amount, PlayerData.Experience);
             ShowExperienceGain(amount);
             ApplyLevelsFromExperience(reason, showModal);
+            ShareWithCompanions(amount, reason, showModal);
             return true;
+        }
+
+        // Reused buffer for the companion stores (no allocation per award)
+        private static readonly System.Collections.Generic.List<PlayerDataSO> companionBuffer =
+            new System.Collections.Generic.List<PlayerDataSO>(8);
+
+        /// <summary>
+        /// Party XP (playtest 2026-12-01, Vili): every hero of the adventure earns the same XP, Baldur's Gate 3
+        /// style, benched heroes included, and levels up on their own. A companion who is behind the leader (a save
+        /// from before party XP) catches up to the leader's total. Each level adds the hero's own hit points at once;
+        /// the level's pick waits in <see cref="PlayerDataSO.PendingLevelUps"/> and its window queues after the
+        /// leader's (a hero not in the scene picks later from the LEVEL UP mark on the party frame).
+        /// </summary>
+        private void ShareWithCompanions(int amount, string reason, bool showModal)
+        {
+            PlayerDataSO.GetCompanionData(companionBuffer);
+            int leaderTotal = PlayerData.Experience;
+            for (int i = 0; i < companionBuffer.Count; i++)
+            {
+                PlayerDataSO data = companionBuffer[i];
+                if (data == null || data == PlayerData) continue;
+                data.Experience = Mathf.Max(data.Experience + amount, leaderTotal);
+                LevelCompanion(data, reason, showModal);
+            }
+            companionBuffer.Clear();
+        }
+
+        /// <summary>The companion standing in the scene that reads <paramref name="data"/>, or null.</summary>
+        public static PlayerUnit LiveCompanionFor(PlayerDataSO data)
+        {
+            if (data == null || PartySpawner.Instance == null) return null;
+            CharacterClassType? type = data.HeroClassType;
+            if (!type.HasValue) return null;
+            PlayerUnit hero = PartySpawner.Instance.FindCompanion(type.Value);
+            return hero != null && hero.IsCompanion && hero.OwnProgression == data ? hero : null;
+        }
+
+        /// <summary>Raises one companion's level to what its XP reaches (up to 5), one level at a time.</summary>
+        private static void LevelCompanion(PlayerDataSO data, string reason, bool showModal)
+        {
+            int target = Mathf.Min(ExperienceTable.LevelForXp(data.Experience), PlayerUnit.MaxLevel);
+            PlayerUnit hero = LiveCompanionFor(data);
+            if (hero != null && hero.Level > data.CurrentLevel) data.CurrentLevel = hero.Level;
+
+            while (data.CurrentLevel < target)
+            {
+                int level = data.CurrentLevel + 1;
+                string name = hero != null ? hero.UnitName : data.HeroClassType.ToString();
+                Debug.Log($"[PlayerProgressionManager] {name} reaches level {level} ({reason}).");
+
+                if (hero != null)
+                {
+                    hero.Level = level;          // the level's hit points, like the leader's
+                    data.SyncFromPlayer(hero);
+                }
+                data.CurrentLevel = level;
+                if (!showModal) continue;
+
+                data.PendingLevelUps++;
+                if (hero == null) continue;
+                LevelUpUIController ui = LevelUpUIController.Instance != null
+                    ? LevelUpUIController.Instance
+                    : FindAnyObjectByType<LevelUpUIController>(FindObjectsInactive.Include);
+                if (ui != null) ui.ShowLevelUpModal(level, hero);
+            }
         }
 
         /// <summary>A passed investigation, lockpick or dialogue skill check: 10 XP, once per check.</summary>
@@ -251,6 +317,9 @@ namespace CastleOfTheD20.Core
                 PlayerData.SyncFromPlayer(player);
                 return;
             }
+
+            // The level's pick waits until it is made (the window below, or later from the LEVEL UP mark)
+            PlayerData.PendingLevelUps++;
 
             // Open Level-Up UI Modal
             if (LevelUpUIController.Instance != null)
