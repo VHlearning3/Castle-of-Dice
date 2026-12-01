@@ -16439,8 +16439,8 @@ MonoBehaviour:
   teleportCooldown: 1
   teleportSound: {fileID: 0}
   requiredStoryFlag: Vargrave_CasimirTaken
-  lockedMessage: Black candle wax seals the path into the deep fen. Granny Bramble
-    said it opens only when the cult opens it.
+  lockedMessage: Black candle wax seals the path into the deep fen. The cult's note
+    in Elowen's Tower will tell you where they went.
   guardRoom: {fileID: 0}
 --- !u!65 &1210661148
 BoxCollider:

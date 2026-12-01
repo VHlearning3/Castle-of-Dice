@@ -94,6 +94,20 @@ namespace CastleOfTheD20.World
             set => lockedMessage = value;
         }
 
+        /// <summary>
+        /// What the door says while it waits for its story flag: a hint that follows the story (A Rose for Vargrave points at
+        /// the place that opens it), else the door's own message.
+        /// </summary>
+        public string LockedText
+        {
+            get
+            {
+                string hint = CastleOfTheD20.Economy.VargraveQuest.LockedHint(requiredStoryFlag);
+                if (!string.IsNullOrEmpty(hint)) return hint;
+                return string.IsNullOrEmpty(lockedMessage) ? "The way is shut." : lockedMessage;
+            }
+        }
+
         /// <summary>Whether the door waits for a story flag the save does not have yet.</summary>
         public bool IsStoryLocked => !string.IsNullOrEmpty(requiredStoryFlag) && !StoryFlags.Has(requiredStoryFlag);
 
@@ -280,7 +294,7 @@ namespace CastleOfTheD20.World
             // A door the story has not opened yet says why (A Rose for Vargrave)
             if (IsStoryLocked)
             {
-                CastleOfTheD20.UI.LockpickMinigameUI.ShowToast(string.IsNullOrEmpty(lockedMessage) ? "The way is shut." : lockedMessage);
+                CastleOfTheD20.UI.LockpickMinigameUI.ShowToast(LockedText);
                 return;
             }
 

@@ -602,7 +602,7 @@ namespace CastleOfTheD20.Editor
 
             Door(root, "Door_Marsh_SkullGate", W(10.8f, 15f), Yaw(0f), new Vector3(5f, 4f, 2.5f), VargraveZones.SkullScene, VargraveZones.SpawnSkullFromMarsh,
                 "SkullCave", "Enter the deep fen: " + VargraveZones.SkullName, VargraveQuest.CasimirTakenFlag,
-                "Black candle wax seals the path into the deep fen. Granny Bramble said it opens only when the cult opens it.");
+                "Black candle wax seals the path into the deep fen. The cult's note in Elowen's Tower will tell you where they went.");
             Spawn(root, VargraveZones.SpawnMarshFromSkull, W(10.2f, 12.2f), Yaw(180f));
 
             Vector3 granny = W(2.6f, 3.3f);
