@@ -3,6 +3,7 @@ using UnityEngine.UI;
 using TMPro;
 using CastleOfTheD20.Combat;
 using CastleOfTheD20.Core;
+using CastleOfTheD20.Data;
 using CastleOfTheD20.World;
 
 namespace CastleOfTheD20.UI
@@ -47,6 +48,8 @@ namespace CastleOfTheD20.UI
             public TMP_Text level;
             public TMP_Text key;
             public TMP_Text downLabel;
+            public GameObject levelUpBadge;
+            public bool shownLevelUp;
             public int shownHp = int.MinValue, shownMax = int.MinValue, shownLevel = int.MinValue;
             public bool shownLeader;
             public bool shownDown;
@@ -198,7 +201,66 @@ namespace CastleOfTheD20.UI
             slot.downLabel.text = "DOWN";
             slot.downLabel.color = new Color(0.95f, 0.35f, 0.30f, 1f);
             slot.downLabel.gameObject.SetActive(false);
+
+            slot.levelUpBadge = BuildLevelUpBadge(root.transform, classType);
+            slot.levelUpBadge.SetActive(false);
             return slot;
+        }
+
+        public const string LevelUpBadgeName = "LevelUp_Badge";
+        private static readonly Color BadgeGold = new Color(0.98f, 0.80f, 0.30f, 1f);
+
+        /// <summary>
+        /// "LEVEL UP" on the top of the portrait (BG3's level up ready mark, playtest 2026-12-01): the hero reached a
+        /// level whose pick is still to be made. A click opens that hero's level-up window.
+        /// </summary>
+        private static GameObject BuildLevelUpBadge(Transform parent, CharacterClassType classType)
+        {
+            GameObject badge = new GameObject(LevelUpBadgeName, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
+            badge.transform.SetParent(parent, false);
+            RectTransform r = (RectTransform)badge.transform;
+            r.anchorMin = new Vector2(0f, 1f);
+            r.anchorMax = new Vector2(1f, 1f);
+            r.pivot = new Vector2(0.5f, 0.5f);
+            r.anchoredPosition = new Vector2(0f, -2f);
+            r.sizeDelta = new Vector2(8f, 22f);
+
+            Image back = badge.GetComponent<Image>();
+            back.sprite = HudShapes.RoundedSquare;
+            back.type = Image.Type.Sliced;
+            back.pixelsPerUnitMultiplier = 3f;
+            back.color = BadgeGold;
+            back.raycastTarget = true;
+
+            Button button = badge.GetComponent<Button>();
+            button.targetGraphic = back;
+            CharacterClassType captured = classType;
+            button.onClick.AddListener(() => OpenLevelUp(captured));
+
+            TMP_Text text = Label("Text", badge.transform, 13f, TextAlignmentOptions.Center);
+            Stretch(text.rectTransform, 0f);
+            text.text = "LEVEL UP";
+            text.color = new Color(0.16f, 0.10f, 0.04f, 1f);
+            text.outlineWidth = 0f;
+            return badge;
+        }
+
+        /// <summary>Opens the level-up window of the hero of <paramref name="classType"/> (the badge's click).</summary>
+        public static bool OpenLevelUp(CharacterClassType classType)
+        {
+            PlayerUnit hero = HeroFor(classType);
+            LevelUpUIController ui = LevelUpUIController.Instance;
+            return hero != null && ui != null && ui.OpenPendingFor(hero);
+        }
+
+        /// <summary>Whether <paramref name="hero"/> has a level-up pick waiting that no window is showing yet.</summary>
+        public static bool HasLevelUpReady(PlayerUnit hero)
+        {
+            if (hero == null) return false;
+            PlayerDataSO data = hero.OwnProgression;
+            if (data == null || data.PendingLevelUps <= 0) return false;
+            LevelUpUIController ui = LevelUpUIController.Instance;
+            return ui == null || (!ui.IsModalOpen && !ui.IsQueuedFor(hero));
         }
 
         private static Image Child(string name, Transform parent, float inset, Color colour)
@@ -332,6 +394,14 @@ namespace CastleOfTheD20.UI
                     slot.shownLevel = hero.Level;
                     slot.level.text = "Lv" + hero.Level;
                 }
+
+                // LEVEL UP while a pick waits (picked while exploring, not mid-fight)
+                bool ready = !fighting && HasLevelUpReady(hero);
+                if (ready != slot.shownLevelUp)
+                {
+                    slot.shownLevelUp = ready;
+                    if (slot.levelUpBadge != null) slot.levelUpBadge.SetActive(ready);
+                }
             }
         }
 
@@ -371,6 +441,9 @@ namespace CastleOfTheD20.UI
 
         /// <summary>Tests: how many portraits the column holds (the chosen crew).</summary>
         public int SlotCount => builtCount;
+
+        /// <summary>Tests: whether slot <paramref name="index"/> shows the LEVEL UP mark.</summary>
+        public bool SlotShowsLevelUp(int index) => slots[index] != null && slots[index].shownLevelUp;
 
         /// <summary>Tests: whether slot <paramref name="index"/> shows the gold frame.</summary>
         public bool SlotIsLeader(int index) => slots[index] != null && slots[index].shownLeader;

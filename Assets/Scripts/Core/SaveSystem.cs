@@ -18,6 +18,8 @@ namespace CastleOfTheD20.Core
         public int characterClass = -1;
         public int currentLevel = 1;
         public int experience = 0;
+        /// <summary>Levels reached whose pick is still to be made (party XP, 2026-12-01). Older saves: 0.</summary>
+        public int pendingLevelUps = 0;
         public bool hasTough = false;
         public int maxHPBonus = 0;
         public int attributeBonusModifier = 0;
@@ -42,6 +44,7 @@ namespace CastleOfTheD20.Core
             if (data == null) return hero;
             hero.currentLevel = data.CurrentLevel;
             hero.experience = data.Experience;
+            hero.pendingLevelUps = data.PendingLevelUps;
             hero.hasTough = data.HasTough;
             hero.maxHPBonus = data.MaxHPBonus;
             hero.attributeBonusModifier = data.AttributeBonusModifier;
@@ -68,6 +71,7 @@ namespace CastleOfTheD20.Core
             data.ScrapMetal = scrap;
             data.CurrentLevel = currentLevel;
             data.Experience = experience;
+            data.PendingLevelUps = pendingLevelUps;
             data.HasTough = hasTough;
             data.MaxHPBonus = maxHPBonus;
             data.AttributeBonusModifier = attributeBonusModifier;
@@ -150,6 +154,8 @@ namespace CastleOfTheD20.Core
 
         // Version 7 (BG3 rules, 2026-11-30): the leader's life state (0 up, 1 downed, 2 dead). Older saves: up.
         public int lifeState = 0;
+        /// <summary>The leader's level-up picks still to be made (party XP, 2026-12-01). Older saves: 0.</summary>
+        public int pendingLevelUps = 0;
         /// <summary>Index of the leader (the controlled hero) in <see cref="party"/>.</summary>
         public int leaderIndex = 0;
 
@@ -256,6 +262,7 @@ namespace CastleOfTheD20.Core
             {
                 save.currentLevel = dataSO.CurrentLevel;
                 save.experience = dataSO.Experience;
+                save.pendingLevelUps = dataSO.PendingLevelUps;
                 save.hasTough = dataSO.HasTough;
                 save.maxHPBonus = dataSO.MaxHPBonus;
                 save.attributeBonusModifier = dataSO.AttributeBonusModifier;
@@ -371,6 +378,7 @@ namespace CastleOfTheD20.Core
                 targetSO.ResetData();
                 targetSO.CurrentLevel = save.currentLevel;
                 targetSO.Experience = save.experience;
+                targetSO.PendingLevelUps = save.pendingLevelUps;
                 targetSO.HasTough = save.hasTough;
                 targetSO.MaxHPBonus = save.maxHPBonus;
                 targetSO.AttributeBonusModifier = save.attributeBonusModifier;
@@ -560,6 +568,7 @@ namespace CastleOfTheD20.Core
                 characterClass = save.characterClass,
                 currentLevel = save.currentLevel,
                 experience = save.experience,
+                pendingLevelUps = save.pendingLevelUps,
                 hasTough = save.hasTough,
                 maxHPBonus = save.maxHPBonus,
                 attributeBonusModifier = save.attributeBonusModifier,

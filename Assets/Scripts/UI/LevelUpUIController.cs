@@ -68,11 +68,38 @@ namespace CastleOfTheD20.UI
         private int pendingMilestoneLevel = 2;
         private PlayerUnit cachedPlayerUnit;
 
-        // Levels reached while the window was already open (two milestones from one battle): each gets its own choice
-        private readonly Queue<int> queuedLevels = new Queue<int>();
+        // Levels reached while the window was already open (two milestones from one battle, or the companions'
+        // levels from the same XP, playtest 2026-12-01): each gets its own choice, for its own hero
+        private readonly Queue<(int level, PlayerUnit hero)> queuedLevels = new Queue<(int level, PlayerUnit hero)>();
 
         /// <summary>Level-ups waiting for their own window.</summary>
         public int QueuedLevelUps => queuedLevels.Count;
+
+        /// <summary>The hero the open window (or the last one) chooses for.</summary>
+        public PlayerUnit PendingHero => cachedPlayerUnit;
+
+        /// <summary>Whether a window for <paramref name="hero"/> waits in the queue.</summary>
+        public bool IsQueuedFor(PlayerUnit hero)
+        {
+            foreach ((int level, PlayerUnit queued) entry in queuedLevels)
+            {
+                if (entry.queued == hero) return true;
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// Opens the window for the next pick <paramref name="hero"/> still has to make (the LEVEL UP mark on the
+        /// party frame). Returns false when no pick waits or another window is open.
+        /// </summary>
+        public bool OpenPendingFor(PlayerUnit hero)
+        {
+            if (hero == null || IsModalOpen) return false;
+            PlayerDataSO data = hero.OwnProgression;
+            if (data == null || data.PendingLevelUps <= 0) return false;
+            ShowLevelUpModal(data.NextPendingLevel, hero);
+            return true;
+        }
 
         #endregion
 
@@ -190,7 +217,7 @@ namespace CastleOfTheD20.UI
         {
             if (IsModalOpen)
             {
-                queuedLevels.Enqueue(newLevel);
+                queuedLevels.Enqueue((newLevel, player != null ? player : Party.Leader));
                 return;
             }
 
@@ -248,7 +275,10 @@ namespace CastleOfTheD20.UI
 
             if (titleText != null)
             {
-                titleText.text = $"LEVEL UP! - LEVEL {pendingMilestoneLevel}";
+                // Whose choice this is: every hero of the party levels up (playtest 2026-12-01)
+                string who = cachedPlayerUnit != null && !string.IsNullOrEmpty(cachedPlayerUnit.UnitName) && PartyHasCompanions()
+                    ? cachedPlayerUnit.UnitName.ToUpperInvariant() + " - " : string.Empty;
+                titleText.text = $"LEVEL UP! - {who}LEVEL {pendingMilestoneLevel}";
             }
 
             if (milestoneSubtitleText != null)
@@ -259,6 +289,23 @@ namespace CastleOfTheD20.UI
             }
 
             Debug.Log($"[LevelUpUIController] Level-up modal displayed for Level {pendingMilestoneLevel} ({milestoneName}).");
+        }
+
+        private static bool PartyHasCompanions()
+        {
+            return Party.Members.Count > 1;
+        }
+
+        /// <summary>
+        /// The pick's level for the hero. The level (and its hit points) arrived with the XP, so it only ever rises
+        /// here: a second window for a lower level must not take the hero's later level back.
+        /// </summary>
+        private void RaiseLevelForPick()
+        {
+            if (cachedPlayerUnit != null && cachedPlayerUnit.Level < pendingMilestoneLevel)
+            {
+                cachedPlayerUnit.Level = pendingMilestoneLevel;
+            }
         }
 
         /// <summary>
@@ -388,7 +435,7 @@ namespace CastleOfTheD20.UI
 
             if (cachedPlayerUnit != null)
             {
-                cachedPlayerUnit.Level = pendingMilestoneLevel;
+                RaiseLevelForPick();
                 cachedPlayerUnit.ApplyHeroResilience(ResilienceHitPoints);
             }
 
@@ -403,7 +450,7 @@ namespace CastleOfTheD20.UI
 
             if (cachedPlayerUnit != null)
             {
-                cachedPlayerUnit.Level = pendingMilestoneLevel;
+                RaiseLevelForPick();
                 if (!cachedPlayerUnit.TakeToughFeat()) return;
             }
 
@@ -416,7 +463,7 @@ namespace CastleOfTheD20.UI
 
             if (cachedPlayerUnit != null)
             {
-                cachedPlayerUnit.Level = pendingMilestoneLevel;
+                RaiseLevelForPick();
                 if (!cachedPlayerUnit.RaisePrimaryAttribute()) return;
             }
 
@@ -528,7 +575,7 @@ namespace CastleOfTheD20.UI
                 upgradedName = cachedPlayerUnit.ActiveAbilities[slotIndex].AbilityName;
             }
 
-            cachedPlayerUnit.Level = pendingMilestoneLevel;
+            RaiseLevelForPick();
             bool success = cachedPlayerUnit.UpgradeAbilityToRank2(slotIndex);
 
             if (success)
@@ -553,8 +600,14 @@ namespace CastleOfTheD20.UI
                 FloatingCombatText.Instance.ShowText(playerPos, "LEVEL UP!\n" + floatingFeedback, UITheme.CoinGold);
             }
 
-            // 3. Save Game State
-            SaveSystem.SaveGame(PlayerDataSO.Session, cachedPlayerUnit);
+            // 3. This level's pick is made: one less waiting for this hero (the party frame's LEVEL UP mark)
+            PlayerDataSO heroData = cachedPlayerUnit != null ? cachedPlayerUnit.OwnProgression : PlayerDataSO.Session;
+            if (heroData != null && heroData.PendingLevelUps > 0) heroData.PendingLevelUps--;
+
+            // Save Game State. The save's hero is always the leader: a companion's pick is already in its own store,
+            // and saving with the companion would write the companion into the leader's session.
+            PlayerUnit leader = cachedPlayerUnit != null && cachedPlayerUnit.IsCompanion ? Party.Leader : cachedPlayerUnit;
+            SaveSystem.SaveGame(PlayerDataSO.Session, leader);
 
             // 4. Refresh HUD
             if (PlayerHUD.Instance != null)
@@ -565,10 +618,14 @@ namespace CastleOfTheD20.UI
             // 5. Close Modal & re-enable movement
             CloseLevelUpModal();
 
-            // 6. A second level reached at the same time gets its own choice
-            if (queuedLevels.Count > 0)
+            // 6. A second level reached at the same time gets its own choice (the companions' levels follow the
+            // leader's, one hero at a time)
+            while (queuedLevels.Count > 0)
             {
-                ShowLevelUpModal(queuedLevels.Dequeue(), cachedPlayerUnit);
+                (int level, PlayerUnit hero) next = queuedLevels.Dequeue();
+                if (next.hero == null) continue; // a hero who is no longer in the scene picks later from the mark
+                ShowLevelUpModal(next.level, next.hero);
+                break;
             }
         }
 
