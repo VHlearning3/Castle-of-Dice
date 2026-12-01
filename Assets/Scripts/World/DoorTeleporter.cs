@@ -192,7 +192,7 @@ namespace CastleOfTheD20.World
             }
 
             // The Library's side door stays shut for heroes who may not use it
-            if (IsRogueOnlyDestination(targetSceneName) && !CanUseDoor(targetSceneName, Party.Leader))
+            if (IsRogueOnlyDestination(targetSceneName) && !CanPartyUseDoor(targetSceneName, Party.Leader))
             {
                 Transform frame = transform.parent;
                 for (int i = 0; frame != null && i < frame.childCount; i++)
@@ -216,6 +216,15 @@ namespace CastleOfTheD20.World
         public static bool CanUseDoor(string sceneName, PlayerUnit hero)
         {
             return !IsRogueOnlyDestination(sceneName) || LockpickInteraction.CanPickLocks(hero);
+        }
+
+        /// <summary>
+        /// Like <see cref="CanUseDoor"/>, but a Rogue travelling in the party opens the way for whoever is in control
+        /// (playtest 2026-12-01: Sylvaine in the party could not open her own trail).
+        /// </summary>
+        public static bool CanPartyUseDoor(string sceneName, PlayerUnit hero)
+        {
+            return !IsRogueOnlyDestination(sceneName) || LockpickInteraction.PartyCanPickLocks(hero);
         }
 
         #endregion
@@ -314,7 +323,7 @@ namespace CastleOfTheD20.World
             if (IsRogueOnlyDestination(targetSceneName))
             {
                 PlayerUnit hero = playerObj.GetComponent<PlayerUnit>() ?? playerObj.GetComponentInParent<PlayerUnit>();
-                if (!CanUseDoor(targetSceneName, hero))
+                if (!CanPartyUseDoor(targetSceneName, hero))
                 {
                     CastleOfTheD20.UI.LockpickMinigameUI.ShowToast(HiddenTrailLockedMessage);
                     return;

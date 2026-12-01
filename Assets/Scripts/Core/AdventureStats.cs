@@ -36,6 +36,16 @@ namespace CastleOfTheD20.Core
             Deaths = Mathf.Max(0, deaths);
         }
 
+        /// <summary>
+        /// Keeps the falls of this session after a save of the same adventure was loaded mid-play (Game Over's Load
+        /// Autosave): the autosave was written before the lost fight, so it does not know the fall yet
+        /// (playtest 2026-12-01: "Times fallen: 0" after three Game Overs).
+        /// </summary>
+        public static void KeepFallsThroughLoad(int deathsBeforeLoad)
+        {
+            Deaths = Mathf.Max(Deaths, deathsBeforeLoad);
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void Hook()
         {

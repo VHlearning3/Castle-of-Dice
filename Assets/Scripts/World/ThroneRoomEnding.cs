@@ -164,7 +164,7 @@ namespace CastleOfTheD20.World
         /// <summary>The closing numbers of the secret ending.</summary>
         public static string BuildTowerCleansedStatsText(PlayerUnit hero)
         {
-            string heroName = hero != null && !string.IsNullOrEmpty(hero.UnitName) ? hero.UnitName : "The hero";
+            string heroName = PartyHeadlineNames(hero);
             int gold = InventoryManager.Instance != null ? InventoryManager.Instance.CurrentGold : 0;
             return $"<b>{heroName}</b> cleansed the Tower and kept Oakhaven safe\n\n" +
                    $"Combat turns taken:   <color=#ffd34d><b>{AdventureStats.TurnsTaken}</b></color>\n" +
@@ -588,10 +588,41 @@ namespace CastleOfTheD20.World
 
         #region Stats & Credits
 
+        /// <summary>
+        /// Who the stats screen credits: <paramref name="hero"/> first, then the rest of the party who are still alive
+        /// ("Elisa, Fennick and Wren", playtest 2026-12-01). "The hero" when there is nobody to name.
+        /// </summary>
+        public static string PartyHeadlineNames(PlayerUnit hero)
+        {
+            if (hero == null || string.IsNullOrEmpty(hero.UnitName)) return "The hero";
+
+            List<string> names = new List<string> { hero.UnitName };
+            List<PlayerUnit> heroes = new List<PlayerUnit>(Party.MaxSize + 1);
+            Party.GetRegistered(heroes);
+            for (int i = 0; i < heroes.Count; i++)
+            {
+                PlayerUnit member = heroes[i];
+                if (member == null || ReferenceEquals(member, hero) || member.IsDead) continue;
+                if (string.IsNullOrEmpty(member.UnitName) || names.Contains(member.UnitName)) continue;
+                names.Add(member.UnitName);
+            }
+            return JoinNames(names);
+        }
+
+        /// <summary>"A", "A and B", "A, B and C".</summary>
+        public static string JoinNames(IList<string> names)
+        {
+            if (names == null || names.Count == 0) return "The hero";
+            if (names.Count == 1) return names[0];
+            System.Text.StringBuilder text = new System.Text.StringBuilder(names[0]);
+            for (int i = 1; i < names.Count - 1; i++) text.Append(", ").Append(names[i]);
+            return text.Append(" and ").Append(names[names.Count - 1]).ToString();
+        }
+
         /// <summary>Lines of the stats screen for the adventure that just ended.</summary>
         public static string BuildStatsText(PlayerUnit hero)
         {
-            string heroName = hero != null && !string.IsNullOrEmpty(hero.UnitName) ? hero.UnitName : "The hero";
+            string heroName = PartyHeadlineNames(hero);
             int gold = InventoryManager.Instance != null ? InventoryManager.Instance.CurrentGold : 0;
             return $"<b>{heroName}</b> broke the curse of the Castle of Dice\n\n" +
                    $"Combat turns taken:   <color=#ffd34d><b>{AdventureStats.TurnsTaken}</b></color>\n" +

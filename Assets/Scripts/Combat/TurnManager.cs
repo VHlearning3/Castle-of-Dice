@@ -267,9 +267,19 @@ namespace CastleOfTheD20.Combat
         {
             if (!isCombatActive || unit == null || !unit.IsAlive || activeUnits.Contains(unit)) return;
 
+            EnsureEnemyInitialized(unit);
             activeUnits.Add(unit);
             unit.OnUnitDied += HandleUnitDied;
             Debug.Log($"[TurnManager] {unit.UnitName} joined the battle.");
+        }
+
+        /// <summary>
+        /// An enemy shown only as its fight begins (a mimic in its chest, the King, the Mirror Twin) has not run its
+        /// own Start yet: set its name and stats now, before initiative and the turn banner use them.
+        /// </summary>
+        private static void EnsureEnemyInitialized(CombatUnit unit)
+        {
+            if (unit is EnemyUnit) unit.EnsureInitialized();
         }
 
         /// <summary>
@@ -292,6 +302,7 @@ namespace CastleOfTheD20.Combat
             {
                 if (unit != null && unit.IsAlive && !activeUnits.Contains(unit))
                 {
+                    EnsureEnemyInitialized(unit);
                     activeUnits.Add(unit);
                     unit.OnUnitDied += HandleUnitDied;
                 }
