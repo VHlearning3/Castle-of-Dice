@@ -18,15 +18,29 @@ BLEND = os.path.join(ROOT, "BlenderSources", "Tavern_Interior.blend")
 random.seed(11)
 
 # ---------------------------------------------------------------- layout (Unity coordinates)
-RX, RZ = 12.0, 9.0          # interior half sizes: x -12..12, z -9..9
+# The room was 24 x 18 (x -12..12, z -9..9). Vili 2026-12-01: bigger, so the hero-height guests fit. The layout is
+# still written in the old room's numbers and spread with X()/Z(): the room, the galleries and the gaps between
+# things grow by SX/SZ, while tables, chairs, barrels and every other piece keep their own size.
+SX, SZ = 1.25, 1.25
+
+
+def X(x):
+    return x * SX
+
+
+def Z(z):
+    return z * SZ
+
+
+RX, RZ = X(12.0), Z(9.0)    # interior half sizes: x -15..15, z -11.25..11.25
 WALL_T = 0.8                # wall thickness (outside the room)
 WALL_H = 11.0
 GAL_Y = 5.2                 # gallery walking height
 GAL_T = 0.35                # gallery slab thickness
-GAL_N_Z = 4.0               # north gallery inner edge (z 4..9)
-GAL_E_X = 7.0               # east gallery inner edge (x 7..12)
-DOOR_X, DOOR_W, DOOR_H = -6.0, 3.2, 5.0      # entrance in the south wall
-STAIR_X0, STAIR_X1, STAIR_Z0, STAIR_Z1 = 0.5, GAL_E_X, -RZ + 0.1, -RZ + 2.7   # rises towards +x
+GAL_N_Z = Z(4.0)            # north gallery inner edge (z 5..11.25)
+GAL_E_X = X(7.0)            # east gallery inner edge (x 8.75..15)
+DOOR_X, DOOR_W, DOOR_H = X(-6.0), 3.2, 5.0   # entrance in the south wall
+STAIR_X0, STAIR_X1, STAIR_Z0, STAIR_Z1 = X(0.5), GAL_E_X, -RZ + 0.1, -RZ + 2.7   # rises towards +x
 STEP_COUNT = 13
 
 
@@ -208,8 +222,8 @@ g_spots = empty("Spots", (0, 0, 0), root)
 m = Mesh("Floor"); m.box((0, -0.25, 0), (2 * RX + 2 * WALL_T, 0.5, 2 * RZ + 2 * WALL_T), M_FLOOR); m.finish(g_shell)
 m = Mesh("Rug")
 # rug and trim stand clear of the floor and of each other (coplanar faces flickered, Vili 2026-10-07)
-m.box((-2.5, 0.04, -2.0), (7.0, 0.04, 4.6), M_PROPS, "rug")
-m.box((-2.5, 0.022, -2.0), (7.4, 0.024, 5.0), M_PROPS, "rug_trim", skip=("-y",))
+m.box((X(-2.5), 0.04, Z(-2.0)), (X(7.0), 0.04, Z(4.6)), M_PROPS, "rug")
+m.box((X(-2.5), 0.022, Z(-2.0)), (X(7.0) + 0.4, 0.024, Z(4.6) + 0.4), M_PROPS, "rug_trim", skip=("-y",))
 m.finish(g_furn)
 
 # ---------------------------------------------------------------- walls
@@ -265,17 +279,17 @@ def window(name, c, wall_axis, parent, w=1.6, h=2.6):
         mm.box((x + sgn * 0.06, y + 0.2, z), (0.1, 0.1, w), M_PROPS, "iron")
     return mm.finish(parent)
 
-window("Window_North_1", (-6, 8.0, RZ - 0.02), 'z', W["N"])
-window("Window_North_2", (5, 8.0, RZ - 0.02), 'z', W["N"])
-window("Window_West_1", (-RX + 0.02, 3.2, -6.0), 'x', W["W"])
-window("Window_West_2", (-RX + 0.02, 8.0, 4.5), 'x', W["W"])
-window("Window_East_1", (RX - 0.02, 8.0, -3.0), 'x', W["E"])
-window("Window_South_1", (-10.0, 3.2, -RZ + 0.02), 'z', W["SW"])
-window("Window_South_2", (5.0, 8.4, -RZ + 0.02), 'z', W["SE"])
+window("Window_North_1", (X(-6), 8.0, RZ - 0.02), 'z', W["N"])
+window("Window_North_2", (X(5), 8.0, RZ - 0.02), 'z', W["N"])
+window("Window_West_1", (-RX + 0.02, 3.2, Z(-6.0)), 'x', W["W"])
+window("Window_West_2", (-RX + 0.02, 8.0, Z(4.5)), 'x', W["W"])
+window("Window_East_1", (RX - 0.02, 8.0, Z(-3.0)), 'x', W["E"])
+window("Window_South_1", (X(-10.0), 3.2, -RZ + 0.02), 'z', W["SW"])
+window("Window_South_2", (X(5.0), 8.4, -RZ + 0.02), 'z', W["SE"])
 
 # ---------------------------------------------------------------- fireplace (west wall)
 m = Mesh("Fireplace")
-fz = -1.0
+fz = Z(-1.0)
 # Stone hearth with a real firebox (Vili 2026-10-10: the old block had no front face, so the plank wall showed through).
 # The flames are a particle effect made at runtime (TavernDressing).
 HF = -RX + 1.4                     # hearth front face
@@ -310,7 +324,7 @@ empty("Light_Fire", (-RX + 2.2, 1.6, fz), g_lights)
 m = Mesh("Firewood")
 for row in range(3):
     for k in range(4 - row):
-        m.cyl((-RX + 0.1, 0.2 + row * 0.36, -5.0 + k * 0.38 + row * 0.19), 0.18, 1.0, M_PROPS, "wood", seg=6, axis="x")
+        m.cyl((-RX + 0.1, 0.2 + row * 0.36, Z(-5.0) + k * 0.38 + row * 0.19), 0.18, 1.0, M_PROPS, "wood", seg=6, axis="x")
 m.finish(g_furn)
 
 # ---------------------------------------------------------------- galleries (north and east), posts, braces
@@ -344,8 +358,8 @@ ge.box((GAL_E_X + 0.25, GAL_Y - GAL_T - 0.3, (-RZ + GAL_N_Z) / 2), (0.5, 0.6, RZ
 railing(ge, STAIR_Z1 + 0.1, GAL_N_Z, GAL_E_X + 0.1, 'z')
 o_ge = ge.finish(g_shell)
 
-posts = [(-8.0, GAL_N_Z + 0.25), (-2.0, GAL_N_Z + 0.25), (3.0, GAL_N_Z + 0.25), (GAL_E_X + 0.25, GAL_N_Z + 0.25),
-         (GAL_E_X + 0.25, -1.5), (GAL_E_X + 0.25, STAIR_Z1 + 0.1)]
+posts = [(X(-8.0), GAL_N_Z + 0.25), (X(-2.0), GAL_N_Z + 0.25), (X(3.0), GAL_N_Z + 0.25), (GAL_E_X + 0.25, GAL_N_Z + 0.25),
+         (GAL_E_X + 0.25, Z(-1.5)), (GAL_E_X + 0.25, STAIR_Z1 + 0.1)]
 for i, (x, z) in enumerate(posts):
     mm = Mesh("Post_%d" % (i + 1))
     tall = GAL_Y + 1.4
@@ -361,7 +375,7 @@ for i, (x, z) in enumerate(posts):
     mm.finish(g_frame)
 # big diagonal braces on the east wall upstairs (the timber frame look of the reference; no beams across the open room, the camera looks down through it)
 m = Mesh("Wall_Braces")
-for (x, z, rx) in [(RX - 0.2, -5.5, 1), (RX - 0.2, 1.5, -1)]:
+for (x, z, rx) in [(RX - 0.2, Z(-5.5), 1), (RX - 0.2, Z(1.5), -1)]:
     # a long diagonal brace on the east wall, upstairs
     ang = math.degrees(math.atan2(3.6, 4.8))
     bm_len = math.hypot(3.6, 4.8)
@@ -379,8 +393,8 @@ for (x, z, rx) in [(RX - 0.2, -5.5, 1), (RX - 0.2, 1.5, -1)]:
     q = {"a": (0, 1, 3, 2), "b": (4, 6, 7, 5), "c": (0, 4, 5, 1), "d": (2, 3, 7, 6), "e": (0, 2, 6, 4), "f": (1, 5, 7, 3)}
     for k, idx in q.items():
         m.face([corners[i] for i in idx], M_WOOD, ref_u=(cx, cy, cz))
-m.box((RX - 0.2, GAL_Y + 0.4, -2.0), (0.3, 0.4, 13.5), M_WOOD)
-m.box((-RX + 0.2, GAL_Y + 0.4, 6.5), (0.3, 0.4, 5.0), M_WOOD)
+m.box((RX - 0.2, GAL_Y + 0.4, Z(-2.0)), (0.3, 0.4, Z(13.5)), M_WOOD)
+m.box((-RX + 0.2, GAL_Y + 0.4, Z(6.5)), (0.3, 0.4, Z(5.0)), M_WOOD)
 m.finish(W["E"])
 
 # ---------------------------------------------------------------- stairs (south wall, up to the east gallery)
@@ -425,28 +439,31 @@ o_ramp = m.finish(o_stairs)
 
 # ---------------------------------------------------------------- bar (north-west, under the gallery)
 m = Mesh("Bar")
-BX0, BX1, BZ = -11.6, -4.6, 1.8
+# the bar keeps its size and its place against the west wall (everything below is measured from BX0)
+BX0 = -RX + 0.4
+BX1, BZ = BX0 + 7.0, Z(1.8)
+BZR = GAL_N_Z - 0.2                 # the return runs back to under the gallery edge
 m.box(((BX0 + BX1) / 2, 0.8, BZ), (BX1 - BX0, 1.6, 1.0), M_WOOD)                  # front run
-m.box((BX1 - 0.5, 0.8, (BZ + 3.8) / 2 + 0.25), (1.0, 1.6, 3.8 - BZ + 0.5), M_WOOD)   # return towards the wall
+m.box((BX1 - 0.5, 0.8, (BZ + BZR) / 2 + 0.25), (1.0, 1.6, BZR - BZ + 0.5), M_WOOD)   # return towards the wall
 m.box(((BX0 + BX1) / 2, 1.66, BZ - 0.05), (BX1 - BX0 + 0.3, 0.12, 1.3), M_FLOOR)    # counter top
-m.box((BX1 - 0.5, 1.66, (BZ + 3.8) / 2 + 0.25), (1.3, 0.12, 3.8 - BZ + 0.6), M_FLOOR)
+m.box((BX1 - 0.5, 1.66, (BZ + BZR) / 2 + 0.25), (1.3, 0.12, BZR - BZ + 0.6), M_FLOOR)
 for i in range(7):  # vertical boards on the front
     m.box((BX0 + 0.5 + i, 0.8, BZ - 0.52), (0.08, 1.5, 0.06), M_PROPS, "wood_dark")
 # things on the counter
-for (x, z) in [(-10.5, 1.8), (-9.2, 1.6), (-6.4, 1.9)]:
+for (x, z) in [(BX0 + 1.1, BZ), (BX0 + 2.4, BZ - 0.2), (BX0 + 5.2, BZ + 0.1)]:
     m.cyl((x, 1.72, z), 0.17, 0.42, M_PROPS, "wood_light", seg=8)
     m.cyl((x, 2.14, z), 0.15, 0.08, M_PROPS, "foam", seg=8)
-m.cyl((-7.8, 1.72, 1.7), 0.08, 0.5, M_PROPS, "bottle_g", seg=6, r_top=0.05)
-m.box((-8.4, 1.75, 1.8), (0.7, 0.06, 0.5), M_PROPS, "cloth")
+m.cyl((BX0 + 3.8, 1.72, BZ - 0.1), 0.08, 0.5, M_PROPS, "bottle_g", seg=6, r_top=0.05)
+m.box((BX0 + 3.2, 1.75, BZ), (0.7, 0.06, 0.5), M_PROPS, "cloth")
 o_bar = m.finish(g_furn)
-empty("Light_Bar", (-8.0, 3.4, 2.8), g_lights)
-empty("Spot_Barkeep", (-8.0, 0, 3.2), g_spots)
+empty("Light_Bar", (BX0 + 3.6, 3.4, BZ + 1.0), g_lights)
+empty("Spot_Barkeep", (BX0 + 3.6, 0, BZ + 1.4), g_spots)
 
 m = Mesh("Bar_Shelves")
 for k, y in enumerate((2.2, 3.2, 4.1)):
-    m.box((-8.0, y, RZ - 0.35), (6.5, 0.12, 0.6), M_WOOD)
+    m.box((BX0 + 3.6, y, RZ - 0.35), (6.5, 0.12, 0.6), M_WOOD)
     for j in range(9):
-        x = -10.8 + j * 0.7
+        x = BX0 + 0.8 + j * 0.7
         kind = (j + k) % 4
         if kind == 0:
             m.cyl((x, y + 0.06, RZ - 0.35), 0.1, 0.55, M_PROPS, random.choice(["bottle_g", "bottle_r"]), seg=6, r_top=0.05)
@@ -456,18 +473,19 @@ for k, y in enumerate((2.2, 3.2, 4.1)):
             m.box((x, y + 0.3, RZ - 0.45), (0.5, 0.5, 0.06), M_PROPS, "plate", rot_y=0)
         else:
             m.cyl((x, y + 0.06, RZ - 0.35), 0.12, 0.3, M_PROPS, "iron", seg=6)
-for x in (-11.2, -4.8):
+for x in (BX0 + 0.4, BX0 + 6.8):
     m.box((x, 3.15, RZ - 0.35), (0.14, 2.2, 0.6), M_WOOD)
 m.finish(g_furn)
 
 # kegs on a rack behind the bar (west end)
 m = Mesh("Kegs")
-m.box((-10.9, 0.5, 6.2), (1.6, 1.0, 3.6), M_WOOD)
-for k, z in enumerate((5.0, 6.2, 7.4)):
-    m.cyl((-11.6, 1.6, z), 0.55, 1.4, M_PROPS, "wood", seg=10, axis='x')
-    for bx in (-11.4, -10.5):
+KZ = Z(6.2)
+m.box((-RX + 1.1, 0.5, KZ), (1.6, 1.0, 3.6), M_WOOD)
+for k, z in enumerate((KZ - 1.2, KZ, KZ + 1.2)):
+    m.cyl((-RX + 0.4, 1.6, z), 0.55, 1.4, M_PROPS, "wood", seg=10, axis='x')
+    for bx in (-RX + 0.6, -RX + 1.5):
         m.cyl((bx, 1.6, z), 0.58, 0.12, M_PROPS, "iron", seg=10, axis='x')
-    m.cyl((-10.2, 1.5, z), 0.06, 0.25, M_PROPS, "brass", seg=6, axis='x')
+    m.cyl((-RX + 1.8, 1.5, z), 0.06, 0.25, M_PROPS, "brass", seg=6, axis='x')
 m.finish(g_furn)
 
 # ---------------------------------------------------------------- tables
@@ -526,15 +544,20 @@ def round_table(name, x, z, parent=g_furn, food=True):
         chair(mm, x + math.sin(r) * 1.55, z + math.cos(r) * 1.55, a + 180)
     return mm.finish(parent)
 
-rect_table("Table_1", -8.2, -6.0)
-round_table("Table_2", -2.6, -1.4)
-rect_table("Table_3", 2.6, -3.2)
-rect_table("Table_4", -7.8, -1.6, food=False)
-round_table("Table_5", 2.8, 1.6)
-rect_table("Table_6", 9.6, -3.5, rot=90)
-rect_table("Table_7", 9.6, 1.4, rot=90, food=False)
+TABLES = {  # old-room centres; the table and its chairs keep their size, the gaps between tables grow
+    "Table_1": (-8.2, -6.0), "Table_2": (-2.6, -1.4), "Table_3": (2.6, -3.2), "Table_4": (-7.8, -1.6),
+    "Table_5": (2.8, 1.6), "Table_6": (9.6, -3.5), "Table_7": (9.6, 1.4),
+}
+T = {k: (X(x), Z(z)) for k, (x, z) in TABLES.items()}
+rect_table("Table_1", *T["Table_1"])
+round_table("Table_2", *T["Table_2"])
+rect_table("Table_3", *T["Table_3"])
+rect_table("Table_4", *T["Table_4"], food=False)
+round_table("Table_5", *T["Table_5"])
+rect_table("Table_6", *T["Table_6"], rot=90)
+rect_table("Table_7", *T["Table_7"], rot=90, food=False)
 # upstairs tables sit against the north wall so the gallery keeps a walkway along its railing
-for _o in (rect_table("Table_Upper_1", -4.0, 7.5, rot=90, food=False), rect_table("Table_Upper_2", 3.0, 7.5, rot=90)):
+for _o in (rect_table("Table_Upper_1", X(-4.0), RZ - 1.5, rot=90, food=False), rect_table("Table_Upper_2", X(3.0), RZ - 1.5, rot=90)):
     _o.location.z += GAL_Y   # Blender z is Unity y
 
 # candle stands (tall candelabras) and wall sconces
@@ -549,10 +572,10 @@ def candelabra(name, x, z, parent=g_furn):
         mm.cyl((x + dx, top, z), 0.05, 0.16, M_GLOW, seg=5, r_top=0.0)
     return mm.finish(parent)
 
-candelabra("Candelabra_1", -3.2, -6.9)
-candelabra("Candelabra_2", 5.6, -0.4)
-empty("Light_Hall_South", (-1.5, 3.2, -5.0), g_lights)
-empty("Light_Hall_East", (5.0, 3.2, 0.5), g_lights)
+candelabra("Candelabra_1", X(-3.2), Z(-6.9))
+candelabra("Candelabra_2", X(5.6), Z(-0.4))
+empty("Light_Hall_South", (X(-1.5), 3.2, Z(-5.0)), g_lights)
+empty("Light_Hall_East", (X(5.0), 3.2, Z(0.5)), g_lights)
 
 def sconce(name, pos, facing, parent):  # facing: unit (x, z) pointing into the room
     mm = Mesh(name)
@@ -565,22 +588,23 @@ def sconce(name, pos, facing, parent):  # facing: unit (x, z) pointing into the 
     mm.cyl((x + fx * 0.45, y + 0.28, z + fz * 0.45), 0.05, 0.16, M_GLOW, seg=5, r_top=0.0)
     return mm.finish(parent)
 
-sconce("Sconce_West", (-RX + 0.1, 3.6, -5.2), (1, 0), W["W"])
-sconce("Sconce_South", (-1.0, 3.6, -RZ + 0.1), (0, 1), W["SE"])
-sconce("Sconce_East", (RX - 0.1, 3.6, -1.0), (-1, 0), W["E"])
-sconce("Sconce_Upper_North", (-1.0, GAL_Y + 2.4, RZ - 0.1), (0, -1), W["N"])
-sconce("Sconce_Upper_East", (RX - 0.1, GAL_Y + 2.4, 2.5), (-1, 0), W["E"])
-empty("Light_Upper", (2.0, GAL_Y + 3.0, 6.0), g_lights)
-empty("Light_Upper_East", (10.0, GAL_Y + 3.0, -4.0), g_lights)
+sconce("Sconce_West", (-RX + 0.1, 3.6, Z(-5.2)), (1, 0), W["W"])
+sconce("Sconce_South", (X(-1.0), 3.6, -RZ + 0.1), (0, 1), W["SE"])
+sconce("Sconce_East", (RX - 0.1, 3.6, Z(-1.0)), (-1, 0), W["E"])
+sconce("Sconce_Upper_North", (X(-1.0), GAL_Y + 2.4, RZ - 0.1), (0, -1), W["N"])
+sconce("Sconce_Upper_East", (RX - 0.1, GAL_Y + 2.4, Z(2.5)), (-1, 0), W["E"])
+empty("Light_Upper", (X(2.0), GAL_Y + 3.0, Z(6.0)), g_lights)
+empty("Light_Upper_East", (X(10.0), GAL_Y + 3.0, Z(-4.0)), g_lights)
 
 # ---------------------------------------------------------------- gallery storage, bookshelf, extras
 m = Mesh("Bookshelf")
 bx = RX - 0.35
-m.box((bx, 1.6, 4.6), (0.6, 3.2, 2.4), M_WOOD, skip=("-x",))
+BKZ = Z(4.6)
+m.box((bx, 1.6, BKZ), (0.6, 3.2, 2.4), M_WOOD, skip=("-x",))
 for k, y in enumerate((0.5, 1.4, 2.3)):
-    m.box((bx - 0.05, y, 4.6), (0.5, 0.08, 2.2), M_WOOD)
-    zc = 3.65
-    while zc < 5.5:
+    m.box((bx - 0.05, y, BKZ), (0.5, 0.08, 2.2), M_WOOD)
+    zc = BKZ - 0.95
+    while zc < BKZ + 0.9:
         t = random.uniform(0.12, 0.22)
         h = random.uniform(0.5, 0.75)
         m.box((bx - 0.08, y + 0.04 + h / 2, zc + t / 2), (0.42, h, t), M_PROPS, random.choice(["book_b", "book_r", "book_g", "wood_dark"]))
@@ -588,7 +612,7 @@ for k, y in enumerate((0.5, 1.4, 2.3)):
 m.finish(g_furn)
 
 m = Mesh("Hanging_Herbs")
-for i, x in enumerate((-10.5, -9.6, -8.7, -7.8, -6.9, -6.0)):
+for i, x in enumerate(BX0 + 1.1 + 0.9 * k for k in range(6)):
     m.box((x, GAL_Y - GAL_T - 0.6, GAL_N_Z + 0.9), (0.04, 1.0, 0.04), M_PROPS, "rope")
     m.box((x, GAL_Y - GAL_T - 1.25, GAL_N_Z + 0.9), (0.3, 0.5, 0.3), M_PROPS, "herb" if i % 2 else "cheese", rot_y=20 * i)
 m.finish(g_furn)
@@ -596,15 +620,17 @@ m.finish(g_furn)
 # spots for things placed in Unity: arrival, waitress route, prefab barrels/chests/crates
 empty("Spot_Arrival", (DOOR_X, 0, -RZ + 2.4), g_spots)
 empty("Spot_Door", (DOOR_X, 0, -RZ - 0.05), g_spots)
+def S(p):  # an old-room spot, spread
+    return (X(p[0]), p[1], Z(p[2]))
 for i, p in enumerate([(-4.8, 0, -3.6), (0.4, 0, -0.6), (5.6, 0, -2.2), (6.6, 0, 2.6), (-5.6, 0, 0.6)]):
-    empty("Spot_Waitress_%d" % (i + 1), p, g_spots)
+    empty("Spot_Waitress_%d" % (i + 1), S(p), g_spots)
 for i, p in enumerate([(-11.0, GAL_Y, 8.2), (-9.8, GAL_Y, 8.3), (-11.1, GAL_Y, 7.0), (-10.5, GAL_Y + 1.25, 7.8),
                        (8.4, GAL_Y, 8.2), (11.2, 0, -6.0), (11.2, 0, -7.6), (-3.2, 0, 8.3)]):
-    empty("Spot_Barrel_%d" % (i + 1), p, g_spots)
+    empty("Spot_Barrel_%d" % (i + 1), S(p), g_spots)
 for i, p in enumerate([(-7.8, GAL_Y, 8.2), (-6.0, GAL_Y, 8.4), (11.0, GAL_Y, 6.8)]):
-    empty("Spot_Chest_%d" % (i + 1), p, g_spots)
+    empty("Spot_Chest_%d" % (i + 1), S(p), g_spots)
 for i, p in enumerate([(9.6, GAL_Y, 8.3), (10.8, GAL_Y, -8.2), (-1.8, 0, 8.4), (11.2, 0, 7.6)]):
-    empty("Spot_Crate_%d" % (i + 1), p, g_spots)
+    empty("Spot_Crate_%d" % (i + 1), S(p), g_spots)
 
 # ---------------------------------------------------------------- save + export
 os.makedirs(os.path.dirname(BLEND), exist_ok=True)

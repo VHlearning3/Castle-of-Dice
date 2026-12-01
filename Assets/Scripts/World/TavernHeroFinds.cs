@@ -28,11 +28,11 @@ namespace CastleOfTheD20.World
         public const int RogueChestGold = 30;
         public const string ChestPrefabPath = "Tavern/Tavern_Chest";
 
-        // Default spots in the tavern (Unity coordinates of Tavern_Interior)
-        public static readonly Vector3 RogueChestSpot = new Vector3(0.6f, 0f, 8.0f);   // north wall, between the crates and the gallery post
+        // Default spots in the tavern (Unity coordinates of Tavern_Interior, the 30 x 22.5 room of 2026-12-01)
+        public static readonly Vector3 RogueChestSpot = new Vector3(0.75f, 0f, 10.0f); // north wall, between the crates and the gallery post
         public const float RogueChestYaw = 0f;                                         // keyhole towards the room (the model faces -z)
-        public static readonly Vector3 MageScrollSpot = new Vector3(11.55f, 1.44f, 5.6f); // middle shelf of the bookshelf, beside the books at its north end
-        public static readonly Vector3 WarriorPotionSpot = new Vector3(-7.05f, 1.72f, 1.65f); // bar counter, between the bottle and the mug
+        public static readonly Vector3 MageScrollSpot = new Vector3(14.55f, 1.44f, 6.75f); // middle shelf of the bookshelf, beside the books at its north end
+        public static readonly Vector3 WarriorPotionSpot = new Vector3(-10.05f, 1.72f, 2.1f); // bar counter, between the bottle and the mug
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Register()

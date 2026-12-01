@@ -55,6 +55,32 @@ namespace CastleOfTheD20.Editor
             AssetDatabase.SaveAssets();
         }
 
+        public static void SceneAudit()
+        {
+            EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            var sb = new StringBuilder("[TavernPatronSit] scene\n");
+            foreach (GameObject root in UnityEngine.SceneManagement.SceneManager.GetActiveScene().GetRootGameObjects())
+                Dump(root.transform, 0, sb);
+            File.WriteAllText(ShotsDir + "/scene_dump.txt", sb.ToString());
+            Debug.Log("[TavernPatronSit] scene dump written");
+        }
+
+        private static void Dump(Transform t, int depth, StringBuilder sb)
+        {
+            sb.Append(new string(' ', depth * 2)).Append(t.name)
+              .Append($" p={t.position:F2} s={t.lossyScale:F2} r={t.eulerAngles.y:F0}");
+            string src = PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(t.gameObject);
+            if (PrefabUtility.IsAnyPrefabInstanceRoot(t.gameObject)) sb.Append(" [prefab ").Append(src).Append(']');
+            var r = t.GetComponent<Renderer>();
+            if (r != null) sb.Append(" mats=").Append(string.Join("|", r.sharedMaterials.Where(m => m).Select(m => m.name + ":" + m.shader.name)))
+                             .Append($" b={r.bounds.min:F1}..{r.bounds.max:F1}");
+            var cs = t.GetComponents<Component>().Where(c => c != null && !(c is Transform) && !(c is Renderer) && !(c is MeshFilter)).Select(c => c.GetType().Name);
+            sb.Append(" {").Append(string.Join(",", cs)).Append("}\n");
+            if (PrefabUtility.IsAnyPrefabInstanceRoot(t.gameObject) && depth > 0 && t.GetComponentInChildren<SkinnedMeshRenderer>()) return;
+            if (t.GetComponent<Animator>() != null) return;
+            foreach (Transform c in t) Dump(c, depth + 1, sb);
+        }
+
         public static void Audit()
         {
             EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
@@ -178,6 +204,22 @@ namespace CastleOfTheD20.Editor
                     Render(c - p.transform.forward * 4.2f - side * 1.5f + Vector3.up * 1.6f, c, $"{ShotsDir}/{p.name}_back.png");
                 }
                 Render(new Vector3(-3f, 11f, 6f), new Vector3(-4.5f, 1f, -3f), $"{ShotsDir}/_overview.png");
+                // the whole room from above each corner, walls of that side hidden like the game camera does
+                (string n, Vector3 eye, Vector3 at, string[] hide)[] views =
+                {
+                    ("_room_SW", new Vector3(-22f, 24f, -22f), new Vector3(0f, 1f, 0f), new[] { "Wall_South_West", "Wall_South_East", "Wall_South_Lintel", "Wall_West" }),
+                    ("_room_SE", new Vector3(22f, 24f, -22f), new Vector3(0f, 1f, 0f), new[] { "Wall_South_West", "Wall_South_East", "Wall_South_Lintel", "Wall_East" }),
+                    ("_room_NW", new Vector3(-20f, 24f, 22f), new Vector3(0f, 1f, -1f), new[] { "Wall_North", "Wall_West" }),
+                    ("_gallery", new Vector3(4f, 15f, -6f), new Vector3(-2f, 5.5f, 8f), new string[0]),
+                };
+                foreach (var v in views)
+                {
+                    var hidden = Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None)
+                        .Where(r => v.hide.Any(h => r.transform.name == h || (r.transform.parent && r.transform.parent.name == h))).ToList();
+                    hidden.ForEach(r => r.enabled = false);
+                    Render(v.eye, v.at, $"{ShotsDir}/{v.n}.png");
+                    hidden.ForEach(r => r.enabled = true);
+                }
             }
             finally { AnimationMode.StopAnimationMode(); }
             Debug.Log("[TavernPatronSit] shots -> " + ShotsDir);
