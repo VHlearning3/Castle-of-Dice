@@ -152,6 +152,21 @@ namespace CastleOfTheD20.Combat
 
         protected virtual void Start()
         {
+            EnsureInitialized();
+        }
+
+        private bool initializedOnce;
+
+        /// <summary>
+        /// Runs <see cref="InitializeUnit"/> once. A unit kept hidden until its fight (a mimic in its chest, the King)
+        /// can join the turn order before its own Start runs: the fight calls this first, so its turn already has its
+        /// name and stats ("Combatant's turn" in the playtest of 2026-12-01), and the late Start does not reset the
+        /// health it has lost by then.
+        /// </summary>
+        public void EnsureInitialized()
+        {
+            if (initializedOnce) return;
+            initializedOnce = true;
             InitializeUnit();
         }
 
@@ -258,18 +273,13 @@ namespace CastleOfTheD20.Combat
 
             if (currentHP <= 0)
             {
-                if (UnitAnimator != null)
-                {
-                    UnitAnimator.SetTrigger("Die");
-                }
+                // Not every enemy controller has these triggers (playtest 2026-12-01: "Parameter 'TakeHit' does not exist")
+                TrySetAnimatorTrigger("Die");
                 Die();
             }
             else
             {
-                if (UnitAnimator != null)
-                {
-                    UnitAnimator.SetTrigger("TakeHit");
-                }
+                TrySetAnimatorTrigger("TakeHit");
             }
         }
 

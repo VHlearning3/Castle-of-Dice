@@ -170,7 +170,9 @@ namespace CastleOfTheD20.World
 
             // Tiirikointi is the Rogue's exploration passive. Only the Rogue opens locks, the Forest Path's
             // secret gate included (Vili, 2026-10-06); the knight and the mage have their own quests instead.
-            if (!CanPickLocks(player))
+            // A Rogue travelling in the party steps forward even when she is not the one in control (playtest 2026-12-01).
+            PlayerUnit picker = FindLockpicker(player);
+            if (picker == null)
             {
                 Debug.Log($"[LockpickInteraction] {player.UnitName} can't pick locks (Rogue only).");
                 LockpickMinigameUI.ShowToast(hiddenPathObject != null ? CannotOpenSecretGateMessage : CannotLockpickMessage);
@@ -178,6 +180,12 @@ namespace CastleOfTheD20.World
             }
 
             if (LockpickMinigameUI.IsOpen) return;
+
+            if (!ReferenceEquals(picker, player))
+            {
+                LockpickMinigameUI.ShowToast(StepsForwardMessage(picker));
+            }
+            player = picker;
 
             LockpickMinigame minigame = new LockpickMinigame(lockpickDC, pinCount, maxSlips);
             Debug.Log($"[LockpickInteraction] {player.UnitName} starts picking '{name}' (DC {lockpickDC}, {pinCount} pins, {maxSlips} slips allowed).");
@@ -189,6 +197,27 @@ namespace CastleOfTheD20.World
         public static bool CanPickLocks(PlayerUnit player)
         {
             return player != null && player.CharacterClass != null && player.CharacterClass.ClassType == CharacterClassType.Rogue;
+        }
+
+        /// <summary>
+        /// Who picks the lock for <paramref name="player"/>: the hero herself when she is the Rogue, otherwise a Rogue
+        /// of the party who is on her feet, or null when there is none.
+        /// </summary>
+        public static PlayerUnit FindLockpicker(PlayerUnit player)
+        {
+            if (CanPickLocks(player)) return player;
+            PlayerUnit rogue = Party.Find(CharacterClassType.Rogue);
+            return rogue != null && rogue.IsAlive && !rogue.IsDowned && !rogue.IsDead ? rogue : null;
+        }
+
+        /// <summary>Whether <paramref name="player"/> or a standing Rogue of the party can pick locks.</summary>
+        public static bool PartyCanPickLocks(PlayerUnit player) => FindLockpicker(player) != null;
+
+        /// <summary>Toast when a Rogue of the party picks the lock for the hero in control.</summary>
+        public static string StepsForwardMessage(PlayerUnit picker)
+        {
+            string name = picker != null && !string.IsNullOrEmpty(picker.UnitName) ? picker.UnitName : "The rogue";
+            return $"{name} steps forward to pick the lock.";
         }
 
         private void HandleMinigameFinished(PlayerUnit player, LockpickOutcome outcome)

@@ -28,8 +28,12 @@ namespace CastleOfTheD20.Core
             if (peek == null) return false;
 
             PlayerDataSO session = PlayerDataSO.Session;
+            int fallsSoFar = AdventureStats.Deaths;
             PlayerSaveData save = SaveSystem.LoadGame(session, null, key);
             if (save == null) return false;
+
+            // The save predates the fight just lost: its falls still count on the ending's stats screen
+            AdventureStats.KeepFallsThroughLoad(fallsSoFar);
 
             if (save.characterClass >= 0)
             {
