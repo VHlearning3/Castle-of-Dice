@@ -789,6 +789,7 @@ namespace CastleOfTheD20.Tests.PlayMode
                     if (it == null || !it.gameObject.activeInHierarchy) continue;
                     string label = it.GetType().Name + " '" + it.name + "'";
                     string key = scene + "/" + TPath(it.transform);
+                    if (!it.IsInteractable) continue; // hidden for now (the tower's cult note): try again on a later pass
                     touched.Add(key);
                     step = $"{scene}: {label}";
                     yield return WalkTo(it.transform.position, label, Mathf.Max(1.5f, it.InteractionRadius));
