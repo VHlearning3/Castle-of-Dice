@@ -100,14 +100,16 @@ namespace CastleOfTheD20.UI
             if (InFight())
             {
                 // In a fight the bag is a side panel and the fight goes on behind it (Vili, 2026-10-13)
-                RefreshCombat();
+                // Shown before it is filled: a TextMeshPro outline set on a text that has not woken up yet throws
+                // (the stack counts, playtest 2026-12-01)
                 combatRoot.SetActive(true);
                 combatRoot.transform.SetAsLastSibling();
+                RefreshCombat();
                 return true;
             }
 
-            Refresh();
             modalRoot.SetActive(true);
+            Refresh();
             GameInput.SetExplorationInputEnabled(false);
             return true;
         }

@@ -520,8 +520,12 @@ namespace CastleOfTheD20.UI
             {
                 TMP_Text count = Label("Count", cell, entry.Count.ToString(), 17f, UITheme.CreamText, FontStyles.Bold);
                 count.alignment = TextAlignmentOptions.BottomRight;
-                count.outlineWidth = 0.25f;
-                count.outlineColor = new Color32(0, 0, 0, 255);
+                // The outline makes a material instance: only on a text that is awake (an open bag)
+                if (count.isActiveAndEnabled)
+                {
+                    count.outlineWidth = 0.25f;
+                    count.outlineColor = new Color32(0, 0, 0, 255);
+                }
                 Stretch(count.rectTransform, 6f);
             }
 
