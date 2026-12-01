@@ -50,6 +50,8 @@ namespace CastleOfTheD20.Dialogue
             StoryFlags.OnFlagSet += HandleFlagSet;
             DungeonRoomController.OnRoomCleared += HandleRoomCleared;
             QuestManager.OnQuestAccepted += q => { if (q != null && q.QuestID == VargraveQuest.QuestId) VargraveQuest.Refresh(); };
+            // steps that are done by arriving somewhere (the marsh, the tower, the Skull Gate, the Undercroft)
+            UnityEngine.SceneManagement.SceneManager.sceneLoaded += (scene, mode) => { if (VargraveQuest.IsAccepted) VargraveQuest.Refresh(); };
         }
 
         private static void RunNodeAction(DialogueNodeSO node)
@@ -92,7 +94,11 @@ namespace CastleOfTheD20.Dialogue
                     Toast("Mother Hollow falls. Every lantern in the Undercroft goes dark, and far away Oakhaven's sleepers stir.\n" +
                           "A narrow stair behind the throne leads up to Vargrave Manor.");
                     break;
+                case VargraveQuest.TowerRoomKey:
+                    Toast("The cultists are gone. Somewhere above, a woman's voice hums an old song: the spiral stairs lead up.");
+                    break;
             }
+            VargraveQuest.Refresh();
             VargraveNpc.RefreshAll();
         }
 
@@ -388,7 +394,8 @@ namespace CastleOfTheD20.Dialogue
             DialogueNodeSO cult = N(GrannyName,
                 "The Hollow Harvest. Big candles, small hearts, and a mistress who never seems to get any older. They nest under " +
                 "the old skull in the deep fen, past my hut. That gate's sealed with cult wax: it won't open for you until they " +
-                "open it themselves.");
+                "open it themselves. Lately they've been sniffing round Elowen's old tower, east along the torches. " +
+                "Whatever they're after, they'll have left their mark there.");
             DialogueNodeSO lord = N(GrannyName,
                 "Vargrave? Pays his ferry fare, minds his manners, never touches my chickens. If he's a monster, he's the " +
                 "politest one in the fen. The ferry at the bridge takes you to his house.");

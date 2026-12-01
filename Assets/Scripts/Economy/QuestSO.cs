@@ -233,6 +233,12 @@ namespace CastleOfTheD20.Economy
             objectiveItem = item;
         }
 
+        /// <summary>Rewrites the journal text at runtime (a story quest that lists its steps as they open up).</summary>
+        public void SetDescription(string text)
+        {
+            description = text ?? string.Empty;
+        }
+
         /// <summary>
         /// Sets the reward details beyond gold (used by editor generators or unit tests).
         /// </summary>

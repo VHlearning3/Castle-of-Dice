@@ -119,5 +119,119 @@ namespace CastleOfTheD20.Tests
                 Assert.IsNotNull(item.ItemIcon, id + " has an icon");
             }
         }
+
+        // ---- Guidance (Vili 2026-12-01: he could not find how to go on from Elowen's Tower to the Skull Gate)
+
+        private static void ReachTower()
+        {
+            foreach (string f in new[] { VargraveQuest.AcceptedFlag, VargraveQuest.MarshFightWonFlag, VargraveQuest.MetCasimirFlag, VargraveQuest.SupperFlag })
+                StoryFlags.Set(f);
+        }
+
+        [Test]
+        public void Objective_WalksThroughTheTowerStepByStep()
+        {
+            ReachTower();
+            StringAssert.Contains("Elowen's Tower", VargraveQuest.CurrentObjective(), "First: get to the tower.");
+            StoryFlags.Set(VargraveQuest.FormulaHalfTowerFlag);
+            StringAssert.Contains("downstairs", VargraveQuest.CurrentObjective(), "After Elowen: the note downstairs.");
+            StringAssert.Contains("note", VargraveQuest.CurrentObjective());
+            StoryFlags.Set(VargraveQuest.CasimirTakenFlag);
+            StringAssert.Contains("Skull Gate", VargraveQuest.CurrentObjective(), "After the note: the Skull Gate.");
+            StoryFlags.Set(VargraveQuest.FamilyKeyFlag);
+            StringAssert.Contains("iron door", VargraveQuest.CurrentObjective(), "With the key: the skull's door.");
+        }
+
+        [Test]
+        public void EveryAct_HasAStepToShow()
+        {
+            for (int act = 0; act <= VargraveQuest.StepCount; act++)
+            {
+                VargraveQuest.QuestTask[] tasks = VargraveQuest.TasksOf(act);
+                Assert.Greater(tasks.Length, 0, "act " + act);
+                foreach (VargraveQuest.QuestTask t in tasks) Assert.IsFalse(string.IsNullOrEmpty(t.Text), "act " + act);
+            }
+        }
+
+        [Test]
+        public void Journal_ListsTheStepsSoFar_WithoutSpoilers()
+        {
+            ReachTower();
+            string text = VargraveQuest.BuildJournalText();
+            StringAssert.StartsWith(VargraveQuest.Summary, text);
+            StringAssert.Contains("<s>Have supper with Lord Vargrave</s>", text, "Done steps are struck through.");
+            StringAssert.Contains("Climb the spiral stairs and talk to Elowen", text, "The tower's steps are listed.");
+            StringAssert.Contains("read the note the cult left", text);
+            StringAssert.Contains("<b>> Follow the torches", text, "The next step is highlighted.");
+            StringAssert.DoesNotContain("Mother Hollow", text, "Later acts stay hidden.");
+            StringAssert.DoesNotContain("Skull Gate", text);
+        }
+
+        [Test]
+        public void SkullGateLock_PointsAtTheTower_NotAtGranny()
+        {
+            Assert.IsNull(VargraveQuest.LockedHint(VargraveQuest.CasimirTakenFlag), "Before the quest the door keeps its own words.");
+            ReachTower();
+            string before = VargraveQuest.LockedHint(VargraveQuest.CasimirTakenFlag);
+            StringAssert.Contains("Elowen's Tower", before);
+            StringAssert.DoesNotContain("Granny", before);
+            StoryFlags.Set(VargraveQuest.FormulaHalfTowerFlag);
+            StringAssert.Contains("note downstairs", VargraveQuest.LockedHint(VargraveQuest.CasimirTakenFlag));
+            StringAssert.Contains("Aldous", VargraveQuest.LockedHint(VargraveQuest.FamilyKeyFlag));
+            StringAssert.Contains("Mother Hollow", VargraveQuest.LockedHint(VargraveQuest.HollowDefeatedFlag));
+
+            var go = new GameObject("Door_Test");
+            try
+            {
+                DoorTeleporter door = go.AddComponent<DoorTeleporter>();
+                door.RequiredStoryFlag = VargraveQuest.CasimirTakenFlag;
+                door.LockedMessage = "old words";
+                StringAssert.Contains("note downstairs", door.LockedText, "The door says the story's hint.");
+                door.RequiredStoryFlag = "Some_Other_Flag";
+                Assert.AreEqual("old words", door.LockedText, "Other doors keep their own message.");
+            }
+            finally
+            {
+                Object.DestroyImmediate(go);
+            }
+        }
+
+        [Test]
+        public void SkullGateLock_InTheMarshScene_NoLongerSendsPlayersToGranny()
+        {
+            string yaml = System.IO.File.ReadAllText("Assets/Scenes/" + VargraveZones.SwampScene + ".unity");
+            StringAssert.DoesNotContain("Granny Bramble\n    said it opens only", yaml.Replace("\r\n", "\n"));
+            StringAssert.Contains("in Elowen's Tower will tell you where they went", yaml.Replace("\r\n", "\n"));
+        }
+
+        [Test]
+        public void Glow_FollowsTheStory()
+        {
+            Assert.IsFalse(VargraveNpc.ShouldGlow(VargraveNpc.Kind.CultNote), "Nothing glows before the quest.");
+            ReachTower();
+            Assert.IsTrue(VargraveNpc.ShouldGlow(VargraveNpc.Kind.StairsUp), "The way up glows while Elowen waits.");
+            Assert.IsFalse(VargraveNpc.ShouldGlow(VargraveNpc.Kind.StairsDown));
+            Assert.IsFalse(VargraveNpc.ShouldGlow(VargraveNpc.Kind.CultNote), "No note before Elowen.");
+            StoryFlags.Set(VargraveQuest.FormulaHalfTowerFlag);
+            Assert.IsFalse(VargraveNpc.ShouldGlow(VargraveNpc.Kind.StairsUp));
+            Assert.IsTrue(VargraveNpc.ShouldGlow(VargraveNpc.Kind.StairsDown), "Then the way down glows.");
+            Assert.IsTrue(VargraveNpc.ShouldGlow(VargraveNpc.Kind.CultNote), "And the note.");
+            StoryFlags.Set(VargraveQuest.CasimirTakenFlag);
+            Assert.IsFalse(VargraveNpc.ShouldGlow(VargraveNpc.Kind.CultNote), "A read note stops glowing.");
+            Assert.IsFalse(VargraveNpc.ShouldGlow(VargraveNpc.Kind.StairsDown));
+            Assert.IsTrue(VargraveNpc.ShouldGlow(VargraveNpc.Kind.LanternShelf), "The lantern shelves glow until Tilda's lantern breaks.");
+            StoryFlags.Set(VargraveQuest.LanternBrokenFlag);
+            Assert.IsFalse(VargraveNpc.ShouldGlow(VargraveNpc.Kind.LanternShelf));
+        }
+
+        [Test]
+        public void SceneNames_MatchTheZones()
+        {
+            Assert.AreEqual(VargraveZones.SwampScene, VargraveQuest.MarshScene);
+            Assert.AreEqual(VargraveZones.ManorScene, VargraveQuest.ManorScene);
+            Assert.AreEqual(VargraveZones.TowerScene, VargraveQuest.TowerScene);
+            Assert.AreEqual(VargraveZones.SkullScene, VargraveQuest.SkullScene);
+            Assert.AreEqual(VargraveZones.UndercroftScene, VargraveQuest.UndercroftScene);
+        }
     }
 }

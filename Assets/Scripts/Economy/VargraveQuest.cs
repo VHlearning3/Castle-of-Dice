@@ -99,6 +99,167 @@ namespace CastleOfTheD20.Economy
             }
         }
 
+        public const string Summary =
+            "Mirabel's apprentice Tilda will not wake, and a black rose lay on her pillow. The village blames the vampire " +
+            "of the fen, Lord Casimir Vargrave. Find out who really put her to sleep.";
+
+        /// <summary>One thing to do inside an act, shown in the journal and as the tracker's objective while it is next.</summary>
+        public readonly struct QuestTask
+        {
+            public readonly string Text;
+            public readonly bool Done;
+            public readonly bool Optional;
+
+            public QuestTask(string text, bool done, bool optional = false)
+            {
+                Text = text;
+                Done = done;
+                Optional = optional;
+            }
+        }
+
+        /// <summary>
+        /// The small steps of an act (Vili 2026-12-01: "I couldn't find how to go on"). Each is done by a story flag, a won
+        /// fight (<see cref="IsRoomWon"/>) or by standing in the zone it leads to, so the list never needs its own save.
+        /// </summary>
+        public static QuestTask[] TasksOf(int act)
+        {
+            switch (act)
+            {
+                case 0:
+                    return new[]
+                    {
+                        new QuestTask("Go through the gate in the Whispering Woods' west wall to Blackfen Marsh", StoryFlags.Has(MarshFightWonFlag) || InScene(MarshScene)),
+                        new QuestTask("Win the fight in the marsh's pumpkin field", StoryFlags.Has(MarshFightWonFlag)),
+                        new QuestTask("Talk to the man in the red cloak who steps out of the fog", StoryFlags.Has(MetCasimirFlag)),
+                    };
+                case 1:
+                    return new[]
+                    {
+                        new QuestTask("Take the ferry by the bridge to Vargrave Manor", StoryFlags.Has(SupperFlag) || InScene(ManorScene)),
+                        new QuestTask("Have supper with Lord Vargrave", StoryFlags.Has(SupperFlag)),
+                    };
+                case 2:
+                {
+                    bool formula = StoryFlags.Has(FormulaHalfTowerFlag);
+                    return new[]
+                    {
+                        new QuestTask("Follow the torches on the marsh's east path to Elowen's Tower", formula || InScene(TowerScene)),
+                        new QuestTask("Drive the cultists out of the tower's ground floor", formula || IsRoomWon(TowerRoomKey)),
+                        new QuestTask("Climb the spiral stairs and talk to Elowen", formula),
+                        new QuestTask("Go back downstairs and read the note the cult left on the table", StoryFlags.Has(CasimirTakenFlag)),
+                    };
+                }
+                case 3:
+                {
+                    bool key = StoryFlags.Has(FamilyKeyFlag);
+                    return new[]
+                    {
+                        new QuestTask("Take the north path through Blackfen Marsh to the Skull Gate", key || InScene(SkullScene)),
+                        new QuestTask("Get the Vargrave family key from Lord Aldous in the tomb (talk or fight)", key),
+                    };
+                }
+                case 4:
+                {
+                    bool lantern = StoryFlags.Has(LanternBrokenFlag);
+                    return new[]
+                    {
+                        new QuestTask("Unlock the iron door in the skull's throat with the family key", lantern || InScene(UndercroftScene)),
+                        new QuestTask("Find Tilda's lantern on the Undercroft's lantern shelves", lantern),
+                        new QuestTask("Free Lord Vargrave from the cult's cage", StoryFlags.Has(CasimirFreedFlag) || StoryFlags.Has(HollowDefeatedFlag), true),
+                    };
+                }
+                case 5:
+                    return new[] { new QuestTask("Defeat Mother Hollow on the Undercroft throne", StoryFlags.Has(HollowDefeatedFlag)) };
+                case 6:
+                    return new[] { new QuestTask("Take the stair behind the throne up to Vargrave Manor and talk to Casimir", StoryFlags.Has(FateChosenFlag)) };
+                default:
+                    return new[] { new QuestTask("Tell Mirabel in Oakhaven that Tilda is safe", false) };
+            }
+        }
+
+        /// <summary>What to do next: the first unfinished, required step of the current act.</summary>
+        public static string CurrentObjective()
+        {
+            int act = StepsDone;
+            foreach (QuestTask t in TasksOf(act))
+            {
+                if (!t.Done && !t.Optional) return t.Text;
+            }
+            return GetObjective(act);
+        }
+
+        /// <summary>
+        /// The journal text: the summary, then every step of the acts reached so far (done ones greyed and struck, the
+        /// next one highlighted). Acts not reached yet stay hidden, so the list never spoils what comes.
+        /// </summary>
+        public static string BuildJournalText()
+        {
+            var sb = new System.Text.StringBuilder(Summary);
+            sb.Append('\n');
+            int current = Mathf.Min(StepsDone, StepCount);
+            bool highlighted = false;
+            for (int act = 0; act <= current; act++)
+            {
+                foreach (QuestTask t in TasksOf(act))
+                {
+                    sb.Append('\n');
+                    if (t.Done) sb.Append("<color=#7F8C8D>   <s>").Append(t.Text).Append("</s></color>");
+                    else if (!highlighted && !t.Optional)
+                    {
+                        highlighted = true;
+                        sb.Append("<color=#F1C40F><b>> ").Append(t.Text).Append("</b></color>");
+                    }
+                    else sb.Append("<color=#C8D0DA>   ").Append(t.Text).Append(t.Optional ? " (optional)" : "").Append("</color>");
+                }
+            }
+            return sb.ToString();
+        }
+
+        /// <summary>
+        /// What a door of the subplot says while its story flag is missing, pointing at the place that opens it (null: the
+        /// door's own message). The Skull Gate used to name only Granny Bramble's warning, so players looked for her.
+        /// </summary>
+        public static string LockedHint(string requiredFlag)
+        {
+            if (string.IsNullOrEmpty(requiredFlag) || !IsAccepted) return null;
+            switch (requiredFlag)
+            {
+                case CasimirTakenFlag:
+                    if (!StoryFlags.Has(SupperFlag))
+                        return "Black candle wax seals the path into the deep fen.\nLord Vargrave may know who sealed it: take the ferry to his manor.";
+                    if (!StoryFlags.Has(FormulaHalfTowerFlag))
+                        return "Black candle wax seals the path into the deep fen.\nThe cult's trail leads to Elowen's Tower, along the torches on the east path.";
+                    return "Black candle wax seals the path into the deep fen.\nThe cult left a note downstairs in Elowen's Tower. Read it first.";
+                case FamilyKeyFlag:
+                    return "An iron door bars the skull's throat. It bears the grey wolf of House Vargrave, and a keyhole.\n" +
+                           "Lord Aldous Vargrave rests in the tomb here. The family key is with him.";
+                case HollowDefeatedFlag:
+                    return "A narrow stair behind the throne is sealed with the cult's black wax.\nIt will melt when Mother Hollow falls.";
+                default:
+                    return null;
+            }
+        }
+
+        // Scene names (VargraveZones lives in the World namespace; same values, checked by VargraveQuestTests)
+        public const string MarshScene = "Zone_8_BlackfenMarsh";
+        public const string ManorScene = "Zone_9_VargraveManor";
+        public const string TowerScene = "Zone_10_ElowensTower";
+        public const string SkullScene = "Skull_Cave_Entrance_area";
+        public const string UndercroftScene = "Zone_11_VargraveUndercroft";
+
+        private static bool InScene(string scene)
+        {
+            return Application.isPlaying && UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == scene;
+        }
+
+        /// <summary>Whether a fight of the subplot (its roomKey) has been won in this save.</summary>
+        public static bool IsRoomWon(string roomKey)
+        {
+            GameManager gm = GameManager.Instance;
+            return gm != null && gm.IsRewardClaimed("room:" + roomKey);
+        }
+
         public static string GetObjective(int steps)
         {
             switch (steps)
@@ -134,9 +295,7 @@ namespace CastleOfTheD20.Economy
             QuestSO quest = ScriptableObject.CreateInstance<QuestSO>();
             quest.name = "Quest_" + QuestId + " (Runtime)";
             quest.hideFlags = HideFlags.DontSave;
-            quest.Initialize(QuestId, Title,
-                "Mirabel's apprentice Tilda will not wake, and a black rose lay on her pillow. The village blames the vampire " +
-                "of the fen, Lord Casimir Vargrave. Find out who really put her to sleep.",
+            quest.Initialize(QuestId, Title, Summary,
                 QuestState.NotStarted, StepCount, RewardGold, 0, null);
             quest.ConfigureObjective(QuestObjectiveType.Manual, GetObjective(0), GetLocation(0), string.Empty); // no giver name: Mirabel already gives the herb quest by name
             return quest;
@@ -170,7 +329,8 @@ namespace CastleOfTheD20.Economy
             if (quest == null) return;
             if (StoryFlags.Has(AcceptedFlag) && quests.GetQuestState(QuestId) == QuestState.NotStarted) quests.StartQuest(QuestId);
             int steps = StepsDone;
-            quest.ConfigureObjective(QuestObjectiveType.Manual, GetObjective(steps), GetLocation(steps), string.Empty);
+            quest.ConfigureObjective(QuestObjectiveType.Manual, CurrentObjective(), GetLocation(steps), string.Empty);
+            if (StoryFlags.Has(AcceptedFlag)) quest.SetDescription(BuildJournalText());
             if (quests.GetQuestState(QuestId) == QuestState.InProgress && quests.GetQuestProgress(QuestId) != steps)
             {
                 quests.SetQuestProgress(QuestId, steps);

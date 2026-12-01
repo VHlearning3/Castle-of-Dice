@@ -47,6 +47,15 @@ namespace CastleOfTheD20.World
 
         private static readonly List<VargraveNpc> active = new List<VargraveNpc>();
         private GameObject body;
+        private PickupBeacon beacon;
+        private bool started;
+        private bool wasOn;
+
+        /// <summary>Soft glow on the stairs while they are the way on (Elowen's Tower).</summary>
+        public static readonly Color StairsGlowColor = new Color(0.62f, 0.82f, 1f, 1f);
+
+        /// <summary>Shown once when the cult's note appears downstairs while the hero is upstairs with Elowen.</summary>
+        public const string NoteAppearsToast = "A door bangs downstairs and quick steps fade away.\nSomeone left something on the table below.";
 
         public Kind NpcKind { get => kind; set => kind = value; }
         public string DisplayName { get => displayName; set => displayName = value; }
@@ -74,6 +83,47 @@ namespace CastleOfTheD20.World
         private void Start()
         {
             Refresh();
+            started = true;
+        }
+
+        /// <summary>
+        /// Whether this story object should glow right now (Vili 2026-12-01: things to find must glow): the cult's note
+        /// until it is read, the lantern shelves until Tilda's lantern is broken, and the tower stairs while they are
+        /// the way on.
+        /// </summary>
+        public static bool ShouldGlow(Kind kind)
+        {
+            if (!VargraveQuest.IsAccepted || !IsActiveNow(kind)) return false;
+            switch (kind)
+            {
+                case Kind.CultNote:
+                    return !StoryFlags.Has(VargraveQuest.CasimirTakenFlag);
+                case Kind.LanternShelf:
+                    return !StoryFlags.Has(VargraveQuest.LanternBrokenFlag);
+                case Kind.StairsUp:
+                    return StoryFlags.Has(VargraveQuest.SupperFlag) && !StoryFlags.Has(VargraveQuest.FormulaHalfTowerFlag);
+                case Kind.StairsDown:
+                    return StoryFlags.Has(VargraveQuest.FormulaHalfTowerFlag) && !StoryFlags.Has(VargraveQuest.CasimirTakenFlag);
+                default:
+                    return false;
+            }
+        }
+
+        /// <summary>The glow on this object, or null when it has none (yet).</summary>
+        public PickupBeacon Beacon => beacon;
+
+        private void UpdateGlow()
+        {
+            bool glow = ShouldGlow(kind);
+            if (glow && beacon == null)
+            {
+                Color tint = kind == Kind.CultNote ? PickupBeacon.NoteColor
+                    : kind == Kind.LanternShelf ? PickupBeacon.TreasureColor
+                    : StairsGlowColor;
+                // the beacon only hides itself when given a check, so the story (this method) switches it on and off
+                beacon = PickupBeacon.Attach(transform, tint, null, kind == Kind.LanternShelf ? 1.3f : 1f);
+            }
+            if (beacon != null && beacon.gameObject.activeSelf != glow) beacon.gameObject.SetActive(glow);
         }
 
         public static string Prompt(Kind kind, string name)
@@ -134,6 +184,13 @@ namespace CastleOfTheD20.World
             if (body != null && body.activeSelf != on) body.SetActive(on);
             foreach (Collider c in GetComponents<Collider>()) c.enabled = on;
             isInteractable = on;
+            UpdateGlow();
+            // the cult's note appears while the hero is upstairs: say so, so the way back down is not a guess
+            if (kind == Kind.CultNote && started && on && !wasOn && !StoryFlags.Has(VargraveQuest.CasimirTakenFlag))
+            {
+                CastleOfTheD20.UI.LockpickMinigameUI.ShowToast(NoteAppearsToast);
+            }
+            wasOn = on;
             // The Tilda in the village sleeps until her lantern is broken
             if (kind == Kind.Tilda && body != null)
             {

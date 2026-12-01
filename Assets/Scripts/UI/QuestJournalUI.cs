@@ -360,6 +360,11 @@ namespace CastleOfTheD20.UI
                 if (!string.IsNullOrEmpty(quest.ObjectiveLocation)) sb.Append("  •  ").Append(quest.ObjectiveLocation);
                 sb.Append("</color>\n");
             }
+            else if (!completed && !string.IsNullOrEmpty(quest.ObjectiveLocation))
+            {
+                // story quests without a giver line (A Rose for Vargrave) still say where to go
+                sb.Append("<color=#A0AEC0>").Append(quest.ObjectiveLocation).Append("</color>\n");
+            }
 
             if (!completed && !string.IsNullOrEmpty(quest.Description))
             {
