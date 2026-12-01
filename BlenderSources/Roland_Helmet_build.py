@@ -17,23 +17,32 @@ from mathutils.bvhtree import BVHTree
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 ROOT = argv[0] if argv else r"D:\Unity\castle-roland-helmet"
 SHOTS = argv[1] if len(argv) > 1 else r"D:\Unity\_shots\2026-12-01_roland-helmet\blender"
+# "narrow" (the one in the game since Vili's review: the first cut looked chubby next to the portrait) or "wide"
+VARIANT = argv[2] if len(argv) > 2 else "narrow"
+NARROW = VARIANT != "wide"
+SUFFIX = "" if NARROW else "_Wide"
+if not NARROW:
+    SHOTS = os.path.join(SHOTS, "wide")
 KNIGHT = os.path.join(ROOT, "Assets", "Characters", "PlayerKnightModel_UBC.fbx")
 KNIGHT_TEX = os.path.join(ROOT, "Assets", "Materials", "VillageStyle", "Characters", "VS_Knight_Painted.png")
 OUT_DIR = os.path.join(ROOT, "Assets", "Characters", "Player_knight_helmet")
-OUT_FBX = os.path.join(OUT_DIR, "Knight_Helmet.fbx")
+OUT_FBX = os.path.join(OUT_DIR, "Knight_Helmet" + SUFFIX + ".fbx")
 OUT_TEX = os.path.join(OUT_DIR, "Knight_Helmet_Painted.png")
-OUT_BLEND = r"D:\Unity\Blender_Scenes\BaseCharacters\Knight_UBC\Roland_Helmet.blend"
+OUT_BLEND = r"D:\Unity\Blender_Scenes\BaseCharacters\Knight_UBC\Roland_Helmet" + SUFFIX + ".blend"
 os.makedirs(OUT_DIR, exist_ok=True)
 os.makedirs(SHOTS, exist_ok=True)
 
 # ---------------------------------------------------------------- shape (knight model space, metres, front = -Y)
 Y0 = 0.012                      # helmet axis (the old head's centre)
-RX, RYF, RYB = 0.065, 0.078, 0.086
-ZB, ZC, ZT = 0.866, 0.916, 1.004   # skull rim, widest ring, crown
+RX, RYF, RYB = (0.0575, 0.070, 0.077) if NARROW else (0.065, 0.078, 0.086)
+ZB, ZC, ZT = 0.866, 0.916, (1.014 if NARROW else 1.004)
+DOME_P = 2.15 if NARROW else 2.0       # lower = a more pointed crown
+KEEL = 0.019 if NARROW else 0.024
+JAW = 0.80 if NARROW else 0.84         # how much the visor narrows at the chin   # skull rim, widest ring, crown
 SLIT0, SLIT1 = 0.9265, 0.9385      # eye slit
 VIS_MAX = math.radians(81)         # the visor reaches this far round each side
 SEG = 20
-TEX_Z0, TEX_Z1 = 0.836, 1.010
+TEX_Z0, TEX_Z1 = 0.836, 1.022
 UV_DARK = (0.05, 0.04)
 UV_RIVET = (0.5, 0.04)
 
@@ -41,7 +50,7 @@ UV_RIVET = (0.5, 0.04)
 def vfac(z):
     if z >= ZC:
         t = min(1.0, (z - ZC) / (ZT - ZC))
-        return max(0.0, 1.0 - t ** 2.0) ** (1 / 2.0)
+        return max(0.0, 1.0 - t ** DOME_P) ** (1 / DOME_P)
     t = (ZC - z) / (ZC - ZB)
     return 1.0 - 0.07 * t * t
 
@@ -64,14 +73,14 @@ def vis_bottom(th):
 
 def taper(p, s):
     """The visor narrows towards the chin."""
-    k = 0.84 + 0.16 * min(1.0, s * 1.4)
+    k = JAW + (1.0 - JAW) * min(1.0, s * 1.4)
     return Vector((p.x * k, Y0 + (p.y - Y0) * k, p.z))
 
 
 def visor_pt(th, s, lift=0.0):
     """Outer visor surface: s 0 = bottom edge, 1 = top edge (the slit's lower lip)."""
     z = vis_bottom(th) + (SLIT0 - vis_bottom(th)) * s
-    keel = 0.024 * (1.0 - abs(th) / VIS_MAX) ** 1.3 * (0.72 + 0.28 * math.sin(math.pi * min(1.0, s * 1.15)))
+    keel = KEEL * (1.0 - abs(th) / VIS_MAX) ** 1.3 * (0.72 + 0.28 * math.sin(math.pi * min(1.0, s * 1.15)))
     edge = 0.003 + 0.005 * (1.0 - (abs(th) / VIS_MAX) ** 3)   # thin where it meets the skull at the pivots
     return taper(skull_pt(th, z, edge + keel + lift), s)
 
@@ -143,7 +152,7 @@ def brow(th, z):
     return (0.0045 + peak) * (1.0 - (z - SLIT1) / 0.02)
 
 
-ring_z = [0.860, 0.869, 0.871, 0.885, 0.902, ZC, SLIT0, SLIT1, 0.950, 0.963, 0.976, 0.987, 0.995, 1.001]
+ring_z = [0.860, 0.869, 0.871, 0.885, 0.902, ZC, SLIT0, SLIT1, 0.950] + [0.950 + (ZT - 0.950) * k for k in (0.25, 0.5, 0.71, 0.87, 0.96)]
 rows = []
 for z in ring_z:
     flare = 0.004 if z < 0.870 else 0.0
@@ -249,6 +258,7 @@ def neck_pt(th, z, k):
     rx = 0.061 - 0.004 * k
     ry = ryf if math.cos(th) > 0 else ryb
     shrink = 0.84 if k == 0.0 else 1.0     # the top ring hides well inside the skull
+    shrink *= RX / 0.065                   # the sleeve follows the helm's width
     return Vector((rx * shrink * math.sin(th), Y0 - ry * shrink * math.cos(th), z))
 
 

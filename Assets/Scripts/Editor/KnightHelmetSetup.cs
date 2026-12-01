@@ -25,6 +25,9 @@ namespace CastleOfTheD20.Editor
         public const string FbxPath = Folder + "/Knight_Helmet.fbx";
         public const string TexturePath = Folder + "/Knight_Helmet_Painted.png";
         public const string MeshPath = Folder + "/Knight_Helmet.asset";
+        // The first, rounder cut (Vili 2026-12-01: too chubby next to the portrait). Kept as an alternative mesh; swap the MeshFilter to use it.
+        public const string WideFbxPath = Folder + "/Knight_Helmet_Wide.fbx";
+        public const string WideMeshPath = Folder + "/Knight_Helmet_Wide.asset";
         public const string MaterialPath = Folder + "/M_Knight_Helmet.mat";
         public const string DetailTexturePath = "Assets/Materials/VillageStyle/Textures/VS_Detail_Iron.png";
         public const string HeroPrefabPath = "Assets/PREFABS/Players/PlayerHero.prefab";
@@ -40,14 +43,17 @@ namespace CastleOfTheD20.Editor
         public static bool Setup()
         {
             AssetDatabase.Refresh();
-            ModelImporter mi = (ModelImporter)AssetImporter.GetAtPath(FbxPath);
-            if (mi == null) { Debug.LogError("[Helmet] Knight_Helmet.fbx missing: run BlenderSources/Roland_Helmet_build.py"); return false; }
-            mi.materialImportMode = ModelImporterMaterialImportMode.None;
-            mi.animationType = ModelImporterAnimationType.None;
-            mi.importAnimation = false;
-            mi.importNormals = ModelImporterNormals.Import;
-            mi.isReadable = true;
-            mi.SaveAndReimport();
+            foreach (string fbx in new[] { FbxPath, WideFbxPath })
+            {
+                ModelImporter mi = (ModelImporter)AssetImporter.GetAtPath(fbx);
+                if (mi == null) { Debug.LogError($"[Helmet] {fbx} missing: run BlenderSources/Roland_Helmet_build.py"); return false; }
+                mi.materialImportMode = ModelImporterMaterialImportMode.None;
+                mi.animationType = ModelImporterAnimationType.None;
+                mi.importAnimation = false;
+                mi.importNormals = ModelImporterNormals.Import;
+                mi.isReadable = true;
+                mi.SaveAndReimport();
+            }
 
             TextureImporter ti = (TextureImporter)AssetImporter.GetAtPath(TexturePath);
             ti.sRGBTexture = true;
@@ -58,11 +64,8 @@ namespace CastleOfTheD20.Editor
             ti.textureCompression = TextureImporterCompression.CompressedHQ;
             ti.SaveAndReimport();
 
-            Mesh mesh = BakeToHeadSpace();
-            if (mesh == null) return false;
-            Mesh saved = AssetDatabase.LoadAssetAtPath<Mesh>(MeshPath);
-            if (saved == null) { AssetDatabase.CreateAsset(mesh, MeshPath); saved = mesh; }
-            else { EditorUtility.CopySerialized(mesh, saved); saved.name = "Knight_Helmet"; }
+            Mesh saved = SaveBaked(FbxPath, MeshPath, "Knight_Helmet");
+            if (saved == null || SaveBaked(WideFbxPath, WideMeshPath, "Knight_Helmet_Wide") == null) return false;
 
             Material mat = AssetDatabase.LoadAssetAtPath<Material>(MaterialPath);
             if (mat == null)
@@ -122,10 +125,22 @@ namespace CastleOfTheD20.Editor
         /// The helm's FBX is authored in the knight's model space. This carries its vertices into the head
         /// bone's own space (through the head's bind pose), so it can hang on the bone as a plain mesh.
         /// </summary>
-        private static Mesh BakeToHeadSpace()
+        private static Mesh SaveBaked(string fbxPath, string meshPath, string name)
+        {
+            Mesh mesh = BakeToHeadSpace(fbxPath);
+            if (mesh == null) return null;
+            mesh.name = name;
+            Mesh saved = AssetDatabase.LoadAssetAtPath<Mesh>(meshPath);
+            if (saved == null) { AssetDatabase.CreateAsset(mesh, meshPath); return mesh; }
+            EditorUtility.CopySerialized(mesh, saved);
+            saved.name = name;
+            return saved;
+        }
+
+        private static Mesh BakeToHeadSpace(string fbxPath)
         {
             GameObject knight = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(KnightModelPath));
-            GameObject helm = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(FbxPath));
+            GameObject helm = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(fbxPath));
             try
             {
                 // (the helm's root keeps its import rotation: a one-mesh FBX carries the axis change there)
@@ -190,8 +205,9 @@ namespace CastleOfTheD20.Editor
         public static void Shots()
         {
             Directory.CreateDirectory(ShotDir);
-            foreach (bool withHelm in new[] { true, false })
+            foreach (string tag in new[] { "new", "wide", "old" })
             {
+                bool withHelm = tag != "old";
                 EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
                 RenderSettings.ambientMode = AmbientMode.Flat;
                 RenderSettings.ambientLight = new Color(0.42f, 0.42f, 0.48f);
@@ -222,6 +238,7 @@ namespace CastleOfTheD20.Editor
                     if (t.name.EndsWith(":Head")) head = t;
                 Transform helm = head.Find(HelmetObjectName);
                 if (helm != null) helm.gameObject.SetActive(withHelm);
+                if (helm != null && tag == "wide") helm.GetComponent<MeshFilter>().sharedMesh = AssetDatabase.LoadAssetAtPath<Mesh>(WideMeshPath);
 
                 // Batch renders do not skin: freeze each skinned mesh in its pose
                 foreach (SkinnedMeshRenderer smr in model.GetComponentsInChildren<SkinnedMeshRenderer>(false))
@@ -253,11 +270,10 @@ namespace CastleOfTheD20.Editor
                 cam.backgroundColor = new Color(0.33f, 0.07f, 0.06f);
                 cam.fieldOfView = 24f;
                 cam.nearClipPlane = 0.05f;
-                string tag = withHelm ? "new" : "old";
                 Shot(cam, bust, 28f, 4f, 1.55f * h, $"{tag}_portrait_angle");
                 Shot(cam, bust, -28f, 4f, 1.55f * h, $"{tag}_portrait_angle_b");
                 Shot(cam, headC, 0f, 0f, 0.95f * h, $"{tag}_front");
-                if (withHelm)
+                if (tag == "new")
                 {
                     Shot(cam, headC, 40f, 8f, 0.95f * h, "new_34_left");
                     Shot(cam, headC, 90f, 0f, 0.95f * h, "new_side");
