@@ -2025,6 +2025,101 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 7787749240490872459, guid: a6b78fb0f4a285846803d8316163678a, type: 3}
   m_PrefabInstance: {fileID: 193705824}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &230604376
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 230604377}
+  - component: {fileID: 230604379}
+  - component: {fileID: 230604378}
+  m_Layer: 0
+  m_Name: Fight_IronridgeDeadMiners
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &230604377
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 230604376}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -9, y: 2.5, z: -4}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1417352444}
+  - {fileID: 515389545}
+  - {fileID: 415056927}
+  m_Father: {fileID: 2144438281}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &230604378
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 230604376}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 49dc75af8b7e76344a540257153d4ea2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CastleOfTheD20.Runtime::CastleOfTheD20.World.DungeonRoomController
+  roomLocation: IronridgeMine
+  bossIdentifier: 
+  roomKey: IronridgeDeadMiners
+  exitBarriers: []
+  roomEnemies:
+  - {fileID: 1417352445}
+  - {fileID: 515389546}
+  - {fileID: 415056928}
+  showEnemiesBeforeFight: 1
+  maxEnemiesInFight: 3
+  secretPassageOrChest: {fileID: 0}
+  bossDialogueNpc: {fileID: 0}
+  stageDialogueNpcAtBoss: 1
+  generateGridOnCombat: 1
+  gridCenterOffset: {x: 0, y: 0, z: 0}
+  gridWidth: 10
+  gridHeight: 10
+  fitGridAroundPlayer: 1
+  gridAreaXZ:
+    serializedVersion: 2
+    x: 0
+    y: 0
+    width: 0
+    height: 0
+  gridTileSize: 1.6
+  clearGridOnCombatResolved: 1
+--- !u!65 &230604379
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 230604376}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 9, y: 5, z: 9}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &230641376
 GameObject:
   m_ObjectHideFlags: 0
@@ -4156,6 +4251,73 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 7566144878320133479, guid: eb96abd199a07bd48a16fc58c4d4553b, type: 3}
   m_PrefabInstance: {fileID: 413525127}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &415056926
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 230604377}
+    m_Modifications:
+    - target: {fileID: 837963846560512854, guid: 6aabaed670124c84597af379bbfb516d, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -2.9562502
+      objectReference: {fileID: 0}
+    - target: {fileID: 837963846560512854, guid: 6aabaed670124c84597af379bbfb516d, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -1.4462855
+      objectReference: {fileID: 0}
+    - target: {fileID: 837963846560512854, guid: 6aabaed670124c84597af379bbfb516d, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 1.4214723
+      objectReference: {fileID: 0}
+    - target: {fileID: 837963846560512854, guid: 6aabaed670124c84597af379bbfb516d, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.10356212
+      objectReference: {fileID: 0}
+    - target: {fileID: 837963846560512854, guid: 6aabaed670124c84597af379bbfb516d, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 837963846560512854, guid: 6aabaed670124c84597af379bbfb516d, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.994623
+      objectReference: {fileID: 0}
+    - target: {fileID: 837963846560512854, guid: 6aabaed670124c84597af379bbfb516d, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 837963846560512854, guid: 6aabaed670124c84597af379bbfb516d, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 837963846560512854, guid: 6aabaed670124c84597af379bbfb516d, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 837963846560512854, guid: 6aabaed670124c84597af379bbfb516d, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 866762489933041252, guid: 6aabaed670124c84597af379bbfb516d, type: 3}
+      propertyPath: m_Name
+      value: IronridgeDeadMiners_CaveBatSwarm_C
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 6aabaed670124c84597af379bbfb516d, type: 3}
+--- !u!4 &415056927 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 837963846560512854, guid: 6aabaed670124c84597af379bbfb516d, type: 3}
+  m_PrefabInstance: {fileID: 415056926}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &415056928 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 866762489933041252, guid: 6aabaed670124c84597af379bbfb516d, type: 3}
+  m_PrefabInstance: {fileID: 415056926}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &428370010
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -5362,6 +5524,73 @@ PrefabInstance:
 Transform:
   m_CorrespondingSourceObject: {fileID: 1467086966291844346, guid: 84d3c9c2aa6357b44bfff2381185af74, type: 3}
   m_PrefabInstance: {fileID: 510994795}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1001 &515389544
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 230604377}
+    m_Modifications:
+    - target: {fileID: 4908745517129324249, guid: 713f02c653fdc0842a5aaae02c38d9ab, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 2.2558146
+      objectReference: {fileID: 0}
+    - target: {fileID: 4908745517129324249, guid: 713f02c653fdc0842a5aaae02c38d9ab, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.23330402
+      objectReference: {fileID: 0}
+    - target: {fileID: 4908745517129324249, guid: 713f02c653fdc0842a5aaae02c38d9ab, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 1.9055972
+      objectReference: {fileID: 0}
+    - target: {fileID: 4908745517129324249, guid: 713f02c653fdc0842a5aaae02c38d9ab, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.10356212
+      objectReference: {fileID: 0}
+    - target: {fileID: 4908745517129324249, guid: 713f02c653fdc0842a5aaae02c38d9ab, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4908745517129324249, guid: 713f02c653fdc0842a5aaae02c38d9ab, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.994623
+      objectReference: {fileID: 0}
+    - target: {fileID: 4908745517129324249, guid: 713f02c653fdc0842a5aaae02c38d9ab, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4908745517129324249, guid: 713f02c653fdc0842a5aaae02c38d9ab, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4908745517129324249, guid: 713f02c653fdc0842a5aaae02c38d9ab, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4908745517129324249, guid: 713f02c653fdc0842a5aaae02c38d9ab, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5523759384429057189, guid: 713f02c653fdc0842a5aaae02c38d9ab, type: 3}
+      propertyPath: m_Name
+      value: IronridgeDeadMiners_DeadMiner_B
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 713f02c653fdc0842a5aaae02c38d9ab, type: 3}
+--- !u!4 &515389545 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4908745517129324249, guid: 713f02c653fdc0842a5aaae02c38d9ab, type: 3}
+  m_PrefabInstance: {fileID: 515389544}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &515389546 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5523759384429057189, guid: 713f02c653fdc0842a5aaae02c38d9ab, type: 3}
+  m_PrefabInstance: {fileID: 515389544}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &516914444
 PrefabInstance:
@@ -14229,6 +14458,73 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 6.63591, y: 3.7970858, z: 6.585991}
   m_Center: {x: 0.00000047683716, y: 1.8979203, z: 0}
+--- !u!1001 &1417352443
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 230604377}
+    m_Modifications:
+    - target: {fileID: 4908745517129324249, guid: 713f02c653fdc0842a5aaae02c38d9ab, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4908745517129324249, guid: 713f02c653fdc0842a5aaae02c38d9ab, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.9690163
+      objectReference: {fileID: 0}
+    - target: {fileID: 4908745517129324249, guid: 713f02c653fdc0842a5aaae02c38d9ab, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4908745517129324249, guid: 713f02c653fdc0842a5aaae02c38d9ab, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.10356212
+      objectReference: {fileID: 0}
+    - target: {fileID: 4908745517129324249, guid: 713f02c653fdc0842a5aaae02c38d9ab, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4908745517129324249, guid: 713f02c653fdc0842a5aaae02c38d9ab, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.994623
+      objectReference: {fileID: 0}
+    - target: {fileID: 4908745517129324249, guid: 713f02c653fdc0842a5aaae02c38d9ab, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4908745517129324249, guid: 713f02c653fdc0842a5aaae02c38d9ab, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4908745517129324249, guid: 713f02c653fdc0842a5aaae02c38d9ab, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4908745517129324249, guid: 713f02c653fdc0842a5aaae02c38d9ab, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5523759384429057189, guid: 713f02c653fdc0842a5aaae02c38d9ab, type: 3}
+      propertyPath: m_Name
+      value: IronridgeDeadMiners_DeadMiner_A
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 713f02c653fdc0842a5aaae02c38d9ab, type: 3}
+--- !u!4 &1417352444 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4908745517129324249, guid: 713f02c653fdc0842a5aaae02c38d9ab, type: 3}
+  m_PrefabInstance: {fileID: 1417352443}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1417352445 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5523759384429057189, guid: 713f02c653fdc0842a5aaae02c38d9ab, type: 3}
+  m_PrefabInstance: {fileID: 1417352443}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1419611488
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -21757,6 +22053,38 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 6373648050734381110, guid: 2b6fe860c803dd44ca05491f11dde760, type: 3}
   m_PrefabInstance: {fileID: 2135181435}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &2144438280
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2144438281}
+  m_Layer: 0
+  m_Name: Encounters_Zone_14_IronridgeMine
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2144438281
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2144438280}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 230604377}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -21773,3 +22101,4 @@ SceneRoots:
   - {fileID: 736308267}
   - {fileID: 1329599066}
   - {fileID: 735649782}
+  - {fileID: 2144438281}

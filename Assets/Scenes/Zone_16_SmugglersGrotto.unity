@@ -1590,6 +1590,38 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.6, y: 10, z: 50}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!1 &204416758
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 204416759}
+  m_Layer: 0
+  m_Name: Encounters_Zone_16_SmugglersGrotto
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &204416759
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 204416758}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 2007876560}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &223381168
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3224,6 +3256,73 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 8, y: 10, z: 0.6}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!1001 &342585832
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 2007876560}
+    m_Modifications:
+    - target: {fileID: 3024529597683789133, guid: ea3416a30ccef02409bc029d18fa6e7d, type: 3}
+      propertyPath: m_Name
+      value: SmugglersGrottoCrew_SmugglerCutthroat_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 7638799895187366207, guid: ea3416a30ccef02409bc029d18fa6e7d, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7638799895187366207, guid: ea3416a30ccef02409bc029d18fa6e7d, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -1.0528115
+      objectReference: {fileID: 0}
+    - target: {fileID: 7638799895187366207, guid: ea3416a30ccef02409bc029d18fa6e7d, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7638799895187366207, guid: ea3416a30ccef02409bc029d18fa6e7d, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.75555503
+      objectReference: {fileID: 0}
+    - target: {fileID: 7638799895187366207, guid: ea3416a30ccef02409bc029d18fa6e7d, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7638799895187366207, guid: ea3416a30ccef02409bc029d18fa6e7d, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0.6550852
+      objectReference: {fileID: 0}
+    - target: {fileID: 7638799895187366207, guid: ea3416a30ccef02409bc029d18fa6e7d, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7638799895187366207, guid: ea3416a30ccef02409bc029d18fa6e7d, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7638799895187366207, guid: ea3416a30ccef02409bc029d18fa6e7d, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7638799895187366207, guid: ea3416a30ccef02409bc029d18fa6e7d, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: ea3416a30ccef02409bc029d18fa6e7d, type: 3}
+--- !u!4 &342585833 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 7638799895187366207, guid: ea3416a30ccef02409bc029d18fa6e7d, type: 3}
+  m_PrefabInstance: {fileID: 342585832}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &342585834 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3024529597683789133, guid: ea3416a30ccef02409bc029d18fa6e7d, type: 3}
+  m_PrefabInstance: {fileID: 342585832}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &353037601
 GameObject:
   m_ObjectHideFlags: 0
@@ -12892,6 +12991,73 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1528549364}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1001 &1532237217
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 2007876560}
+    m_Modifications:
+    - target: {fileID: 1608230127578225187, guid: 5070bceca8f2eee419dfbce2bbfee467, type: 3}
+      propertyPath: m_Name
+      value: SmugglersGrottoCrew_SmugglerPowderman_C
+      objectReference: {fileID: 0}
+    - target: {fileID: 2853971887785233494, guid: 5070bceca8f2eee419dfbce2bbfee467, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 2.348301
+      objectReference: {fileID: 0}
+    - target: {fileID: 2853971887785233494, guid: 5070bceca8f2eee419dfbce2bbfee467, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -1.0064709
+      objectReference: {fileID: 0}
+    - target: {fileID: 2853971887785233494, guid: 5070bceca8f2eee419dfbce2bbfee467, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 2.2903013
+      objectReference: {fileID: 0}
+    - target: {fileID: 2853971887785233494, guid: 5070bceca8f2eee419dfbce2bbfee467, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.75555503
+      objectReference: {fileID: 0}
+    - target: {fileID: 2853971887785233494, guid: 5070bceca8f2eee419dfbce2bbfee467, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2853971887785233494, guid: 5070bceca8f2eee419dfbce2bbfee467, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0.6550852
+      objectReference: {fileID: 0}
+    - target: {fileID: 2853971887785233494, guid: 5070bceca8f2eee419dfbce2bbfee467, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2853971887785233494, guid: 5070bceca8f2eee419dfbce2bbfee467, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2853971887785233494, guid: 5070bceca8f2eee419dfbce2bbfee467, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2853971887785233494, guid: 5070bceca8f2eee419dfbce2bbfee467, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 5070bceca8f2eee419dfbce2bbfee467, type: 3}
+--- !u!4 &1532237218 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2853971887785233494, guid: 5070bceca8f2eee419dfbce2bbfee467, type: 3}
+  m_PrefabInstance: {fileID: 1532237217}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1532237219 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1608230127578225187, guid: 5070bceca8f2eee419dfbce2bbfee467, type: 3}
+  m_PrefabInstance: {fileID: 1532237217}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1532251166
 GameObject:
   m_ObjectHideFlags: 0
@@ -14945,6 +15111,73 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.5, y: 4, z: 1.4627728}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!1001 &1837292605
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 2007876560}
+    m_Modifications:
+    - target: {fileID: 3024529597683789133, guid: ea3416a30ccef02409bc029d18fa6e7d, type: 3}
+      propertyPath: m_Name
+      value: SmugglersGrottoCrew_SmugglerCutthroat_B
+      objectReference: {fileID: 0}
+    - target: {fileID: 7638799895187366207, guid: ea3416a30ccef02409bc029d18fa6e7d, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 1.0173788
+      objectReference: {fileID: 0}
+    - target: {fileID: 7638799895187366207, guid: ea3416a30ccef02409bc029d18fa6e7d, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -1.2034153
+      objectReference: {fileID: 0}
+    - target: {fileID: 7638799895187366207, guid: ea3416a30ccef02409bc029d18fa6e7d, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -2.772173
+      objectReference: {fileID: 0}
+    - target: {fileID: 7638799895187366207, guid: ea3416a30ccef02409bc029d18fa6e7d, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.75555503
+      objectReference: {fileID: 0}
+    - target: {fileID: 7638799895187366207, guid: ea3416a30ccef02409bc029d18fa6e7d, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7638799895187366207, guid: ea3416a30ccef02409bc029d18fa6e7d, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0.6550852
+      objectReference: {fileID: 0}
+    - target: {fileID: 7638799895187366207, guid: ea3416a30ccef02409bc029d18fa6e7d, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7638799895187366207, guid: ea3416a30ccef02409bc029d18fa6e7d, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7638799895187366207, guid: ea3416a30ccef02409bc029d18fa6e7d, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7638799895187366207, guid: ea3416a30ccef02409bc029d18fa6e7d, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: ea3416a30ccef02409bc029d18fa6e7d, type: 3}
+--- !u!4 &1837292606 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 7638799895187366207, guid: ea3416a30ccef02409bc029d18fa6e7d, type: 3}
+  m_PrefabInstance: {fileID: 1837292605}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1837292607 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3024529597683789133, guid: ea3416a30ccef02409bc029d18fa6e7d, type: 3}
+  m_PrefabInstance: {fileID: 1837292605}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1853707331
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -16358,6 +16591,101 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1973025755}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &2007876559
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2007876560}
+  - component: {fileID: 2007876562}
+  - component: {fileID: 2007876561}
+  m_Layer: 0
+  m_Name: Fight_SmugglersGrottoCrew
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2007876560
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2007876559}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 5.9642935, y: 2.580922, z: 12.941671}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 342585833}
+  - {fileID: 1837292606}
+  - {fileID: 1532237218}
+  m_Father: {fileID: 204416759}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2007876561
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2007876559}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 49dc75af8b7e76344a540257153d4ea2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CastleOfTheD20.Runtime::CastleOfTheD20.World.DungeonRoomController
+  roomLocation: SmugglersGrotto
+  bossIdentifier: 
+  roomKey: SmugglersGrottoCrew
+  exitBarriers: []
+  roomEnemies:
+  - {fileID: 342585834}
+  - {fileID: 1837292607}
+  - {fileID: 1532237219}
+  showEnemiesBeforeFight: 1
+  maxEnemiesInFight: 3
+  secretPassageOrChest: {fileID: 0}
+  bossDialogueNpc: {fileID: 0}
+  stageDialogueNpcAtBoss: 1
+  generateGridOnCombat: 1
+  gridCenterOffset: {x: 0, y: 0, z: 0}
+  gridWidth: 10
+  gridHeight: 10
+  fitGridAroundPlayer: 1
+  gridAreaXZ:
+    serializedVersion: 2
+    x: 0
+    y: 0
+    width: 0
+    height: 0
+  gridTileSize: 1.6
+  clearGridOnCombatResolved: 1
+--- !u!65 &2007876562
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2007876559}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 9, y: 5, z: 9}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &2012272176
 GameObject:
   m_ObjectHideFlags: 0
@@ -18232,3 +18560,4 @@ SceneRoots:
   - {fileID: 946958153}
   - {fileID: 1960999737}
   - {fileID: 159307634}
+  - {fileID: 204416759}

@@ -47,6 +47,8 @@ namespace CastleOfTheD20.Editor
             public string FloorAnchor;
             public string[] Enemies;
             public int Grid = 10;
+            /// <summary>A hand-picked spot used when the scene has no Encounter_Anchor (the search found none in the mine and the cellars).</summary>
+            public Vector3? Fixed;
         }
 
         public static readonly Plan[] Plans =
@@ -55,10 +57,10 @@ namespace CastleOfTheD20.Editor
                 FloorAnchor = "Spawn_Elderwood_From_Forest", Grid = 12,
                 Enemies = new[] { EnemyTactics.MoonfangWolf, EnemyTactics.Thornling, EnemyTactics.Thornling } },
             new Plan { Scene = "Zone_14_IronridgeMine", Location = "IronridgeMine", RoomKey = "IronridgeDeadMiners", Preferred = new Vector3(8f, 0f, -8f),
-                FloorAnchor = "Spawn_Mine_From_Elderwood",
+                FloorAnchor = "Spawn_Mine_From_Elderwood", Fixed = new Vector3(-9f, 0f, -4f), // west yard, between the rails and the arrival path
                 Enemies = new[] { EnemyTactics.DeadMiner, EnemyTactics.DeadMiner, EnemyTactics.CaveBatSwarm } },
             new Plan { Scene = "Zone_15_ArchiveCellars", Location = "ArchiveCellars", RoomKey = "ArchiveCellarsPact", Preferred = new Vector3(10.5f, 0f, -8f),
-                FloorAnchor = "Spawn_UQ_Warlock",
+                FloorAnchor = "Spawn_Cellars_From_Library", Fixed = new Vector3(0f, 0f, -3.5f), // the hall left free for a fight
                 Enemies = new[] { EnemyTactics.PactAcolyte, EnemyTactics.BoundTome, EnemyTactics.BoundTome } },
             new Plan { Scene = "Zone_16_SmugglersGrotto", Location = "SmugglersGrotto", RoomKey = "SmugglersGrottoCrew", Preferred = new Vector3(5f, 0f, 5f),
                 FloorAnchor = "Spawn_Grotto_From_Marsh",
@@ -206,6 +208,12 @@ namespace CastleOfTheD20.Editor
             arrival = floor != null ? floor.position : plan.Preferred + new Vector3(0f, 0f, -10f);
             float floorY = floor != null ? GroundAt(floor.position, floor.position.y + 3f, out _, out _) : 0f;
 
+            if (anchor == null && plan.Fixed.HasValue)
+            {
+                spot = plan.Fixed.Value;
+                spot.y = GroundAt(spot, floorY + 4f, out _, out _);
+                return true;
+            }
             if (anchor != null)
             {
                 spot = anchor.position;

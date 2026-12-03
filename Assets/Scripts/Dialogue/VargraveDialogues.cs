@@ -467,7 +467,7 @@ namespace CastleOfTheD20.Dialogue
         {
             if (Has(VargraveQuest.FateChosenFlag)) return CasimirAfter();
             if (Has(VargraveQuest.HollowDefeatedFlag)) return Dance();
-            if (Has(VargraveQuest.HuntedFlag) && !Has(VargraveQuest.SupperFlag)) return CasimirHunted();
+            if (Has(VargraveQuest.HuntedFlag) && !Has(VargraveQuest.SupperFlag)) return CasimirHunted(hero);
             if (Has(VargraveQuest.SupperFlag))
                 return Single(CasimirName,
                     "Elowen's tower stands east across the marsh, past the torches. Whatever she left there, bring it to me. " +
@@ -475,9 +475,16 @@ namespace CastleOfTheD20.Dialogue
             return Supper(hero);
         }
 
-        /// <summary>The hunter's path: the hero attacked him in the marsh, so there is no supper, only the second fight.</summary>
-        private static DialogueNodeSO CasimirHunted()
+        /// <summary>The hunter's path: the hero attacked him in the marsh, so the second fight waits here, unless the hero lowers
+        /// the weapon (Vili 2026-12-03): that drops the hunter's path and the supper goes on as if the marsh duel never happened.</summary>
+        private static DialogueNodeSO CasimirHunted(PlayerUnit hero)
         {
+            DialogueNodeSO peace = N(CasimirName,
+                "(He studies you for a long moment, then pulls out a chair.) A hunter who knows when to stop. Rarer than an " +
+                "honest priest. Sit, then. The soup has waited a hundred years; it can wait for an apology.",
+                () => StoryFlags.Remove(VargraveQuest.HuntedFlag));
+            Opts(peace, O("[Sit down] Thank you, my lord.", Supper(hero)));
+
             DialogueNodeSO start = N(CasimirName,
                 "So the hunter does accept invitations. I laid a place for you, and I see you brought a stake instead of an " +
                 "appetite. Mind the carpets; they are older than your village.");
@@ -487,6 +494,7 @@ namespace CastleOfTheD20.Dialogue
                     DungeonRoomController hall = VargraveEncounters.PrepareCasimirFight(VargraveQuest.ManorCasimirRoomKey, VargraveNpc.Kind.CasimirManor);
                     if (hall != null) StartFight(hall);
                 }),
+                O("[Lower your weapon] I was wrong about you. Can we talk instead?", peace),
                 Leave("[Leave] Not yet."));
             return start;
         }
