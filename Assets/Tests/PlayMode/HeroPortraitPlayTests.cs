@@ -53,6 +53,9 @@ namespace CastleOfTheD20.Tests.PlayMode
 
             MainMenuController menu = MainMenuController.Instance ?? UnityEngine.Object.FindAnyObjectByType<MainMenuController>(FindObjectsInactive.Include);
             Assert.IsNotNull(menu, "Zone 1 has the main menu.");
+            // An earlier test that started an adventure leaves the menu closed on the reloaded village: open it as the
+            // title screen would, then New Adventure
+            menu.ShowMainMenu();
             menu.OpenClassSelection();
             for (int i = 0; i < 5; i++) yield return null;
 
@@ -60,7 +63,9 @@ namespace CastleOfTheD20.Tests.PlayMode
             Assert.IsTrue(menu.HeroSelectUsesArt, "The concept-art screen is used.");
             // The modal's name differs between the scene's own menu and one built at runtime: go up from the art
             GameObject modal = menu.HeroSelectArtSpace.parent.parent.gameObject;
-            Assert.IsTrue(modal.activeInHierarchy, "Choose Your Hero is open.");
+            string off = "";
+            for (Transform t = modal.transform; t != null; t = t.parent) if (!t.gameObject.activeSelf) off += " " + t.name;
+            Assert.IsTrue(modal.activeInHierarchy, "Choose Your Hero is open. Inactive:" + off + " | path: " + PathOf(modal.transform));
             Assert.AreEqual(1f, modal.GetComponent<Image>().color.a, 0.001f, "The screen is opaque, so the menu title can't show through.");
             Rect status = ScreenRect((RectTransform)menu.HeroSelectArtSpace.Find("Party_Status"));
 
@@ -139,5 +144,7 @@ namespace CastleOfTheD20.Tests.PlayMode
             foreach (Canvas c in moved)
                 if (c != null) c.renderMode = RenderMode.ScreenSpaceOverlay;
         }
+    
+        private static string PathOf(Transform t) => t == null ? "" : PathOf(t.parent) + "/" + t.name;
     }
 }

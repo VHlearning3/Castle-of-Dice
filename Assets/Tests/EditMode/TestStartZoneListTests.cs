@@ -40,6 +40,8 @@ namespace CastleOfTheD20.Tests
             Assert.Contains("Zone_1_VillageAndCellar", zones);
             Assert.Contains("Zone_7_ThroneRoom", zones);
             Assert.Contains("Zone_Tavern", zones);
+            foreach (string scene in World.MapExpansionZones.Scenes) Assert.Contains(scene, zones, scene + " (map expansion)");
+            Assert.Contains(World.UniqueQuestsTestBootstrap.SceneName, zones);
         }
 
         [Test]

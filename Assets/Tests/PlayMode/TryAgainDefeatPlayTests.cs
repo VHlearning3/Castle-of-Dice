@@ -127,7 +127,9 @@ namespace CastleOfTheD20.Tests.PlayMode
         public IEnumerator LoadAutosave_StartsOverFromJustBeforeTheFight()
         {
             // BG3 (2026-11-30): every real fight writes the automatic save first, and Game Over's Load Autosave
-            // brings the party back to that moment with the health it walked in with
+            // brings the party back to that moment with the health it walked in with. SetUp turns the autosave off for the
+            // in-place Try Again tests; this one is about the autosave, so it turns it back on (the key is the test slot's).
+            TurnManager.AutosaveBeforeFights = true;
             yield return StartAdventure();
             yield return Travel("Zone_2_ForestPath");
             DungeonRoomController room = ZombieRoom();

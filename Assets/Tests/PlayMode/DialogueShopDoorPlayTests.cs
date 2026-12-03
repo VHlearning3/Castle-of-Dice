@@ -262,6 +262,11 @@ namespace CastleOfTheD20.Tests.PlayMode
             yield return GoToLibrarySideDoor();
             DoorTeleporter door = SideDoor();
             PlayerUnit hero = Party.Leader;
+            // Since the party (2026-11) a Rogue travelling along opens the door for the leader, so the knight goes alone here
+            var others = new System.Collections.Generic.List<PlayerUnit>(Party.Members);
+            foreach (PlayerUnit member in others)
+                if (member != hero && LockpickInteraction.CanPickLocks(member)) Party.Unregister(member);
+            Assert.IsFalse(LockpickInteraction.PartyCanPickLocks(hero), "no lockpicker travels with the knight");
 
             door.PerformTeleport(hero.gameObject);
             yield return Frames(5);

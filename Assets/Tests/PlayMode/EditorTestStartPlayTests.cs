@@ -178,6 +178,31 @@ namespace CastleOfTheD20.Tests.PlayMode
             AssertNear(parts[1]);
         }
 
+        // Map expansion (2026-12-03): every newer hero's quest station, started straight at its arrival point
+        private static readonly string[] QuestStationStarts =
+        {
+            "Zone_3_CastleCourtyard|Spawn_UQ_Cleric|Cleric",
+            "Zone_13_Elderwood|Spawn_UQ_Ranger|Ranger",
+            "Zone_13_Elderwood|Spawn_UQ_Bard|Bard",
+            "Zone_14_IronridgeMine|Spawn_UQ_Barbarian|Barbarian",
+            "Zone_8_BlackfenMarsh|Spawn_UQ_Druid|Druid",
+            "Zone_15_ArchiveCellars|Spawn_UQ_Warlock|Warlock",
+            "Zone_16_SmugglersGrotto|Spawn_UQ_Pirate|Pirate",
+        };
+
+        [UnityTest, Timeout(240000)]
+        public IEnumerator EachNewerHero_StartsAtTheirQuestStation([ValueSource(nameof(QuestStationStarts))] string start)
+        {
+            string[] parts = start.Split('|');
+            var hero = (CharacterClassType)System.Enum.Parse(typeof(CharacterClassType), parts[2]);
+            var setup = new EditorTestStartSetup { scene = parts[0], spawn = parts[1], hero = hero, level = 2 };
+
+            yield return Run(setup, "TestStart_" + parts[2] + "_" + parts[1] + ".png");
+
+            Assert.AreEqual(hero, Hero().CharacterClass.ClassType, "the chosen hero leads");
+            AssertNear(parts[1]);
+        }
+
         private IEnumerator Run(EditorTestStartSetup setup, string shotName)
         {
             LogAssert.ignoreFailingMessages = true;

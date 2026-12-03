@@ -29,12 +29,12 @@ namespace CastleOfTheD20.Editor
             { "Zone_Tavern", "The Foaming Tankard (tavern)" },
             { "Zone_2_ForestPath", "Whispering Woods" },
             { "Zone_2.5_SecretForestPath", "Hidden Trail" },
-            { "Zone_3_CastleCourtyard", "Castle Courtyard (Cursed Commander)" },
+            { "Zone_3_CastleCourtyard", "Castle Courtyard (Cursed Commander, Maren's chapel yard)" },
             { "Zone_4_Library", "Grand Archives (Shadow Witch)" },
             { "Zone_5_CastleHall", "The Great Hall" },
             { "Zone_6_Tower", "Treasure Tower (+ mirror room)" },
             { "Zone_7_ThroneRoom", "The Throne Room (Gargoyle King)" },
-            { "Zone_8_BlackfenMarsh", "Blackfen Marsh (A Rose for Vargrave)" },
+            { "Zone_8_BlackfenMarsh", "Blackfen Marsh (A Rose for Vargrave, Wren's withered grove)" },
             { "Zone_9_VargraveManor", "Vargrave Manor" },
             { "Zone_10_ElowensTower", "Elowen's Tower" },
             { "Skull_Cave_Entrance_area", "The Skull Gate (mummy)" },
@@ -189,7 +189,7 @@ namespace CastleOfTheD20.Editor
                 foreach (string n in names)
                 {
                     spawns.Add(n);
-                    labels.Add(n.Replace("Spawn_From_", "From ").Replace("_", " "));
+                    labels.Add(n.StartsWith("Spawn_UQ_") ? n.Substring(9) + " hero quest (station)" : n.Replace("Spawn_From_", "From ").Replace("_", " "));
                 }
             }
 
