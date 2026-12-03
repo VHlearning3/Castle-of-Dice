@@ -15,11 +15,15 @@ namespace CastleOfTheD20.World
     /// </summary>
     public static class ClassQuestRoll
     {
-        /// <summary>A skill check: d20 + HeroAttributes.GetSkillBonus.</summary>
-        public static void Skill(PlayerUnit hero, HeroSkill skill, int dc, AdvantageType advantage, string xpKey, Action<DiceResult> done)
+        /// <summary>
+        /// A skill check: d20 + HeroAttributes.GetSkillBonus, plus <paramref name="extraBonus"/> (e.g. the
+        /// barbarian's Fury after failed heaves), which the dice title names.
+        /// </summary>
+        public static void Skill(PlayerUnit hero, HeroSkill skill, int dc, AdvantageType advantage, string xpKey, Action<DiceResult> done, int extraBonus = 0)
         {
-            int bonus = HeroAttributes.GetSkillBonus(hero, skill);
+            int bonus = HeroAttributes.GetSkillBonus(hero, skill) + extraBonus;
             string title = $"{HeroAttributes.GetSkillName(skill)} ({HeroAttributes.GetShortName(HeroAttributes.GetSkillAttribute(skill))})";
+            if (extraBonus != 0) title += " " + Signed(extraBonus);
             Run(bonus, dc, advantage, title, xpKey, done);
         }
 

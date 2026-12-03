@@ -87,7 +87,7 @@ namespace CastleOfTheD20.UI
         /// </summary>
         public static bool OtherWindowUsesEscape()
         {
-            if (StoryPanelUI.IsOpen || LockpickMinigameUI.IsOpen || TomeShelfMinigameUI.IsOpen || InventoryUI.UsesEscape || CharacterSheetUI.UsesEscape || CombatLogPanel.UsesEscape || RerollableRoll.IsAwaitingDecision) return true;
+            if (StoryPanelUI.IsOpen || LockpickMinigameUI.IsOpen || TomeShelfMinigameUI.IsOpen || World.ClassQuestMinigames.AnyOpen || InventoryUI.UsesEscape || CharacterSheetUI.UsesEscape || CombatLogPanel.UsesEscape || RerollableRoll.IsAwaitingDecision) return true;
             if (ShopUIController.Instance != null && ShopUIController.Instance.IsShopOpen) return true;
             if (DungeonMapUIController.Instance != null && DungeonMapUIController.Instance.IsMapOpen) return true;
             QuestJournalUI journal = FindAnyObjectByType<QuestJournalUI>();

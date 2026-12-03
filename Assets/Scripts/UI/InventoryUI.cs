@@ -218,7 +218,7 @@ namespace CastleOfTheD20.UI
             GameManager gm = GameManager.Instance;
             if (gm != null && gm.CurrentMode != GamePlayMode.Exploration && gm.CurrentMode != GamePlayMode.Combat) return false;
             if (Dialogue.DialogueController.Instance != null && Dialogue.DialogueController.Instance.IsInDialogue) return false;
-            if (StoryPanelUI.IsOpen || LockpickMinigameUI.IsOpen || TomeShelfMinigameUI.IsOpen) return false;
+            if (StoryPanelUI.IsOpen || LockpickMinigameUI.IsOpen || TomeShelfMinigameUI.IsOpen || World.ClassQuestMinigames.AnyOpen) return false;
             if (ShopUIController.Instance != null && ShopUIController.Instance.IsShopOpen) return false;
             if (DungeonMapUIController.Instance != null && DungeonMapUIController.Instance.IsMapOpen) return false;
             if (LevelUpUIController.Instance != null && LevelUpUIController.Instance.IsModalOpen) return false;

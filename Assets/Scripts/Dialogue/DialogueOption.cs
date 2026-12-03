@@ -59,6 +59,23 @@ namespace CastleOfTheD20.Dialogue
         /// <summary>Identifier for combat debuffs triggered by this dialogue.</summary>
         public string CombatDebuffTag => combatDebuffTag;
 
+        /// <summary>
+        /// Code-built choices only (2026-12-03): when set, DialogueController hands the choice to this callback
+        /// instead of rolling its check or moving on. The callback drives the talk itself with
+        /// <see cref="DialogueController.ShowNode"/>, <see cref="DialogueController.HideForCheck"/> or EndDialogue.
+        /// Not serialized; asset-made options never have one.
+        /// </summary>
+        public Action<DialogueOption> Handler => handler;
+
+        [NonSerialized] private Action<DialogueOption> handler;
+
+        /// <summary>Sets <see cref="Handler"/> and returns this option (for building option lists inline).</summary>
+        public DialogueOption WithHandler(Action<DialogueOption> onChosen)
+        {
+            handler = onChosen;
+            return this;
+        }
+
         #endregion
 
         #region Constructors

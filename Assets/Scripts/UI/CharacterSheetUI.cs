@@ -120,7 +120,7 @@ namespace CastleOfTheD20.UI
         private static bool CanOpenNow()
         {
             if (Dialogue.DialogueController.Instance != null && Dialogue.DialogueController.Instance.IsInDialogue) return false;
-            if (StoryPanelUI.IsOpen || LockpickMinigameUI.IsOpen || TomeShelfMinigameUI.IsOpen || InventoryUI.IsOpen) return false;
+            if (StoryPanelUI.IsOpen || LockpickMinigameUI.IsOpen || TomeShelfMinigameUI.IsOpen || World.ClassQuestMinigames.AnyOpen || InventoryUI.IsOpen) return false;
             if (ShopUIController.Instance != null && ShopUIController.Instance.IsShopOpen) return false;
             if (DungeonMapUIController.Instance != null && DungeonMapUIController.Instance.IsMapOpen) return false;
             if (LevelUpUIController.Instance != null && LevelUpUIController.Instance.IsModalOpen) return false;

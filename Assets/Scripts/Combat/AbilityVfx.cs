@@ -279,6 +279,19 @@ namespace CastleOfTheD20.Combat
             vfx.StartCoroutine(vfx.RangedBoltRoutine(from, to, hit));
         }
 
+        /// <summary>
+        /// A ranged shot at a point rather than a unit, such as the ranger's arrow at the cache rope in her own
+        /// quest (2026-12-03). Same bolt as <see cref="PlayRangedBolt(CombatUnit, CombatUnit, bool)"/>.
+        /// </summary>
+        public static void PlayRangedBolt(CombatUnit attacker, Vector3 target, bool hit)
+        {
+            AbilityVfx vfx = GetOrCreate();
+            if (vfx == null || attacker == null) return;
+
+            Vector3 from = attacker.transform.position + Vector3.up * 1.2f + attacker.transform.forward * 0.4f;
+            vfx.StartCoroutine(vfx.RangedBoltRoutine(from, target, hit));
+        }
+
         private IEnumerator RangedBoltRoutine(Vector3 from, Vector3 to, bool hit)
         {
             const float flight = 0.3f;

@@ -208,6 +208,13 @@ namespace CastleOfTheD20.Dialogue
                 return;
             }
 
+            // A code-built choice with its own handler (the newer heroes' quests) runs its own roll and branching
+            if (option.Handler != null)
+            {
+                option.Handler(option);
+                return;
+            }
+
             if (option.RequiresCheck)
             {
                 // The check uses the skill or attribute it names; a skill the hero is trained in adds the
@@ -297,6 +304,33 @@ namespace CastleOfTheD20.Dialogue
             else
             {
                 AdvanceToNode(option.NextNodeFailure);
+            }
+        }
+
+        /// <summary>
+        /// For an option <see cref="DialogueOption.Handler"/> (2026-12-03): shows <paramref name="node"/> in the open
+        /// conversation, bringing the window back after <see cref="HideForCheck"/>. Null or an exit node ends the talk.
+        /// </summary>
+        public void ShowNode(DialogueNodeSO node)
+        {
+            if (!isInDialogue) return;
+            isResolvingCheck = false;
+            AdvanceToNode(node);
+        }
+
+        /// <summary>
+        /// For an option <see cref="DialogueOption.Handler"/> (2026-12-03): hides the window and blocks choices
+        /// while the handler rolls its own dice, like a built-in check. <see cref="ShowNode"/> ends it.
+        /// </summary>
+        public void HideForCheck()
+        {
+            if (!isInDialogue) return;
+            isResolvingCheck = true;
+            DialogueUIController ui = DialogueUIController.Instance;
+            if (ui != null)
+            {
+                ui.HideChoiceButtons();
+                ui.SetDialogueVisible(false);
             }
         }
 
