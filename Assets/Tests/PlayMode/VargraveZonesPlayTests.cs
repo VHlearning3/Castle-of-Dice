@@ -396,8 +396,21 @@ namespace CastleOfTheD20.Tests.PlayMode
             }
             Assert.Greater(foes.Count, 0, key + " has enemies on the grid");
             foreach (EnemyUnit e in foes) e.TakeDamage(999);
-            until = Time.realtimeSinceStartup + 25f;
-            while (InCombat() && Time.realtimeSinceStartup < until) yield return null;
+            // waves (2026-12-03): a fight that still owes one brings it in when the field is empty, so fell those too
+            until = Time.realtimeSinceStartup + 90f;
+            while (InCombat() && Time.realtimeSinceStartup < until)
+            {
+                if (RerollableRoll.IsAwaitingDecision) RerollableRoll.Accept();
+                TurnManager tm = TurnManager.Instance;
+                if (tm.CurrentState == TurnState.PlayerTurn && tm.CurrentActiveUnit is PlayerUnit)
+                {
+                    var late = new List<EnemyUnit>();
+                    foreach (CombatUnit u in tm.ActiveUnits) if (u is EnemyUnit e && e.IsAlive) late.Add(e);
+                    foreach (EnemyUnit e in late) e.TakeDamage(999);
+                    yield return new WaitForSecondsRealtime(0.4f);
+                }
+                yield return null;
+            }
             yield return Frames(40);
             CloseModals();
             Assert.IsTrue(room.IsCleared, key + " is won");
