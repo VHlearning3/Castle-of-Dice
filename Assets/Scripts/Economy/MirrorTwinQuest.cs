@@ -51,7 +51,7 @@ namespace CastleOfTheD20.Economy
         /// <summary>The elf's second line, which teaches the word.</summary>
         public const string WordLine =
             "She hides behind the north wall of the tower, where the gold glitters. Speak these words to the stone: " +
-            "\"" + MagicWord + "\". Say them wrong, and the wall goes cold and silent.";
+            "\"" + MagicWord + "\". Say them wrong, and the wall stays shut forever.";
 
         /// <summary>Set when the hero spoke the right word at the wall: the mirror room opens.</summary>
         public const string WordSpokenFlag = "MirrorWordSpoken";
