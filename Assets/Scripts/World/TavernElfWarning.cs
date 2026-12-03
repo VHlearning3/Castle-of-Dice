@@ -13,7 +13,9 @@ namespace CastleOfTheD20.World
     /// "Beware my evil twin on top of the magic tower, traveler." Talking to her starts nothing in the quest
     /// tracker; it only sets <see cref="MirrorTwinQuest.WarnedFlag"/>. After the warning she teaches the magic
     /// word (<see cref="MirrorTwinQuest.MagicWord"/>) that opens the Tower's north wall. Once the twin is beaten, the hero can give
-    /// her the twin's Black Trident, which plays the secret ending "You cleansed the tower". The tavern scene
+    /// her the twin's Black Trident, which plays the secret ending "You cleansed the tower". After a wrong word at
+    /// the wall she teaches it again for <see cref="MirrorTwinQuest.ReteachPrice"/> gold, every time it fails
+    /// (Vili 2026-12-03). She also hands the bard his own quest, The Song of the Singing Stones. The tavern scene
     /// belongs to the tavern's builder, so she is made talkable here when the tavern loads.
     /// </summary>
     public class TavernElfWarning : Interactable
@@ -85,8 +87,100 @@ namespace CastleOfTheD20.World
                 return;
             }
 
-            DialogueController.Instance?.StartDialogue(BuildWarningDialogue(), player);
+            DialogueController dialogue = DialogueController.Instance;
+            if (dialogue == null) return;
+            DialogueNodeSO start = BuildDialogue(player);
+            StopListeningForReteach();
+            if (reteachNode != null)
+            {
+                DialogueController.OnDialogueUpdated += HandleReteachUpdated;
+                DialogueController.OnDialogueEnded += StopListeningForReteach;
+            }
+            dialogue.StartDialogue(start, player);
         }
+
+        #region Teaching the word again (Vili 2026-12-03) and the bard's quest
+
+        /// <summary>Her line when the hero pays: the word, once more.</summary>
+        public const string ReteachLine =
+            "She weighs the purse, then leans close. Waking cold stone is costly work, traveler. Listen well this time: \"" +
+            MirrorTwinQuest.MagicWord + "\". The north wall will hear you once more.";
+
+        /// <summary>Her line when the hero cannot pay: it names the price.</summary>
+        public static string ReteachPriceLine =>
+            "You spoke them wrong, and the wall went cold. I can wake the words again, but it costs me dearly: " +
+            "bring me " + MirrorTwinQuest.ReteachPrice + " gold, and I will teach you once more.";
+
+        private DialogueNodeSO reteachNode;
+        private bool reteachPaid;
+
+        /// <summary>The choice that pays for the word (shown with 500 gold in the pouch after a wrong try).</summary>
+        public static string ReteachOptionText => "[Pay " + MirrorTwinQuest.ReteachPrice + " gold] The wall went cold. Teach me the words again.";
+
+        /// <summary>The choice shown after a wrong try when the hero cannot pay; her answer names the price.</summary>
+        public const string ReteachAskOptionText = "The wall went cold. Can you teach me the words again?";
+
+        /// <summary>
+        /// Her whole talk with <paramref name="hero"/>: the warning and the word, plus, when they apply, the bard's
+        /// own quest and (after a wrong word at the Tower wall) teaching the word again for gold.
+        /// </summary>
+        public DialogueNodeSO BuildDialogue(PlayerUnit hero)
+        {
+            DialogueNodeSO warning = BuildWarningDialogue();
+            reteachNode = null;
+            reteachPaid = false;
+
+            var options = new List<DialogueOption>();
+            for (int i = 0; i < warning.Options.Count; i++) options.Add(warning.Options[i]);
+
+            if (MirrorTwinQuest.IsWordFailed)
+            {
+                if (MirrorTwinQuest.CanAffordReteach)
+                {
+                    reteachNode = NewNode(ReteachLine);
+                    reteachNode.SetOptions(new List<DialogueOption>
+                    {
+                        new DialogueOption("[Leave] \"" + MirrorTwinQuest.MagicWord + "\". This time I'll remember.", null, false, 10, "", null, "[ACTION_CLOSE_DIALOGUE]")
+                    });
+                    options.Add(new DialogueOption(ReteachOptionText, reteachNode));
+                }
+                else
+                {
+                    DialogueNodeSO price = NewNode(ReteachPriceLine);
+                    price.SetOptions(new List<DialogueOption>
+                    {
+                        new DialogueOption("[Leave] I'll come back with the gold.", null, false, 10, "", null, "[ACTION_CLOSE_DIALOGUE]")
+                    });
+                    options.Add(new DialogueOption(ReteachAskOptionText, price));
+                }
+            }
+
+            // The bard's own quest (ClassQuestDialogues: "Blonde Elf"), until he has taken it
+            DialogueOption quest = ClassQuestDialogues.BuildOption(SpeakerName, hero, nodes);
+            if (quest != null) options.Add(quest);
+
+            if (options.Count != warning.Options.Count) warning.SetOptions(options);
+            return warning;
+        }
+
+        /// <summary>
+        /// The hero reached her teaching line: the gold is taken and the failed try cleared, once
+        /// (<see cref="MirrorTwinQuest.TryBuyWordAgain"/>). Public for the tests.
+        /// </summary>
+        public void HandleReteachUpdated(DialogueNodeSO node)
+        {
+            if (node == null || node != reteachNode || reteachPaid) return;
+            reteachPaid = true;
+            MirrorTwinQuest.TryBuyWordAgain();
+        }
+
+        private void StopListeningForReteach()
+        {
+            DialogueController.OnDialogueUpdated -= HandleReteachUpdated;
+            DialogueController.OnDialogueEnded -= StopListeningForReteach;
+        }
+
+        #endregion
 
         /// <summary>
         /// Her warning, then the two-part word that opens the Tower's north wall (Vili 2026-10-12).
@@ -169,6 +263,7 @@ namespace CastleOfTheD20.World
 
         private void OnDestroy()
         {
+            StopListeningForReteach();
             DialogueController.OnDialogueUpdated -= HandleDialogueUpdated;
             DialogueController.OnDialogueEnded -= HandleDialogueEnded;
             ClearNodes();

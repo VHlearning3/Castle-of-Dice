@@ -18,7 +18,6 @@ namespace CastleOfTheD20.Tests
         public void SetUp()
         {
             StoryFlags.Clear();
-            ClassQuestDialogues.ExtendedQuestsEnabled = false;
         }
 
         [TearDown]
@@ -30,7 +29,6 @@ namespace CastleOfTheD20.Tests
             }
             spawned.Clear();
             StoryFlags.Clear();
-            ClassQuestDialogues.ExtendedQuestsEnabled = false;
         }
 
         [Test]
@@ -88,15 +86,17 @@ namespace CastleOfTheD20.Tests
         }
 
         [Test]
-        public void ClericQuest_IsNotOfferedByOthelia_WhileExtendedQuestsAreOff()
+        public void ClericQuest_IsOfferedByOthelia_InTheRealGame()
         {
             PlayerUnit cleric = CreateHero(CharacterClassType.Cleric, "Sister Maren");
             List<DialogueNodeSO> nodes = new List<DialogueNodeSO>();
             try
             {
                 Assert.AreEqual(CharacterClassType.Cleric, cleric.CharacterClass.ClassType);
-                Assert.IsNull(ClassQuestDialogues.BuildOption("Othelia", cleric, nodes));
-                Assert.IsNull(ClassQuestDialogues.BuildOption("Elder Othelia", cleric, nodes));
+                // Since the map expansion (2026-12-03) the quest needs no test scene switch
+                Assert.IsNotNull(ClassQuestDialogues.BuildOption("Othelia", cleric, nodes));
+                Assert.IsNotNull(ClassQuestDialogues.BuildOption("Elder Othelia", cleric, nodes));
+                Assert.IsNull(ClassQuestDialogues.BuildOption("Baldur", cleric, nodes), "only Othelia gives it");
             }
             finally
             {

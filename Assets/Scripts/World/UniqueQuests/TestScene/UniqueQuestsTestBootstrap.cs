@@ -4,8 +4,9 @@ using CastleOfTheD20.Dialogue;
 namespace CastleOfTheD20.World
 {
     /// <summary>
-    /// Sits on UniqueQuests_Root in the "Unique quests test scene" (2026-12-03): while the scene is loaded the
-    /// villagers (here their stand-ins) hand out the newer heroes' quests (<see cref="ClassQuestDialogues.ExtendedQuestsEnabled"/>).
+    /// Sits on UniqueQuests_Root in the "Unique quests test scene" (2026-12-03) and names its scene, root and hub
+    /// spawn. It used to switch the newer heroes' quests on while the scene was loaded; since the map expansion the
+    /// givers always offer them (<see cref="ClassQuestDialogues"/>), so the stand-in givers here work with no switch.
     /// Test scene only; no real zone has it.
     /// </summary>
     public class UniqueQuestsTestBootstrap : MonoBehaviour
@@ -18,15 +19,5 @@ namespace CastleOfTheD20.World
 
         /// <summary>The hub's arrival spot (the scene's only StartSpawnPoint).</summary>
         public const string HubSpawnName = "Spawn_UQ_Hub";
-
-        private void Awake()
-        {
-            ClassQuestDialogues.ExtendedQuestsEnabled = true;
-        }
-
-        private void OnDestroy()
-        {
-            ClassQuestDialogues.ExtendedQuestsEnabled = false;
-        }
     }
 }

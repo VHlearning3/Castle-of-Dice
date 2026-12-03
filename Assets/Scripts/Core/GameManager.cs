@@ -55,6 +55,18 @@ namespace CastleOfTheD20.Core
         /// <summary>The Founder's Vault under the castle, down the Great Hall's stairs (Founder's Chalice, 2026-11-30).</summary>
         FoundersVault = 14,
 
+        /// <summary>Elderwood, the old forest north of the Whispering Woods (map expansion, 2026-12-03).</summary>
+        Elderwood = 15,
+
+        /// <summary>Ironridge Mine, in the hills beyond Elderwood.</summary>
+        IronridgeMine = 16,
+
+        /// <summary>The Archive Cellars under the Grand Archives.</summary>
+        ArchiveCellars = 17,
+
+        /// <summary>Smugglers' Grotto, the sea cave on Blackfen Marsh's south shore.</summary>
+        SmugglersGrotto = 18,
+
         /// <summary>Alias for CrownHall (Wing 3 Final Boss Chamber).</summary>
         ThroneRoom = CrownHall
     }

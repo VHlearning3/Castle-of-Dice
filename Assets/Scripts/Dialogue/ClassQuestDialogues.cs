@@ -11,7 +11,9 @@ namespace CastleOfTheD20.Dialogue
     /// The village lines that hand out each hero's own quest (Vili, 2026-10-06): Baldur tells the knight about
     /// the King's crated blades, Othelia reads the Witch's catalogue to the mage, and Barnaby whispers to the
     /// rogue about the smugglers' strongbox. The choice shows only for that hero, only at that villager and
-    /// only until the quest is taken or done.
+    /// only until the quest is taken or done. The seven newer heroes (2026-12-03) get theirs the same way: Othelia,
+    /// Baldur, Barnaby and Mirabel in the village (VillageNPC), the Old Hermit in the Whispering Woods (ForestHermit),
+    /// the blonde elf in the tavern (TavernElfWarning) and Pip in the Great Hall (ScriptedNpc).
     /// </summary>
     public static class ClassQuestDialogues
     {
@@ -61,14 +63,14 @@ namespace CastleOfTheD20.Dialogue
                 Farewell = "Keep it quiet. And buy a round when you're rich."
             },
 
-            // ---- The newer heroes (2026-12-03): offered only while ExtendedQuestsEnabled (the test scene) ----
+            // ---- The newer heroes (2026-12-03). Each line names the real place of the map expansion. ----
             [CharacterClassType.Cleric] = new Lines
             {
                 Npc = "Othelia",
                 Speaker = "Elder Othelia",
                 Ask = "[Cleric] The chapel bell rang by itself last night, Elder. Is something unquiet?",
-                Answer = "It rings for the old yard behind the chapel, Sister. Four of the King's guard were buried there in haste when the stone came, " +
-                         "with no rite said over them. Their flames burn blue at night and the crypt slab will not shift for any spade. " +
+                Answer = "It rings for the graveyard in the Castle Courtyard, Sister, the old yard beside the chapel. Four of the King's guard were " +
+                         "buried there in haste when the stone came, with no rite said over them. Their flames burn blue at night and the crypt slab will not shift for any spade. " +
                          "Each stone still bears its man's epitaph. Read them, say the rite each man would have wanted, and the dawn may hear you.",
                 Accept = "[Accept] I'll say the rites they never had.",
                 Farewell = "Read the stones before you pray, Sister. The dead are particular."
@@ -79,8 +81,8 @@ namespace CastleOfTheD20.Dialogue
                 Speaker = "Old Hermit",
                 Ask = "[Ranger] Your snares are old, hermit, but someone else's are new. Who's hunting these woods?",
                 Answer = "Poachers. They were after the white hart, the one that shows itself when the forest's in danger. It led them a merry chase " +
-                         "and they lost their whole cache up a tree past the clearing. The hart's tracks will take you there, if you can read 'em. " +
-                         "Fools laid false trails too, to keep the village off it.",
+                         "up into Elderwood, the old forest north of these woods, and they lost their whole cache up a tree there. " +
+                         "The hart's tracks will take you to it, if you can read 'em. Fools laid false trails too, to keep the village off it.",
                 Accept = "[Accept] Tracks don't lie to me.",
                 Farewell = "Mind the snares. And if you see the hart, let it go."
             },
@@ -89,7 +91,7 @@ namespace CastleOfTheD20.Dialogue
                 Npc = "Baldur",
                 Speaker = "Baldur the Smith",
                 Ask = "[Barbarian] Your iron's soft, smith. Where'd you dig it?",
-                Answer = "Soft? Hah! Fair. The good ore came from the old shaft past the hill, until the quake dropped half the hill on the entrance. " +
+                Answer = "Soft? Hah! Fair. The good ore came from Ironridge Mine, up in the hills beyond Elderwood, until the quake dropped half the hill on the entrance. " +
                          "Three boulders, each heavier than my anvil. The miners' strongbox is still in there, a whole season's pay. " +
                          "No team of oxen could shift them... but you look like you eat oxen.",
                 Accept = "[Accept] Stand back, smith.",
@@ -100,7 +102,7 @@ namespace CastleOfTheD20.Dialogue
                 Npc = "Blonde Elf",
                 Speaker = "The Blonde Elf",
                 Ask = "[Bard] (Tune the lute.) That's an elven air you're humming. Where did you learn it?",
-                Answer = "From the stones, minstrel. There's a ring of crystal stones in the old glade that sing when the wind is right. " +
+                Answer = "From the stones, minstrel. In Elderwood, north of the Whispering Woods, there's a moonlit glade with a ring of crystal stones that sing when the wind is right. " +
                          "My grandmother said they guard a vault of elven instruments, and that they open for anyone who sings their song back to them. " +
                          "Nobody here can carry a tune that long. Can you?",
                 Accept = "[Accept] I've never met a tune I couldn't steal.",
@@ -111,7 +113,7 @@ namespace CastleOfTheD20.Dialogue
                 Npc = "Mirabel",
                 Speaker = "Mirabel the Herbalist",
                 Ask = "[Druid] Your herb baskets are half empty, Mirabel. Has the grove gone bad?",
-                Answer = "Withered, child, all of it, since a wolf crawled in there with a poacher's bolt in its side. It's half mad with pain and " +
+                Answer = "Withered, child, all of it: my grove out in Blackfen Marsh, since a wolf crawled in there with a poacher's bolt in its side. It's half mad with pain and " +
                          "snaps at anyone who comes near, and the grove is dying with it. The old druids kept a seed chest in the hollow oak. " +
                          "Calm the beast, mend it, and the green will come back.",
                 Accept = "[Accept] Leave the wolf to me.",
@@ -122,8 +124,9 @@ namespace CastleOfTheD20.Dialogue
                 Npc = "Pip",
                 Speaker = "Pip the Peddler",
                 Ask = "[Warlock] You're dead, peddler, and still trading. Who do you owe?",
-                Answer = "Ooh, a fellow debtor! I sold a ring of sigil stones to the wrong sort, and now a patron of the deep dark squats in them, " +
-                         "offering deals to anyone who passes. Three stones, three bargains. Strike them true and he pays out his hoard. " +
+                Answer = "Ooh, a fellow debtor! I sold a ring of sigil stones to the wrong sort, and they sealed them down in the Archive Cellars, " +
+                         "under the Grand Archives. Now a patron of the deep dark squats in them, offering deals to anyone who passes. " +
+                         "Three stones, three bargains. Strike them true and he pays out his hoard. " +
                          "But he lies, mind: one tongue in every two. Only someone already bound can hear which.",
                 Accept = "[Accept] I know how patrons talk.",
                 Farewell = "Read the small print, dearie. I didn't."
@@ -134,20 +137,23 @@ namespace CastleOfTheD20.Dialogue
                 Speaker = "Innkeeper Barnaby",
                 Ask = "[Pirate] (Slap a coin on the bar.) Barkeep, any old charts in this landlocked rathole?",
                 Answer = "Ha! As it happens, Captain, a sailor left one on the wall years back to pay his tab. Marks and bearings for an old cannon " +
-                         "on the lake bluff, and a cove walled up behind a sea rock. Nobody here knows powder from flour. You, I'd guess, do.",
+                         "in Smugglers' Grotto, the sea cave on the south shore of Blackfen Marsh, and a hoard walled up behind it. " +
+                         "Nobody here knows powder from flour. You, I'd guess, do.",
                 Accept = "[Accept] Give it here. X marks the spot.",
                 Farewell = "Half's mine if it's real! ...A quarter. A round, then."
             }
         };
 
         /// <summary>
-        /// Whether the newer heroes' quests are handed out. Off in the real game; the Unique quests test scene turns it on
-        /// while it is loaded (UniqueQuestsTestBootstrap). Remove the gate when the quests get their real places.
+        /// Obsolete, always true. The newer heroes' quests used to be handed out only in the Unique quests test scene;
+        /// since the map expansion (2026-12-03) they have real places and their givers always offer them. Kept so older
+        /// callers still compile; setting it does nothing.
         /// </summary>
-        public static bool ExtendedQuestsEnabled;
-
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetStatics() => ExtendedQuestsEnabled = false;
+        public static bool ExtendedQuestsEnabled
+        {
+            get => true;
+            set { }
+        }
 
         /// <summary>
         /// The quest choice <paramref name="hero"/> gets from the villager named <paramref name="npcName"/>, or null.
@@ -157,7 +163,6 @@ namespace CastleOfTheD20.Dialogue
         {
             ClassQuests.Definition def = ClassQuests.For(hero);
             if (def == null || string.IsNullOrEmpty(npcName)) return null;
-            if (ClassQuests.IsExtended(def) && !ExtendedQuestsEnabled) return null;
             if (!lines.TryGetValue(def.Class, out Lines l)) return null;
             if (npcName.IndexOf(l.Npc, StringComparison.OrdinalIgnoreCase) < 0) return null;
             if (!IsOffered(def)) return null;
@@ -176,6 +181,39 @@ namespace CastleOfTheD20.Dialogue
             });
 
             return new DialogueOption(l.Ask, answer);
+        }
+
+        /// <summary>
+        /// A whole short talk for a giver who has no dialogue tree of their own (the Old Hermit, who otherwise only
+        /// speaks in a bubble): <paramref name="openingText"/> with the hero's quest choice and a way to leave.
+        /// Null when this giver has no quest to offer <paramref name="hero"/> now.
+        /// </summary>
+        public static DialogueNodeSO BuildGiverDialogue(string npcName, string openingText, PlayerUnit hero, List<DialogueNodeSO> createdNodes)
+        {
+            DialogueOption offer = BuildOption(npcName, hero, createdNodes);
+            if (offer == null) return null;
+            ClassQuests.Definition def = ClassQuests.For(hero);
+            string speaker = def != null && lines.TryGetValue(def.Class, out Lines l) ? l.Speaker : npcName;
+            DialogueNodeSO opening = Node(speaker, openingText, createdNodes);
+            opening.SetOptions(new List<DialogueOption>
+            {
+                offer,
+                new DialogueOption("[Leave] Farewell.", null, false, 10, "", null, DialogueActionTrigger.TAG_CLOSE_DIALOGUE)
+            });
+            return opening;
+        }
+
+        /// <summary>Destroys the nodes a giver made for its last talk and empties the list.</summary>
+        public static void ReleaseNodes(List<DialogueNodeSO> createdNodes)
+        {
+            if (createdNodes == null) return;
+            for (int i = 0; i < createdNodes.Count; i++)
+            {
+                if (createdNodes[i] == null) continue;
+                if (Application.isPlaying) UnityEngine.Object.Destroy(createdNodes[i]);
+                else UnityEngine.Object.DestroyImmediate(createdNodes[i]);
+            }
+            createdNodes.Clear();
         }
 
         /// <summary>The villager who hands out a class's quest (tests and the journal).</summary>

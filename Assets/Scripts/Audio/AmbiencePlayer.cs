@@ -44,6 +44,11 @@ namespace CastleOfTheD20.Audio
                 case GameLocation.SkullCave: return "Amb_Crypt";
                 case GameLocation.Undercroft: return "Amb_Crypt";
                 case GameLocation.FoundersVault: return "Amb_Crypt";
+                // Map expansion (2026-12-03): old forest at night, dripping mine, crypt-quiet cellars, sea cave
+                case GameLocation.Elderwood: return "Amb_Forest";
+                case GameLocation.IronridgeMine: return "Amb_Cellar";
+                case GameLocation.ArchiveCellars: return "Amb_Crypt";
+                case GameLocation.SmugglersGrotto: return "Amb_Cellar";
                 default: return null;
             }
         }

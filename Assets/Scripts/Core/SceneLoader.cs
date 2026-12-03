@@ -370,6 +370,8 @@ namespace CastleOfTheD20.Core
         /// <summary>The zone a scene name belongs to (also used to name shrines for fast travel).</summary>
         public static GameLocation ParseLocationFromSceneName(string sceneName)
         {
+            // The map expansion's zones first: "Archive Cellars" must not read as the village's wine cellar
+            if (CastleOfTheD20.World.MapExpansionZones.TryGetLocation(sceneName, out GameLocation expansion)) return expansion;
             string lower = sceneName.ToLowerInvariant();
             if (lower.Contains("tavern")) return GameLocation.Tavern;
             // The Founder's Vault before "hall" and "cellar"

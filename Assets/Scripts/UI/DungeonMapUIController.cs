@@ -41,6 +41,10 @@ namespace CastleOfTheD20.UI
         public const string KeySkull = "SkullGate";
         public const string KeyUndercroft = "Undercroft";
         public const string KeyMarshGate = "MarshGate";
+        // Map expansion (2026-12-03): the newer heroes' quest places. The Archive Cellars sit on the Grand Archives' card.
+        public const string KeyElderwood = "Elderwood";
+        public const string KeyMine = "Mine";
+        public const string KeyGrotto = "Grotto";
 
         // A+C HUD (Vili, 2026-10-13): the drawn expedition map covers most of the screen and leaves the turn
         // order and the action bar showing. The art is Resources/Map/ExpeditionMap (konseptit/hud/kartta_lahde,
@@ -76,6 +80,10 @@ namespace CastleOfTheD20.UI
                 case KeyUndercroft: return new Vector2(220f, 165f);
                 // the gate in the woods' west wall that leads to the marsh
                 case KeyMarshGate: return new Vector2(430f, 352f);
+                // map expansion: the old forest north of the woods, the mine in the northern hills, the sea cave on the lake shore
+                case KeyElderwood: return new Vector2(600f, 205f);
+                case KeyMine: return new Vector2(790f, 95f);
+                case KeyGrotto: return new Vector2(225f, 540f);
                 default: return new Vector2(650f, 295f);
             }
         }
@@ -363,7 +371,14 @@ namespace CastleOfTheD20.UI
                 case GameLocation.Courtyard:
                     return KeyCourtyard;
                 case GameLocation.Library:
+                case GameLocation.ArchiveCellars: // under the Grand Archives, on its card
                     return KeyLibrary;
+                case GameLocation.Elderwood:
+                    return KeyElderwood;
+                case GameLocation.IronridgeMine:
+                    return KeyMine;
+                case GameLocation.SmugglersGrotto:
+                    return KeyGrotto;
                 case GameLocation.CastleHall:
                 case GameLocation.FoundersVault: // under the Great Hall, on its card
                     return KeyHall;
@@ -398,6 +413,11 @@ namespace CastleOfTheD20.UI
                 case GameLocation.SkullCave: return CastleOfTheD20.World.VargraveZones.SkullName;
                 case GameLocation.Undercroft: return CastleOfTheD20.World.VargraveZones.UndercroftName;
                 case GameLocation.FoundersVault: return CastleOfTheD20.Features.FoundersChalice.ChaliceVaultTexts.ZoneName;
+                case GameLocation.Elderwood:
+                case GameLocation.IronridgeMine:
+                case GameLocation.ArchiveCellars:
+                case GameLocation.SmugglersGrotto:
+                    return CastleOfTheD20.World.MapExpansionZones.DisplayName(location);
                 default: return "Castle of Dice";
             }
         }
@@ -506,6 +526,17 @@ namespace CastleOfTheD20.UI
                         statusColor = hollowBeaten ? "#6ee78f" : "#ff7a7a";
                         break;
 
+                    case KeyElderwood:
+                    case KeyGrotto:
+                        statusText = "WILDERNESS";
+                        statusColor = "#5fd49a";
+                        break;
+
+                    case KeyMine:
+                        statusText = "OLD IRON MINE";
+                        statusColor = "#ffc44d";
+                        break;
+
                     default:
                         statusText = "UNEXPLORED";
                         statusColor = "#9ca3af";
@@ -531,6 +562,7 @@ namespace CastleOfTheD20.UI
                     node.LocationPinLabel.text = onHiddenTrail ? "YOU ARE HERE: HIDDEN TRAIL"
                         : curLoc == GameLocation.Cellar ? "YOU ARE HERE: WINE CELLAR"
                         : curLoc == GameLocation.Tavern ? "YOU ARE HERE: TAVERN"
+                        : curLoc == GameLocation.ArchiveCellars ? "YOU ARE HERE: ARCHIVE CELLARS"
                         : "YOU ARE HERE";
                     FitPinToLabel(node);
                 }
@@ -909,6 +941,24 @@ namespace CastleOfTheD20.UI
                 string tag = GetZoneDisplayName(CastleOfTheD20.World.VargraveZones.LocationForMapKey(key));
                 CreatePlaceTag(nodesRoot, tag, ArtToLocal(MapPoint(key)) + new Vector2(0f, -38f), 140f);
             }
+
+            // Map expansion (2026-12-03): Elderwood north of the woods, the mine beyond it, the grotto on the marsh's
+            // south shore. The art does not name them, so each marker carries its own tag.
+            Vector2 elderwood = ArtToLocal(MapPoint(KeyElderwood));
+            Vector2 mine = ArtToLocal(MapPoint(KeyMine));
+            Vector2 grotto = ArtToLocal(MapPoint(KeyGrotto));
+            CreatePath(pathsRoot, KeyForest, forest, KeyElderwood, elderwood, false);
+            CreatePath(pathsRoot, KeyElderwood, elderwood, KeyMine, mine, false);
+            CreatePath(pathsRoot, KeyMarsh, marsh, KeyGrotto, grotto, false);
+            CreateNode(nodesRoot, KeyElderwood, CastleOfTheD20.World.MapExpansionZones.ElderwoodName.ToUpperInvariant(),
+                "The old forest north of the woods: a white hart's trail and a glade of singing stones.", elderwood);
+            CreateNode(nodesRoot, KeyMine, CastleOfTheD20.World.MapExpansionZones.MineName.ToUpperInvariant(),
+                "Baldur's old ore shaft in the hills beyond Elderwood, sealed by a rockfall.", mine);
+            CreateNode(nodesRoot, KeyGrotto, CastleOfTheD20.World.MapExpansionZones.GrottoName.ToUpperInvariant(),
+                "A sea cave in the cliff on the marsh's south shore. An old cannon still guards it.", grotto);
+            CreatePlaceTag(nodesRoot, CastleOfTheD20.World.MapExpansionZones.ElderwoodName, elderwood + new Vector2(0f, -38f), 140f);
+            CreatePlaceTag(nodesRoot, CastleOfTheD20.World.MapExpansionZones.MineName, mine + new Vector2(0f, -38f), 140f);
+            CreatePlaceTag(nodesRoot, CastleOfTheD20.World.MapExpansionZones.GrottoName, grotto + new Vector2(0f, -38f), 150f);
         }
 
         /// <summary>A small parchment name tag on the map, for places the drawn art does not name.</summary>

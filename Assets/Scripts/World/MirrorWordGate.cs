@@ -14,7 +14,8 @@ namespace CastleOfTheD20.World
     /// The Tower's north wall listens for the tavern elf's magic word (Vili 2026-10-12). Once the rune challenge is
     /// done and the hero has drunk the Giant's Elixir, the wall whispers and offers three two-part words
     /// (<see cref="MirrorTwinQuest.WordChoices"/>). The right one (<see cref="MirrorTwinQuest.MagicWord"/>) opens
-    /// the mirror room; a wrong one seals the wall for the rest of the adventure. Saying nothing spends no try, and
+    /// the mirror room; a wrong one silences the wall until the tavern elf teaches the word again for gold
+    /// (<see cref="MirrorTwinQuest.TryBuyWordAgain"/>, Vili 2026-12-03). Saying nothing spends no try, and
     /// the wall can be spoken to again. Attached at runtime by <see cref="TowerMirrorRoom"/>, so the scene is
     /// untouched.
     /// </summary>
@@ -26,15 +27,16 @@ namespace CastleOfTheD20.World
         /// <summary>The wall's whisper, asking for the word.</summary>
         public const string AskLine =
             "Faint silver letters stir in the stone of the north wall, and a whisper fills the tower: " +
-            "\"Speak the words, and I open. Speak them wrong, and I stay shut forever.\"";
+            "\"Speak the words, and I open. Speak them wrong, and I fall silent.\"";
 
         public const string RightLine =
             "The letters flare silver. Deep inside the wall something gives way with a long, grinding groan.";
 
         public const string WrongLine =
-            "The letters gutter out one by one. The whisper falls silent, and the stone grows cold. The wall will not open again.";
+            "The letters gutter out one by one. The whisper falls silent, and the stone grows cold. " +
+            "The words are lost to it. Only the one who taught them could wake them again.";
 
-        public const string SilentToast = "The north wall is cold and silent. The words are lost.";
+        public const string SilentToast = "The north wall is cold and silent. Only the elf who taught the words could wake them again.";
 
         /// <summary>Raised when the right word is spoken (the mirror room opens once the talk ends).</summary>
         public static event Action Spoken;
@@ -48,7 +50,10 @@ namespace CastleOfTheD20.World
         private bool openWhenTalkEnds;
         private Coroutine asking;
 
-        /// <summary>Whether the wall asks for the word now: challenge done, elixir drunk, the one try unspent.</summary>
+        /// <summary>
+        /// Whether the wall asks for the word now: challenge done, elixir drunk, the try unspent (a failed try comes
+        /// back when the elf teaches the word again).
+        /// </summary>
         public static bool IsReady =>
             StoryFlags.Has(TowerChallenge.CompletedFlag) && GiantElixirInteraction.IsDrunk
             && !MirrorTwinQuest.IsWordSpoken && !StoryFlags.Has(MirrorTwinQuest.WordFailedFlag);
@@ -72,11 +77,20 @@ namespace CastleOfTheD20.World
         private void OnEnable()
         {
             GiantElixirInteraction.OnGiantElixirConsumed += HandleElixirDrunk;
+            MirrorTwinQuest.WordRetaught += Rearm;
+            Rearm(); // the word may have been taught again while the wall was switched off
+        }
+
+        /// <summary>The wall listens again when it should (the elf taught the word again after a wrong try).</summary>
+        public void Rearm()
+        {
+            isInteractable = IsReady;
         }
 
         private void OnDisable()
         {
             GiantElixirInteraction.OnGiantElixirConsumed -= HandleElixirDrunk;
+            MirrorTwinQuest.WordRetaught -= Rearm;
             StopListening();
         }
 
@@ -176,7 +190,7 @@ namespace CastleOfTheD20.World
             Choose(word);
         }
 
-        /// <summary>Spends the one try: the right word opens the wall when the talk ends, a wrong one seals it.</summary>
+        /// <summary>Spends the try: the right word opens the wall when the talk ends, a wrong one silences it.</summary>
         public void Choose(string word)
         {
             if (!IsReady) return;

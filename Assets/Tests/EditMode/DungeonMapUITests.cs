@@ -114,8 +114,9 @@ namespace CastleOfTheD20.Tests
         [Test]
         public void DungeonMap_BuildsOneCardPerWorldZone()
         {
-            // the seven castle-road zones and the five of A Rose for Vargrave (Vili, 2026-10-27)
-            Assert.AreEqual(12, mapController.ZoneNodeCount, "The map needs one card for each of the twelve zones.");
+            // the seven castle-road zones, the five of A Rose for Vargrave (Vili, 2026-10-27) and the map expansion's
+            // Elderwood, Ironridge Mine and Smugglers' Grotto (2026-12-03; the Archive Cellars share the Archives' card)
+            Assert.AreEqual(15, mapController.ZoneNodeCount, "The map needs one card for each of the fifteen marked zones.");
         }
 
         [Test]

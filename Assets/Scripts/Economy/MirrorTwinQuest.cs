@@ -39,7 +39,9 @@ namespace CastleOfTheD20.Economy
 
         /// <summary>
         /// The two-part word that opens the Tower's north wall (Vili 2026-10-12). The elf teaches it after her
-        /// warning; at the wall the hero picks it from <see cref="WordChoices"/>, with one try per adventure.
+        /// warning; at the wall the hero picks it from <see cref="WordChoices"/>, with one try each time it is taught.
+        /// A wrong word silences the wall until the elf teaches the word again for <see cref="ReteachPrice"/> gold
+        /// (Vili 2026-12-03; before that the wall stayed shut for the whole adventure).
         /// </summary>
         public const string MagicWord = "Silvar Nethune";
 
@@ -49,13 +51,48 @@ namespace CastleOfTheD20.Economy
         /// <summary>The elf's second line, which teaches the word.</summary>
         public const string WordLine =
             "She hides behind the north wall of the tower, where the gold glitters. Speak these words to the stone: " +
-            "\"" + MagicWord + "\". Say them wrong, and the wall stays shut forever.";
+            "\"" + MagicWord + "\". Say them wrong, and the wall goes cold and silent.";
 
         /// <summary>Set when the hero spoke the right word at the wall: the mirror room opens.</summary>
         public const string WordSpokenFlag = "MirrorWordSpoken";
 
-        /// <summary>Set when the hero spoke a wrong word: the wall stays shut for this adventure.</summary>
+        /// <summary>
+        /// Set when the hero spoke a wrong word: the wall is silent until the elf teaches the word again
+        /// (<see cref="TryBuyWordAgain"/> clears it).
+        /// </summary>
         public const string WordFailedFlag = "MirrorWordFailed";
+
+        /// <summary>Gold the elf asks to teach the word again after a wrong try (Vili 2026-12-03).</summary>
+        public const int ReteachPrice = 500;
+
+        /// <summary>Raised when the elf has taught the word again: the Tower's wall listens once more.</summary>
+        public static event System.Action WordRetaught;
+
+        /// <summary>Whether the hero carries enough gold for the elf to teach the word again.</summary>
+        public static bool CanAffordReteach
+        {
+            get
+            {
+                InventoryManager inventory = InventoryManager.Instance;
+                return inventory != null && inventory.CurrentGold >= ReteachPrice;
+            }
+        }
+
+        /// <summary>
+        /// The elf teaches the word again: takes <see cref="ReteachPrice"/> gold and clears the failed try, so the
+        /// Tower's north wall asks again (it re-arms at once when loaded, else when the Tower is next entered).
+        /// False, and nothing changes, when no try has failed or the hero cannot pay. Can be bought after every failure.
+        /// </summary>
+        public static bool TryBuyWordAgain()
+        {
+            if (!IsWordFailed) return false;
+            InventoryManager inventory = InventoryManager.Instance;
+            if (inventory == null || inventory.CurrentGold < ReteachPrice) return false;
+            if (!inventory.RemoveGold(ReteachPrice)) return false;
+            StoryFlags.Remove(WordFailedFlag);
+            WordRetaught?.Invoke();
+            return true;
+        }
 
         /// <summary>Whether the right word has opened the wall (saves where the twin is already beaten count too).</summary>
         public static bool IsWordSpoken => StoryFlags.Has(WordSpokenFlag) || StoryFlags.Has(DefeatedFlag);

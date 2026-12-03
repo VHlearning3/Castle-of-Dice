@@ -10,6 +10,7 @@ namespace CastleOfTheD20.World
     /// Castle Hall characters whose conversations are written in code (critical review C4):
     /// Pip, a peddler trapped in the castle since the curse, sells spell scrolls and rare potions (the second
     /// shop), and the ghost of Sir Aldric guards the treasury vault behind a riddle.
+    /// Pip also hands the warlock her own quest, The Ghost's Bargain (2026-12-03, <see cref="ClassQuestDialogues"/>).
     /// </summary>
     public class ScriptedNpc : Interactable
     {
@@ -35,10 +36,30 @@ namespace CastleOfTheD20.World
             interactionRadius = Mathf.Max(interactionRadius, 3.5f);
         }
 
+        private readonly List<DialogueNodeSO> questNodes = new List<DialogueNodeSO>();
+
+        /// <summary>
+        /// The opening line of this character's talk with <paramref name="player"/>. Pip's gets the hero's own quest
+        /// choice (the warlock's) before his exit line while that quest is not yet taken.
+        /// </summary>
+        public DialogueNodeSO BuildDialogue(PlayerUnit player)
+        {
+            ClassQuestDialogues.ReleaseNodes(questNodes);
+            if (kind != Kind.TrappedMerchant) return HubDialogues.BuildGhostGuard();
+
+            DialogueNodeSO start = HubDialogues.BuildMerchant();
+            DialogueOption quest = ClassQuestDialogues.BuildOption(HubDialogues.MerchantName, player, questNodes);
+            return quest != null ? ClassQuestDialogues.WithOption(start, quest, questNodes) : start;
+        }
+
         public override void Interact(PlayerUnit player)
         {
-            DialogueNodeSO start = kind == Kind.TrappedMerchant ? HubDialogues.BuildMerchant() : HubDialogues.BuildGhostGuard();
-            DialogueController.Instance?.StartDialogue(start, player);
+            DialogueController.Instance?.StartDialogue(BuildDialogue(player), player);
+        }
+
+        private void OnDestroy()
+        {
+            ClassQuestDialogues.ReleaseNodes(questNodes);
         }
     }
 

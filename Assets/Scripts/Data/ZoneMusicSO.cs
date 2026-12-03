@@ -88,7 +88,12 @@ namespace CastleOfTheD20.Data
                 case GameLocation.Cellar:
                 case GameLocation.Swamp:      // Blackfen Marsh and the Skull Gate are outdoors past the woods
                 case GameLocation.SkullCave:
+                case GameLocation.Elderwood:       // map expansion: the old forest, the mine past it and the marsh's sea cave
+                case GameLocation.IronridgeMine:
+                case GameLocation.SmugglersGrotto:
                     return forestTrack;
+                case GameLocation.ArchiveCellars:  // under the Grand Archives
+                    return libraryTrack;
                 default:
                     return castleHallTrack;
             }

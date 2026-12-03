@@ -118,7 +118,14 @@ namespace CastleOfTheD20.Core
             };
             if (slot != null) return slot;
             if (location == GameLocation.Village) return null;
-            return Resources.Load<AudioClip>(ZoneMusicResourcePrefix + location);
+            AudioClip own = Resources.Load<AudioClip>(ZoneMusicResourcePrefix + location);
+            if (own != null) return own;
+            // A map expansion zone without its own song borrows its neighbour's (Elderwood the Woods', the cellars the Archives')
+            if (CastleOfTheD20.World.MapExpansionZones.IsExpansionLocation(location))
+            {
+                return GetZoneExplorationClip(CastleOfTheD20.World.MapExpansionZones.MusicParent(location));
+            }
+            return null;
         }
 
         #endregion

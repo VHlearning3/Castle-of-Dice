@@ -1444,6 +1444,13 @@ namespace CastleOfTheD20.UI
                     zoneTitleText.text = DungeonMapUIController.GetZoneDisplayName(location);
                     if (zoneSubtitleText != null) zoneSubtitleText.text = CastleOfTheD20.World.VargraveZones.Subtitle(location);
                     break;
+                case GameLocation.Elderwood:
+                case GameLocation.IronridgeMine:
+                case GameLocation.ArchiveCellars:
+                case GameLocation.SmugglersGrotto:
+                    zoneTitleText.text = DungeonMapUIController.GetZoneDisplayName(location);
+                    if (zoneSubtitleText != null) zoneSubtitleText.text = CastleOfTheD20.World.MapExpansionZones.Subtitle(location);
+                    break;
                 case GameLocation.FoundersVault:
                     zoneTitleText.text = CastleOfTheD20.Features.FoundersChalice.ChaliceVaultTexts.ZoneName;
                     if (zoneSubtitleText != null) zoneSubtitleText.text = CastleOfTheD20.Features.FoundersChalice.ChaliceVaultTexts.ZoneSubtitle;

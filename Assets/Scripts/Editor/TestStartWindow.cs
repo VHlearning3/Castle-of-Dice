@@ -40,6 +40,10 @@ namespace CastleOfTheD20.Editor
             { "Skull_Cave_Entrance_area", "The Skull Gate (mummy)" },
             { "Zone_11_VargraveUndercroft", "Vargrave Undercroft (Mother Hollow)" },
             { "Zone_12_FoundersVault", "The Founder's Vault (Founder's Chalice)" },
+            { World.MapExpansionZones.ElderwoodScene, "Elderwood (Kestrel's trail, Fennick's singing stones)" },
+            { World.MapExpansionZones.MineScene, "Ironridge Mine (Grisa's collapsed shaft)" },
+            { World.MapExpansionZones.CellarsScene, "Archive Cellars (Vesper's bargain)" },
+            { World.MapExpansionZones.GrottoScene, "Smugglers' Grotto (Bram's hoard)" },
             { World.UniqueQuestsTestBootstrap.SceneName, "Unique quests test scene (the 7 newer heroes' quests)" },
         };
 
