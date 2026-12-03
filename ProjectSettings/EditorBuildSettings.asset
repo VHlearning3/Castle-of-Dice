@@ -53,6 +53,18 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Test/Unique quests test scene.unity
     guid: e5c19cc629691f04fa9680b47a52d7a0
+  - enabled: 1
+    path: Assets/Scenes/Zone_14_IronridgeMine.unity
+    guid: 8fdb5322de334d942aeb086a31f18555
+  - enabled: 1
+    path: Assets/Scenes/Zone_13_Elderwood.unity
+    guid: 80cbd57b3880d3f42bc8ea59bf4b2014
+  - enabled: 1
+    path: Assets/Scenes/Zone_15_ArchiveCellars.unity
+    guid: 20a2bd4c70ef51a47b501c70a5fdefe4
+  - enabled: 1
+    path: Assets/Scenes/Zone_16_SmugglersGrotto.unity
+    guid: 418ab931f713cdd41a879f91bf74f4ed
   m_configObjects:
     com.unity.addressableassets: {fileID: 11400000, guid: cfe9e009cdc7de0468d34c7f9bec323c, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
