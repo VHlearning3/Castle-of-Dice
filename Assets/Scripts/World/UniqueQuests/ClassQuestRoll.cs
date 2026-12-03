@@ -75,6 +75,13 @@ namespace CastleOfTheD20.World
                 instance.StartCoroutine(instance.Wait(result, done));
             }
 
+            // A scene change drops checks still waiting on the dice window: their quest objects are gone
+            private void OnEnable() => UnityEngine.SceneManagement.SceneManager.activeSceneChanged += DropPending;
+
+            private void OnDisable() => UnityEngine.SceneManagement.SceneManager.activeSceneChanged -= DropPending;
+
+            private void DropPending(UnityEngine.SceneManagement.Scene from, UnityEngine.SceneManagement.Scene to) => StopAllCoroutines();
+
             private IEnumerator Wait(DiceResult result, Action<DiceResult> done)
             {
                 float timeout = Time.unscaledTime + 10f;

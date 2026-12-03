@@ -81,6 +81,8 @@ namespace CastleOfTheD20.World
             }
             buffer.Clear();
 
+            UnclaimChest(def.Class);
+
             // The reward was +1 weapon damage on the hero of the class: take it back
             if (wasRewarded)
             {
@@ -89,6 +91,35 @@ namespace CastleOfTheD20.World
                 else Debug.LogWarning($"[UniqueQuestsResetStation] {def.Class} is not in the party; their +1 weapon damage stays.");
             }
             return removed;
+        }
+
+        private static readonly List<string> bossBuffer = new List<string>();
+        private static readonly List<int> wingBuffer = new List<int>();
+        private static readonly List<string> rewardBuffer = new List<string>();
+
+        /// <summary>
+        /// Forgets that the class's quest chest was looted (GameManager keeps taken chests by scene/name), so after the
+        /// reload it is closed and can be earned again.
+        /// </summary>
+        private static void UnclaimChest(CharacterClassType cls)
+        {
+            GameManager gm = GameManager.Instance;
+            if (gm == null) return;
+            ClassQuestReward[] chests = FindObjectsByType<ClassQuestReward>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            for (int i = 0; i < chests.Length; i++)
+            {
+                if (chests[i].QuestClass != cls) continue;
+                ChestRewardInteraction chest = chests[i].GetComponent<ChestRewardInteraction>();
+                if (chest == null) continue;
+                string key = GameManager.RewardKey(chest);
+                if (!gm.IsRewardClaimed(key)) continue;
+                gm.CaptureCampaignProgress(bossBuffer, wingBuffer, rewardBuffer);
+                rewardBuffer.Remove(key);
+                gm.RestoreCampaignProgress(bossBuffer, wingBuffer, rewardBuffer);
+            }
+            bossBuffer.Clear();
+            wingBuffer.Clear();
+            rewardBuffer.Clear();
         }
 
         private void ReloadScene()
