@@ -146,7 +146,7 @@ namespace CastleOfTheD20.Editor
             Add("SG_Sand", "Ground", new Color(0.63f, 0.56f, 0.41f), 2.4f, 0.9f);
             Add("SG_SandWet", "Ground", new Color(0.40f, 0.38f, 0.31f), 2.4f, 0.9f, 0.3f);
             Add("SG_GroundDark", "Plaster", new Color(0.15f, 0.16f, 0.19f), 3f, 1.1f);
-            Add("SG_Water", "Water", new Color(0.13f, 0.36f, 0.42f), 3.2f, 1f, 0.6f, 0.22f);
+            Add("SG_Water", "Water", new Color(0.14f, 0.42f, 0.5f), 3.2f, 1f, 0.6f, 0.25f);
             // Blender props (names as in SmugglersGrotto_build.py)
             Add("SG_Rock", "Plaster", new Color(0.37f, 0.38f, 0.42f), 2.6f, 1.35f);
             Add("SG_RockDark", "Plaster", new Color(0.25f, 0.26f, 0.31f), 2.6f, 1.35f);
@@ -284,7 +284,10 @@ namespace CastleOfTheD20.Editor
                 h = WaterY + 0.33f * Smooth01(d / 3.5f) + rough * Smooth01(d / 3f);
             }
             else h = WaterY - Mathf.Min(1.5f, -d * 0.55f);
-            return Mathf.Max(h, Bluff(x, z));
+            // Bluff() is 0 away from the bluff; only let it raise the ground where it actually stands, or the seabed would be
+            // clamped to y 0 above the lagoon's surface (WaterY) and the water would vanish under it
+            float bluff = Bluff(x, z);
+            return bluff > 0.001f ? Mathf.Max(h, bluff) : h;
         }
 
         private static Vector3 OnGround(float x, float z, float lift = 0f) => new Vector3(x, Height(x, z) + lift, z);
