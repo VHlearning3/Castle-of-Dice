@@ -49,6 +49,9 @@ namespace CastleOfTheD20.Dialogue
             DialogueController.OnDialogueEnded += VargraveNpc.RefreshAll;
             StoryFlags.OnFlagSet += HandleFlagSet;
             DungeonRoomController.OnRoomCleared += HandleRoomCleared;
+            // a character who turns into the enemy of a fight steps out of the way while it runs
+            DungeonRoomController.OnRoomCombatStarted += room => VargraveNpc.RefreshAll();
+            DungeonRoomController.OnRoomReset += room => VargraveNpc.RefreshAll();
             QuestManager.OnQuestAccepted += q => { if (q != null && q.QuestID == VargraveQuest.QuestId) VargraveQuest.Refresh(); };
             // steps that are done by arriving somewhere (the marsh, the tower, the Skull Gate, the Undercroft)
             UnityEngine.SceneManagement.SceneManager.sceneLoaded += (scene, mode) => { if (VargraveQuest.IsAccepted) VargraveQuest.Refresh(); };
@@ -81,7 +84,24 @@ namespace CastleOfTheD20.Dialogue
             {
                 case VargraveQuest.MarshRoomKey:
                     StoryFlags.Set(VargraveQuest.MarshFightWonFlag);
-                    Toast("The last pumpkin bursts. Out of the fog steps a tall figure in a red cloak...");
+                    Toast(Has(VargraveQuest.MarshInterruptedFlag)
+                        ? "A storm of bats tears across the pumpkin field and the cult scatters into the fog.\nOut of it steps a tall figure in a red cloak..."
+                        : "The last pumpkin bursts. Out of the fog steps a tall figure in a red cloak...");
+                    break;
+                case VargraveQuest.MarshDuelRoomKey:
+                    // hunter's path, first fight: he flies off, and the invitation stands
+                    StoryFlags.Set(VargraveQuest.HuntedFlag);
+                    VargraveQuest.CompleteStep(VargraveQuest.MetCasimirFlag);
+                    Toast("The bats wheel away over the black water towards a house on the far shore.\n\"The invitation stands, hunter!\" The ferry by the bridge will take you to Vargrave Manor.");
+                    break;
+                case VargraveQuest.ManorCasimirRoomKey:
+                    // hunter's path, second fight: he falls in his own hall and the cult takes his heart (script 7.4)
+                    StoryFlags.Set(VargraveQuest.HuntedFlag);
+                    StoryFlags.Set(VargraveQuest.CasimirSlainFlag);
+                    StoryFlags.Set(VargraveQuest.FateStakedFlag);
+                    VargraveQuest.CompleteStep(VargraveQuest.SupperFlag);
+                    Toast("Lord Vargrave falls to ash beside the empty chair. Lantern light slides past the windows: someone was watching.\n" +
+                          "When you look back, the ashes are gone, and his heart with them. His notes speak of Elowen's Tower, east across the marsh.");
                     break;
                 case VargraveQuest.AldousRoomKey:
                     StoryFlags.Set(VargraveQuest.AldousDefeatedFlag);
@@ -91,6 +111,14 @@ namespace CastleOfTheD20.Dialogue
                     break;
                 case VargraveQuest.HollowRoomKey:
                     VargraveQuest.CompleteStep(VargraveQuest.HollowDefeatedFlag, 100);
+                    if (Has(VargraveQuest.CasimirSlainFlag))
+                    {
+                        // hunter's path: nobody waits at the manor, the story goes straight back to Mirabel
+                        VargraveQuest.CompleteStep(VargraveQuest.FateChosenFlag, 0);
+                        Toast("Mother Hollow falls, and a dead man's heart goes dark in her lantern. Far away Oakhaven's sleepers stir.\n" +
+                              "Nobody waits at Vargrave Manor now. Tell Mirabel that Tilda is safe.");
+                        break;
+                    }
                     Toast("Mother Hollow falls. Every lantern in the Undercroft goes dark, and far away Oakhaven's sleepers stir.\n" +
                           "A narrow stair behind the throne leads up to Vargrave Manor.");
                     break;
@@ -200,7 +228,12 @@ namespace CastleOfTheD20.Dialogue
                 EnemyUnit e = go.GetComponent<EnemyUnit>();
                 if (e == null) continue;
                 bool boss = e.UnitName.IndexOf(HollowName, StringComparison.OrdinalIgnoreCase) >= 0;
-                if (boss)
+                if (e is MotherHollowBoss hollow)
+                {
+                    // her own rules read the story flags: no shield, no healing, the hunter's path
+                    hollow.PrepareForFight();
+                }
+                else if (boss)
                 {
                     int cut = (Has(VargraveQuest.HollowShieldBrokenFlag) ? 12 : 0) + (Has(VargraveQuest.HollowNoHealFlag) ? 8 : 0);
                     if (cut > 0) e.WeakenBeforeFight(cut);
@@ -364,11 +397,19 @@ namespace CastleOfTheD20.Dialogue
             DialogueNodeSO unreadable = N(CasimirName, "(You can't read him. A hundred years of practice hides a great deal.)");
             DialogueNodeSO flirt = N(CasimirName, "One must make an effort. The frogs notice.",
                 () => StoryFlags.Set(VargraveQuest.HeartPrefix + "1"));
+            // the hunter's path (script 7.4): a duel here, which he leaves at half health, and a second one in his hall
             DialogueNodeSO attack = N(CasimirName,
-                "(He sighs.) Pity. I so rarely get guests who arrive with their own weapons. (He folds into a cloud of bats " +
-                "and swirls away over the water.) \"The invitation stands, hunter!\"",
-                () => StoryFlags.Set(VargraveQuest.HuntedFlag));
-            Opts(attack, O("[Continue] (Follow the bats with your eyes.)", invite));
+                "(He sighs.) Pity. I so rarely get guests who arrive with their own weapons. Very well, hunter: one turn about " +
+                "the pumpkin field. Do try to keep up.");
+            Opts(attack,
+                O("[Fight] (Draw your weapon.)", null, () =>
+                {
+                    StoryFlags.Set(VargraveQuest.HuntedFlag);
+                    DungeonRoomController duel = VargraveEncounters.PrepareCasimirFight(VargraveQuest.MarshDuelRoomKey, VargraveNpc.Kind.CasimirMarsh);
+                    if (duel != null) StartFight(duel);
+                    else VargraveQuest.CompleteStep(VargraveQuest.MetCasimirFlag);
+                }),
+                O("(Lower your weapon.) ...Who are you, really?", invite));
 
             DialogueOption[] main =
             {
@@ -420,11 +461,28 @@ namespace CastleOfTheD20.Dialogue
         {
             if (Has(VargraveQuest.FateChosenFlag)) return CasimirAfter();
             if (Has(VargraveQuest.HollowDefeatedFlag)) return Dance();
+            if (Has(VargraveQuest.HuntedFlag) && !Has(VargraveQuest.SupperFlag)) return CasimirHunted();
             if (Has(VargraveQuest.SupperFlag))
                 return Single(CasimirName,
                     "Elowen's tower stands east across the marsh, past the torches. Whatever she left there, bring it to me. " +
                     "And mind the stairs; she never trusted railings.", "[Leave] I'll be back.");
             return Supper(hero);
+        }
+
+        /// <summary>The hunter's path: the hero attacked him in the marsh, so there is no supper, only the second fight.</summary>
+        private static DialogueNodeSO CasimirHunted()
+        {
+            DialogueNodeSO start = N(CasimirName,
+                "So the hunter does accept invitations. I laid a place for you, and I see you brought a stake instead of an " +
+                "appetite. Mind the carpets; they are older than your village.");
+            Opts(start,
+                O("[Fight] This ends tonight, vampire.", null, () =>
+                {
+                    DungeonRoomController hall = VargraveEncounters.PrepareCasimirFight(VargraveQuest.ManorCasimirRoomKey, VargraveNpc.Kind.CasimirManor);
+                    if (hall != null) StartFight(hall);
+                }),
+                Leave("[Leave] Not yet."));
+            return start;
         }
 
         private static DialogueNodeSO Supper(PlayerUnit hero)
@@ -586,11 +644,16 @@ namespace CastleOfTheD20.Dialogue
 
         private static DialogueNodeSO Elowen(PlayerUnit hero)
         {
+            bool slain = Has(VargraveQuest.CasimirSlainFlag);
             if (Has(VargraveQuest.FormulaHalfTowerFlag))
-                return Single(ElowenName, "Go. He's waiting, and he is terrible at waiting quietly.", "[Leave] Rest well, Elowen.");
+                return Single(ElowenName, slain
+                    ? "Go. There are sleepers still to wake, and I have a hundred years of mourning to begin."
+                    : "Go. He's waiting, and he is terrible at waiting quietly.", "[Leave] Rest well, Elowen.");
 
-            DialogueNodeSO end = N(ElowenName,
-                "Take my brooch, too. Cas will know it. And hurry: I heard them downstairs, rummaging for the same notes.",
+            DialogueNodeSO end = N(ElowenName, slain
+                ? "Take the half I have, and my brooch. It is no use to him now, but the woman who stole the other half is still " +
+                  "putting your village to sleep. Hurry: I heard them downstairs, rummaging for the same notes."
+                : "Take my brooch, too. Cas will know it. And hurry: I heard them downstairs, rummaging for the same notes.",
                 () =>
                 {
                     StoryFlags.Set(VargraveQuest.FormulaHalfTowerFlag);
@@ -601,7 +664,10 @@ namespace CastleOfTheD20.Dialogue
                 });
             Opts(end, Leave("[Leave] (Go back downstairs.)"));
 
-            DialogueNodeSO start = N(ElowenName, "You smell of roses and old wine. Then he is still alive. Of course he is. That was the point.");
+            DialogueNodeSO start = N(ElowenName, slain
+                ? "You smell of roses and ash. Then it is done, and you were the one who did it. (She is quiet for a long time.) " +
+                  "He never hurt a soul in Oakhaven, hunter. I hope someone told you before the end."
+                : "You smell of roses and old wine. Then he is still alive. Of course he is. That was the point.");
             DialogueNodeSO waits = N(ElowenName,
                 "I know. I made him promise to live, and he took it far too literally. A hundred years of loyalty to a woman who " +
                 "grew old and died happy. Tell him I did die happy. Tell him that first.");
@@ -611,7 +677,8 @@ namespace CastleOfTheD20.Dialogue
             DialogueNodeSO sabine = N(ElowenName,
                 "And the brightest one I had. I taught her that every light can be kept. I never thought to teach her it can also be taken.");
             DialogueNodeSO smile = N(ElowenName, "(Elowen only smiles, sadly, and says nothing.)");
-            var main = new List<DialogueOption> { O("He still waits for you.", waits), O("Can the draught be undone?", undo) };
+            var main = new List<DialogueOption> { slain ? null : O("He still waits for you.", waits), O("Can the draught be undone?", undo) };
+            main.RemoveAll(o => o == null);
             if (HeroClass(hero) == CharacterClassType.Mage)
                 main.Add(Check("[Elisa] Sabine Thorne was your apprentice.", "Arcana", 13, sabine, smile));
             main.Add(O("[Continue] I'll take your formula to him.", end));
@@ -622,9 +689,11 @@ namespace CastleOfTheD20.Dialogue
 
         private static DialogueNodeSO CultNote()
         {
-            DialogueNodeSO n = N("Note pinned with a black rose",
-                "\"Your vampire came looking for us. How gallant. Come and fetch him from Vargrave's own cellar, hunter, before " +
-                "the sun does.\n\n- M. H.\"\n\n(The wax seal on the Skull Gate will have melted by now.)",
+            DialogueNodeSO n = N("Note pinned with a black rose", Has(VargraveQuest.CasimirSlainFlag)
+                ? "\"You did our work for us, hunter, and so neatly. His heart burns in my lantern now, and it burns bright. " +
+                  "Come down to Vargrave's own cellar and see.\n\n- M. H.\"\n\n(The wax seal on the Skull Gate will have melted by now.)"
+                : "\"Your vampire came looking for us. How gallant. Come and fetch him from Vargrave's own cellar, hunter, before " +
+                  "the sun does.\n\n- M. H.\"\n\n(The wax seal on the Skull Gate will have melted by now.)",
                 () => VargraveQuest.CompleteStep(VargraveQuest.CasimirTakenFlag));
             Opts(n, Leave("[Leave] The Skull Gate, then."));
             return n;
@@ -728,6 +797,16 @@ namespace CastleOfTheD20.Dialogue
 
         private static DialogueNodeSO Prisoner()
         {
+            if (Has(VargraveQuest.CasimirSlainFlag))
+            {
+                // hunter's path: the cage hangs empty, so the cells are opened here
+                DialogueNodeSO freed = N("Prisoner",
+                    "(You break the cell locks one by one. The villagers stumble out, blinking.) \"Bless you. They said the lord of " +
+                    "the manor would come for us. Nobody came but you.\"",
+                    () => StoryFlags.Set(VargraveQuest.PrisonersFreedFlag));
+                Opts(freed, Leave("[Leave] Get out while the stairs are clear."));
+                return freed;
+            }
             return Single("Prisoner",
                 "Please, the cage first! The lord in the cage keeps telling us jokes. It's the only thing that's kept us sane.",
                 "[Leave] Hold on.");

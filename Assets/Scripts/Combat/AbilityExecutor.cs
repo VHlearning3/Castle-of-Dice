@@ -383,6 +383,7 @@ namespace CastleOfTheD20.Combat
             }
 
             List<CombatUnit> targets = CollectHostilesInArea3x3(caster, targetGridPos, grid);
+            if (isFireball) CombatRules.BeginFire();
 
             // The hero's Fireball (DEX) and Poison Cloud (CON) force a saving throw: a success takes half and shrugs
             // off the poison (D&D rules, Vili 2026-10-06)
@@ -400,6 +401,7 @@ namespace CastleOfTheD20.Combat
             if (isFireball)
             {
                 CombatTerrain.IgniteArea(grid, targetGridPos, CombatTerrain.FireballBurnRounds);
+                CombatRules.EndFire();
             }
             return true;
         }

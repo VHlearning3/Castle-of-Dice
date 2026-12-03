@@ -88,10 +88,12 @@ namespace CastleOfTheD20.Combat
                     if (grid != null && grid.GetDistance(center, unit.GridPosition) <= 1) hurt.Add(unit);
                 }
             }
+            CombatRules.BeginFire();
             for (int i = 0; i < hurt.Count; i++)
             {
                 hurt[i].TakeDamage(damage);
             }
+            CombatRules.EndFire();
 
             for (int i = 0; i < chained.Count; i++)
             {

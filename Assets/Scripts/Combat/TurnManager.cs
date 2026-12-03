@@ -533,6 +533,8 @@ namespace CastleOfTheD20.Combat
             Debug.Log($"[TurnManager] Round {turnCounter} - Starting turn for: {currentActiveUnit.UnitName}");
             unitsThatTookATurn.Add(currentActiveUnit);
             OnUnitTurnStarted?.Invoke(currentActiveUnit);
+            // a listener may have ended the fight (the marsh: Casimir's bats scatter the cult as a round begins)
+            if (!isCombatActive) return;
 
             // 1. Process turn start status effects (e.g. Poison d6 damage ticks) and the ground underfoot
             currentActiveUnit.StatusEffects?.ProcessTurnStartEffects();
@@ -552,6 +554,13 @@ namespace CastleOfTheD20.Combat
             if (surprisedUnits.Remove(currentActiveUnit))
             {
                 SkipSurprisedTurn(currentActiveUnit);
+                return;
+            }
+
+            // Asleep (Mother Hollow's Sleep Gaze): the turn is lost unless a blow woke the sleeper first
+            if (currentActiveUnit.StatusEffects != null && currentActiveUnit.StatusEffects.HasEffect(StatusEffectType.Asleep))
+            {
+                SkipSurprisedTurn(currentActiveUnit, $"{currentActiveUnit.UnitName} is fast asleep and loses this turn!", "ASLEEP!");
                 return;
             }
 
@@ -576,16 +585,16 @@ namespace CastleOfTheD20.Combat
             }
         }
 
-        private void SkipSurprisedTurn(CombatUnit unit)
+        private void SkipSurprisedTurn(CombatUnit unit, string customMessage = null, string floatingText = "SURPRISED!")
         {
-            string message = unit is PlayerUnit
+            string message = customMessage ?? (unit is PlayerUnit
                 ? $"{unit.UnitName} is caught off guard by the ambush and loses this turn!"
-                : $"{unit.UnitName} is caught off guard and loses this turn!";
+                : $"{unit.UnitName} is caught off guard and loses this turn!");
             Debug.Log("[TurnManager] " + message);
             CombatUIController.Instance?.LogCombatMessage(message);
             if (Application.isPlaying)
             {
-                World.FloatingCombatText.Instance?.ShowText(unit.transform.position + Vector3.up * 2.2f, "SURPRISED!", new Color(1f, 0.85f, 0.45f));
+                World.FloatingCombatText.Instance?.ShowText(unit.transform.position + Vector3.up * 2.2f, floatingText, new Color(1f, 0.85f, 0.45f));
             }
 
             if (unit is PlayerUnit hero) hero.BeginOwnTurn();
@@ -709,11 +718,28 @@ namespace CastleOfTheD20.Combat
 
             if (livingEnemies == 0)
             {
+                // A reinforcement wave still on its way keeps the fight going (World.EncounterWaves brings it in at once)
+                if (AnyVictoryHold()) return false;
                 Debug.Log("[TurnManager] VICTORY! All enemies have been vanquished.");
                 ConcludeCombat(true);
                 return true;
             }
 
+            return false;
+        }
+
+        /// <summary>
+        /// Checks asked when the last enemy on the field falls: while one of them returns true (a wave of
+        /// reinforcements has not arrived yet) the fight is not won.
+        /// </summary>
+        public static readonly List<Func<bool>> VictoryHolds = new List<Func<bool>>();
+
+        private static bool AnyVictoryHold()
+        {
+            for (int i = 0; i < VictoryHolds.Count; i++)
+            {
+                if (VictoryHolds[i] != null && VictoryHolds[i]()) return true;
+            }
             return false;
         }
 

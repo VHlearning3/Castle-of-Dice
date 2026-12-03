@@ -266,6 +266,8 @@ namespace CastleOfTheD20.Combat
             }
 
             currentHP = Mathf.Max(0, currentHP - amount);
+            // A blow wakes a sleeper (Mother Hollow's Sleep Gaze)
+            if (statusEffects != null && statusEffects.HasEffect(StatusEffectType.Asleep)) statusEffects.RemoveEffect(StatusEffectType.Asleep);
             Debug.Log($"[CombatUnit] {unitName} took {amount} damage{(isCritical ? " (CRITICAL HIT!)" : "")}. Remaining HP: {currentHP}/{maxHP}");
 
             OnHealthChanged?.Invoke(currentHP, maxHP);
@@ -290,6 +292,9 @@ namespace CastleOfTheD20.Combat
         public virtual void Heal(int amount)
         {
             if (!IsAlive || amount <= 0) return;
+
+            // Mummy's Curse (Lord Aldous): healing is halved while it lasts
+            if (statusEffects != null && statusEffects.HasEffect(StatusEffectType.MummyCurse)) amount = Mathf.Max(1, amount / 2);
 
             currentHP = Mathf.Min(maxHP, currentHP + amount);
             Debug.Log($"[CombatUnit] {unitName} healed for {amount} HP. Current HP: {currentHP}/{maxHP}");

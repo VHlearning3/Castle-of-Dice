@@ -895,9 +895,15 @@ namespace CastleOfTheD20.Combat
             return best;
         }
 
+        /// <summary>
+        /// Fog (the marsh's wisp fight): nothing further than this many tiles can be seen or shot at. 0 = clear air.
+        /// </summary>
+        public static int SightLimit { get; set; }
+
         /// <summary>Whether a ranged attack can reach from <paramref name="from"/> to <paramref name="to"/>.</summary>
         public bool HasLineOfSight(Vector2Int from, Vector2Int to)
         {
+            if (SightLimit > 0 && GetDistance(from, to) > SightLimit) return false;
             return GetCoverBetween(from, to) != TileCover.Full;
         }
 

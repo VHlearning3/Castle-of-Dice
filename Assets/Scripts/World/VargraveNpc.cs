@@ -154,6 +154,10 @@ namespace CastleOfTheD20.World
         /// <summary>Whether a kind is part of the story right now (it hides otherwise).</summary>
         public static bool IsActiveNow(Kind kind)
         {
+            // while their own fight runs, the enemy unit stands in their place
+            DungeonRoomController fight = DungeonRoomController.ActiveRoom;
+            if (fight != null && fight.roomKey == FightKeyOf(kind)) return false;
+            bool slain = StoryFlags.Has(VargraveQuest.CasimirSlainFlag);
             switch (kind)
             {
                 case Kind.CasimirMarsh:
@@ -167,14 +171,38 @@ namespace CastleOfTheD20.World
                 case Kind.Aldous:
                     return !StoryFlags.Has(VargraveQuest.FamilyKeyFlag) && !StoryFlags.Has(VargraveQuest.AldousDefeatedFlag);
                 case Kind.CasimirCage:
-                    return !StoryFlags.Has(VargraveQuest.CasimirFreedFlag) && !StoryFlags.Has(VargraveQuest.HollowDefeatedFlag);
+                    return !slain && !StoryFlags.Has(VargraveQuest.CasimirFreedFlag) && !StoryFlags.Has(VargraveQuest.HollowDefeatedFlag);
                 case Kind.Prisoner:
-                    return !StoryFlags.Has(VargraveQuest.CasimirFreedFlag) && !StoryFlags.Has(VargraveQuest.HollowDefeatedFlag);
+                    return !StoryFlags.Has(VargraveQuest.CasimirFreedFlag) && !StoryFlags.Has(VargraveQuest.HollowDefeatedFlag)
+                        && !(slain && StoryFlags.Has(VargraveQuest.PrisonersFreedFlag));
                 case Kind.MotherHollow:
                     return !StoryFlags.Has(VargraveQuest.HollowDefeatedFlag);
                 default:
                     return true;
             }
+        }
+
+        /// <summary>The fight (roomKey) in which an enemy unit takes this character's place, or null.</summary>
+        public static string FightKeyOf(Kind kind)
+        {
+            switch (kind)
+            {
+                case Kind.CasimirMarsh: return VargraveQuest.MarshDuelRoomKey;
+                case Kind.CasimirManor: return VargraveQuest.ManorCasimirRoomKey;
+                case Kind.Aldous: return VargraveQuest.AldousRoomKey;
+                case Kind.MotherHollow: return VargraveQuest.HollowRoomKey;
+                default: return null;
+            }
+        }
+
+        /// <summary>The character of <paramref name="kind"/> in the loaded scene (null when there is none).</summary>
+        public static VargraveNpc Find(Kind kind)
+        {
+            for (int i = 0; i < active.Count; i++)
+            {
+                if (active[i] != null && active[i].kind == kind) return active[i];
+            }
+            return null;
         }
 
         /// <summary>Shows or hides this character for the current story state.</summary>

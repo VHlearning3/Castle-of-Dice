@@ -102,7 +102,9 @@ namespace CastleOfTheD20.Combat
             {
                 int burn = DiceSystem.RollDice(BurnDamageSides);
                 Debug.Log($"[CombatTerrain] {unit.UnitName} stands in flames and burns for {burn}.");
+                CombatRules.BeginFire();
                 unit.TakeDamage(burn);
+                CombatRules.EndFire();
             }
             else if (tile.Terrain == TileTerrain.Ice)
             {

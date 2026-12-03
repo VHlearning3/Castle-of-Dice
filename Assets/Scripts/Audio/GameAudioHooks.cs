@@ -117,7 +117,8 @@ namespace CastleOfTheD20.Audio
             string name = unit.UnitName ?? string.Empty;
             if (Has(name, "Rat")) return "RatSqueak";
             if (Has(name, "Wolf")) return "WolfGrowl";
-            if (Has(name, "Zombie")) return "ZombieGroan";
+            if (Has(name, "Zombie") || Has(name, "Dead Miner") || Has(name, "Aldous")) return "ZombieGroan";
+            if (Has(name, "Wisp")) return "GhostWail";
             if (Has(name, "Skeleton")) return "SkeletonRattle";
             if (Has(name, "Gourd") || Has(name, "Pumpkin")) return "PumpkinSquash";
             if (Has(name, "Reaper") || Has(name, "Ghost") || Has(name, "Decoy")) return "GhostWail";

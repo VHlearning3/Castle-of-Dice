@@ -3738,9 +3738,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 810209656}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8cc5fde7b6d38d84f868cb3d9e3f091f, type: 3}
+  m_Script: {fileID: 11500000, guid: 1651d49125aa9e74e96619ec94458c77, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: CastleOfTheD20.Runtime::CastleOfTheD20.Combat.EnemyUnit
+  m_EditorClassIdentifier: CastleOfTheD20.Runtime::CastleOfTheD20.Combat.BombGourdUnit
   unitName: Bomb Gourd
   maxHP: 10
   currentHP: 10
@@ -5368,9 +5368,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 1213015795}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8cc5fde7b6d38d84f868cb3d9e3f091f, type: 3}
+  m_Script: {fileID: 11500000, guid: 0602ac23cb1ad424b9aa2bd3f11952fa, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: CastleOfTheD20.Runtime::CastleOfTheD20.Combat.EnemyUnit
+  m_EditorClassIdentifier: CastleOfTheD20.Runtime::CastleOfTheD20.Combat.MummyLordUnit
   unitName: Lord Aldous Vargrave
   maxHP: 50
   currentHP: 50
@@ -10148,9 +10148,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 1653774398}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8cc5fde7b6d38d84f868cb3d9e3f091f, type: 3}
+  m_Script: {fileID: 11500000, guid: 1651d49125aa9e74e96619ec94458c77, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: CastleOfTheD20.Runtime::CastleOfTheD20.Combat.EnemyUnit
+  m_EditorClassIdentifier: CastleOfTheD20.Runtime::CastleOfTheD20.Combat.BombGourdUnit
   unitName: Bomb Gourd
   maxHP: 10
   currentHP: 10

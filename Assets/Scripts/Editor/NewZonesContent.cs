@@ -491,7 +491,17 @@ namespace CastleOfTheD20.Editor
             float height;
             GameObject visual;
             var go = new GameObject(name) { tag = "Enemy" };
-            EnemyUnit unit = foe == Foe.Acolyte ? go.AddComponent<CultistCaster>() : go.AddComponent<EnemyUnit>();
+            // each enemy's own rules (2026-12-03): Combat/Enemies; the scenes built earlier were switched in place by EnemiesV2Setup
+            EnemyUnit unit;
+            switch (foe)
+            {
+                case Foe.Acolyte: unit = go.AddComponent<LanternAcolyteUnit>(); break;
+                case Foe.BombGourd: unit = go.AddComponent<BombGourdUnit>(); break;
+                case Foe.PumpkinBrute: unit = go.AddComponent<PumpkinBruteUnit>(); break;
+                case Foe.Aldous: unit = go.AddComponent<MummyLordUnit>(); break;
+                case Foe.MotherHollow: unit = go.AddComponent<MotherHollowBoss>(); break;
+                default: unit = go.AddComponent<EnemyUnit>(); break;
+            }
             string display; int hp, ac, bonus, move, range, dice, sides, dmgBonus;
             switch (foe)
             {

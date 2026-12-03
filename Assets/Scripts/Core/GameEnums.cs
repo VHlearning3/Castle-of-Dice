@@ -131,7 +131,13 @@ namespace CastleOfTheD20.Core
         Retaliation,
 
         /// <summary>Dodge action: attacks against the unit have Disadvantage until its next turn.</summary>
-        Dodging
+        Dodging,
+
+        /// <summary>Mummy's Curse (Lord Aldous): healing the unit receives is halved.</summary>
+        MummyCurse,
+
+        /// <summary>Asleep (Mother Hollow's Sleep Gaze): the unit loses its turn; any damage wakes it.</summary>
+        Asleep
     }
 
     /// <summary>

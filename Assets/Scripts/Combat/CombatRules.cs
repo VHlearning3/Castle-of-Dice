@@ -13,6 +13,20 @@ namespace CastleOfTheD20.Combat
     /// </summary>
     public static class CombatRules
     {
+        private static int fireDepth;
+
+        /// <summary>
+        /// True while the damage being dealt is fire (Fireball, Scroll of Embers, burning ground, barrels and bombs):
+        /// creatures that burn easily (Lord Aldous the mummy) take half again as much.
+        /// </summary>
+        public static bool IsFireDamage => fireDepth > 0;
+
+        /// <summary>Marks the damage dealt until <see cref="EndFire"/> as fire.</summary>
+        public static void BeginFire() => fireDepth++;
+
+        /// <summary>Ends a <see cref="BeginFire"/> scope.</summary>
+        public static void EndFire() => fireDepth = Mathf.Max(0, fireDepth - 1);
+
         /// <summary>Advantage and Disadvantage together cancel out, as in D&D.</summary>
         public static AdvantageType Combine(bool advantage, bool disadvantage)
         {
