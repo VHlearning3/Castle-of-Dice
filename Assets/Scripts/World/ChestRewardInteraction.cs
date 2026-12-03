@@ -140,8 +140,24 @@ namespace CastleOfTheD20.World
         /// <summary>
         /// Handles player interaction: awards gold, distributes items, rotates the lid, and disables repeat claims.
         /// </summary>
+        /// <summary>
+        /// Optional check before the chest opens: returns a message (shown as a toast) when <c>player</c>'s party may
+        /// not open it yet, or null to open. ClassQuestReward uses it so a hero's quest chest waits for that hero.
+        /// </summary>
+        public Func<PlayerUnit, string> OpenGuard;
+
         public override void Interact(PlayerUnit player)
         {
+            if (!isOpen && OpenGuard != null)
+            {
+                string refusal = OpenGuard(player);
+                if (!string.IsNullOrEmpty(refusal))
+                {
+                    CastleOfTheD20.UI.LockpickMinigameUI.ShowToast(refusal);
+                    return;
+                }
+            }
+
             if (isOpen)
             {
                 Debug.Log($"[ChestRewardInteraction] '{name}' has already been opened and looted.");

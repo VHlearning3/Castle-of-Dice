@@ -64,7 +64,7 @@ namespace CastleOfTheD20.World
             if (!GameInput.IsExplorationInputEnabled) { reason = "Not right now."; return false; }
             if (LevelUpUIController.Instance != null && LevelUpUIController.Instance.IsModalOpen) { reason = "Finish the level-up first."; return false; }
             if (ShopUIController.Instance != null && ShopUIController.Instance.IsShopOpen) { reason = "Not while trading."; return false; }
-            if (StoryPanelUI.IsOpen || LockpickMinigameUI.IsOpen || TomeShelfMinigameUI.IsOpen) { reason = "Not right now."; return false; }
+            if (StoryPanelUI.IsOpen || LockpickMinigameUI.IsOpen || TomeShelfMinigameUI.IsOpen || ClassQuestMinigames.AnyOpen) { reason = "Not right now."; return false; }
             PlayerUnit leader = Party.Leader;
             if (leader == null || leader.IsCompanion || leader.CharacterClass == null) { reason = "No hero to switch from."; return false; }
             return true;

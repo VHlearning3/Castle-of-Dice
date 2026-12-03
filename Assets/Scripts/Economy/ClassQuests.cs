@@ -64,12 +64,109 @@ namespace CastleOfTheD20.Economy
         /// <summary>All three, knight first.</summary>
         public static readonly Definition[] All = { Knight, Mage, Rogue };
 
+        // ---- The newer heroes' quests (Vili, 2026-12-03). For now they are handed out only in the
+        // "Unique quests test scene" (ClassQuestDialogues.ExtendedQuestsEnabled); no real zone holds them yet.
+
+        public static readonly Definition Cleric = new Definition
+        {
+            Class = CharacterClassType.Cleric,
+            QuestId = "quest_class_cleric",
+            Title = "The Restless Chapel Yard",
+            Description = "Four of the King's guard lie under the chapel yard with no rite said over them. Read each epitaph, say the right rite and lay them to rest.",
+            Objective = "Lay the four restless graves to rest",
+            Location = "The old chapel yard",
+            GiverName = "Othelia"
+        };
+
+        public static readonly Definition Ranger = new Definition
+        {
+            Class = CharacterClassType.Ranger,
+            QuestId = "quest_class_ranger",
+            Title = "The White Hart's Trail",
+            Description = "Poachers lost their cache chasing the white hart. Read its tracks past their false trails and shoot the cache down from its tree.",
+            Objective = "Track the white hart to the poachers' cache",
+            Location = "The hunting wood",
+            GiverName = "Old Hermit"
+        };
+
+        public static readonly Definition Barbarian = new Definition
+        {
+            Class = CharacterClassType.Barbarian,
+            QuestId = "quest_class_barbarian",
+            Title = "The Collapsed Shaft",
+            Description = "Three boulders seal the old iron mine and the miners' strongbox behind them. No team of oxen could shift them; a barbarian's fury might.",
+            Objective = "Heave the three boulders off the mine entrance",
+            Location = "The old iron mine",
+            GiverName = "Baldur"
+        };
+
+        public static readonly Definition Bard = new Definition
+        {
+            Class = CharacterClassType.Bard,
+            QuestId = "quest_class_bard",
+            Title = "The Song of the Singing Stones",
+            Description = "A ring of crystal stones sings an elven air. Sing their song back to them and the vault of elven instruments opens.",
+            Objective = "Answer the singing stones",
+            Location = "The moonlit glade",
+            GiverName = "Blonde Elf"
+        };
+
+        public static readonly Definition Druid = new Definition
+        {
+            Class = CharacterClassType.Druid,
+            QuestId = "quest_class_druid",
+            Title = "The Wolf in the Withered Grove",
+            Description = "A wounded wolf has crawled into the old grove and the grove is dying with it. Calm the beast, mend it, and the green will come back.",
+            Objective = "Calm and heal the wounded wolf",
+            Location = "The withered grove",
+            GiverName = "Mirabel"
+        };
+
+        public static readonly Definition Warlock = new Definition
+        {
+            Class = CharacterClassType.Warlock,
+            QuestId = "quest_class_warlock",
+            Title = "The Ghost's Bargain",
+            Description = "A patron of the deep dark squats in three sigil stones, offering pacts with a lie in every pair. Strike three true bargains and he pays out his hoard.",
+            Objective = "Strike three true bargains at the sigil stones",
+            Location = "The sigil hollow",
+            GiverName = "Pip"
+        };
+
+        public static readonly Definition Pirate = new Definition
+        {
+            Class = CharacterClassType.Pirate,
+            QuestId = "quest_class_pirate",
+            Title = "Powderbeard's Buried Hoard",
+            Description = "An old sailor's chart names the marks to lay the bluff cannon by. Read it, aim true and blast open the smugglers' cove.",
+            Objective = "Blast open the smugglers' cove",
+            Location = "The old lake shore",
+            GiverName = "Barnaby"
+        };
+
+        /// <summary>The newer heroes' quests (test scene only for now).</summary>
+        public static readonly Definition[] Extended = { Cleric, Ranger, Barbarian, Bard, Druid, Warlock, Pirate };
+
+        /// <summary>Every class quest: the three originals and the newer heroes'.</summary>
+        public static readonly Definition[] Every = { Knight, Mage, Rogue, Cleric, Ranger, Barbarian, Bard, Druid, Warlock, Pirate };
+
+        /// <summary>Whether <paramref name="def"/> is one of the newer heroes' quests.</summary>
+        public static bool IsExtended(Definition def)
+        {
+            if (def == null) return false;
+            for (int i = 0; i < Extended.Length; i++)
+            {
+                if (Extended[i] == def) return true;
+            }
+            return false;
+        }
+
         /// <summary>The quest of a class.</summary>
         public static Definition For(CharacterClassType cls)
         {
-            for (int i = 0; i < All.Length; i++)
+            for (int i = 0; i < Every.Length; i++)
             {
-                if (All[i].Class == cls) return All[i];
+                if (Every[i].Class == cls) return Every[i];
             }
             return null;
         }

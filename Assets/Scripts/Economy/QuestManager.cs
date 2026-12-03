@@ -176,9 +176,10 @@ namespace CastleOfTheD20.Economy
             SyncMainQuest();
 
             // Each hero's own quest (only the hero's own one is ever handed out)
-            for (int i = 0; i < ClassQuests.All.Length; i++)
+            // (the newer heroes' quests are registered too, but only the Unique quests test scene hands them out)
+            for (int i = 0; i < ClassQuests.Every.Length; i++)
             {
-                RegisterQuest(ClassQuests.Create(ClassQuests.All[i]));
+                RegisterQuest(ClassQuests.Create(ClassQuests.Every[i]));
             }
 
             // The secret quest: hidden until the twin in the Tower's mirror is beaten
@@ -187,7 +188,7 @@ namespace CastleOfTheD20.Economy
             // The vampire subplot "A Rose for Vargrave" (Mirabel, Blackfen Marsh and the new zones)
             RegisterQuest(VargraveQuest.Create());
 
-            if (registeredQuests.Count == 3 + ClassQuests.All.Length)
+            if (registeredQuests.Count == 3 + ClassQuests.Every.Length)
             {
                 // Player builds can only see quests serialized into questDatabase; flag the misconfiguration
                 // instead of silently papering over it with an editor-only AssetDatabase scan.
@@ -614,6 +615,20 @@ namespace CastleOfTheD20.Economy
             {
                 if (!string.IsNullOrEmpty(questIds[i])) negotiatedBonuses.Add(questIds[i]);
             }
+        }
+
+        /// <summary>
+        /// Puts one registered quest back to its default state (the Unique quests test scene's reset station).
+        /// </summary>
+        public void ResetQuest(string questID)
+        {
+            QuestSO quest = GetQuest(questID);
+            if (quest == null) return;
+            questStates[quest.QuestID] = quest.DefaultState;
+            questProgress[quest.QuestID] = 0;
+            negotiatedBonuses.Remove(quest.QuestID);
+            OnQuestStateUpdated?.Invoke(quest.QuestID, quest.DefaultState);
+            PlayerHUD.Instance?.UpdateQuestSummaryText();
         }
 
         /// <summary>
