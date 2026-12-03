@@ -82,6 +82,12 @@ namespace CastleOfTheD20.DevTools
             var save = new PlayerSaveData();
             save.characterClass = (int)hero;
             if (hero == CharacterClassType.Pirate) save.storyFlags.Add(CastleOfTheD20.World.PartySpawner.PirateCaptainFlag);
+            else if (Array.IndexOf(CastleOfTheD20.World.PartySpawner.OriginalHeroes, hero) < 0)
+            {
+                // A newer hero leads with Sir Roland and Elisa, as the Choose Your Hero screen stores it
+                CharacterClassType[] crew = CastleOfTheD20.World.PartySpawner.MembersFor(hero);
+                for (int slot = 0; slot < crew.Length; slot++) save.storyFlags.Add(CastleOfTheD20.World.PartySpawner.MemberFlag(slot, crew[slot]));
+            }
             save.currentLevel = Mathf.Clamp(level, 1, PlayerUnit.MaxLevel);
             save.sceneName = scene;
             save.hasPosition = false;

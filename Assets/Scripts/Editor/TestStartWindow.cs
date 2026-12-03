@@ -40,12 +40,23 @@ namespace CastleOfTheD20.Editor
             { "Skull_Cave_Entrance_area", "The Skull Gate (mummy)" },
             { "Zone_11_VargraveUndercroft", "Vargrave Undercroft (Mother Hollow)" },
             { "Zone_12_FoundersVault", "The Founder's Vault (Founder's Chalice)" },
+            { World.UniqueQuestsTestBootstrap.SceneName, "Unique quests test scene (the 7 newer heroes' quests)" },
         };
 
-        private static readonly string[] HeroLabels = { "Sir Roland (Warrior)", "Elisa Star-Eye (Mage)", "Sylvaine (Rogue)" };
-        private static readonly CharacterClassType[] HeroTypes = { CharacterClassType.Warrior, CharacterClassType.Mage, CharacterClassType.Rogue };
-        private static readonly string[] HeroAssets = { "Character_Warrior_SirRoland", "Character_Mage_Elira", "Character_Rogue_Corvo" };
-        private static readonly string[] AttributeNames = { "STR", "INT", "AGI" };
+        // Every hero of the game (2026-12-03): the original three first, then the seven newer heroes
+        private static readonly CharacterClassType[] HeroTypes =
+        {
+            CharacterClassType.Warrior, CharacterClassType.Mage, CharacterClassType.Rogue,
+            CharacterClassType.Cleric, CharacterClassType.Ranger, CharacterClassType.Barbarian, CharacterClassType.Bard,
+            CharacterClassType.Druid, CharacterClassType.Warlock, CharacterClassType.Pirate
+        };
+        private static readonly string[] HeroAssets =
+        {
+            "Character_Warrior_SirRoland", "Character_Mage_Elira", "Character_Rogue_Corvo",
+            "Character_Cleric_Maren", "Character_Ranger_Kestrel", "Character_Barbarian_Grisa", "Character_Bard_Fennick",
+            "Character_Druid_Wren", "Character_Warlock_Vesper", "Character_Pirate_Bram"
+        };
+        private static readonly string[] HeroLabels = new string[HeroTypes.Length];
         private static readonly string[] TierLabels = { "None", "+1", "+2", "+3" };
 
         private EditorTestStartSetup setup;
@@ -59,7 +70,7 @@ namespace CastleOfTheD20.Editor
         private readonly List<string> spawns = new List<string>();
         private string[] spawnLabels = new string[0];
         private ItemSO[] items = new ItemSO[0];
-        private readonly CharacterClassSO[] classes = new CharacterClassSO[3];
+        private readonly CharacterClassSO[] classes = new CharacterClassSO[HeroTypes.Length];
 
         [MenuItem("CastleOfDice/Test Start...", false, -100)]
         public static void Open()
@@ -90,7 +101,8 @@ namespace CastleOfTheD20.Editor
 
         /// <summary>
         /// The zones the window can start in: every enabled Build Settings scene that is a zone, in build order.
-        /// The Skull Gate's scene is not named Zone_*, so the list asks <see cref="World.VargraveZones.IsZoneScene"/>.
+        /// The Skull Gate's scene is not named Zone_*, so the list asks <see cref="World.VargraveZones.IsZoneScene"/>; the
+        /// Unique quests test scene (Assets/Scenes/Test) is listed by name.
         /// </summary>
         public static List<string> ZoneScenes()
         {
@@ -99,7 +111,7 @@ namespace CastleOfTheD20.Editor
             {
                 if (!s.enabled || string.IsNullOrEmpty(s.path)) continue;
                 string name = Path.GetFileNameWithoutExtension(s.path);
-                if (World.VargraveZones.IsZoneScene(name)) result.Add(name);
+                if (World.VargraveZones.IsZoneScene(name) || name == World.UniqueQuestsTestBootstrap.SceneName) result.Add(name);
             }
             return result;
         }
@@ -143,6 +155,8 @@ namespace CastleOfTheD20.Editor
                     string[] guids = AssetDatabase.FindAssets(HeroAssets[i] + " t:CharacterClassSO");
                     if (guids.Length > 0) classes[i] = AssetDatabase.LoadAssetAtPath<CharacterClassSO>(AssetDatabase.GUIDToAssetPath(guids[0]));
                 }
+                string heroName = classes[i] != null && !string.IsNullOrEmpty(classes[i].CharacterName) ? classes[i].CharacterName : HeroTypes[i].ToString();
+                HeroLabels[i] = $"{heroName} ({HeroTypes[i]})";
             }
         }
 
@@ -223,7 +237,7 @@ namespace CastleOfTheD20.Editor
             // --- Hero
             Section("Hero");
             int heroIndex = Mathf.Max(0, System.Array.IndexOf(HeroTypes, setup.hero));
-            heroIndex = GUILayout.Toolbar(heroIndex, HeroLabels);
+            heroIndex = EditorGUILayout.Popup("Hero", heroIndex, HeroLabels);
             setup.hero = HeroTypes[heroIndex];
             setup.difficulty = (DifficultyLevel)EditorGUILayout.EnumPopup("Difficulty", setup.difficulty);
             setup.level = EditorGUILayout.IntSlider("Level", setup.level, 1, Combat.PlayerUnit.MaxLevel);
@@ -297,7 +311,8 @@ namespace CastleOfTheD20.Editor
                 labels.Add($"Rank 2: {(ability != null ? ability.AbilityName : $"Ability {slot + 1}")}");
             }
             string[] options = labels.ToArray();
-            string[] featOptions = { $"+1 {AttributeNames[heroIndex]}", $"Tough (+{Combat.PlayerUnit.ToughHitPointsPerLevel} Max HP per level)" };
+            string attributeName = HeroAttributes.GetShortName(HeroAttributes.GetPrimaryAttribute(HeroTypes[heroIndex]));
+            string[] featOptions = { $"+1 {attributeName}", $"Tough (+{Combat.PlayerUnit.ToughHitPointsPerLevel} Max HP per level)" };
 
             var ranked = new HashSet<int>();
             bool duplicate = false;
