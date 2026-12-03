@@ -120,7 +120,7 @@ namespace CastleOfTheD20.Tests.PlayMode
             yield return Frames(3);
             Assert.IsTrue(Pick("[Fight]"));
             yield return WaitForPlayerTurn();
-            Assert.IsTrue(StoryFlags.Has(VargraveQuest.HuntedFlag));
+            Assert.IsFalse(StoryFlags.Has(VargraveQuest.HuntedFlag), "The hunter's path begins only when the duel is decided.");
             DungeonRoomController duel = VargraveEncounters.FindRoom(VargraveQuest.MarshDuelRoomKey);
             Assert.AreEqual(duel, DungeonRoomController.ActiveRoom);
             CasimirBoss boss = null;
@@ -137,6 +137,7 @@ namespace CastleOfTheD20.Tests.PlayMode
             yield return Frames(40);
             CloseModals();
             Assert.IsTrue(duel.IsCleared);
+            Assert.IsTrue(StoryFlags.Has(VargraveQuest.HuntedFlag), "Now the hero walks the hunter's path.");
             Assert.IsTrue(StoryFlags.Has(VargraveQuest.MetCasimirFlag), "The invitation stands: the ferry opens.");
             Assert.IsFalse(StoryFlags.Has(VargraveQuest.CasimirSlainFlag));
         }

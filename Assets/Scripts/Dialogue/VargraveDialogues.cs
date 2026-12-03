@@ -404,10 +404,16 @@ namespace CastleOfTheD20.Dialogue
             Opts(attack,
                 O("[Fight] (Draw your weapon.)", null, () =>
                 {
-                    StoryFlags.Set(VargraveQuest.HuntedFlag);
+                    // the hunter's path begins when the duel is decided (HandleRoomCleared), so a lost duel that is
+                    // loaded again from its autosave leaves the choice open
                     DungeonRoomController duel = VargraveEncounters.PrepareCasimirFight(VargraveQuest.MarshDuelRoomKey, VargraveNpc.Kind.CasimirMarsh);
-                    if (duel != null) StartFight(duel);
-                    else VargraveQuest.CompleteStep(VargraveQuest.MetCasimirFlag);
+                    if (duel != null)
+                    {
+                        StartFight(duel);
+                        return;
+                    }
+                    StoryFlags.Set(VargraveQuest.HuntedFlag);
+                    VargraveQuest.CompleteStep(VargraveQuest.MetCasimirFlag);
                 }),
                 O("(Lower your weapon.) ...Who are you, really?", invite));
 
