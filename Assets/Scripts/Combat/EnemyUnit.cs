@@ -73,9 +73,21 @@ namespace CastleOfTheD20.Combat
         /// <summary>Rolls the damage of one hit (before a critical doubles it).</summary>
         public virtual int RollAttackDamage()
         {
-            if (!HasDamageDice) return attackDamage;
-            return Mathf.Max(1, DiceSystem.RollDamage(damageDiceCount, damageDiceSides) + damageDiceBonus);
+            int extra = bonusDamageDieSides > 0 ? DiceSystem.RollDamage(1, bonusDamageDieSides) : 0;
+            if (!HasDamageDice) return attackDamage + extra;
+            return Mathf.Max(1, DiceSystem.RollDamage(damageDiceCount, damageDiceSides) + damageDiceBonus + extra);
         }
+
+        private int bonusDamageDieSides;
+
+        /// <summary>
+        /// Sides of the extra damage die every hit rolls for the rest of the fight (0 = none): a pumpkin a Lantern
+        /// Acolyte has lit bites for +1d4.
+        /// </summary>
+        public int BonusDamageDieSides => bonusDamageDieSides;
+
+        /// <summary>Gives (or with 0 takes away) the extra damage die. A retry of the fight clears it.</summary>
+        public void SetBonusDamageDie(int sides) => bonusDamageDieSides = Mathf.Max(0, sides);
 
         /// <summary>
         /// Damage of a natural-20 hit on the hero. With damage dice only the dice are doubled (a second roll of
@@ -212,12 +224,42 @@ namespace CastleOfTheD20.Combat
         protected void ResetMorale()
         {
             hasYielded = false;
+            hasFled = false;
             moraleTested = false;
+            bonusDamageDieSides = 0;
+        }
+
+        private bool hasFled;
+
+        /// <summary>True once the enemy ran from the fight (<see cref="Flee"/>).</summary>
+        public bool HasFled => hasFled;
+
+        /// <summary>
+        /// The enemy runs from the fight (the marsh cultists when Casimir's bats sweep in, pumpkins going dark with
+        /// their mistress): like a surrender it leaves without dying and counts as beaten, but nobody stays to talk.
+        /// </summary>
+        public void Flee(string message, string floatingText = "FLEES!")
+        {
+            if (hasYielded || !IsAlive) return;
+            hasYielded = true;
+            hasFled = true;
+            moraleTested = true;
+
+            Debug.Log($"[EnemyUnit] {unitName} flees.");
+            if (!string.IsNullOrEmpty(message)) UI.CombatUIController.Instance?.LogCombatMessage(message);
+            if (Application.isPlaying && !string.IsNullOrEmpty(floatingText))
+            {
+                World.FloatingCombatText.Instance?.ShowText(transform.position + Vector3.up * 2.2f, floatingText, new Color(0.8f, 0.85f, 1f));
+            }
+            Die();
         }
 
         #endregion
 
         #region Opportunity Attacks Against Enemies
+
+        /// <summary>False for enemies that fly or flicker out of reach (bat swarms, wisps, floating tomes): no reaction attacks.</summary>
+        protected virtual bool ProvokesReactions => true;
 
         /// <summary>
         /// An enemy walking out of the hero's reach gives the hero a reaction attack (Vili, 2026-10-06), unless it
@@ -225,7 +267,7 @@ namespace CastleOfTheD20.Combat
         /// </summary>
         public override void WalkToTile(GridTile tile, Action onArrived = null)
         {
-            if (tile != null)
+            if (tile != null && ProvokesReactions)
             {
                 PlayerUnit.ResolveReactionAgainst(this, tile.GridPosition);
                 if (!IsAlive)

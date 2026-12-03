@@ -1,0 +1,171 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &3043529601930274581
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5419493372102871612}
+  - component: {fileID: 6225751231165960724}
+  - component: {fileID: 363832098478717610}
+  - component: {fileID: 5713141865808239118}
+  m_Layer: 0
+  m_Name: Enemy_LanternAcolyte
+  m_TagString: Enemy
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5419493372102871612
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3043529601930274581}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 8110374968670758355}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!136 &6225751231165960724
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3043529601930274581}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.5
+  m_Height: 3.1614425
+  m_Direction: 1
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &363832098478717610
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3043529601930274581}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bdfcd42d5502d1a4b97d24023bda0a7b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CastleOfTheD20.Runtime::CastleOfTheD20.Combat.StatusEffectController
+--- !u!114 &5713141865808239118
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3043529601930274581}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 790ad555d911c1340849e12883883118, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CastleOfTheD20.Runtime::CastleOfTheD20.Combat.LanternAcolyteUnit
+  unitName: Lantern Acolyte
+  maxHP: 18
+  currentHP: 18
+  armorClass: 12
+  movementRange: 3
+  statusEffects: {fileID: 0}
+  unitAnimator: {fileID: 2601901692938630004}
+  gridWalkSpeed: 4
+  gridWalkTurnSpeed: 720
+  attackDamage: 6
+  attackBonus: 4
+  attackRange: 5
+  specialAbility: {fileID: 0}
+  damageDiceCount: 1
+  damageDiceSides: 6
+  damageDiceBonus: 2
+  initiativeBonus: 0
+  deathClipDuration: 2.2
+  dropsLoot: 1
+  displayName: Lantern Acolyte
+--- !u!1001 &3080645954128821250
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 5419493372102871612}
+    m_Modifications:
+    - target: {fileID: 6506980441302538705, guid: d64b3bb24dd4ef2458a638b22733d919, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6506980441302538705, guid: d64b3bb24dd4ef2458a638b22733d919, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -1.5807213
+      objectReference: {fileID: 0}
+    - target: {fileID: 6506980441302538705, guid: d64b3bb24dd4ef2458a638b22733d919, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6506980441302538705, guid: d64b3bb24dd4ef2458a638b22733d919, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6506980441302538705, guid: d64b3bb24dd4ef2458a638b22733d919, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6506980441302538705, guid: d64b3bb24dd4ef2458a638b22733d919, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6506980441302538705, guid: d64b3bb24dd4ef2458a638b22733d919, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6506980441302538705, guid: d64b3bb24dd4ef2458a638b22733d919, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6506980441302538705, guid: d64b3bb24dd4ef2458a638b22733d919, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6506980441302538705, guid: d64b3bb24dd4ef2458a638b22733d919, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8201165289649700838, guid: d64b3bb24dd4ef2458a638b22733d919, type: 3}
+      propertyPath: m_Name
+      value: Visuals
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: d64b3bb24dd4ef2458a638b22733d919, type: 3}
+--- !u!95 &2601901692938630004 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 1070564655137525622, guid: d64b3bb24dd4ef2458a638b22733d919, type: 3}
+  m_PrefabInstance: {fileID: 3080645954128821250}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &8110374968670758355 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6506980441302538705, guid: d64b3bb24dd4ef2458a638b22733d919, type: 3}
+  m_PrefabInstance: {fileID: 3080645954128821250}
+  m_PrefabAsset: {fileID: 0}

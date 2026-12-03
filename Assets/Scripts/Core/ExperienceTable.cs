@@ -25,6 +25,10 @@ namespace CastleOfTheD20.Core
         public const int PumpkinBruteXP = 75;
         public const int AldousXP = 200;
         public const int MotherHollowXP = 450;
+        public const int CasimirXP = 400;        // only on the hunter's path
+        // The map expansion (Elderwood, Ironridge Mine, Archive Cellars, Smugglers' Grotto)
+        public const int MoonfangXP = 100;
+        public const int DeadMinerXP = 50;
 
         // Quests
         public const int CellarPestsXP = 25;
@@ -80,7 +84,11 @@ namespace CastleOfTheD20.Core
             if (n.IndexOf("Decoy", StringComparison.OrdinalIgnoreCase) >= 0
                 || n.IndexOf("Illusion", StringComparison.OrdinalIgnoreCase) >= 0
                 || n.IndexOf("Mirror Image", StringComparison.OrdinalIgnoreCase) >= 0) return 0;
+            if (n.IndexOf("Moonfang", StringComparison.OrdinalIgnoreCase) >= 0) return MoonfangXP;
             if (n.IndexOf("Rat", StringComparison.Ordinal) >= 0 || n.IndexOf("Wolf", StringComparison.OrdinalIgnoreCase) >= 0) return VerminXP;
+            if (n.IndexOf("Bat Swarm", StringComparison.OrdinalIgnoreCase) >= 0 || n.IndexOf("Wisp", StringComparison.OrdinalIgnoreCase) >= 0
+                || n.IndexOf("Thornling", StringComparison.OrdinalIgnoreCase) >= 0) return VerminXP;
+            if (n.IndexOf("Casimir", StringComparison.OrdinalIgnoreCase) >= 0) return CasimirXP;
             if (n.IndexOf("Mimic", StringComparison.OrdinalIgnoreCase) >= 0) return MimicXP;
             if (n.IndexOf("Gourd", StringComparison.OrdinalIgnoreCase) >= 0) return GourdXP;
             if (n.IndexOf("Pumpkin Brute", StringComparison.OrdinalIgnoreCase) >= 0) return PumpkinBruteXP;

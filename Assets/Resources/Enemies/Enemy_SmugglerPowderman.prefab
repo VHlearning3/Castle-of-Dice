@@ -1,0 +1,170 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &1608230127578225187
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2853971887785233494}
+  - component: {fileID: 40115068424005313}
+  - component: {fileID: 5632272362057284912}
+  - component: {fileID: 1194630058979026952}
+  m_Layer: 0
+  m_Name: Enemy_SmugglerPowderman
+  m_TagString: Enemy
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2853971887785233494
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1608230127578225187}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 6956415071742311397}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!136 &40115068424005313
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1608230127578225187}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.5
+  m_Height: 2.9864297
+  m_Direction: 1
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &5632272362057284912
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1608230127578225187}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bdfcd42d5502d1a4b97d24023bda0a7b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CastleOfTheD20.Runtime::CastleOfTheD20.Combat.StatusEffectController
+--- !u!114 &1194630058979026952
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1608230127578225187}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f6908e1e1454a2499bbbd7f25c131de, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CastleOfTheD20.Runtime::CastleOfTheD20.Combat.SmugglerPowderman
+  unitName: Smuggler Powderman
+  maxHP: 18
+  currentHP: 18
+  armorClass: 12
+  movementRange: 3
+  statusEffects: {fileID: 0}
+  unitAnimator: {fileID: 2473674446921371460}
+  gridWalkSpeed: 4
+  gridWalkTurnSpeed: 720
+  attackDamage: 4
+  attackBonus: 4
+  attackRange: 4
+  specialAbility: {fileID: 0}
+  damageDiceCount: 1
+  damageDiceSides: 4
+  damageDiceBonus: 2
+  initiativeBonus: 0
+  deathClipDuration: 2.2
+  dropsLoot: 1
+--- !u!1001 &4513132975965164723
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 2853971887785233494}
+    m_Modifications:
+    - target: {fileID: 1433036146107708057, guid: 04c1fabd5ba8cf547ab4cb7727528962, type: 3}
+      propertyPath: m_Name
+      value: Visuals
+      objectReference: {fileID: 0}
+    - target: {fileID: 6785790084682542934, guid: 04c1fabd5ba8cf547ab4cb7727528962, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6785790084682542934, guid: 04c1fabd5ba8cf547ab4cb7727528962, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -1.4932148
+      objectReference: {fileID: 0}
+    - target: {fileID: 6785790084682542934, guid: 04c1fabd5ba8cf547ab4cb7727528962, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6785790084682542934, guid: 04c1fabd5ba8cf547ab4cb7727528962, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6785790084682542934, guid: 04c1fabd5ba8cf547ab4cb7727528962, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6785790084682542934, guid: 04c1fabd5ba8cf547ab4cb7727528962, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6785790084682542934, guid: 04c1fabd5ba8cf547ab4cb7727528962, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6785790084682542934, guid: 04c1fabd5ba8cf547ab4cb7727528962, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6785790084682542934, guid: 04c1fabd5ba8cf547ab4cb7727528962, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6785790084682542934, guid: 04c1fabd5ba8cf547ab4cb7727528962, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 04c1fabd5ba8cf547ab4cb7727528962, type: 3}
+--- !u!95 &2473674446921371460 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 2086749142972161015, guid: 04c1fabd5ba8cf547ab4cb7727528962, type: 3}
+  m_PrefabInstance: {fileID: 4513132975965164723}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &6956415071742311397 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6785790084682542934, guid: 04c1fabd5ba8cf547ab4cb7727528962, type: 3}
+  m_PrefabInstance: {fileID: 4513132975965164723}
+  m_PrefabAsset: {fileID: 0}

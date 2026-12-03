@@ -64,7 +64,9 @@ namespace CastleOfTheD20.UI
             StatusEffectType.Blind,
             StatusEffectType.Immobilized,
             StatusEffectType.Retaliation,
-            StatusEffectType.Dodging
+            StatusEffectType.Dodging,
+            StatusEffectType.MummyCurse,
+            StatusEffectType.Asleep
         };
 
         #endregion
@@ -568,6 +570,8 @@ namespace CastleOfTheD20.UI
                 case StatusEffectType.Immobilized: return "Can't move";
                 case StatusEffectType.Retaliation: return "Retaliation";
                 case StatusEffectType.Dodging: return "Dodging";
+                case StatusEffectType.MummyCurse: return "Mummy's Curse";
+                case StatusEffectType.Asleep: return "Asleep";
                 default: return type.ToString();
             }
         }
@@ -581,6 +585,8 @@ namespace CastleOfTheD20.UI
                 case StatusEffectType.Frostbite: return "#8CCBFF";
                 case StatusEffectType.Blind: return "#B8A6D9";
                 case StatusEffectType.Immobilized: return "#C9C2B4";
+                case StatusEffectType.MummyCurse: return "#C9B37A";
+                case StatusEffectType.Asleep: return "#B8A6D9";
                 default: return "#F6D57A";
             }
         }

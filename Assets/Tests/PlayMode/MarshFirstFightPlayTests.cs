@@ -124,8 +124,23 @@ namespace CastleOfTheD20.Tests.PlayMode
             Assert.AreEqual(TurnState.PlayerTurn, TurnManager.Instance.CurrentState, "The hero's turn comes.");
 
             foreach (EnemyUnit e in foes) e.TakeDamage(999);
-            until = Time.realtimeSinceStartup + 25f;
-            while (InCombat() && Time.realtimeSinceStartup < until) yield return null;
+            // 2026-12-03: the field owes a wave (2 Gourdlings out of the fog); with the field empty it comes at once
+            int late = 0;
+            until = Time.realtimeSinceStartup + 60f;
+            while (InCombat() && Time.realtimeSinceStartup < until)
+            {
+                if (RerollableRoll.IsAwaitingDecision) RerollableRoll.Accept();
+                TurnManager tm = TurnManager.Instance;
+                if (tm.CurrentState == TurnState.PlayerTurn && tm.CurrentActiveUnit is PlayerUnit)
+                {
+                    var wave = new List<EnemyUnit>();
+                    foreach (CombatUnit u in tm.ActiveUnits) if (u is EnemyUnit e && e.IsAlive) wave.Add(e);
+                    late += wave.Count;
+                    foreach (EnemyUnit e in wave) e.TakeDamage(999);
+                }
+                yield return null;
+            }
+            Assert.AreEqual(EncounterWaves.MarshWaveSize, late, "The wave of Gourdlings came before the field could be won.");
             for (int i = 0; i < 40; i++) yield return null;
             StoryPanelUI.CloseIfOpen();
             Assert.IsTrue(room.IsCleared, "The pumpkin field is won.");

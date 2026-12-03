@@ -41,6 +41,10 @@ namespace CastleOfTheD20.Economy
         public const string BurnClueFlag = "Vampire_BurnClue";
         public const string TrustFlag = "Vampire_Trust";
         public const string HuntedFlag = "Vargrave_HunterPath";
+        /// <summary>Hunter's path: the hero killed Casimir in his hall, and the cult took his heart (script 7.4).</summary>
+        public const string CasimirSlainFlag = "Vargrave_CasimirSlain";
+        /// <summary>The marsh fight ended with Casimir's bats sweeping the cult away (round 4, or a hero below half health).</summary>
+        public const string MarshInterruptedFlag = "Vargrave_MarshInterrupted";
         public const string BroochFlag = "Vargrave_RoseBrooch";
         public const string FormulaHalfTowerFlag = "Vargrave_DawnlightHalf1";
         public const string FormulaHalfLabFlag = "Vargrave_DawnlightHalf2";
@@ -62,6 +66,10 @@ namespace CastleOfTheD20.Economy
         public const string BarracksRoomKey = "UndercroftBarracks";
         public const string KitchenRoomKey = "UndercroftKitchen";
         public const string HollowRoomKey = "UndercroftMotherHollow";
+        // Fights built at runtime by World.VargraveEncounters (no scene objects)
+        public const string WispRoomKey = "MarshWispPath";            // optional second marsh fight: 2 Bog Wisps + a Gourdling in the fog
+        public const string MarshDuelRoomKey = "MarshCasimirDuel";    // hunter's path: Casimir flies off at half health
+        public const string ManorCasimirRoomKey = "ManorCasimirBoss"; // hunter's path: Casimir falls in his own hall
         public const string ElowenMessageFlag = "Elowen_Message";
         public const string RomanceLockedFlag = "Casimir_Romance";
         public const string FriendFlag = "Casimir_Friend";
@@ -137,7 +145,7 @@ namespace CastleOfTheD20.Economy
                     return new[]
                     {
                         new QuestTask("Take the ferry by the bridge to Vargrave Manor", StoryFlags.Has(SupperFlag) || InScene(ManorScene)),
-                        new QuestTask("Have supper with Lord Vargrave", StoryFlags.Has(SupperFlag)),
+                        new QuestTask(StoryFlags.Has(HuntedFlag) ? "Face Lord Vargrave in his own hall" : "Have supper with Lord Vargrave", StoryFlags.Has(SupperFlag)),
                     };
                 case 2:
                 {
@@ -166,7 +174,9 @@ namespace CastleOfTheD20.Economy
                     {
                         new QuestTask("Unlock the iron door in the skull's throat with the family key", lantern || InScene(UndercroftScene)),
                         new QuestTask("Find Tilda's lantern on the Undercroft's lantern shelves", lantern),
-                        new QuestTask("Free Lord Vargrave from the cult's cage", StoryFlags.Has(CasimirFreedFlag) || StoryFlags.Has(HollowDefeatedFlag), true),
+                        StoryFlags.Has(CasimirSlainFlag)
+                            ? new QuestTask("Free the villagers from the cult's cells", StoryFlags.Has(PrisonersFreedFlag) || StoryFlags.Has(HollowDefeatedFlag), true)
+                            : new QuestTask("Free Lord Vargrave from the cult's cage", StoryFlags.Has(CasimirFreedFlag) || StoryFlags.Has(HollowDefeatedFlag), true),
                     };
                 }
                 case 5:

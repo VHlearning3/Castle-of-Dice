@@ -138,6 +138,9 @@ namespace CastleOfTheD20.World
         /// <summary>Fired when room combat begins: (roomController).</summary>
         public static event Action<DungeonRoomController> OnRoomCombatStarted;
 
+        /// <summary>Fired when a lost fight has been put back for another try: (roomController).</summary>
+        public static event Action<DungeonRoomController> OnRoomReset;
+
         /// <summary>Fired when room is cleared of all hostiles: (roomController).</summary>
         public static event Action<DungeonRoomController> OnRoomCleared;
 
@@ -168,6 +171,17 @@ namespace CastleOfTheD20.World
                 return total;
             }
         }
+
+        /// <summary>
+        /// Counts an enemy that joined after the fight began (a wave, a boss's summon) towards this room's XP.
+        /// </summary>
+        public void RegisterReinforcement(EnemyUnit enemy)
+        {
+            if (enemy != null && !encounterEnemies.Contains(enemy)) encounterEnemies.Add(enemy);
+        }
+
+        /// <summary>The room whose fight is running right now (null outside a room fight).</summary>
+        public static DungeonRoomController ActiveRoom { get; private set; }
 
         #endregion
 
@@ -647,12 +661,12 @@ namespace CastleOfTheD20.World
                 }
 
                 // A boss such as the Cursed Commander keeps his room allies in reserve until he calls them in
-                IReinforcementSummoner summoner = null;
+                // (or the room itself holds part of its enemies back as a later wave: EncounterWaves)
+                IReinforcementSummoner summoner = GetComponent<IReinforcementSummoner>();
                 foreach (var enemyObj in roomEnemies)
                 {
-                    if (enemyObj == null) continue;
+                    if (enemyObj == null || summoner != null) continue;
                     summoner = enemyObj.GetComponent<IReinforcementSummoner>();
-                    if (summoner != null) break;
                 }
 
                 int activeEnemyCount = 0;
@@ -749,6 +763,7 @@ namespace CastleOfTheD20.World
                 }
             }
 
+            ActiveRoom = this;
             OnRoomCombatStarted?.Invoke(this);
         }
 
@@ -977,6 +992,7 @@ namespace CastleOfTheD20.World
             }
 
             OnRoomCleared?.Invoke(this);
+            if (ActiveRoom == this) ActiveRoom = null;
         }
 
         private ChestRewardInteraction RevealRewardChest()
@@ -1011,6 +1027,7 @@ namespace CastleOfTheD20.World
             currentState = RoomState.Unexplored;
             isEncounterTriggered = false;
             RestoreLocationBeforeCombat();
+            if (ActiveRoom == this) ActiveRoom = null;
 
             SetBarriersLocked(false);
 
@@ -1051,6 +1068,7 @@ namespace CastleOfTheD20.World
             if (triggerCollider != null) triggerCollider.enabled = true;
 
             Debug.Log($"[DungeonRoomController] Encounter in '{roomLocation}' reset after a defeat; the fight starts again when the hero walks in.");
+            OnRoomReset?.Invoke(this);
         }
 
         /// <summary>

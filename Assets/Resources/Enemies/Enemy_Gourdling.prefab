@@ -1,0 +1,170 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &122316084898158303
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 9054979130647508960}
+  - component: {fileID: 6275781765149570897}
+  - component: {fileID: 9185263851600022070}
+  - component: {fileID: 2676932822205725810}
+  m_Layer: 0
+  m_Name: Enemy_Gourdling
+  m_TagString: Enemy
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &9054979130647508960
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 122316084898158303}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 6580264858091000159}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!136 &6275781765149570897
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 122316084898158303}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.5
+  m_Height: 2.236061
+  m_Direction: 1
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &9185263851600022070
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 122316084898158303}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bdfcd42d5502d1a4b97d24023bda0a7b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CastleOfTheD20.Runtime::CastleOfTheD20.Combat.StatusEffectController
+--- !u!114 &2676932822205725810
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 122316084898158303}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8cc5fde7b6d38d84f868cb3d9e3f091f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CastleOfTheD20.Runtime::CastleOfTheD20.Combat.EnemyUnit
+  unitName: Gourdling
+  maxHP: 12
+  currentHP: 12
+  armorClass: 11
+  movementRange: 5
+  statusEffects: {fileID: 0}
+  unitAnimator: {fileID: 2524131251304787351}
+  gridWalkSpeed: 4
+  gridWalkTurnSpeed: 720
+  attackDamage: 4
+  attackBonus: 3
+  attackRange: 1
+  specialAbility: {fileID: 0}
+  damageDiceCount: 1
+  damageDiceSides: 6
+  damageDiceBonus: 0
+  initiativeBonus: 0
+  deathClipDuration: 2.2
+  dropsLoot: 1
+--- !u!1001 &5799239881753878481
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 9054979130647508960}
+    m_Modifications:
+    - target: {fileID: 804673135431896718, guid: 12038a9eeda3e134d8e2d986d343cecb, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 804673135431896718, guid: 12038a9eeda3e134d8e2d986d343cecb, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -1.1180305
+      objectReference: {fileID: 0}
+    - target: {fileID: 804673135431896718, guid: 12038a9eeda3e134d8e2d986d343cecb, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 804673135431896718, guid: 12038a9eeda3e134d8e2d986d343cecb, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 804673135431896718, guid: 12038a9eeda3e134d8e2d986d343cecb, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 804673135431896718, guid: 12038a9eeda3e134d8e2d986d343cecb, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 804673135431896718, guid: 12038a9eeda3e134d8e2d986d343cecb, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 804673135431896718, guid: 12038a9eeda3e134d8e2d986d343cecb, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 804673135431896718, guid: 12038a9eeda3e134d8e2d986d343cecb, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 804673135431896718, guid: 12038a9eeda3e134d8e2d986d343cecb, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7698116356068637317, guid: 12038a9eeda3e134d8e2d986d343cecb, type: 3}
+      propertyPath: m_Name
+      value: Visuals
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 12038a9eeda3e134d8e2d986d343cecb, type: 3}
+--- !u!95 &2524131251304787351 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 8321678002988266054, guid: 12038a9eeda3e134d8e2d986d343cecb, type: 3}
+  m_PrefabInstance: {fileID: 5799239881753878481}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &6580264858091000159 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 804673135431896718, guid: 12038a9eeda3e134d8e2d986d343cecb, type: 3}
+  m_PrefabInstance: {fileID: 5799239881753878481}
+  m_PrefabAsset: {fileID: 0}

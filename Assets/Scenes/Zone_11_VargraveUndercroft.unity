@@ -5283,9 +5283,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 491175928}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8cc5fde7b6d38d84f868cb3d9e3f091f, type: 3}
+  m_Script: {fileID: 11500000, guid: 2d12d24a720c53c4f8332262b36a2cfc, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: CastleOfTheD20.Runtime::CastleOfTheD20.Combat.EnemyUnit
+  m_EditorClassIdentifier: CastleOfTheD20.Runtime::CastleOfTheD20.Combat.MotherHollowBoss
   unitName: Mother Hollow
   maxHP: 55
   currentHP: 55
@@ -6165,9 +6165,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 562136887}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8cc5fde7b6d38d84f868cb3d9e3f091f, type: 3}
+  m_Script: {fileID: 11500000, guid: 873115da36b40cc48baab5e71c0e28bb, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: CastleOfTheD20.Runtime::CastleOfTheD20.Combat.EnemyUnit
+  m_EditorClassIdentifier: CastleOfTheD20.Runtime::CastleOfTheD20.Combat.PumpkinBruteUnit
   unitName: Pumpkin Brute
   maxHP: 38
   currentHP: 38
@@ -11008,9 +11008,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 1147266908}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 28dec4e1f1424ec4ca5afa9040a1607d, type: 3}
+  m_Script: {fileID: 11500000, guid: 790ad555d911c1340849e12883883118, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: CastleOfTheD20.Runtime::CastleOfTheD20.Combat.CultistCaster
+  m_EditorClassIdentifier: CastleOfTheD20.Runtime::CastleOfTheD20.Combat.LanternAcolyteUnit
   unitName: Lantern Acolyte
   maxHP: 18
   currentHP: 18

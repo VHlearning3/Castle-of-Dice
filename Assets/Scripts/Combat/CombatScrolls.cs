@@ -71,7 +71,9 @@ namespace CastleOfTheD20.Combat
                 if (!enemy.IsAlive) continue;
                 DiceResult save = CombatRules.RollEnemySave(enemy, HeroAttribute.Dexterity, ScrollSaveDC, "the Scroll of Embers");
                 if (Application.isPlaying) AbilityVfx.PlayExplosion(enemy.transform.position);
+                CombatRules.BeginFire();
                 enemy.TakeDamage(save.isSuccess ? damage / 2 : damage);
+                CombatRules.EndFire();
             }
             return true;
         }

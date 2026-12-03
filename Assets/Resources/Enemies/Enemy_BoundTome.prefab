@@ -1,0 +1,170 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &1941994313357504727
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6589535781184144094}
+  - component: {fileID: 5767464331922514590}
+  - component: {fileID: 7537099515871032364}
+  - component: {fileID: 5445015798222518788}
+  m_Layer: 0
+  m_Name: Enemy_BoundTome
+  m_TagString: Enemy
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6589535781184144094
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1941994313357504727}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 7530775115337252400}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!136 &5767464331922514590
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1941994313357504727}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.5
+  m_Height: 1.9934851
+  m_Direction: 1
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &7537099515871032364
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1941994313357504727}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bdfcd42d5502d1a4b97d24023bda0a7b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CastleOfTheD20.Runtime::CastleOfTheD20.Combat.StatusEffectController
+--- !u!114 &5445015798222518788
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1941994313357504727}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 619a38e2c1373ec43a2487a952e668e7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CastleOfTheD20.Runtime::CastleOfTheD20.Combat.BoundTomeUnit
+  unitName: Bound Tome
+  maxHP: 16
+  currentHP: 16
+  armorClass: 14
+  movementRange: 3
+  statusEffects: {fileID: 0}
+  unitAnimator: {fileID: 4295535610450488399}
+  gridWalkSpeed: 4
+  gridWalkTurnSpeed: 720
+  attackDamage: 4
+  attackBonus: 5
+  attackRange: 5
+  specialAbility: {fileID: 0}
+  damageDiceCount: 1
+  damageDiceSides: 8
+  damageDiceBonus: 0
+  initiativeBonus: 1
+  deathClipDuration: 2.2
+  dropsLoot: 1
+--- !u!1001 &4974982348739839330
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 6589535781184144094}
+    m_Modifications:
+    - target: {fileID: 1271153441812718852, guid: b1206d229cb24594896e4e02474aa866, type: 3}
+      propertyPath: m_Name
+      value: Visuals
+      objectReference: {fileID: 0}
+    - target: {fileID: 3280872359635794770, guid: b1206d229cb24594896e4e02474aa866, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3280872359635794770, guid: b1206d229cb24594896e4e02474aa866, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -1.4597185
+      objectReference: {fileID: 0}
+    - target: {fileID: 3280872359635794770, guid: b1206d229cb24594896e4e02474aa866, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3280872359635794770, guid: b1206d229cb24594896e4e02474aa866, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3280872359635794770, guid: b1206d229cb24594896e4e02474aa866, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3280872359635794770, guid: b1206d229cb24594896e4e02474aa866, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3280872359635794770, guid: b1206d229cb24594896e4e02474aa866, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3280872359635794770, guid: b1206d229cb24594896e4e02474aa866, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3280872359635794770, guid: b1206d229cb24594896e4e02474aa866, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3280872359635794770, guid: b1206d229cb24594896e4e02474aa866, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: b1206d229cb24594896e4e02474aa866, type: 3}
+--- !u!95 &4295535610450488399 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 9121617696361490733, guid: b1206d229cb24594896e4e02474aa866, type: 3}
+  m_PrefabInstance: {fileID: 4974982348739839330}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &7530775115337252400 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3280872359635794770, guid: b1206d229cb24594896e4e02474aa866, type: 3}
+  m_PrefabInstance: {fileID: 4974982348739839330}
+  m_PrefabAsset: {fileID: 0}
