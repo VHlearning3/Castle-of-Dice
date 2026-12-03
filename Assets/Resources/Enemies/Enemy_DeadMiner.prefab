@@ -1,0 +1,170 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &5523759384429057189
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4908745517129324249}
+  - component: {fileID: 5134575683986023376}
+  - component: {fileID: 6523902075329865161}
+  - component: {fileID: 3808321218623542055}
+  m_Layer: 0
+  m_Name: Enemy_DeadMiner
+  m_TagString: Enemy
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4908745517129324249
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5523759384429057189}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 6160652426818808552}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!136 &5134575683986023376
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5523759384429057189}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.5
+  m_Height: 3.0619674
+  m_Direction: 1
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &6523902075329865161
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5523759384429057189}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bdfcd42d5502d1a4b97d24023bda0a7b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CastleOfTheD20.Runtime::CastleOfTheD20.Combat.StatusEffectController
+--- !u!114 &3808321218623542055
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5523759384429057189}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 97637d7e23af715468870ffc56ddda6e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CastleOfTheD20.Runtime::CastleOfTheD20.Combat.DeadMinerUnit
+  unitName: Dead Miner
+  maxHP: 26
+  currentHP: 26
+  armorClass: 11
+  movementRange: 3
+  statusEffects: {fileID: 0}
+  unitAnimator: {fileID: 9011171318463251542}
+  gridWalkSpeed: 4
+  gridWalkTurnSpeed: 720
+  attackDamage: 8
+  attackBonus: 4
+  attackRange: 1
+  specialAbility: {fileID: 0}
+  damageDiceCount: 1
+  damageDiceSides: 10
+  damageDiceBonus: 2
+  initiativeBonus: -1
+  deathClipDuration: 2.2
+  dropsLoot: 1
+--- !u!1001 &7553029377273313487
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 4908745517129324249}
+    m_Modifications:
+    - target: {fileID: 4444710397414068775, guid: 7d21d8b6efcb16a4b916ce1ec434d798, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4444710397414068775, guid: 7d21d8b6efcb16a4b916ce1ec434d798, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -1.5309837
+      objectReference: {fileID: 0}
+    - target: {fileID: 4444710397414068775, guid: 7d21d8b6efcb16a4b916ce1ec434d798, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4444710397414068775, guid: 7d21d8b6efcb16a4b916ce1ec434d798, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4444710397414068775, guid: 7d21d8b6efcb16a4b916ce1ec434d798, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4444710397414068775, guid: 7d21d8b6efcb16a4b916ce1ec434d798, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4444710397414068775, guid: 7d21d8b6efcb16a4b916ce1ec434d798, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4444710397414068775, guid: 7d21d8b6efcb16a4b916ce1ec434d798, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4444710397414068775, guid: 7d21d8b6efcb16a4b916ce1ec434d798, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4444710397414068775, guid: 7d21d8b6efcb16a4b916ce1ec434d798, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8770662995930852965, guid: 7d21d8b6efcb16a4b916ce1ec434d798, type: 3}
+      propertyPath: m_Name
+      value: Visuals
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 7d21d8b6efcb16a4b916ce1ec434d798, type: 3}
+--- !u!4 &6160652426818808552 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4444710397414068775, guid: 7d21d8b6efcb16a4b916ce1ec434d798, type: 3}
+  m_PrefabInstance: {fileID: 7553029377273313487}
+  m_PrefabAsset: {fileID: 0}
+--- !u!95 &9011171318463251542 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 1576220980081589401, guid: 7d21d8b6efcb16a4b916ce1ec434d798, type: 3}
+  m_PrefabInstance: {fileID: 7553029377273313487}
+  m_PrefabAsset: {fileID: 0}

@@ -1,0 +1,171 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &866762489933041252
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 837963846560512854}
+  - component: {fileID: 8553814340749264078}
+  - component: {fileID: 2665866962325819746}
+  - component: {fileID: 7461942438077922263}
+  m_Layer: 0
+  m_Name: Enemy_CaveBatSwarm
+  m_TagString: Enemy
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &837963846560512854
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 866762489933041252}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 6567393434540960346}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!136 &8553814340749264078
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 866762489933041252}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.7
+  m_Height: 2.107429
+  m_Direction: 1
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &2665866962325819746
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 866762489933041252}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bdfcd42d5502d1a4b97d24023bda0a7b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CastleOfTheD20.Runtime::CastleOfTheD20.Combat.StatusEffectController
+--- !u!114 &7461942438077922263
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 866762489933041252}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b43ae316f7071b54e9f5071cbfab3303, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CastleOfTheD20.Runtime::CastleOfTheD20.Combat.BatSwarmUnit
+  unitName: Cave Bat Swarm
+  maxHP: 10
+  currentHP: 10
+  armorClass: 12
+  movementRange: 6
+  statusEffects: {fileID: 0}
+  unitAnimator: {fileID: 4549700191572370791}
+  gridWalkSpeed: 4
+  gridWalkTurnSpeed: 720
+  attackDamage: 2
+  attackBonus: 3
+  attackRange: 1
+  specialAbility: {fileID: 0}
+  damageDiceCount: 1
+  damageDiceSides: 4
+  damageDiceBonus: 0
+  initiativeBonus: 2
+  deathClipDuration: 2.2
+  dropsLoot: 1
+  displayName: Cave Bat Swarm
+--- !u!1001 &1866553809977829793
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 837963846560512854}
+    m_Modifications:
+    - target: {fileID: 4810764987535098875, guid: f44d465c2066ea94fa15c19e37ff176a, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4810764987535098875, guid: f44d465c2066ea94fa15c19e37ff176a, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -1.7391595
+      objectReference: {fileID: 0}
+    - target: {fileID: 4810764987535098875, guid: f44d465c2066ea94fa15c19e37ff176a, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4810764987535098875, guid: f44d465c2066ea94fa15c19e37ff176a, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4810764987535098875, guid: f44d465c2066ea94fa15c19e37ff176a, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4810764987535098875, guid: f44d465c2066ea94fa15c19e37ff176a, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4810764987535098875, guid: f44d465c2066ea94fa15c19e37ff176a, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4810764987535098875, guid: f44d465c2066ea94fa15c19e37ff176a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4810764987535098875, guid: f44d465c2066ea94fa15c19e37ff176a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4810764987535098875, guid: f44d465c2066ea94fa15c19e37ff176a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5341576024827577752, guid: f44d465c2066ea94fa15c19e37ff176a, type: 3}
+      propertyPath: m_Name
+      value: Visuals
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: f44d465c2066ea94fa15c19e37ff176a, type: 3}
+--- !u!95 &4549700191572370791 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 2793530244770024646, guid: f44d465c2066ea94fa15c19e37ff176a, type: 3}
+  m_PrefabInstance: {fileID: 1866553809977829793}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &6567393434540960346 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4810764987535098875, guid: f44d465c2066ea94fa15c19e37ff176a, type: 3}
+  m_PrefabInstance: {fileID: 1866553809977829793}
+  m_PrefabAsset: {fileID: 0}
