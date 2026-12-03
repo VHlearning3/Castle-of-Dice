@@ -13,6 +13,7 @@ namespace CastleOfTheD20.World
     {
         public const string MarshGateName = "Door_Forest_Marsh";
         public const string TildaName = "NPC_Tilda";
+        public const string MarshTrailName = "Marsh_Trail";
 
         // The Forest's west wall runs along x -40; the open ground in front of it at z -40 is clear of trees
         private static readonly Vector3 MarshGatePos = new Vector3(-38.6f, 0f, -40f);
@@ -40,7 +41,13 @@ namespace CastleOfTheD20.World
         public static GameObject BuildMarshGate()
         {
             GameObject existing = GameObject.Find(MarshGateName);
-            if (existing != null) return existing;
+            if (existing != null)
+            {
+                // Since the map expansion (2026-12-03) the gate and its arrival point are saved in the Forest scene
+                // (root "Marsh_Gate"); only the trail, signpost and lanterns are still dressed here
+                if (Application.isPlaying && GameObject.Find(MarshTrailName) == null) BuildMarshTrail(existing.transform.position);
+                return existing;
+            }
 
             Vector3 basePos = MarshGatePos;
             basePos.y = GroundHeight(basePos + Vector3.right * 1.5f, 0f);
@@ -89,7 +96,7 @@ namespace CastleOfTheD20.World
         /// </summary>
         private static void BuildMarshTrail(Vector3 gateBase)
         {
-            var root = new GameObject("Marsh_Trail");
+            var root = new GameObject(MarshTrailName);
             Material dirt = FindPathMaterial() ?? VillageStyleMaterials.Make(VillageStyleMaterials.Kind.Floor, "MarshTrail_Dirt", new Color(0.55f, 0.42f, 0.3f));
             float startX = gateBase.x + 1.2f;
             const float step = 1.8f;

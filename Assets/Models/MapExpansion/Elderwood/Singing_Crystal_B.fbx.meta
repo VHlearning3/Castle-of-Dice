@@ -1,0 +1,315 @@
+fileFormatVersion: 2
+guid: 7b45ae75e00fd854f9f453c676d50ece
+ModelImporter:
+  serializedVersion: 24200
+  internalIDToNameTable: []
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: EW_Bark
+    second: {fileID: 2100000, guid: 7a0df0b84df76144ca0abd59689f7711, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: EW_BarkDark
+    second: {fileID: 2100000, guid: 0cd69d5656f7aec49a1c36962c5f8e6d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: EW_BarkDark_Day
+    second: {fileID: 2100000, guid: 768a7166daaffdb43a83ca0ddae401c7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: EW_Bark_Day
+    second: {fileID: 2100000, guid: 0e73c6b1304a97a48abfee522d9077ba, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: EW_Crystal
+    second: {fileID: 2100000, guid: b9a1d6734cf20e64e8df27c2ed9eaaa6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: EW_CrystalWhite
+    second: {fileID: 2100000, guid: 11c5276314b784e4c96500f34d65e4c4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: EW_ElfStone
+    second: {fileID: 2100000, guid: bb159e5cb7410db469a6da2d4639ed64, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: EW_ElfStoneDark
+    second: {fileID: 2100000, guid: 6c6f061e4d1dc2942a8785cfa2efd0f8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: EW_FarGround
+    second: {fileID: 2100000, guid: 1c1e8c17f9c06ab4bb735aaa585fd8b6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: EW_Firefly
+    second: {fileID: 2100000, guid: 190800d74a270aa469ccb0fba4321ae4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: EW_ForestFloor
+    second: {fileID: 2100000, guid: 76ef4e3647a88424ca41067b1b43d24a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: EW_Fungus
+    second: {fileID: 2100000, guid: 5c87f84de0ef89144b002dff2697fe78, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: EW_GladeGrass
+    second: {fileID: 2100000, guid: b8416e3aa44b6884da9eaebea600adf2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: EW_GlowCap
+    second: {fileID: 2100000, guid: f2012565c16ee7e4e86b5bb6cb947514, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: EW_Hill
+    second: {fileID: 2100000, guid: 84c338e4f5da4d54ca6a55b6b1408253, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: EW_Hollow
+    second: {fileID: 2100000, guid: bb44ac93ed90fc9429002cd853c1886c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: EW_Lantern
+    second: {fileID: 2100000, guid: 40f9dd38fde7b9246b5f63218e4adb7b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: EW_LanternWarm
+    second: {fileID: 2100000, guid: e514a5ec407b5cb448fb3d7234774f5f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: EW_Leaf
+    second: {fileID: 2100000, guid: 27d90bc954974464f847c1c911080d5a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: EW_LeafDark
+    second: {fileID: 2100000, guid: dc1e1809c7457cb489d9280128ba9750, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: EW_LeafDark_Day
+    second: {fileID: 2100000, guid: e5a8e23cbc711e345a099683d82785e8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: EW_LeafLight
+    second: {fileID: 2100000, guid: 87e6f871c89cd7b418804627f9e3f174, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: EW_LeafLitter
+    second: {fileID: 2100000, guid: d5afd7d108a9902468e472bf6eae7786, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: EW_Leaf_Day
+    second: {fileID: 2100000, guid: ac39984db4bd66044b5e04ca613f9d48, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: EW_MarshGate_Moss
+    second: {fileID: 2100000, guid: b41aaea58d518c34cb480fc22e567b82, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: EW_MarshGate_Wood
+    second: {fileID: 2100000, guid: ba899f7fc7c9ab04e9a5cfe593b5370d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: EW_Menhir
+    second: {fileID: 2100000, guid: 9cecc437842e20f42ae693fb93da967d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: EW_Moss
+    second: {fileID: 2100000, guid: 9796d81ef95e453448ef5a48420634d0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: EW_MossPatch
+    second: {fileID: 2100000, guid: 0f69a203195880746a17b04bfc414b95, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: EW_Moss_Day
+    second: {fileID: 2100000, guid: 18f0caf060c9ee240a624607023e0e1c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: EW_Path
+    second: {fileID: 2100000, guid: 1667055d2bd58c849b28877001a02a1d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: EW_PathPale
+    second: {fileID: 2100000, guid: 9359402c8b99d9f45a32ed72815e1a5b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: EW_Rock
+    second: {fileID: 2100000, guid: f5c649ea3d762254eb03132690e90656, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: EW_RockDark
+    second: {fileID: 2100000, guid: 9c98eefcb0038e54da44452ba549ef03, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: EW_Rope
+    second: {fileID: 2100000, guid: 77e0af09e34558e42850c8bfbe22abb4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: EW_Rune
+    second: {fileID: 2100000, guid: bc19942a514370f4490832b446c6562b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: EW_Snow
+    second: {fileID: 2100000, guid: 5173e3aab7158714e8bd36011338cf84, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: EW_Stem
+    second: {fileID: 2100000, guid: 4cad019c1edcf8d47867cfedec73910f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: EW_Vine
+    second: {fileID: 2100000, guid: 213b924568c4a424aa836543fe550a5c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: EW_Vine_Day
+    second: {fileID: 2100000, guid: 3dbc5c4b553cd55488c40a2e2e08993b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: EW_Wood
+    second: {fileID: 2100000, guid: 69fade7ca598d3746a693ded303c5a6a, type: 2}
+  materials:
+    materialImportMode: 2
+    materialName: 0
+    materialSearch: 1
+    materialLocation: 1
+  animations:
+    legacyGenerateAnimations: 4
+    bakeSimulation: 0
+    resampleCurves: 1
+    optimizeGameObjects: 0
+    removeConstantScaleCurves: 0
+    motionNodeName: 
+    animationImportErrors: 
+    animationImportWarnings: 
+    animationRetargetingWarnings: 
+    animationDoRetargetingWarnings: 0
+    importAnimatedCustomProperties: 0
+    importConstraints: 0
+    animationCompression: 1
+    animationRotationError: 0.5
+    animationPositionError: 0.5
+    animationScaleError: 0.5
+    animationWrapMode: 0
+    extraExposedTransformPaths: []
+    extraUserProperties: []
+    clipAnimations: []
+    isReadable: 1
+  meshes:
+    lODScreenPercentages: []
+    globalScale: 1
+    meshCompression: 0
+    addColliders: 0
+    useSRGBMaterialColor: 1
+    sortHierarchyByName: 1
+    importPhysicalCameras: 1
+    importVisibility: 1
+    importBlendShapes: 1
+    importCameras: 0
+    importLights: 0
+    nodeNameCollisionStrategy: 1
+    fileIdsGeneration: 2
+    swapUVChannels: 0
+    generateSecondaryUV: 0
+    useFileUnits: 1
+    keepQuads: 0
+    weldVertices: 1
+    bakeAxisConversion: 0
+    preserveHierarchy: 0
+    skinWeightsMode: 0
+    maxBonesPerVertex: 4
+    minBoneWeight: 0.001
+    optimizeBones: 1
+    generateMeshLods: 0
+    meshLodGenerationFlags: 0
+    maximumMeshLod: -1
+    meshOptimizationFlags: -1
+    indexFormat: 0
+    secondaryUVAngleDistortion: 8
+    secondaryUVAreaDistortion: 15.000001
+    secondaryUVHardAngle: 88
+    secondaryUVMarginMethod: 1
+    secondaryUVMinLightmapResolution: 40
+    secondaryUVMinObjectScale: 1
+    secondaryUVPackMargin: 4
+    useFileScale: 1
+    strictVertexDataChecks: 0
+  tangentSpace:
+    normalSmoothAngle: 60
+    normalImportMode: 0
+    tangentImportMode: 3
+    normalCalculationMode: 4
+    legacyComputeAllNormalsFromSmoothingGroupsWhenMeshHasBlendShapes: 0
+    blendShapeNormalImportMode: 1
+    normalSmoothingSource: 0
+  referencedClips: []
+  importAnimation: 0
+  humanDescription:
+    serializedVersion: 3
+    human: []
+    skeleton: []
+    armTwist: 0.5
+    foreArmTwist: 0.5
+    upperLegTwist: 0.5
+    legTwist: 0.5
+    armStretch: 0.05
+    legStretch: 0.05
+    feetSpacing: 0
+    globalScale: 1
+    rootMotionBoneName: 
+    hasTranslationDoF: 0
+    hasExtraRoot: 0
+    skeletonHasParents: 1
+  lastHumanDescriptionAvatarSource: {instanceID: 0}
+  autoGenerateAvatarMappingIfUnspecified: 1
+  animationType: 0
+  humanoidOversampling: 1
+  avatarSetup: 0
+  addHumanoidExtraRootOnlyWhenUsingAvatar: 1
+  importBlendShapeDeformPercent: 1
+  remapMaterialsIfMaterialImportModeIsNone: 0
+  additionalBone: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
