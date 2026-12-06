@@ -15,10 +15,10 @@ MonoBehaviour:
   mounts:
   - heroClass: 1
     weaponPrefab: {fileID: 8128824161302026255, guid: 0de5d746c0b8ebc44bdccdfde7a64834, type: 3}
-    boneName: mixamorig:RightHand
-    localPosition: {x: 10.55996, y: 1.3482585, z: 19.945484}
-    localRotation: {x: -0.30771375, y: -0.36181223, z: 0.55741835, w: 0.6809472}
-    localScale: {x: 79.99999, y: 80, z: 80.00004}
+    boneName: hand_r
+    localPosition: {x: 0.028963987, y: -0.029317815, z: -0.41371042}
+    localRotation: {x: 0.43850887, y: 0.5547001, z: 0.42621312, w: 0.56423426}
+    localScale: {x: 1.4110714, y: 1.4110712, z: 1.4110726}
   - heroClass: 2
     weaponPrefab: {fileID: 5491934708342095176, guid: 448bcf91940453944bc2cb665e1c68a7, type: 3}
     boneName: mixamorig:RightHand
