@@ -53,7 +53,7 @@ namespace CastleOfTheD20.Editor
             var ctrl = (AnimatorController)Call("BuildHeroController", Ctrl,
                 F("Idle_Loop"), F("Walk_Loop"), F("Jog_Fwd_Loop"),
                 F("Pistol_Shoot"), F("Melee_Hook", "Punch_Cross"),
-                F("Hit_Chest"), F("Death01"), F("Interact", "Idle_Talking_Loop"), F("Consume", "Potion_Drink", "PickUp_Table"));
+                F(TakeHitClip, "Hit_Chest"), F("Death01"), F(VictoryClip, "Interact"), F("Consume", "Potion_Drink", "PickUp_Table"));
 
             // Build the prefab without a weapon, then mount the blunderbuss grip-first in the right hand.
             Call("BuildHeroPrefab", Prefab, "Hero_Pirate_Bram", Fbx, avatar, ctrl, "", "hand_r",
@@ -61,6 +61,54 @@ namespace CastleOfTheD20.Editor
             MountGun();
             AssetDatabase.SaveAssets();
             Debug.Log("[PirateImportSetup] Hero_Pirate_Bram ready.");
+        }
+
+        // Bench review 2026-12-06 (new web model): Hit_Chest moved the hands 3 % of body height (invisible in a fight),
+        // Interact is a small pointing gesture. The flinch and the thumbs-up (free left hand) read from the game camera;
+        // Idle_Rail_Call hunches over the gun and Pistol_Aim_Up buries the head in the raised arms.
+        public const string TakeHitClip = "Idle_Shield_Break";
+        public const string VictoryClip = "Yes";
+        /// <summary>Gun rotation in hand_r space that puts the barrel level and straight ahead at the Pistol_Shoot aim
+        /// (measured in play mode on the animation bench; "barrel along the hand" pointed 35 degrees up and 22 to the side).</summary>
+        public static readonly Quaternion GunLocalRotation = new Quaternion(0.40935f, -0.45631f, -0.31819f, 0.72317f);
+        private const string PlayerHeroPrefab = "Assets/PREFABS/Players/PlayerHero.prefab";
+
+        /// <summary>In-place update after the model swap (batch: -executeMethod CastleOfTheD20.Editor.PirateImportSetup.ApplyWebModel).
+        /// Touches only the pirate: the gun's rotation in both prefabs and two states of his controller. Safe to rerun.</summary>
+        public static void ApplyWebModel()
+        {
+            foreach (string path in new[] { Prefab, PlayerHeroPrefab })
+            {
+                var root = PrefabUtility.LoadPrefabContents(path);
+                try
+                {
+                    int n = 0;
+                    foreach (Transform t in root.GetComponentsInChildren<Transform>(true))
+                    {
+                        if (t.name != "Pirate_Blunderbuss" || t.parent == null || t.parent.name != "hand_r") continue;
+                        t.localRotation = GunLocalRotation;
+                        n++;
+                    }
+                    if (n != 1) throw new Exception(path + ": expected one Pirate_Blunderbuss under hand_r, found " + n);
+                    PrefabUtility.SaveAsPrefabAsset(root, path);
+                }
+                finally { PrefabUtility.UnloadPrefabContents(root); }
+            }
+            var clips = new Dictionary<string, AnimationClip>(StringComparer.OrdinalIgnoreCase);
+            Call("CollectClips", Ual1, clips);
+            Call("CollectClips", Ual2, clips);
+            var ctrl = AssetDatabase.LoadAssetAtPath<AnimatorController>(Ctrl);
+            if (ctrl == null) throw new Exception("Missing " + Ctrl);
+            foreach (var cs in ctrl.layers[0].stateMachine.states)
+            {
+                string want = cs.state.name == "TakeHit" ? TakeHitClip : cs.state.name == "Victory" ? VictoryClip : null;
+                if (want == null) continue;
+                if (!clips.TryGetValue(want, out var clip)) throw new Exception("Missing clip " + want);
+                cs.state.motion = clip;
+            }
+            EditorUtility.SetDirty(ctrl);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[PirateImportSetup] ApplyWebModel done.");
         }
 
         private static void MountGun()
@@ -85,6 +133,7 @@ namespace CastleOfTheD20.Editor
                 Vector3 thumbSide = Vector3.ProjectOnPlane(thumb.position - hand.position, along).normalized;
                 Quaternion want = Quaternion.LookRotation(along, thumbSide) * Quaternion.Inverse(Quaternion.LookRotation(barrelLocal, upLocal));
                 gun.transform.rotation = want;
+                gun.transform.localRotation = GunLocalRotation;   // measured: levels the barrel at the shot
                 gun.transform.position = hand.position + along * 0.07f - thumbSide * 0.01f;
                 Vector3 bs = hand.lossyScale;
                 gun.transform.localScale = new Vector3(1f / bs.x, 1f / bs.y, 1f / bs.z);
