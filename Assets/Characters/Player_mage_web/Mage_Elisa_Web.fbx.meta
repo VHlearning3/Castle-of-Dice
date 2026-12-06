@@ -7,23 +7,13 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: M_Elisa_M_Mage_WebGL_Character
-    second: {fileID: 2100000, guid: eb14414298139e64aadd319e3281827f, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: M_Elisa_M_Mage_WebGL_Cloak
-    second: {fileID: 2100000, guid: 95e9e680332a748439c9537595916fee, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
       name: M_Mage_WebGL_Character
-    second: {fileID: 2100000, guid: ba49eb2ebd242794a965175da002980a, type: 2}
+    second: {fileID: 2100000, guid: 55b46e573beb54c41918813a1b029121, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: M_Mage_WebGL_Cloak
-    second: {fileID: 2100000, guid: f3923550b4e721b459ada7dfc0186e0c, type: 2}
+    second: {fileID: 2100000, guid: 19ec9f706e27cf34bb218c284d4fa820, type: 2}
   materials:
     materialImportMode: 1
     materialName: 0

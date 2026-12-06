@@ -186,6 +186,10 @@ namespace CastleOfTheD20.Editor
         private static Material[] BuildMaterials()
         {
             var mi = (ModelImporter)AssetImporter.GetAtPath(WebFbx);
+            // Start from the FBX's own material names (a rerun would otherwise see the remapped ones)
+            foreach (var kv in mi.GetExternalObjectMap().ToList())
+                if (kv.Key.type == typeof(Material)) mi.RemoveRemap(kv.Key);
+            mi.SaveAndReimport();
             if (AssetDatabase.LoadAllAssetsAtPath(WebFbx).OfType<Texture>().Any()) mi.ExtractTextures(TexDir);
             AssetDatabase.Refresh();
             var texs = AssetDatabase.FindAssets("t:Texture2D", new[] { TexDir }).Select(AssetDatabase.GUIDToAssetPath).ToList();
@@ -204,7 +208,7 @@ namespace CastleOfTheD20.Editor
             var made = new List<Material>();
             foreach (Material src in slots)
             {
-                string path = $"{MatDir}/M_Elisa_{San(src.name)}.mat";
+                string path = $"{MatDir}/M_Elisa_{San(src.name.Replace("M_Mage_", ""))}.mat";   // M_Elisa_WebGL_Character / _Cloak
                 var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
                 if (mat == null) { mat = new Material(lit); AssetDatabase.CreateAsset(mat, path); }
                 mat.shader = lit;
