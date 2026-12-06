@@ -32,32 +32,85 @@ namespace CastleOfTheD20.Editor
             public CharacterClassType heroClass;
         }
 
+        private const string Players = "Assets/PREFABS/Players/";
+        private const string EnemiesV2 = "Assets/PREFABS/Characters/EnemiesV2/";
+        private const string NpcUbc = "Assets/PREFABS/Characters/NPC_UBC/";
+        private const string NewZones = "Assets/PREFABS/Characters/NewZones/";
+
         private static readonly Def[] Defs =
         {
+            // Heroes: the models inside PlayerHero, as the game shows them
             new Def { name = "Sir Roland the Brave", group = "Heroes", path = PlayerHero, child = "Knight_Model", heroClass = CharacterClassType.Warrior, note = "Sword and shield are saved on his hand bones in PlayerHero." },
             new Def { name = "Scholar Elisa Star-Eye", group = "Heroes", path = PlayerHero, child = "Mage_Model", weapons = true, heroClass = CharacterClassType.Mage, note = "Staff attached from HeroWeaponMounts, as in the game." },
             new Def { name = "Sylvaine the Veiled", group = "Heroes", path = PlayerHero, child = "Rogue_Model", weapons = true, heroClass = CharacterClassType.Rogue, note = "Daggers attached from HeroWeaponMounts, as in the game." },
+            new Def { name = "Captain Bram \"Powderbeard\" Vance", group = "Heroes", path = PlayerHero, child = "Pirate_Model", heroClass = CharacterClassType.Pirate },
+            new Def { name = "Sister Maren", group = "Heroes", path = PlayerHero, child = "Cleric_Model", heroClass = CharacterClassType.Cleric },
+            new Def { name = "Kestrel Thornwood", group = "Heroes", path = PlayerHero, child = "Ranger_Model", heroClass = CharacterClassType.Ranger },
+            new Def { name = "Grisa Stonejaw", group = "Heroes", path = PlayerHero, child = "Barbarian_Model", heroClass = CharacterClassType.Barbarian },
+            new Def { name = "Fennick Larkspur", group = "Heroes", path = PlayerHero, child = "Bard_Model", heroClass = CharacterClassType.Bard },
+            new Def { name = "Wren of the Blackfen", group = "Heroes", path = PlayerHero, child = "Druid_Model", heroClass = CharacterClassType.Druid },
+            new Def { name = "Vesper Hale", group = "Heroes", path = PlayerHero, child = "Warlock_Model", heroClass = CharacterClassType.Warlock },
+
+            // NPCs
             new Def { name = "Baldur the Smith", group = "NPCs", path = Npcs + "NPC_Baldur_Smith.prefab" },
             new Def { name = "Barnaby", group = "NPCs", path = Npcs + "NPC_Barnaby_3dmodel.prefab" },
-            new Def { name = "Pip the Peddler (ghost)", group = "NPCs", path = Visuals + "Visual_NPC_Pip_Ghost.prefab", note = "Floats in place; talk and trade only." },
             new Def { name = "Mirabel", group = "NPCs", path = Npcs + "NPC_Mirabel_3dmodel.prefab" },
             new Def { name = "Elder Othelia", group = "NPCs", path = Npcs + "NPC_Othelia_3dmodel.prefab" },
+            new Def { name = "Old Hermit", group = "NPCs", path = Npcs + "NPC_Forest_Hermit.prefab", note = "Sits on a log in the Whispering Woods." },
+            new Def { name = "Elf Waitress", group = "NPCs", path = Npcs + "NPC_Elf_Waitress.prefab", note = "Walks between the tables in the Foaming Tankard." },
+            new Def { name = "The Blonde Elf", group = "NPCs", path = "Assets/Characters/BlondeElf/BlondeElf.prefab", note = "Tavern; gives the Mirror Twin quest." },
+            new Def { name = "Patron: Elder", group = "NPCs", path = Npcs + "Tavern/Patron_Elder.prefab", note = "Tavern patrons share NPC_Tavern_Patron_Animator." },
+            new Def { name = "Patron: Farmer", group = "NPCs", path = Npcs + "Tavern/Patron_Farmer.prefab" },
+            new Def { name = "Patron: Lass", group = "NPCs", path = Npcs + "Tavern/Patron_Lass.prefab" },
+            new Def { name = "Patron: Sellsword", group = "NPCs", path = Npcs + "Tavern/Patron_Sellsword.prefab" },
+            new Def { name = "Pip the Peddler (ghost)", group = "NPCs", path = Visuals + "Visual_NPC_Pip_Ghost.prefab", note = "Floats in place; talk and trade only." },
+            new Def { name = "Sir Aldric (ghost)", group = "NPCs", path = Visuals + "Visual_NPC_Aldric_Ghost.prefab", note = "Castle Hall and the Founder's Vault." },
+            new Def { name = "Granny Bramble", group = "NPCs", path = NewZones + "Visual_GrannyBramble.prefab", note = "Blackfen Marsh." },
+            new Def { name = "Elowen", group = "NPCs", path = NewZones + "Visual_Elowen.prefab", note = "Elowen's Tower." },
+            new Def { name = "Tilda", group = "NPCs", path = "Assets/Resources/VargraveCharacters/Visual_Tilda.prefab", note = "Spawned at run time in Vargrave." },
+            new Def { name = "Prisoner A", group = "NPCs", path = NewZones + "Visual_PrisonerA.prefab", note = "Vargrave Undercroft." },
+            new Def { name = "Prisoner B", group = "NPCs", path = NewZones + "Visual_PrisonerB.prefab", note = "Vargrave Undercroft." },
+
+            // Enemies
             new Def { name = "Giant Cellar Rat", group = "Enemies", path = Visuals + "Visual_Enemy_Rat.prefab" },
             new Def { name = "Rotting Zombie", group = "Enemies", path = Visuals + "Visual_Enemy_Zombie.prefab" },
-            new Def { name = "Skeleton Guard", group = "Enemies", path = Visuals + "Visual_Enemy_Skeleton.prefab", note = "Also the ghost of Sir Aldric." },
+            new Def { name = "Skeleton Guard", group = "Enemies", path = Visuals + "Visual_Enemy_Skeleton.prefab" },
             new Def { name = "Skeleton Archer", group = "Enemies", path = Visuals + "Visual_Enemy_SkeletonArcher.prefab", note = "The guard's model with a bow; Attack is the bow shot." },
             new Def { name = "Curse Cultist", group = "Enemies", path = Visuals + "Visual_Enemy_Cultist.prefab" },
             new Def { name = "Mimic", group = "Enemies", path = Visuals + "Visual_Enemy_Mimic.prefab" },
-            new Def { name = "Grey Wolf", group = "Enemies", path = Visuals + "Visual_Enemy_Wolf.prefab", note = "Enemy_Wolf.prefab is ready; no scene uses it yet." },
+            new Def { name = "Grey Wolf", group = "Enemies", path = Visuals + "Visual_Enemy_Wolf.prefab" },
+            new Def { name = "Moonfang Wolf", group = "Enemies", path = EnemiesV2 + "Visual_Enemy_MoonfangWolf.prefab", note = "Elderwood; the grey wolf's controller." },
+            new Def { name = "Thornling", group = "Enemies", path = EnemiesV2 + "Visual_Enemy_Thornling.prefab", note = "Elderwood." },
+            new Def { name = "Dead Miner", group = "Enemies", path = EnemiesV2 + "Visual_Enemy_DeadMiner.prefab", note = "Ironridge Mine; the zombie's controller." },
+            new Def { name = "Cave Bat Swarm", group = "Enemies", path = EnemiesV2 + "Visual_Enemy_CaveBatSwarm.prefab", note = "Ironridge Mine." },
+            new Def { name = "Bat Swarm", group = "Enemies", path = EnemiesV2 + "Visual_Enemy_BatSwarm.prefab", note = "Vargrave." },
+            new Def { name = "Bog Wisp", group = "Enemies", path = EnemiesV2 + "Visual_Enemy_BogWisp.prefab", note = "Blackfen Marsh." },
+            new Def { name = "Pact Acolyte", group = "Enemies", path = EnemiesV2 + "Visual_Enemy_PactAcolyte.prefab", note = "Archive Cellars." },
+            new Def { name = "Bound Tome", group = "Enemies", path = EnemiesV2 + "Visual_Enemy_BoundTome.prefab", note = "Archive Cellars." },
+            new Def { name = "Smuggler Cutthroat", group = "Enemies", path = EnemiesV2 + "Visual_Enemy_SmugglerCutthroat.prefab", note = "Smugglers' Grotto." },
+            new Def { name = "Smuggler Powderman", group = "Enemies", path = EnemiesV2 + "Visual_Enemy_SmugglerPowderman.prefab", note = "Smugglers' Grotto." },
+            new Def { name = "Gourdling", group = "Enemies", path = NpcUbc + "Visual_Gourdling.prefab", note = "Blackfen Marsh." },
+            new Def { name = "Lantern Acolyte", group = "Enemies", path = NpcUbc + "Visual_LanternAcolyte.prefab", note = "Elowen's Tower." },
+            new Def { name = "Hollow Reaper", group = "Enemies", path = NpcUbc + "Visual_HollowReaper.prefab", note = "Blackfen Marsh." },
+            new Def { name = "Pumpkin Brute", group = "Enemies", path = NpcUbc + "Visual_PumpkinBrute.prefab", note = "Vargrave Undercroft." },
+            new Def { name = "Bomb Gourd", group = "Enemies", path = NewZones + "Visual_Pumpkin_Tall.prefab", note = "Enemy_BombGourd uses this model." },
+            new Def { name = "Crown-Lantern", group = "Enemies", path = NewZones + "Visual_Pumpkin_Grin.prefab", note = "Enemy_CrownLantern uses this model (Mother Hollow's lantern)." },
+
+            // Bosses
             new Def { name = "Cursed Commander", group = "Bosses", path = Visuals + "Visual_Boss_CursedCommander.prefab" },
-            new Def { name = "Shadow Witch", group = "Bosses", path = Visuals + "Visual_Boss_Malakor.prefab", note = "Also his mirror image." },
+            new Def { name = "Shadow Witch", group = "Bosses", path = Visuals + "Visual_Boss_Malakor.prefab", note = "Also her mirror image." },
             new Def { name = "Gargoyle King (stage 1)", group = "Bosses", path = Visuals + "Visual_Boss_Golem_Stage1.prefab" },
             new Def { name = "Gargoyle King (Stone Form)", group = "Bosses", path = Visuals + "Visual_Boss_Golem_Stage2.prefab" },
+            new Def { name = "Mirror Twin", group = "Bosses", path = "Assets/Characters/MirrorTwin/MirrorTwin.prefab", note = "Secret boss in the Tower's mirror room." },
+            new Def { name = "Lord Casimir Vargrave", group = "Bosses", path = NewZones + "Visual_Casimir.prefab" },
+            new Def { name = "Mother Hollow", group = "Bosses", path = NewZones + "Visual_MotherHollow.prefab", note = "Vargrave Undercroft throne." },
+            new Def { name = "Lord Aldous Vargrave", group = "Bosses", path = NewZones + "Visual_Mummy.prefab", note = "Skull Cave entrance." },
         };
 
         private static readonly string[,] Missing =
         {
             { "Village cat", "no rig; VillageCat.cs only breathes and meows" },
+            { "Pumpkin Witch", "Visual_Pumpkin_Witch has a rig but no scene or enemy uses it yet" },
         };
 
         [MenuItem("CastleOfDice/Build Animation Test Scene")]
@@ -115,6 +168,30 @@ namespace CastleOfTheD20.Editor
             EditorSceneManager.SaveScene(scene, ScenePath);
             AssetDatabase.SaveAssets();
             Debug.Log($"[AnimationTest] Built {ScenePath} with {bench.entries.Length} characters.");
+        }
+
+        /// <summary>
+        /// Batch entry point: -executeMethod CastleOfTheD20.Editor.AnimationTestSceneBuilder.UpdateEntries
+        /// Opens the existing scene and replaces only the bench's character list (entries and missing),
+        /// leaving the camera, light, ground and any hand edits as they are.
+        /// </summary>
+        public static void UpdateEntries()
+        {
+            Scene scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            AnimationTestBench bench = Object.FindFirstObjectByType<AnimationTestBench>();
+            if (bench == null)
+            {
+                Debug.LogError("[AnimationTest] No AnimationTestBench in " + ScenePath + ".");
+                return;
+            }
+            bench.entries = BuildEntries();
+            bench.missing = new AnimationTestBench.MissingEntry[Missing.GetLength(0)];
+            for (int i = 0; i < Missing.GetLength(0); i++)
+                bench.missing[i] = new AnimationTestBench.MissingEntry { displayName = Missing[i, 0], reason = Missing[i, 1] };
+            EditorUtility.SetDirty(bench);
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            Debug.Log($"[AnimationTest] Updated {ScenePath}: {bench.entries.Length} characters.");
         }
 
         private static AnimationTestBench.Entry[] BuildEntries()

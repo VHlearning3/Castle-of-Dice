@@ -556,6 +556,197 @@ MonoBehaviour:
     - Base Layer.Attack
     - Base Layer.Die
     - Base Layer.Victory
+  - displayName: Captain Bram "Powderbeard" Vance
+    group: Heroes
+    prefab: {fileID: 2464302212963280834, guid: 0ea933dbd7d765f43b38e91c21e47d12, type: 3}
+    modelChild: Pirate_Model
+    attachHeroWeapons: 0
+    heroClass: 3
+    note: 
+    stateNames:
+    - Idle
+    - Walk
+    - Run
+    - Attack
+    - CastSpell
+    - TakeHit
+    - Die
+    - Victory
+    - DrinkPotion
+    - PowderKeg
+    statePaths:
+    - Base Layer.Idle
+    - Base Layer.Walk
+    - Base Layer.Run
+    - Base Layer.Attack
+    - Base Layer.CastSpell
+    - Base Layer.TakeHit
+    - Base Layer.Die
+    - Base Layer.Victory
+    - Base Layer.DrinkPotion
+    - Base Layer.PowderKeg
+  - displayName: Sister Maren
+    group: Heroes
+    prefab: {fileID: 2464302212963280834, guid: 0ea933dbd7d765f43b38e91c21e47d12, type: 3}
+    modelChild: Cleric_Model
+    attachHeroWeapons: 0
+    heroClass: 4
+    note: 
+    stateNames:
+    - Idle
+    - Walk
+    - Run
+    - Attack
+    - CastSpell
+    - TakeHit
+    - Die
+    - Victory
+    - DrinkPotion
+    statePaths:
+    - Base Layer.Idle
+    - Base Layer.Walk
+    - Base Layer.Run
+    - Base Layer.Attack
+    - Base Layer.CastSpell
+    - Base Layer.TakeHit
+    - Base Layer.Die
+    - Base Layer.Victory
+    - Base Layer.DrinkPotion
+  - displayName: Kestrel Thornwood
+    group: Heroes
+    prefab: {fileID: 2464302212963280834, guid: 0ea933dbd7d765f43b38e91c21e47d12, type: 3}
+    modelChild: Ranger_Model
+    attachHeroWeapons: 0
+    heroClass: 5
+    note: 
+    stateNames:
+    - Idle
+    - Walk
+    - Run
+    - Attack
+    - CastSpell
+    - TakeHit
+    - Die
+    - Victory
+    - DrinkPotion
+    statePaths:
+    - Base Layer.Idle
+    - Base Layer.Walk
+    - Base Layer.Run
+    - Base Layer.Attack
+    - Base Layer.CastSpell
+    - Base Layer.TakeHit
+    - Base Layer.Die
+    - Base Layer.Victory
+    - Base Layer.DrinkPotion
+  - displayName: Grisa Stonejaw
+    group: Heroes
+    prefab: {fileID: 2464302212963280834, guid: 0ea933dbd7d765f43b38e91c21e47d12, type: 3}
+    modelChild: Barbarian_Model
+    attachHeroWeapons: 0
+    heroClass: 6
+    note: 
+    stateNames:
+    - Idle
+    - Walk
+    - Run
+    - Attack
+    - CastSpell
+    - TakeHit
+    - Die
+    - Victory
+    - DrinkPotion
+    statePaths:
+    - Base Layer.Idle
+    - Base Layer.Walk
+    - Base Layer.Run
+    - Base Layer.Attack
+    - Base Layer.CastSpell
+    - Base Layer.TakeHit
+    - Base Layer.Die
+    - Base Layer.Victory
+    - Base Layer.DrinkPotion
+  - displayName: Fennick Larkspur
+    group: Heroes
+    prefab: {fileID: 2464302212963280834, guid: 0ea933dbd7d765f43b38e91c21e47d12, type: 3}
+    modelChild: Bard_Model
+    attachHeroWeapons: 0
+    heroClass: 7
+    note: 
+    stateNames:
+    - Idle
+    - Walk
+    - Run
+    - Attack
+    - CastSpell
+    - TakeHit
+    - Die
+    - Victory
+    - DrinkPotion
+    statePaths:
+    - Base Layer.Idle
+    - Base Layer.Walk
+    - Base Layer.Run
+    - Base Layer.Attack
+    - Base Layer.CastSpell
+    - Base Layer.TakeHit
+    - Base Layer.Die
+    - Base Layer.Victory
+    - Base Layer.DrinkPotion
+  - displayName: Wren of the Blackfen
+    group: Heroes
+    prefab: {fileID: 2464302212963280834, guid: 0ea933dbd7d765f43b38e91c21e47d12, type: 3}
+    modelChild: Druid_Model
+    attachHeroWeapons: 0
+    heroClass: 8
+    note: 
+    stateNames:
+    - Idle
+    - Walk
+    - Run
+    - Attack
+    - CastSpell
+    - TakeHit
+    - Die
+    - Victory
+    - DrinkPotion
+    statePaths:
+    - Base Layer.Idle
+    - Base Layer.Walk
+    - Base Layer.Run
+    - Base Layer.Attack
+    - Base Layer.CastSpell
+    - Base Layer.TakeHit
+    - Base Layer.Die
+    - Base Layer.Victory
+    - Base Layer.DrinkPotion
+  - displayName: Vesper Hale
+    group: Heroes
+    prefab: {fileID: 2464302212963280834, guid: 0ea933dbd7d765f43b38e91c21e47d12, type: 3}
+    modelChild: Warlock_Model
+    attachHeroWeapons: 0
+    heroClass: 9
+    note: 
+    stateNames:
+    - Idle
+    - Walk
+    - Run
+    - Attack
+    - CastSpell
+    - TakeHit
+    - Die
+    - Victory
+    - DrinkPotion
+    statePaths:
+    - Base Layer.Idle
+    - Base Layer.Walk
+    - Base Layer.Run
+    - Base Layer.Attack
+    - Base Layer.CastSpell
+    - Base Layer.TakeHit
+    - Base Layer.Die
+    - Base Layer.Victory
+    - Base Layer.DrinkPotion
   - displayName: Baldur the Smith
     group: NPCs
     prefab: {fileID: 8407242380456473719, guid: de1ca3d83d03ada4a81c88e2febeeb23, type: 3}
@@ -583,26 +774,23 @@ MonoBehaviour:
     stateNames:
     - Idle
     - Walk
+    - Run
     - Attack
+    - CastSpell
+    - TakeHit
     - Die
+    - Victory
+    - DrinkPotion
     statePaths:
     - Base Layer.Idle
     - Base Layer.Walk
+    - Base Layer.Run
     - Base Layer.Attack
+    - Base Layer.CastSpell
+    - Base Layer.TakeHit
     - Base Layer.Die
-  - displayName: Pip the Peddler (ghost)
-    group: NPCs
-    prefab: {fileID: 4915704557184527211, guid: 398390bad012ad849b45c4e705fbc817, type: 3}
-    modelChild: 
-    attachHeroWeapons: 0
-    heroClass: 0
-    note: Floats in place; talk and trade only.
-    stateNames:
-    - Idle
-    - Walk
-    statePaths:
-    - Base Layer.Idle
-    - Base Layer.Walk
+    - Base Layer.Victory
+    - Base Layer.DrinkPotion
   - displayName: Mirabel
     group: NPCs
     prefab: {fileID: 4698348843933289517, guid: 46c00c3ec988f1a4aa0245147a7c6cb3, type: 3}
@@ -613,13 +801,23 @@ MonoBehaviour:
     stateNames:
     - Idle
     - Walk
+    - Run
     - Attack
+    - CastSpell
+    - TakeHit
     - Die
+    - Victory
+    - DrinkPotion
     statePaths:
     - Base Layer.Idle
     - Base Layer.Walk
+    - Base Layer.Run
     - Base Layer.Attack
+    - Base Layer.CastSpell
+    - Base Layer.TakeHit
     - Base Layer.Die
+    - Base Layer.Victory
+    - Base Layer.DrinkPotion
   - displayName: Elder Othelia
     group: NPCs
     prefab: {fileID: 6656072630696856095, guid: 977874ce8dd79184fb27778cf5fd260b, type: 3}
@@ -630,13 +828,331 @@ MonoBehaviour:
     stateNames:
     - Idle
     - Walk
+    - Run
+    - Attack
+    - CastSpell
+    - TakeHit
+    - Die
+    - Victory
+    - DrinkPotion
+    statePaths:
+    - Base Layer.Idle
+    - Base Layer.Walk
+    - Base Layer.Run
+    - Base Layer.Attack
+    - Base Layer.CastSpell
+    - Base Layer.TakeHit
+    - Base Layer.Die
+    - Base Layer.Victory
+    - Base Layer.DrinkPotion
+  - displayName: Old Hermit
+    group: NPCs
+    prefab: {fileID: 2404578092586773967, guid: 7de85b533af68da4aaeaf4120b30bafb, type: 3}
+    modelChild: 
+    attachHeroWeapons: 0
+    heroClass: 0
+    note: Sits on a log in the Whispering Woods.
+    stateNames:
+    - Sit_Idle
+    - Sit_Speak
+    statePaths:
+    - Base Layer.Sit_Idle
+    - Base Layer.Sit_Speak
+  - displayName: Elf Waitress
+    group: NPCs
+    prefab: {fileID: 6786759309036074166, guid: a6c605307e54e624889d9f3ffa2ddf07, type: 3}
+    modelChild: 
+    attachHeroWeapons: 0
+    heroClass: 0
+    note: Walks between the tables in the Foaming Tankard.
+    stateNames:
+    - Idle
+    - Walk
+    - Serve
     - Attack
     - Die
     statePaths:
     - Base Layer.Idle
     - Base Layer.Walk
+    - Base Layer.Serve
     - Base Layer.Attack
     - Base Layer.Die
+  - displayName: The Blonde Elf
+    group: NPCs
+    prefab: {fileID: 835257394955958064, guid: 08ebff5dba32e8444aefb159fc0135cf, type: 3}
+    modelChild: 
+    attachHeroWeapons: 0
+    heroClass: 0
+    note: Tavern; gives the Mirror Twin quest.
+    stateNames:
+    - Idle
+    - Walk
+    - Smug
+    - Attack
+    - Die
+    statePaths:
+    - Base Layer.Idle
+    - Base Layer.Walk
+    - Base Layer.Smug
+    - Base Layer.Attack
+    - Base Layer.Die
+  - displayName: 'Patron: Elder'
+    group: NPCs
+    prefab: {fileID: 2360923435698365743, guid: 79efc3d57311b1e47904a045fbbeb619, type: 3}
+    modelChild: 
+    attachHeroWeapons: 0
+    heroClass: 0
+    note: Tavern patrons share NPC_Tavern_Patron_Animator.
+    stateNames:
+    - Sit_Idle
+    - Sit_Drink
+    - Stand_Idle
+    - Stand_Drink
+    statePaths:
+    - Base Layer.Sit_Idle
+    - Base Layer.Sit_Drink
+    - Base Layer.Stand_Idle
+    - Base Layer.Stand_Drink
+  - displayName: 'Patron: Farmer'
+    group: NPCs
+    prefab: {fileID: 3264599759456919319, guid: 44299508a8318ce44876e30442343ecb, type: 3}
+    modelChild: 
+    attachHeroWeapons: 0
+    heroClass: 0
+    note: 
+    stateNames:
+    - Sit_Idle
+    - Sit_Drink
+    - Stand_Idle
+    - Stand_Drink
+    statePaths:
+    - Base Layer.Sit_Idle
+    - Base Layer.Sit_Drink
+    - Base Layer.Stand_Idle
+    - Base Layer.Stand_Drink
+  - displayName: 'Patron: Lass'
+    group: NPCs
+    prefab: {fileID: 1312330800003042810, guid: 53ef9e80b73c0834d87519bee1a975ac, type: 3}
+    modelChild: 
+    attachHeroWeapons: 0
+    heroClass: 0
+    note: 
+    stateNames:
+    - Sit_Idle
+    - Sit_Drink
+    - Stand_Idle
+    - Stand_Drink
+    statePaths:
+    - Base Layer.Sit_Idle
+    - Base Layer.Sit_Drink
+    - Base Layer.Stand_Idle
+    - Base Layer.Stand_Drink
+  - displayName: 'Patron: Sellsword'
+    group: NPCs
+    prefab: {fileID: 6380338356148825152, guid: db71c6835aa2e514ba4dd5ce5614c1b6, type: 3}
+    modelChild: 
+    attachHeroWeapons: 0
+    heroClass: 0
+    note: 
+    stateNames:
+    - Sit_Idle
+    - Sit_Drink
+    - Stand_Idle
+    - Stand_Drink
+    statePaths:
+    - Base Layer.Sit_Idle
+    - Base Layer.Sit_Drink
+    - Base Layer.Stand_Idle
+    - Base Layer.Stand_Drink
+  - displayName: Pip the Peddler (ghost)
+    group: NPCs
+    prefab: {fileID: 4915704557184527211, guid: 398390bad012ad849b45c4e705fbc817, type: 3}
+    modelChild: 
+    attachHeroWeapons: 0
+    heroClass: 0
+    note: Floats in place; talk and trade only.
+    stateNames:
+    - Idle
+    - Walk
+    - Run
+    - Attack
+    - CastSpell
+    - TakeHit
+    - Die
+    - Victory
+    - DrinkPotion
+    statePaths:
+    - Base Layer.Idle
+    - Base Layer.Walk
+    - Base Layer.Run
+    - Base Layer.Attack
+    - Base Layer.CastSpell
+    - Base Layer.TakeHit
+    - Base Layer.Die
+    - Base Layer.Victory
+    - Base Layer.DrinkPotion
+  - displayName: Sir Aldric (ghost)
+    group: NPCs
+    prefab: {fileID: 2722294433579469079, guid: 453d8fed3f7ac6646ac236b66e152b9f, type: 3}
+    modelChild: 
+    attachHeroWeapons: 0
+    heroClass: 0
+    note: Castle Hall and the Founder's Vault.
+    stateNames:
+    - Idle
+    - Walk
+    - Run
+    - Attack
+    - CastSpell
+    - TakeHit
+    - Die
+    - Victory
+    - DrinkPotion
+    statePaths:
+    - Base Layer.Idle
+    - Base Layer.Walk
+    - Base Layer.Run
+    - Base Layer.Attack
+    - Base Layer.CastSpell
+    - Base Layer.TakeHit
+    - Base Layer.Die
+    - Base Layer.Victory
+    - Base Layer.DrinkPotion
+  - displayName: Granny Bramble
+    group: NPCs
+    prefab: {fileID: 3799589149548674459, guid: b1737c47eb88f0241a568eed9969f2e0, type: 3}
+    modelChild: 
+    attachHeroWeapons: 0
+    heroClass: 0
+    note: Blackfen Marsh.
+    stateNames:
+    - Idle
+    - Walk
+    - Run
+    - Attack
+    - CastSpell
+    - TakeHit
+    - Die
+    - Victory
+    - DrinkPotion
+    statePaths:
+    - Base Layer.Idle
+    - Base Layer.Walk
+    - Base Layer.Run
+    - Base Layer.Attack
+    - Base Layer.CastSpell
+    - Base Layer.TakeHit
+    - Base Layer.Die
+    - Base Layer.Victory
+    - Base Layer.DrinkPotion
+  - displayName: Elowen
+    group: NPCs
+    prefab: {fileID: 1396500796957850279, guid: 570dfb8a6cc020441a9ca0ef2754c04e, type: 3}
+    modelChild: 
+    attachHeroWeapons: 0
+    heroClass: 0
+    note: Elowen's Tower.
+    stateNames:
+    - Idle
+    - Walk
+    - Run
+    - Attack
+    - CastSpell
+    - TakeHit
+    - Die
+    - Victory
+    - DrinkPotion
+    statePaths:
+    - Base Layer.Idle
+    - Base Layer.Walk
+    - Base Layer.Run
+    - Base Layer.Attack
+    - Base Layer.CastSpell
+    - Base Layer.TakeHit
+    - Base Layer.Die
+    - Base Layer.Victory
+    - Base Layer.DrinkPotion
+  - displayName: Tilda
+    group: NPCs
+    prefab: {fileID: 6356952533636552170, guid: 2afa3cb1078dbf444a67a29083516c70, type: 3}
+    modelChild: 
+    attachHeroWeapons: 0
+    heroClass: 0
+    note: Spawned at run time in Vargrave.
+    stateNames:
+    - Idle
+    - Walk
+    - Run
+    - Attack
+    - CastSpell
+    - TakeHit
+    - Die
+    - Victory
+    - DrinkPotion
+    statePaths:
+    - Base Layer.Idle
+    - Base Layer.Walk
+    - Base Layer.Run
+    - Base Layer.Attack
+    - Base Layer.CastSpell
+    - Base Layer.TakeHit
+    - Base Layer.Die
+    - Base Layer.Victory
+    - Base Layer.DrinkPotion
+  - displayName: Prisoner A
+    group: NPCs
+    prefab: {fileID: 369570479430476097, guid: 5fe8577026920ce40ad8e2b291bd6e3d, type: 3}
+    modelChild: 
+    attachHeroWeapons: 0
+    heroClass: 0
+    note: Vargrave Undercroft.
+    stateNames:
+    - Idle
+    - Walk
+    - Run
+    - Attack
+    - CastSpell
+    - TakeHit
+    - Die
+    - Victory
+    - DrinkPotion
+    statePaths:
+    - Base Layer.Idle
+    - Base Layer.Walk
+    - Base Layer.Run
+    - Base Layer.Attack
+    - Base Layer.CastSpell
+    - Base Layer.TakeHit
+    - Base Layer.Die
+    - Base Layer.Victory
+    - Base Layer.DrinkPotion
+  - displayName: Prisoner B
+    group: NPCs
+    prefab: {fileID: 8146212668430820568, guid: 6a2ad88b66fe35344b109e6dd06f6eba, type: 3}
+    modelChild: 
+    attachHeroWeapons: 0
+    heroClass: 0
+    note: Vargrave Undercroft.
+    stateNames:
+    - Idle
+    - Walk
+    - Run
+    - Attack
+    - CastSpell
+    - TakeHit
+    - Die
+    - Victory
+    - DrinkPotion
+    statePaths:
+    - Base Layer.Idle
+    - Base Layer.Walk
+    - Base Layer.Run
+    - Base Layer.Attack
+    - Base Layer.CastSpell
+    - Base Layer.TakeHit
+    - Base Layer.Die
+    - Base Layer.Victory
+    - Base Layer.DrinkPotion
   - displayName: Giant Cellar Rat
     group: Enemies
     prefab: {fileID: 2985732716032882606, guid: 3f7c76159cf655f47aab6dbcfc762f7a, type: 3}
@@ -677,17 +1193,19 @@ MonoBehaviour:
     modelChild: 
     attachHeroWeapons: 0
     heroClass: 0
-    note: Also the ghost of Sir Aldric.
+    note: 
     stateNames:
     - Idle
     - Walk
     - Attack
     - Die
+    - Hit
     statePaths:
     - Base Layer.Idle
     - Base Layer.Walk
     - Base Layer.Attack
     - Base Layer.Die
+    - Base Layer.Hit
   - displayName: Skeleton Archer
     group: Enemies
     prefab: {fileID: 2598410841810055248, guid: 235f1632f7f5e3f45a79d3d5be196e41, type: 3}
@@ -715,13 +1233,23 @@ MonoBehaviour:
     stateNames:
     - Idle
     - Walk
+    - Run
     - Attack
+    - CastSpell
+    - TakeHit
     - Die
+    - Victory
+    - DrinkPotion
     statePaths:
     - Base Layer.Idle
     - Base Layer.Walk
+    - Base Layer.Run
     - Base Layer.Attack
+    - Base Layer.CastSpell
+    - Base Layer.TakeHit
     - Base Layer.Die
+    - Base Layer.Victory
+    - Base Layer.DrinkPotion
   - displayName: Mimic
     group: Enemies
     prefab: {fileID: 806281857317625192, guid: b5054d08fdbf2504fa47124be5d75b43, type: 3}
@@ -745,7 +1273,7 @@ MonoBehaviour:
     modelChild: 
     attachHeroWeapons: 0
     heroClass: 0
-    note: Enemy_Wolf.prefab is ready; no scene uses it yet.
+    note: 
     stateNames:
     - Idle
     - Walk
@@ -754,6 +1282,366 @@ MonoBehaviour:
     statePaths:
     - Base Layer.Idle
     - Base Layer.Walk
+    - Base Layer.Attack
+    - Base Layer.Die
+  - displayName: Moonfang Wolf
+    group: Enemies
+    prefab: {fileID: 2854693439310427829, guid: 0babc470a38cf4147b0fb5483661ed38, type: 3}
+    modelChild: 
+    attachHeroWeapons: 0
+    heroClass: 0
+    note: Elderwood; the grey wolf's controller.
+    stateNames:
+    - Idle
+    - Walk
+    - Attack
+    - Die
+    statePaths:
+    - Base Layer.Idle
+    - Base Layer.Walk
+    - Base Layer.Attack
+    - Base Layer.Die
+  - displayName: Thornling
+    group: Enemies
+    prefab: {fileID: 5653354260682735153, guid: 1682ef3f8d9eecd45b29fe92dc7e529d, type: 3}
+    modelChild: 
+    attachHeroWeapons: 0
+    heroClass: 0
+    note: Elderwood.
+    stateNames:
+    - Idle
+    - Walk
+    - Run
+    - Attack
+    - CastSpell
+    - TakeHit
+    - Die
+    - Victory
+    - DrinkPotion
+    statePaths:
+    - Base Layer.Idle
+    - Base Layer.Walk
+    - Base Layer.Run
+    - Base Layer.Attack
+    - Base Layer.CastSpell
+    - Base Layer.TakeHit
+    - Base Layer.Die
+    - Base Layer.Victory
+    - Base Layer.DrinkPotion
+  - displayName: Dead Miner
+    group: Enemies
+    prefab: {fileID: 8770662995930852965, guid: 7d21d8b6efcb16a4b916ce1ec434d798, type: 3}
+    modelChild: 
+    attachHeroWeapons: 0
+    heroClass: 0
+    note: Ironridge Mine; the zombie's controller.
+    stateNames:
+    - Idle
+    - Walk
+    - Attack
+    - Die
+    statePaths:
+    - Base Layer.Idle
+    - Base Layer.Walk
+    - Base Layer.Attack
+    - Base Layer.Die
+  - displayName: Cave Bat Swarm
+    group: Enemies
+    prefab: {fileID: 5341576024827577752, guid: f44d465c2066ea94fa15c19e37ff176a, type: 3}
+    modelChild: 
+    attachHeroWeapons: 0
+    heroClass: 0
+    note: Ironridge Mine.
+    stateNames:
+    - Idle
+    - Walk
+    - Attack
+    - Hit
+    - Die
+    statePaths:
+    - Base Layer.Idle
+    - Base Layer.Walk
+    - Base Layer.Attack
+    - Base Layer.Hit
+    - Base Layer.Die
+  - displayName: Bat Swarm
+    group: Enemies
+    prefab: {fileID: 324787451901429170, guid: 4411629f36593a54b88b3fc5d2e02f0f, type: 3}
+    modelChild: 
+    attachHeroWeapons: 0
+    heroClass: 0
+    note: Vargrave.
+    stateNames:
+    - Idle
+    - Walk
+    - Attack
+    - Hit
+    - Die
+    statePaths:
+    - Base Layer.Idle
+    - Base Layer.Walk
+    - Base Layer.Attack
+    - Base Layer.Hit
+    - Base Layer.Die
+  - displayName: Bog Wisp
+    group: Enemies
+    prefab: {fileID: 3557334992788375035, guid: 9a8c09febf31a5b4f9eef0a5305a93c4, type: 3}
+    modelChild: 
+    attachHeroWeapons: 0
+    heroClass: 0
+    note: Blackfen Marsh.
+    stateNames:
+    - Idle
+    - Walk
+    - Attack
+    - Hit
+    - Die
+    statePaths:
+    - Base Layer.Idle
+    - Base Layer.Walk
+    - Base Layer.Attack
+    - Base Layer.Hit
+    - Base Layer.Die
+  - displayName: Pact Acolyte
+    group: Enemies
+    prefab: {fileID: 7514076260373545140, guid: 5cf278d61d87a4349bf0d8653737b263, type: 3}
+    modelChild: 
+    attachHeroWeapons: 0
+    heroClass: 0
+    note: Archive Cellars.
+    stateNames:
+    - Idle
+    - Walk
+    - Run
+    - Attack
+    - CastSpell
+    - TakeHit
+    - Die
+    - Victory
+    - DrinkPotion
+    statePaths:
+    - Base Layer.Idle
+    - Base Layer.Walk
+    - Base Layer.Run
+    - Base Layer.Attack
+    - Base Layer.CastSpell
+    - Base Layer.TakeHit
+    - Base Layer.Die
+    - Base Layer.Victory
+    - Base Layer.DrinkPotion
+  - displayName: Bound Tome
+    group: Enemies
+    prefab: {fileID: 1271153441812718852, guid: b1206d229cb24594896e4e02474aa866, type: 3}
+    modelChild: 
+    attachHeroWeapons: 0
+    heroClass: 0
+    note: Archive Cellars.
+    stateNames:
+    - Idle
+    - Walk
+    - Attack
+    - Hit
+    - Die
+    statePaths:
+    - Base Layer.Idle
+    - Base Layer.Walk
+    - Base Layer.Attack
+    - Base Layer.Hit
+    - Base Layer.Die
+  - displayName: Smuggler Cutthroat
+    group: Enemies
+    prefab: {fileID: 671423697590422079, guid: d86d1cfd1bf8cf44c897cec03fb79a9f, type: 3}
+    modelChild: 
+    attachHeroWeapons: 0
+    heroClass: 0
+    note: Smugglers' Grotto.
+    stateNames:
+    - Idle
+    - Walk
+    - Run
+    - Attack
+    - CastSpell
+    - TakeHit
+    - Die
+    - Victory
+    - DrinkPotion
+    statePaths:
+    - Base Layer.Idle
+    - Base Layer.Walk
+    - Base Layer.Run
+    - Base Layer.Attack
+    - Base Layer.CastSpell
+    - Base Layer.TakeHit
+    - Base Layer.Die
+    - Base Layer.Victory
+    - Base Layer.DrinkPotion
+  - displayName: Smuggler Powderman
+    group: Enemies
+    prefab: {fileID: 1433036146107708057, guid: 04c1fabd5ba8cf547ab4cb7727528962, type: 3}
+    modelChild: 
+    attachHeroWeapons: 0
+    heroClass: 0
+    note: Smugglers' Grotto.
+    stateNames:
+    - Idle
+    - Walk
+    - Run
+    - Attack
+    - CastSpell
+    - TakeHit
+    - Die
+    - Victory
+    - DrinkPotion
+    statePaths:
+    - Base Layer.Idle
+    - Base Layer.Walk
+    - Base Layer.Run
+    - Base Layer.Attack
+    - Base Layer.CastSpell
+    - Base Layer.TakeHit
+    - Base Layer.Die
+    - Base Layer.Victory
+    - Base Layer.DrinkPotion
+  - displayName: Gourdling
+    group: Enemies
+    prefab: {fileID: 7698116356068637317, guid: 12038a9eeda3e134d8e2d986d343cecb, type: 3}
+    modelChild: 
+    attachHeroWeapons: 0
+    heroClass: 0
+    note: Blackfen Marsh.
+    stateNames:
+    - Idle
+    - Walk
+    - Run
+    - Attack
+    - CastSpell
+    - TakeHit
+    - Die
+    - Victory
+    - DrinkPotion
+    statePaths:
+    - Base Layer.Idle
+    - Base Layer.Walk
+    - Base Layer.Run
+    - Base Layer.Attack
+    - Base Layer.CastSpell
+    - Base Layer.TakeHit
+    - Base Layer.Die
+    - Base Layer.Victory
+    - Base Layer.DrinkPotion
+  - displayName: Lantern Acolyte
+    group: Enemies
+    prefab: {fileID: 8201165289649700838, guid: d64b3bb24dd4ef2458a638b22733d919, type: 3}
+    modelChild: 
+    attachHeroWeapons: 0
+    heroClass: 0
+    note: Elowen's Tower.
+    stateNames:
+    - Idle
+    - Walk
+    - Run
+    - Attack
+    - CastSpell
+    - TakeHit
+    - Die
+    - Victory
+    - DrinkPotion
+    statePaths:
+    - Base Layer.Idle
+    - Base Layer.Walk
+    - Base Layer.Run
+    - Base Layer.Attack
+    - Base Layer.CastSpell
+    - Base Layer.TakeHit
+    - Base Layer.Die
+    - Base Layer.Victory
+    - Base Layer.DrinkPotion
+  - displayName: Hollow Reaper
+    group: Enemies
+    prefab: {fileID: 5933355634107831127, guid: 741eb466bbecbb54ea2aeb072ce9250c, type: 3}
+    modelChild: 
+    attachHeroWeapons: 0
+    heroClass: 0
+    note: Blackfen Marsh.
+    stateNames:
+    - Idle
+    - Walk
+    - Run
+    - Attack
+    - CastSpell
+    - TakeHit
+    - Die
+    - Victory
+    - DrinkPotion
+    statePaths:
+    - Base Layer.Idle
+    - Base Layer.Walk
+    - Base Layer.Run
+    - Base Layer.Attack
+    - Base Layer.CastSpell
+    - Base Layer.TakeHit
+    - Base Layer.Die
+    - Base Layer.Victory
+    - Base Layer.DrinkPotion
+  - displayName: Pumpkin Brute
+    group: Enemies
+    prefab: {fileID: 5692970647649719523, guid: d19c20ea4c08d64449d72ce6284ece81, type: 3}
+    modelChild: 
+    attachHeroWeapons: 0
+    heroClass: 0
+    note: Vargrave Undercroft.
+    stateNames:
+    - Idle
+    - Walk
+    - Run
+    - Attack
+    - CastSpell
+    - TakeHit
+    - Die
+    - Victory
+    - DrinkPotion
+    statePaths:
+    - Base Layer.Idle
+    - Base Layer.Walk
+    - Base Layer.Run
+    - Base Layer.Attack
+    - Base Layer.CastSpell
+    - Base Layer.TakeHit
+    - Base Layer.Die
+    - Base Layer.Victory
+    - Base Layer.DrinkPotion
+  - displayName: Bomb Gourd
+    group: Enemies
+    prefab: {fileID: 7781197000241133028, guid: e8167467dac2113488422d7f7997b3cd, type: 3}
+    modelChild: 
+    attachHeroWeapons: 0
+    heroClass: 0
+    note: Enemy_BombGourd uses this model.
+    stateNames:
+    - Idle
+    - Move
+    - Attack
+    - Die
+    statePaths:
+    - Base Layer.Idle
+    - Base Layer.Move
+    - Base Layer.Attack
+    - Base Layer.Die
+  - displayName: Crown-Lantern
+    group: Enemies
+    prefab: {fileID: 5398001159773648792, guid: 0a64241eca1097f46bb20052c2b7b9a0, type: 3}
+    modelChild: 
+    attachHeroWeapons: 0
+    heroClass: 0
+    note: Enemy_CrownLantern uses this model (Mother Hollow's lantern).
+    stateNames:
+    - Idle
+    - Move
+    - Attack
+    - Die
+    statePaths:
+    - Base Layer.Idle
+    - Base Layer.Move
     - Base Layer.Attack
     - Base Layer.Die
   - displayName: Cursed Commander
@@ -768,28 +1656,40 @@ MonoBehaviour:
     - Walk
     - Attack
     - Die
+    - Hit
     statePaths:
     - Base Layer.Idle
     - Base Layer.Walk
     - Base Layer.Attack
     - Base Layer.Die
+    - Base Layer.Hit
   - displayName: Shadow Witch
     group: Bosses
     prefab: {fileID: 8058661143662878879, guid: 546a372192a724a4d86e4a203b7aa994, type: 3}
     modelChild: 
     attachHeroWeapons: 0
     heroClass: 0
-    note: Also his mirror image.
+    note: Also her mirror image.
     stateNames:
     - Idle
     - Walk
+    - Run
     - Attack
+    - CastSpell
+    - TakeHit
     - Die
+    - Victory
+    - DrinkPotion
     statePaths:
     - Base Layer.Idle
     - Base Layer.Walk
+    - Base Layer.Run
     - Base Layer.Attack
+    - Base Layer.CastSpell
+    - Base Layer.TakeHit
     - Base Layer.Die
+    - Base Layer.Victory
+    - Base Layer.DrinkPotion
   - displayName: Gargoyle King (stage 1)
     group: Bosses
     prefab: {fileID: 4896238273926261918, guid: de145c9296fd62b408ebf90e69e53344, type: 3}
@@ -824,9 +1724,115 @@ MonoBehaviour:
     - Base Layer.Walk
     - Base Layer.Attack
     - Base Layer.Die
+  - displayName: Mirror Twin
+    group: Bosses
+    prefab: {fileID: 7396898559446219779, guid: 2bae97aff64dee14c9ec27624f7a1fc3, type: 3}
+    modelChild: 
+    attachHeroWeapons: 0
+    heroClass: 0
+    note: Secret boss in the Tower's mirror room.
+    stateNames:
+    - Idle
+    - Walk
+    - Attack
+    - Cast
+    - Laugh
+    - Hit
+    - Die
+    statePaths:
+    - Base Layer.Idle
+    - Base Layer.Walk
+    - Base Layer.Attack
+    - Base Layer.Cast
+    - Base Layer.Laugh
+    - Base Layer.Hit
+    - Base Layer.Die
+  - displayName: Lord Casimir Vargrave
+    group: Bosses
+    prefab: {fileID: 5065753536064166730, guid: 8db78a20c90d51247a94b17cc39f13d4, type: 3}
+    modelChild: 
+    attachHeroWeapons: 0
+    heroClass: 0
+    note: 
+    stateNames:
+    - Idle
+    - Walk
+    - Run
+    - Attack
+    - CastSpell
+    - TakeHit
+    - Die
+    - Victory
+    - DrinkPotion
+    statePaths:
+    - Base Layer.Idle
+    - Base Layer.Walk
+    - Base Layer.Run
+    - Base Layer.Attack
+    - Base Layer.CastSpell
+    - Base Layer.TakeHit
+    - Base Layer.Die
+    - Base Layer.Victory
+    - Base Layer.DrinkPotion
+  - displayName: Mother Hollow
+    group: Bosses
+    prefab: {fileID: 6727674516971540240, guid: bdec4c199714c974ea8f976f17a5d504, type: 3}
+    modelChild: 
+    attachHeroWeapons: 0
+    heroClass: 0
+    note: Vargrave Undercroft throne.
+    stateNames:
+    - Idle
+    - Walk
+    - Run
+    - Attack
+    - CastSpell
+    - TakeHit
+    - Die
+    - Victory
+    - DrinkPotion
+    statePaths:
+    - Base Layer.Idle
+    - Base Layer.Walk
+    - Base Layer.Run
+    - Base Layer.Attack
+    - Base Layer.CastSpell
+    - Base Layer.TakeHit
+    - Base Layer.Die
+    - Base Layer.Victory
+    - Base Layer.DrinkPotion
+  - displayName: Lord Aldous Vargrave
+    group: Bosses
+    prefab: {fileID: 8746535009867656934, guid: d687fd17ceb667444b2144a6c104f8c0, type: 3}
+    modelChild: 
+    attachHeroWeapons: 0
+    heroClass: 0
+    note: Skull Cave entrance.
+    stateNames:
+    - Idle
+    - Walk
+    - Run
+    - Attack
+    - CastSpell
+    - TakeHit
+    - Die
+    - Victory
+    - DrinkPotion
+    statePaths:
+    - Base Layer.Idle
+    - Base Layer.Walk
+    - Base Layer.Run
+    - Base Layer.Attack
+    - Base Layer.CastSpell
+    - Base Layer.TakeHit
+    - Base Layer.Die
+    - Base Layer.Victory
+    - Base Layer.DrinkPotion
   missing:
   - displayName: Village cat
     reason: no rig; VillageCat.cs only breathes and meows
+  - displayName: Pumpkin Witch
+    reason: Visual_Pumpkin_Witch has a rig but no scene or enemy uses it yet
   viewCamera: {fileID: 554145374}
   gap: 1
 --- !u!4 &1862588574

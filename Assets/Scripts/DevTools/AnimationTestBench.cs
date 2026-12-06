@@ -268,11 +268,34 @@ namespace CastleOfTheD20.DevTools
             bool first = true;
             for (int i = 0; i < renderers.Length; i++)
             {
-                if (first) { b = renderers[i].bounds; first = false; }
-                else b.Encapsulate(renderers[i].bounds);
+                Bounds rb = RendererBounds(renderers[i]);
+                if (first) { b = rb; first = false; }
+                else b.Encapsulate(rb);
             }
             b.center -= root.position;
             return b;
+        }
+
+        /// <summary>
+        /// World bounds of one renderer. A skinned mesh whose AABB is absurd (the wolves report several hundred
+        /// metres, which pushed the rest of their row far away and left the overview shot empty) is measured
+        /// from its mesh in bind pose instead.
+        /// </summary>
+        private static Bounds RendererBounds(Renderer r)
+        {
+            Bounds rb = r.bounds;
+            SkinnedMeshRenderer smr = r as SkinnedMeshRenderer;
+            if (smr == null || smr.sharedMesh == null || rb.extents.magnitude < 25f) return rb;
+            Bounds local = smr.sharedMesh.bounds;
+            Matrix4x4 m = smr.transform.localToWorldMatrix;
+            Vector3 c = local.center, e = local.extents;
+            Bounds world = new Bounds(m.MultiplyPoint3x4(c), Vector3.zero);
+            for (int i = 0; i < 8; i++)
+            {
+                Vector3 corner = c + new Vector3((i & 1) == 0 ? -e.x : e.x, (i & 2) == 0 ? -e.y : e.y, (i & 4) == 0 ? -e.z : e.z);
+                world.Encapsulate(m.MultiplyPoint3x4(corner));
+            }
+            return world;
         }
 
         private void CacheAnimatorInfo(Station s)
