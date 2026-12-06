@@ -1644,6 +1644,33 @@ MonoBehaviour:
     - Base Layer.Move
     - Base Layer.Attack
     - Base Layer.Die
+  - displayName: Orc Barbarian
+    group: Enemies
+    prefab: {fileID: 1920582861513507136, guid: a4cda76ca164bc74aae97f998cdeed44, type: 3}
+    modelChild: 
+    attachHeroWeapons: 0
+    heroClass: 0
+    note: New model (2026-12-06). Not placed in the game yet.
+    stateNames:
+    - Idle
+    - Walk
+    - Run
+    - Attack
+    - CastSpell
+    - TakeHit
+    - Die
+    - Victory
+    - DrinkPotion
+    statePaths:
+    - Base Layer.Idle
+    - Base Layer.Walk
+    - Base Layer.Run
+    - Base Layer.Attack
+    - Base Layer.CastSpell
+    - Base Layer.TakeHit
+    - Base Layer.Die
+    - Base Layer.Victory
+    - Base Layer.DrinkPotion
   - displayName: Cursed Commander
     group: Bosses
     prefab: {fileID: 1496257928652497661, guid: 85e5285e8f0b98a4d9949365594acac7, type: 3}

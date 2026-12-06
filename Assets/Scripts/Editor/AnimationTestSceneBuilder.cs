@@ -95,6 +95,7 @@ namespace CastleOfTheD20.Editor
             new Def { name = "Pumpkin Brute", group = "Enemies", path = NpcUbc + "Visual_PumpkinBrute.prefab", note = "Vargrave Undercroft." },
             new Def { name = "Bomb Gourd", group = "Enemies", path = NewZones + "Visual_Pumpkin_Tall.prefab", note = "Enemy_BombGourd uses this model." },
             new Def { name = "Crown-Lantern", group = "Enemies", path = NewZones + "Visual_Pumpkin_Grin.prefab", note = "Enemy_CrownLantern uses this model (Mother Hollow's lantern)." },
+            new Def { name = "Orc Barbarian", group = "Enemies", path = Visuals + "Visual_Orc_Barbarian.prefab", note = "New model (2026-12-06). Not placed in the game yet." },
 
             // Bosses
             new Def { name = "Cursed Commander", group = "Bosses", path = Visuals + "Visual_Boss_CursedCommander.prefab" },
