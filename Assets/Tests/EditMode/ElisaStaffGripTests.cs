@@ -58,6 +58,24 @@ namespace CastleOfTheD20.Tests.EditMode
         }
 
         [Test]
+        public void Idle_IsCalm_LegsAndBodyRootHoldStill()
+        {
+            var ctrl = AssetDatabase.LoadAssetAtPath<AnimatorController>(NewCtrl);
+            AnimationClip idle = StateClip(ctrl, "Idle");
+            Assert.AreEqual("Elisa_Idle_Calm", idle.name, "Vili 2026-12-06: the old idle swayed the legs through the skirt");
+            Assert.IsTrue(AnimationUtility.GetAnimationClipSettings(idle).loopTime);
+            foreach (EditorCurveBinding b in AnimationUtility.GetCurveBindings(idle))
+            {
+                string n = b.propertyName;
+                if (!(n.StartsWith("Root") || n.Contains("Leg") || n.Contains("Foot") || n.Contains("Toes"))) continue;
+                AnimationCurve c = AnimationUtility.GetEditorCurve(idle, b);
+                float min = float.MaxValue, max = float.MinValue;
+                for (float t = 0f; t <= idle.length; t += 0.1f) { float v = c.Evaluate(t); min = Mathf.Min(min, v); max = Mathf.Max(max, v); }
+                Assert.Less(max - min, 0.001f, n + " must hold still in the calm idle");
+            }
+        }
+
+        [Test]
         public void Idle_HoldsTheStaffUprightBesideTheBody_WithBothHandsClearOfTheDress()
         {
             var ctrl = AssetDatabase.LoadAssetAtPath<AnimatorController>(NewCtrl);

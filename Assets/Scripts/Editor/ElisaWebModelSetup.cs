@@ -107,8 +107,67 @@ namespace CastleOfTheD20.Editor
         public static void SetupAndShots()
         {
             Setup();
+            CalmIdle();
             FitStaffToGround();
             ShotsAfter();
+        }
+
+        public static void CalmIdleAndShots()
+        {
+            CalmIdle();
+            FitStaffToGround();
+            ShotsAfter();
+        }
+
+        private const float CalmUpperBody = 0.4f;   // share of the old spine / neck / head sway that stays
+
+        /// <summary>
+        /// Vili 2026-12-06: the old 12 s idle swayed the legs slowly through the skirt and cloak. The calm idle holds the
+        /// legs and the body root still at the pose the staff is fitted to (half-way) and keeps 40 % of the upper-body sway;
+        /// arms (the staff grip) and fingers are unchanged.
+        /// </summary>
+        public static void CalmIdle()
+        {
+            string srcPath = ClipDir + "/Elisa_Idle.anim";
+            string outPath = ClipDir + "/Elisa_Idle_Calm.anim";
+            var src = AssetDatabase.LoadAssetAtPath<AnimationClip>(srcPath);
+            var calm = new AnimationClip { name = "Elisa_Idle_Calm", frameRate = src.frameRate };
+            float tRef = src.length * 0.5f;
+            var sb = new StringBuilder();
+            foreach (EditorCurveBinding b in AnimationUtility.GetCurveBindings(src))
+            {
+                AnimationCurve c = AnimationUtility.GetEditorCurve(src, b);
+                string n = b.propertyName;
+                float refV = c.Evaluate(tRef);
+                bool still = n.StartsWith("Root") || n.Contains("Leg") || n.Contains("Foot") || n.Contains("Toes");
+                bool sway = n.StartsWith("Spine") || n.StartsWith("Chest") || n.StartsWith("UpperChest") || n.StartsWith("Neck") || n.StartsWith("Head");
+                float min = float.MaxValue, max = float.MinValue;
+                var keys = c.keys;
+                for (int i = 0; i < keys.Length; i++)
+                {
+                    min = Mathf.Min(min, keys[i].value); max = Mathf.Max(max, keys[i].value);
+                    if (still) keys[i].value = refV;
+                    else if (sway) keys[i].value = refV + (keys[i].value - refV) * CalmUpperBody;
+                    if (still || sway) { keys[i].inTangent = 0f; keys[i].outTangent = 0f; }
+                }
+                var nc = new AnimationCurve(keys);
+                if (still || sway)
+                    for (int i = 0; i < nc.keys.Length; i++) AnimationUtility.SetKeyLeftTangentMode(nc, i, AnimationUtility.TangentMode.ClampedAuto);
+                if (still || sway)
+                    for (int i = 0; i < nc.keys.Length; i++) AnimationUtility.SetKeyRightTangentMode(nc, i, AnimationUtility.TangentMode.ClampedAuto);
+                AnimationUtility.SetEditorCurve(calm, b, nc);
+                if ((still || sway) && max - min > 0.05f) sb.Append($" {n} {max - min:F2}{(still ? "->0" : "")};");
+            }
+            AnimationUtility.SetAnimationClipSettings(calm, AnimationUtility.GetAnimationClipSettings(src));
+            AssetDatabase.DeleteAsset(outPath);
+            AssetDatabase.CreateAsset(calm, outPath);
+
+            var ctrl = AssetDatabase.LoadAssetAtPath<AnimatorController>(NewCtrlPath);
+            AnimatorState idle = ctrl.layers[0].stateMachine.states.Select(x => x.state).First(x => x.name == "Idle");
+            idle.motion = calm;
+            EditorUtility.SetDirty(ctrl);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[ElisaWeb] calm idle (ranges before):" + sb);
         }
 
         /// <summary>
