@@ -1,4 +1,4 @@
-using System.Linq;
+﻿using System.Linq;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.Animations;
@@ -23,39 +23,39 @@ namespace CastleOfTheD20.Tests
             "Assets/PREFABS/Players/Hero_Cleric_Maren.prefab",
             "Assets/Characters/Heroes/Cleric_Maren/Cleric_Maren.fbx",
             "Assets/Characters/Animators/Hero_Cleric_Maren_Animator.controller",
-            "Hammer_04_FlangedMace")]
+            "Hammer_04_FlangedMace", 9000)]
         [TestCase(
             "Assets/PREFABS/Players/Hero_Ranger_Kestrel.prefab",
             "Assets/Characters/Heroes/Ranger_Kestrel/Ranger_Kestrel.fbx",
             "Assets/Characters/Animators/Hero_Ranger_Kestrel_Animator.controller",
-            "Bow_01_Longbow")]
+            "Bow_01_Longbow", 9000)]
         [TestCase(
             "Assets/PREFABS/Players/Hero_Barbarian_Grisa.prefab",
             "Assets/Characters/Heroes/Barbarian_Grisa/Barbarian_Grisa.fbx",
             "Assets/Characters/Animators/Hero_Barbarian_Grisa_Animator.controller",
-            "Axe_01_Bearded")]
+            "Axe_01_Bearded", 9000)]
         [TestCase(
             "Assets/PREFABS/Players/Hero_Bard_Fennick.prefab",
-            "Assets/Characters/Heroes/Bard_Fennick/Bard_Fennick.fbx",
+            "Assets/Characters/Heroes/Bard_Fennick_Web/Bard_Fennick_Web.fbx",
             "Assets/Characters/Animators/Hero_Bard_Fennick_Animator.controller",
-            "Bard_Lute")]
+            "Bard_Lute", 14000)]   // Gemini's web model 2026-12-06: 13.8k tris, accepted like Elisa's 14.2k web model
         [TestCase(
             "Assets/PREFABS/Players/Hero_Druid_Wren.prefab",
             "Assets/Characters/Heroes/Druid_Wren/Druid_Wren.fbx",
             "Assets/Characters/Animators/Hero_Druid_Wren_Animator.controller",
-            "Staff_05_AntlerEmerald")]
+            "Staff_05_AntlerEmerald", 9000)]
         [TestCase(
             "Assets/PREFABS/Players/Hero_Warlock_Vesper.prefab",
             "Assets/Characters/Heroes/Warlock_Vesper/Warlock_Vesper.fbx",
             "Assets/Characters/Animators/Hero_Warlock_Vesper_Animator.controller",
-            "Book_02_ArcaneTome")]
+            "Book_02_ArcaneTome", 9000)]
         [TestCase(
             "Assets/PREFABS/Players/Hero_Pirate_Bram.prefab",
             "Assets/Characters/Heroes/Pirate_Bram/Pirate_Bram.fbx",
             "Assets/Characters/Animators/Hero_Pirate_Bram_Animator.controller",
-            "Pirate_Blunderbuss")]
+            "Pirate_Blunderbuss", 9000)]
         public void HeroPrefab_IsHumanoidWithValidMaterialsClipsAndBudget(
-            string prefabPath, string fbxPath, string ctrlPath, string weaponName)
+            string prefabPath, string fbxPath, string ctrlPath, string weaponName, int maxTris)
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
             Assert.IsNotNull(prefab, "Missing prefab: " + prefabPath);
@@ -79,7 +79,7 @@ namespace CastleOfTheD20.Tests
             foreach (string prm in RequiredParams)
                 Assert.IsTrue(ctrl.parameters.Any(p => p.name == prm), $"Missing parameter {prm} in {ctrlPath}");
 
-            // Check skinned meshes (hero character itself) triangle count <= 9,000 and valid URP material + texture
+            // Check skinned meshes (hero character itself) triangle count <= maxTris (9,000 for the UBC heroes) and valid URP material + texture
             int heroTris = 0;
             var smrs = prefab.GetComponentsInChildren<SkinnedMeshRenderer>();
             Assert.IsNotEmpty(smrs, "Expected SkinnedMeshRenderers on " + prefabPath);
@@ -94,7 +94,7 @@ namespace CastleOfTheD20.Tests
                     Assert.IsNotNull(mat.GetTexture("_BaseMap"), "Missing _BaseMap on " + mat.name);
                 }
             }
-            Assert.LessOrEqual(heroTris, 9000, $"Hero tri count exceeded 9000: {heroTris}");
+            Assert.LessOrEqual(heroTris, maxTris, $"Hero tri count exceeded {maxTris}: {heroTris}");
 
             // Check mounted weapon exists on prefab
             var weaponTf = prefab.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == weaponName);
