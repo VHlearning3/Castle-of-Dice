@@ -1147,6 +1147,61 @@ MonoBehaviour:
     - Base Layer.Die
     - Base Layer.Victory
     - Base Layer.DrinkPotion
+  - displayName: Vesper - OLD
+    group: 'Heroes: old vs new'
+    prefab: {fileID: 4233455692205971166, guid: 99c0837a210e83b4197e699570f083c0, type: 3}
+    modelChild: 
+    attachHeroWeapons: 0
+    heroClass: 9
+    note: Gemini's UBC warlock with the library tome in the right hand.
+    stateNames:
+    - Idle
+    - Walk
+    - Run
+    - Attack
+    - CastSpell
+    - TakeHit
+    - Die
+    - Victory
+    - DrinkPotion
+    statePaths:
+    - Base Layer.Idle
+    - Base Layer.Walk
+    - Base Layer.Run
+    - Base Layer.Attack
+    - Base Layer.CastSpell
+    - Base Layer.TakeHit
+    - Base Layer.Die
+    - Base Layer.Victory
+    - Base Layer.DrinkPotion
+  - displayName: Vesper - NEW
+    group: 'Heroes: old vs new'
+    prefab: {fileID: 2464302212963280834, guid: 0ea933dbd7d765f43b38e91c21e47d12, type: 3}
+    modelChild: Warlock_Model
+    attachHeroWeapons: 0
+    heroClass: 9
+    note: Vili's Tripo sculpt baked high to low, own chained tome in the left hand
+      (master 2026-12-07).
+    stateNames:
+    - Idle
+    - Walk
+    - Run
+    - Attack
+    - CastSpell
+    - TakeHit
+    - Die
+    - Victory
+    - DrinkPotion
+    statePaths:
+    - Base Layer.Idle
+    - Base Layer.Walk
+    - Base Layer.Run
+    - Base Layer.Attack
+    - Base Layer.CastSpell
+    - Base Layer.TakeHit
+    - Base Layer.Die
+    - Base Layer.Victory
+    - Base Layer.DrinkPotion
   - displayName: Baldur the Smith
     group: NPCs
     prefab: {fileID: 8407242380456473719, guid: de1ca3d83d03ada4a81c88e2febeeb23, type: 3}

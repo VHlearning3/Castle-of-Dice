@@ -31,6 +31,7 @@ namespace CastleOfTheD20.Editor
             { "Cleric_Model", "Legacy_Maren" },
             { "Druid_Model", "Legacy_Wren" },
             { "Barbarian_Model", "Legacy_Grisa" },
+            { "Warlock_Model", "Legacy_Vesper" },
         };
 
         public static void Extract()
