@@ -52,7 +52,12 @@ namespace CastleOfTheD20.Tests.PlayMode
             Transform bow = Find(s.root, "Hammer_04_FlangedMace");
             Assert.IsNotNull(bow, "the mace under the hand");
             Assert.AreEqual("hand_r", bow.parent.name, "the mace sits in the right hand");
-            Assert.IsFalse(bow.gameObject.activeSelf, "the library mace is switched off: the model carries its own mace");
+            Assert.IsFalse(bow.gameObject.activeSelf, "the library mace is switched off: she carries her own mace");
+            Transform own = Find(s.root, "Maren_Mace");
+            Assert.IsNotNull(own, "her own mace");
+            Assert.AreEqual("hand_r", own.parent.name, "her own mace sits in the right hand");
+            Assert.IsTrue(own.gameObject.activeInHierarchy, "her own mace is shown");
+            bow = own;     // the grip checks below follow her own mace
             int tris = 0;
             foreach (SkinnedMeshRenderer smr in s.root.GetComponentsInChildren<SkinnedMeshRenderer>(true))
                 if (smr.gameObject.activeInHierarchy) tris += (int)(smr.sharedMesh.GetIndexCount(0) / 3);

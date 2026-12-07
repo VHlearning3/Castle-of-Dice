@@ -23,6 +23,8 @@ namespace CastleOfTheD20.Editor
         public const string Nrm = Dir + "/Maren_Normal_2k.png";
         public const string Mat = Dir + "/M_Cleric_Maren.mat";
         public const string HeroPrefab = "Assets/PREFABS/Players/Hero_Cleric_Maren.prefab";
+        public const string MaceFbx = Dir + "/Maren_Mace.fbx";
+        public const string MacePrefab = Dir + "/Maren_Mace.prefab";
 
         private static object Call(string name, params object[] args)
         {
@@ -78,11 +80,38 @@ namespace CastleOfTheD20.Editor
                       " missing scripts/refs: " + hero.GetComponentsInChildren<Animator>(true).Count(a => a.avatar == null));
             if (bow == null) throw new Exception("The mace lost its hand mount.");
 
-            // The new model carries its own flanged mace (skinned to hand_r, same atlas), so the library mace is switched off
-            // in both prefabs. It stays in place as an inactive child: nothing loses a reference.
+            // Her own flanged mace is a separate mesh (Maren_Mace.fbx, same atlas and material). Its vertices are in the same
+            // T-pose space as the body, so it is placed like Maren_Body under the model root and then parented to hand_r with
+            // the world pose kept. The library mace is switched off (kept as an inactive child: nothing loses a reference).
+            var mm = AssetImporter.GetAtPath(MaceFbx) as ModelImporter;
+            if (mm == null) throw new Exception("Missing FBX: " + MaceFbx);
+            mm.globalScale = mi.globalScale; mm.useFileScale = mi.useFileScale;
+            mm.animationType = ModelImporterAnimationType.None; mm.importAnimation = false;
+            mm.materialImportMode = ModelImporterMaterialImportMode.None;
+            mm.isReadable = false;
+            mm.SaveAndReimport();
+            GameObject maceTmp = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(MaceFbx));
+            foreach (MeshRenderer r in maceTmp.GetComponentsInChildren<MeshRenderer>(true)) r.sharedMaterial = mat;
+            PrefabUtility.UnpackPrefabInstance(maceTmp, PrefabUnpackMode.OutermostRoot, InteractionMode.AutomatedAction);
+            maceTmp.name = "Maren_Mace";
+            GameObject macePrefab = PrefabUtility.SaveAsPrefabAsset(maceTmp, MacePrefab);
+            UnityEngine.Object.DestroyImmediate(maceTmp);
+
             foreach (string path in new[] { HeroPrefab, "Assets/PREFABS/Players/PlayerHero.prefab" })
             {
                 GameObject root = PrefabUtility.LoadPrefabContents(path);
+                Transform rigT = root.GetComponentsInChildren<Transform>(true).First(t => t.name == "Maren_Rig");
+                Transform model = rigT.parent;
+                Transform bodyT = model.Find("Maren_Body");
+                Transform handR = rigT.GetComponentsInChildren<Transform>(true).First(t => t.name == "hand_r");
+                foreach (Transform old in handR.Cast<Transform>().Where(t => t.name == "Maren_Mace").ToList())
+                    UnityEngine.Object.DestroyImmediate(old.gameObject);
+                var mace = (GameObject)PrefabUtility.InstantiatePrefab(macePrefab, model);
+                mace.name = "Maren_Mace";
+                mace.transform.localPosition = bodyT.localPosition;
+                mace.transform.localRotation = bodyT.localRotation;
+                mace.transform.localScale = bodyT.localScale;
+                mace.transform.SetParent(handR, true);
                 int off = 0;
                 foreach (Transform t in root.GetComponentsInChildren<Transform>(true))
                 {
