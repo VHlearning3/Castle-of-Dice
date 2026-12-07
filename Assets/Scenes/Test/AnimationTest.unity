@@ -1017,7 +1017,7 @@ MonoBehaviour:
     modelChild: Cleric_Model
     attachHeroWeapons: 0
     heroClass: 4
-    note: Live model. A new Maren is being made; until it lands this is the old one.
+    note: New Sister Maren with her own mace (master 2026-12-07).
     stateNames:
     - Idle
     - Walk
