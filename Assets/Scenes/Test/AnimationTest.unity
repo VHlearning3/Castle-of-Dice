@@ -909,8 +909,7 @@ MonoBehaviour:
     modelChild: Ranger_Model
     attachHeroWeapons: 0
     heroClass: 5
-    note: Live model. The ranger elf is on branch claude/ranger-elf; until it is
-      merged this is the old one.
+    note: The ranger elf (master 2026-12-07).
     stateNames:
     - Idle
     - Walk
@@ -964,8 +963,7 @@ MonoBehaviour:
     modelChild: Bard_Model
     attachHeroWeapons: 0
     heroClass: 7
-    note: Live model. The web bard is on branch claude/bard-webmodel; until it is
-      merged this is the old one.
+    note: Gemini's web bard with the lute (master 2026-12-07).
     stateNames:
     - Idle
     - Walk

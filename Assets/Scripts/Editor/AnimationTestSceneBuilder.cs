@@ -61,9 +61,9 @@ namespace CastleOfTheD20.Editor
             new Def { name = "Bram - OLD", group = Compare, path = Legacy + "Legacy_Bram.prefab", heroClass = CharacterClassType.Pirate, note = "Model and blunderbuss before the web remodel." },
             new Def { name = "Bram - NEW", group = Compare, path = PlayerHero, child = "Pirate_Model", heroClass = CharacterClassType.Pirate, note = "Baked from the 70k high poly (master 2026-12-06)." },
             new Def { name = "Kestrel - OLD", group = Compare, path = Legacy + "Legacy_Kestrel.prefab", heroClass = CharacterClassType.Ranger, note = "Gemini's UBC ranger." },
-            new Def { name = "Kestrel - NEW", group = Compare, path = PlayerHero, child = "Ranger_Model", heroClass = CharacterClassType.Ranger, note = "Live model. The ranger elf is on branch claude/ranger-elf; until it is merged this is the old one." },
+            new Def { name = "Kestrel - NEW", group = Compare, path = PlayerHero, child = "Ranger_Model", heroClass = CharacterClassType.Ranger, note = "The ranger elf (master 2026-12-07)." },
             new Def { name = "Fennick - OLD", group = Compare, path = Legacy + "Legacy_Fennick.prefab", heroClass = CharacterClassType.Bard, note = "Gemini's UBC bard." },
-            new Def { name = "Fennick - NEW", group = Compare, path = PlayerHero, child = "Bard_Model", heroClass = CharacterClassType.Bard, note = "Live model. The web bard is on branch claude/bard-webmodel; until it is merged this is the old one." },
+            new Def { name = "Fennick - NEW", group = Compare, path = PlayerHero, child = "Bard_Model", heroClass = CharacterClassType.Bard, note = "Gemini's web bard with the lute (master 2026-12-07)." },
             new Def { name = "Maren - OLD", group = Compare, path = Legacy + "Legacy_Maren.prefab", heroClass = CharacterClassType.Cleric, note = "Gemini's UBC cleric." },
             new Def { name = "Maren - NEW", group = Compare, path = PlayerHero, child = "Cleric_Model", heroClass = CharacterClassType.Cleric, note = "Live model. A new Maren is being made; until it lands this is the old one." },
 
