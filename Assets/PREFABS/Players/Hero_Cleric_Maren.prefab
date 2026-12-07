@@ -76,6 +76,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Hammer_04_FlangedMace
       objectReference: {fileID: 0}
+    - target: {fileID: 4490432019344524087, guid: f6e267ad28a362b41a9c32258a568ed8, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 5272949061452347679, guid: f6e267ad28a362b41a9c32258a568ed8, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.85

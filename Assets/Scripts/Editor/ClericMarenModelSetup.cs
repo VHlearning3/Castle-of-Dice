@@ -77,6 +77,28 @@ namespace CastleOfTheD20.Editor
             Debug.Log("[ClericMarenModelSetup] mace parent in Hero_Cleric_Maren: " + (bow ? bow.parent.name : "MISSING") +
                       " missing scripts/refs: " + hero.GetComponentsInChildren<Animator>(true).Count(a => a.avatar == null));
             if (bow == null) throw new Exception("The mace lost its hand mount.");
+
+            // The new model carries its own flanged mace (skinned to hand_r, same atlas), so the library mace is switched off
+            // in both prefabs. It stays in place as an inactive child: nothing loses a reference.
+            foreach (string path in new[] { HeroPrefab, "Assets/PREFABS/Players/PlayerHero.prefab" })
+            {
+                GameObject root = PrefabUtility.LoadPrefabContents(path);
+                int off = 0;
+                foreach (Transform t in root.GetComponentsInChildren<Transform>(true))
+                {
+                    if (!t.name.StartsWith("Hammer_04_FlangedMace") || t.parent == null || t.parent.name != "hand_r") continue;
+                    Transform up = t;
+                    bool maren = false;
+                    while (up != null) { if (up.name == "Maren_Rig") maren = true; up = up.parent; }
+                    if (!maren) continue;
+                    if (t.gameObject.activeSelf) t.gameObject.SetActive(false);
+                    off++;
+                }
+                PrefabUtility.SaveAsPrefabAsset(root, path);
+                PrefabUtility.UnloadPrefabContents(root);
+                Debug.Log("[ClericMarenModelSetup] library mace switched off in " + path + ": " + off);
+                if (off != 1) throw new Exception("Expected exactly one library mace under Maren's hand_r in " + path + ", found " + off);
+            }
         }
     }
 }
