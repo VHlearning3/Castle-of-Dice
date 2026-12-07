@@ -48,7 +48,7 @@ namespace CastleOfTheD20.Tests
             "Assets/PREFABS/Players/Hero_Warlock_Vesper.prefab",
             "Assets/Characters/Heroes/Warlock_Vesper/Warlock_Vesper.fbx",
             "Assets/Characters/Animators/Hero_Warlock_Vesper_Animator.controller",
-            "Book_02_ArcaneTome", 9000)]
+            "Book_02_ArcaneTome", 13000)]   // Tripo sculpt baked high to low 2026-12-07: 12.5k body, Vili's target 10-15k with the tome
         [TestCase(
             "Assets/PREFABS/Players/Hero_Pirate_Bram.prefab",
             "Assets/Characters/Heroes/Pirate_Bram/Pirate_Bram.fbx",
