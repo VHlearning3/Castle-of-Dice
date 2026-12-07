@@ -44,6 +44,7 @@ namespace CastleOfTheD20.Tests.PlayMode
             Assert.GreaterOrEqual(count, 2, "No compare row on the bench.");
             Assert.AreEqual(0, count % 2, "Compare entries must come in old/new pairs.");
 
+            string problems = "";
             string report = "[HeroCompare]";
             for (int p = 0; p < count / 2; p++)
             {
@@ -56,8 +57,12 @@ namespace CastleOfTheD20.Tests.PlayMode
                 Assert.Greater(oldS.stateHashes.Length, 0, oldS.entry.displayName + " has no baked states.");
                 Mesh oldMesh = MainMesh(oldS.root), newMesh = MainMesh(newS.root);
                 foreach (AnimationTestBench.Station st in new[] { oldS, newS })
-                    Assert.Less(new Vector2(st.bounds.center.x, st.bounds.center.z).magnitude, 0.8f,
-                        st.entry.displayName + " stands away from its station.");
+                {
+                    Vector3 off = BodyCenter(st.root) - st.root.position;
+                    // Collected and asserted after the screenshots, so a bad station can still be looked at
+                    if (new Vector2(off.x, off.z).magnitude >= 0.8f)
+                        problems += "\n" + st.entry.displayName + " stands away from its station (" + off + ").";
+                }
                 Assert.IsNotNull(oldMesh, oldS.entry.displayName + " has no skinned mesh.");
                 Assert.IsNotNull(newMesh, newS.entry.displayName + " has no skinned mesh.");
                 report += $"\n  {oldS.entry.displayName}: {oldMesh.name} {Tris(oldMesh)} tris | {newS.entry.displayName}: {newMesh.name} {Tris(newMesh)} tris";
@@ -92,10 +97,24 @@ namespace CastleOfTheD20.Tests.PlayMode
                     yield return Capture(bench.viewCamera, Path.Combine(dir, "HeroCompare_" + name + ".png"), 1200, 1000);
                 }
             }
+            Assert.IsEmpty(problems, problems);
 #else
             Assert.Ignore("Editor only.");
             yield break;
 #endif
+        }
+
+        /// <summary>Centre of the skinned body only (a long weapon would pull the full bounds sideways).</summary>
+        private static Vector3 BodyCenter(Transform root)
+        {
+            Bounds b = default;
+            bool any = false;
+            foreach (SkinnedMeshRenderer r in root.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                if (!any) { b = r.bounds; any = true; }
+                else b.Encapsulate(r.bounds);
+            }
+            return any ? b.center : root.position;
         }
 
         private static Mesh MainMesh(Transform root)

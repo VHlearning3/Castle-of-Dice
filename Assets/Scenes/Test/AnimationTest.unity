@@ -1092,14 +1092,13 @@ MonoBehaviour:
     - Base Layer.Die
     - Base Layer.Victory
     - Base Layer.DrinkPotion
-  - displayName: Grisa (hero) - OLD
+  - displayName: Grisa - OLD
     group: 'Heroes: old vs new'
-    prefab: {fileID: 2464302212963280834, guid: 0ea933dbd7d765f43b38e91c21e47d12, type: 3}
-    modelChild: Barbarian_Model
+    prefab: {fileID: 39667507902397543, guid: 1044f0ba092be4243aa75183cc8edb57, type: 3}
+    modelChild: 
     attachHeroWeapons: 0
     heroClass: 6
-    note: 'The barbarian hero as she is in the game. Not replaced: shown next to
-      the new orc for scale and style.'
+    note: Gemini's UBC orc woman, the barbarian hero until 2026-12-07.
     stateNames:
     - Idle
     - Walk
@@ -1120,14 +1119,14 @@ MonoBehaviour:
     - Base Layer.Die
     - Base Layer.Victory
     - Base Layer.DrinkPotion
-  - displayName: Orc Barbarian - NEW
+  - displayName: Grisa - NEW
     group: 'Heroes: old vs new'
-    prefab: {fileID: 1920582861513507136, guid: a4cda76ca164bc74aae97f998cdeed44, type: 3}
-    modelChild: 
+    prefab: {fileID: 2464302212963280834, guid: 0ea933dbd7d765f43b38e91c21e47d12, type: 3}
+    modelChild: Barbarian_Model
     attachHeroWeapons: 0
-    heroClass: 0
-    note: New male orc (UBC Superhero_Male base, master 2026-12-07). Separate enemy
-      model, role not decided; it does not replace Grisa.
+    heroClass: 6
+    note: The big male Orc Barbarian on the barbarian hero's controller (OrcHeroSwap,
+      2026-12-07).
     stateNames:
     - Idle
     - Walk
