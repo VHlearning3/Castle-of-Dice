@@ -1125,8 +1125,8 @@ MonoBehaviour:
     modelChild: Barbarian_Model
     attachHeroWeapons: 0
     heroClass: 6
-    note: The big male Orc Barbarian on the barbarian hero's controller (OrcHeroSwap,
-      2026-12-07).
+    note: 'The Orc Warrior: Vili''s Tripo sculpt baked high to low, own axe (OrcWarriorHeroSetup,
+      2026-12-07).'
     stateNames:
     - Idle
     - Walk

@@ -70,7 +70,7 @@ namespace CastleOfTheD20.Editor
             new Def { name = "Wren - OLD", group = Compare, path = Legacy + "Legacy_Wren.prefab", heroClass = CharacterClassType.Druid, note = "Gemini's UBC druid with the library antler staff." },
             new Def { name = "Wren - NEW", group = Compare, path = PlayerHero, child = "Druid_Model", heroClass = CharacterClassType.Druid, note = "New Wren with her own antler staff (master 2026-12-07)." },
             new Def { name = "Grisa - OLD", group = Compare, path = Legacy + "Legacy_Grisa.prefab", heroClass = CharacterClassType.Barbarian, note = "Gemini's UBC orc woman, the barbarian hero until 2026-12-07." },
-            new Def { name = "Grisa - NEW", group = Compare, path = PlayerHero, child = "Barbarian_Model", heroClass = CharacterClassType.Barbarian, note = "The big male Orc Barbarian on the barbarian hero's controller (OrcHeroSwap, 2026-12-07)." },
+            new Def { name = "Grisa - NEW", group = Compare, path = PlayerHero, child = "Barbarian_Model", heroClass = CharacterClassType.Barbarian, note = "The Orc Warrior: Vili's Tripo sculpt baked high to low, own axe (OrcWarriorHeroSetup, 2026-12-07)." },
             new Def { name = "Vesper - OLD", group = Compare, path = Legacy + "Legacy_Vesper.prefab", heroClass = CharacterClassType.Warlock, note = "Gemini's UBC warlock with the library tome in the right hand." },
             new Def { name = "Vesper - NEW", group = Compare, path = PlayerHero, child = "Warlock_Model", heroClass = CharacterClassType.Warlock, note = "Vili's Tripo sculpt baked high to low, own chained tome in the left hand (master 2026-12-07)." },
 
