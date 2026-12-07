@@ -1038,6 +1038,60 @@ MonoBehaviour:
     - Base Layer.Die
     - Base Layer.Victory
     - Base Layer.DrinkPotion
+  - displayName: Wren - OLD
+    group: 'Heroes: old vs new'
+    prefab: {fileID: 7995155165285245134, guid: 406ac51a3d3aa1d41a0fce9207578c92, type: 3}
+    modelChild: 
+    attachHeroWeapons: 0
+    heroClass: 8
+    note: Gemini's UBC druid with the library antler staff.
+    stateNames:
+    - Idle
+    - Walk
+    - Run
+    - Attack
+    - CastSpell
+    - TakeHit
+    - Die
+    - Victory
+    - DrinkPotion
+    statePaths:
+    - Base Layer.Idle
+    - Base Layer.Walk
+    - Base Layer.Run
+    - Base Layer.Attack
+    - Base Layer.CastSpell
+    - Base Layer.TakeHit
+    - Base Layer.Die
+    - Base Layer.Victory
+    - Base Layer.DrinkPotion
+  - displayName: Wren - NEW
+    group: 'Heroes: old vs new'
+    prefab: {fileID: 2464302212963280834, guid: 0ea933dbd7d765f43b38e91c21e47d12, type: 3}
+    modelChild: Druid_Model
+    attachHeroWeapons: 0
+    heroClass: 8
+    note: New Wren with her own antler staff (master 2026-12-07).
+    stateNames:
+    - Idle
+    - Walk
+    - Run
+    - Attack
+    - CastSpell
+    - TakeHit
+    - Die
+    - Victory
+    - DrinkPotion
+    statePaths:
+    - Base Layer.Idle
+    - Base Layer.Walk
+    - Base Layer.Run
+    - Base Layer.Attack
+    - Base Layer.CastSpell
+    - Base Layer.TakeHit
+    - Base Layer.Die
+    - Base Layer.Victory
+    - Base Layer.DrinkPotion
   - displayName: Grisa (hero) - OLD
     group: 'Heroes: old vs new'
     prefab: {fileID: 2464302212963280834, guid: 0ea933dbd7d765f43b38e91c21e47d12, type: 3}

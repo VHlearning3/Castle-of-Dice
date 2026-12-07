@@ -12,7 +12,7 @@ namespace CastleOfTheD20.Editor
     /// Assets/Art/_Legacy/Heroes holds the hero models as they were before the December 2026 remodels,
     /// copied from git history with fresh GUIDs (so replacing a model in place never touches them).
     /// <see cref="Extract"/> cuts each hero's model child out of a remapped PlayerHero snapshot
-    /// (_PlayerHero_Snapshot.prefab) into its own Legacy_*.prefab and then deletes the snapshot.
+    /// (_PlayerHero_Snapshot.prefab, taken just before that hero's remodel) into its own Legacy_*.prefab and then deletes the snapshot.
     /// Nothing here is in Build Settings or Resources, so none of it reaches the WebGL build.
     /// Batch: -executeMethod CastleOfTheD20.Editor.LegacyHeroModels.Extract
     /// </summary>
@@ -29,6 +29,7 @@ namespace CastleOfTheD20.Editor
             { "Ranger_Model", "Legacy_Kestrel" },
             { "Bard_Model", "Legacy_Fennick" },
             { "Cleric_Model", "Legacy_Maren" },
+            { "Druid_Model", "Legacy_Wren" },
         };
 
         public static void Extract()
@@ -45,6 +46,12 @@ namespace CastleOfTheD20.Editor
             {
                 string child = Models[i, 0];
                 string outPath = Folder + "/" + Models[i, 1] + ".prefab";
+                // A legacy prefab is frozen once made: a later snapshot would already hold the remodels
+                if (AssetDatabase.LoadAssetAtPath<GameObject>(outPath) != null)
+                {
+                    Debug.Log($"[LegacyHeroModels] {outPath} exists, kept.");
+                    continue;
+                }
                 GameObject root = (GameObject)PrefabUtility.InstantiatePrefab(snapshot);
                 PrefabUtility.UnpackPrefabInstance(root, PrefabUnpackMode.OutermostRoot, InteractionMode.AutomatedAction);
                 Transform model = FindDeep(root.transform, child);
