@@ -281,6 +281,7 @@ namespace CastleOfTheD20.DevTools
                 {
                     Component c = all[i];
                     if (c == null || c is Transform || c is Animator) continue;
+                    if (c is CastleOfTheD20.Combat.BowString) continue;   // purely visual: draws the bowstring from the Animator
                     bool strip = c is Behaviour || c is Collider || c is Rigidbody;
                     if (!strip || IsRequiredByOther(c)) continue;
                     DestroyImmediate(c);

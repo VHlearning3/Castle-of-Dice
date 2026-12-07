@@ -49,13 +49,17 @@ namespace CastleOfTheD20.Tests.PlayMode
 
             Transform head = Find(s.root, "Head"), handR = Find(s.root, "hand_r"), handL = Find(s.root, "hand_l");
             Transform footL = Find(s.root, "foot_l"), footR = Find(s.root, "foot_r"), pelvis = Find(s.root, "pelvis");
-            Transform bow = Find(s.root, "Bow_01_Longbow");
+            Transform bow = Find(s.root, "Kestrel_Bow");
             Assert.IsNotNull(bow, "the bow under the hand");
+            Assert.IsTrue(bow.gameObject.activeInHierarchy, "her own bow is the one shown");
             Assert.AreEqual("hand_l", bow.parent.name, "the bow sits in the left hand");
+            CastleOfTheD20.Combat.BowString bowString = bow.GetComponentInChildren<CastleOfTheD20.Combat.BowString>();
+            Assert.IsNotNull(bowString, "the bow has its string");
+            float maxDraw = 0f;
             int tris = 0;
             foreach (SkinnedMeshRenderer smr in s.root.GetComponentsInChildren<SkinnedMeshRenderer>(true))
                 if (smr.gameObject.activeInHierarchy) tris += (int)(smr.sharedMesh.GetIndexCount(0) / 3);
-            Assert.Less(tris, 9000, "web model budget");
+            Assert.Less(tris, 13000, "web model budget");
 
             string dir = Environment.GetEnvironmentVariable("RANGER_BENCH_DIR");
             string only = Environment.GetEnvironmentVariable("RANGER_BENCH_STATES");   // optional: "Attack,Idle"
@@ -124,6 +128,9 @@ namespace CastleOfTheD20.Tests.PlayMode
                     minFoot = Mathf.Min(minFoot, lowFoot); maxFoot = Mathf.Max(maxFoot, lowFoot);
                     minHead = Mathf.Min(minHead, head.position.y - ground);
                     Assert.AreEqual(gripLocal, bow.localPosition.magnitude, 1e-4f, "the bow moved in the hand");
+                    yield return null;   // BowString.LateUpdate reads the BowDraw curve of this frame
+                    if (state == "Attack") maxDraw = Mathf.Max(maxDraw, bowString.Draw);
+                    else Assert.AreEqual(0f, bowString.Draw, 1e-3f, "the string is only drawn in the shot (" + state + ")");
                     if (shots)
                     {
                         Vector3 c = new Vector3(s.root.position.x, ground + bodyH * viewCentre, s.root.position.z);
@@ -152,7 +159,10 @@ namespace CastleOfTheD20.Tests.PlayMode
             float again = (head.position - idleHead).magnitude + (handR.position - idleHand).magnitude;
             rep.AppendLine("  control Idle t0 again: " + F(again));
             Assert.Less(again, 0.01f, "control: Idle t=0 should repeat exactly");
+            rep.AppendLine("  string max draw in Attack: " + F(maxDraw));
             Debug.Log(rep.ToString());
+            if (string.IsNullOrEmpty(only) || Array.IndexOf(only.Split(','), "Attack") >= 0)
+                Assert.Greater(maxDraw, 0.9f, "the shot pulls the string to the draw hand");
             if (shots) File.WriteAllText(Path.Combine(dir, "report.txt"), rep.ToString());
 
             an.speed = 1f;

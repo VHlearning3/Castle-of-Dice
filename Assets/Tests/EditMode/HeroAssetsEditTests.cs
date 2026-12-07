@@ -28,7 +28,7 @@ namespace CastleOfTheD20.Tests
             "Assets/PREFABS/Players/Hero_Ranger_Kestrel.prefab",
             "Assets/Characters/Heroes/Ranger_Kestrel/Ranger_Kestrel.fbx",
             "Assets/Characters/Animators/Hero_Ranger_Kestrel_Animator.controller",
-            "Bow_01_Longbow", 9000)]
+            "Bow_01_Longbow", 13000)]   // Tripo sculpt baked high to low 2026-12-07: 11.8k body + 0.8k bow
         [TestCase(
             "Assets/PREFABS/Players/Hero_Barbarian_Grisa.prefab",
             "Assets/Characters/Heroes/Barbarian_Grisa/Barbarian_Grisa.fbx",
