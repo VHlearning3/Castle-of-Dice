@@ -16,7 +16,7 @@ MonoBehaviour:
   - heroClass: 1
     weaponPrefab: {fileID: 8128824161302026255, guid: 0de5d746c0b8ebc44bdccdfde7a64834, type: 3}
     boneName: hand_r
-    localPosition: {x: 0.028963987, y: -0.029317815, z: -0.41371042}
+    localPosition: {x: 0.023749456, y: -0.05650628, z: -0.40659744}
     localRotation: {x: 0.43850887, y: 0.5547001, z: 0.42621312, w: 0.56423426}
     localScale: {x: 1.4110714, y: 1.4110712, z: 1.4110726}
   - heroClass: 2

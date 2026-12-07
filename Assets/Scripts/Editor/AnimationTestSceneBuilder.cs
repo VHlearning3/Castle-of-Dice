@@ -56,8 +56,8 @@ namespace CastleOfTheD20.Editor
             // NPCs
             // Old vs new hero models, in pairs (old first). Old = frozen copy in Assets/Art/_Legacy/Heroes
             // (see LegacyHeroModels), new = the live PlayerHero model. Add a pair when a hero is remodelled.
-            new Def { name = "Elisa - OLD", group = Compare, path = Legacy + "Legacy_Elisa.prefab", heroClass = CharacterClassType.Mage, note = "UBC model of 2026-11-30, before Gemini's web model. Staff not attached (the mount is set up for the new model)." },
-            new Def { name = "Elisa - NEW", group = Compare, path = PlayerHero, child = "Mage_Model", weapons = true, heroClass = CharacterClassType.Mage, note = "Gemini's web model (master 2026-12-06)." },
+            new Def { name = "Elisa - OLD", group = Compare, path = Legacy + "Legacy_Elisa_Web.prefab", heroClass = CharacterClassType.Mage, note = "Gemini's web model (2026-12-06 to 2026-12-07), staff saved in her hand. The UBC model before it is still Legacy_Elisa.prefab." },
+            new Def { name = "Elisa - NEW", group = Compare, path = PlayerHero, child = "Mage_Model", weapons = true, heroClass = CharacterClassType.Mage, note = "Tripo sculpt baked to 12.6k, own face texture (2026-12-07)." },
             new Def { name = "Bram - OLD", group = Compare, path = Legacy + "Legacy_Bram.prefab", heroClass = CharacterClassType.Pirate, note = "Model and blunderbuss before the web remodel." },
             new Def { name = "Bram - NEW", group = Compare, path = PlayerHero, child = "Pirate_Model", heroClass = CharacterClassType.Pirate, note = "Baked from the 70k high poly (master 2026-12-06)." },
             new Def { name = "Kestrel - OLD", group = Compare, path = Legacy + "Legacy_Kestrel.prefab", heroClass = CharacterClassType.Ranger, note = "Gemini's UBC ranger." },

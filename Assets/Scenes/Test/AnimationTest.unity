@@ -749,12 +749,12 @@ MonoBehaviour:
     - Base Layer.DrinkPotion
   - displayName: Elisa - OLD
     group: 'Heroes: old vs new'
-    prefab: {fileID: 2496117929964961473, guid: 8e380e5868350044aa5ef7d746f60e22, type: 3}
+    prefab: {fileID: 7255571921578199364, guid: a8e68c4db0a3b2842a2c192d69776583, type: 3}
     modelChild: 
     attachHeroWeapons: 0
     heroClass: 1
-    note: UBC model of 2026-11-30, before Gemini's web model. Staff not attached
-      (the mount is set up for the new model).
+    note: Gemini's web model (2026-12-06 to 2026-12-07), staff saved in her hand.
+      The UBC model before it is still Legacy_Elisa.prefab.
     stateNames:
     - Idle
     - Walk
@@ -789,7 +789,7 @@ MonoBehaviour:
     modelChild: Mage_Model
     attachHeroWeapons: 1
     heroClass: 1
-    note: Gemini's web model (master 2026-12-06).
+    note: Tripo sculpt baked to 12.6k, own face texture (2026-12-07).
     stateNames:
     - Idle
     - Walk
