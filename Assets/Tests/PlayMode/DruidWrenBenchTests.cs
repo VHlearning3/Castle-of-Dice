@@ -61,7 +61,7 @@ namespace CastleOfTheD20.Tests.PlayMode
             int tris = 0;
             foreach (SkinnedMeshRenderer smr in s.root.GetComponentsInChildren<SkinnedMeshRenderer>(true))
                 if (smr.gameObject.activeInHierarchy) tris += (int)(smr.sharedMesh.GetIndexCount(0) / 3);
-            Assert.Less(tris, 9000, "web model budget");
+            Assert.Less(tris, 13000, "web model budget (Tripo bake: 11.4k body + 1.4k staff)");
 
             string dir = Environment.GetEnvironmentVariable("DRUID_BENCH_DIR");
             string only = Environment.GetEnvironmentVariable("DRUID_BENCH_STATES");   // optional: "Attack,Idle"

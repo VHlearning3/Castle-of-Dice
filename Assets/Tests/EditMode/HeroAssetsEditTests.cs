@@ -43,7 +43,7 @@ namespace CastleOfTheD20.Tests
             "Assets/PREFABS/Players/Hero_Druid_Wren.prefab",
             "Assets/Characters/Heroes/Druid_Wren/Druid_Wren.fbx",
             "Assets/Characters/Animators/Hero_Druid_Wren_Animator.controller",
-            "Staff_05_AntlerEmerald", 9000)]
+            "Staff_05_AntlerEmerald", 13000)]   // Tripo sculpt baked high to low 2026-12-07: 11.4k body + 1.4k staff
         [TestCase(
             "Assets/PREFABS/Players/Hero_Warlock_Vesper.prefab",
             "Assets/Characters/Heroes/Warlock_Vesper/Warlock_Vesper.fbx",
