@@ -747,6 +747,299 @@ MonoBehaviour:
     - Base Layer.Die
     - Base Layer.Victory
     - Base Layer.DrinkPotion
+  - displayName: Elisa - OLD
+    group: 'Heroes: old vs new'
+    prefab: {fileID: 2496117929964961473, guid: 8e380e5868350044aa5ef7d746f60e22, type: 3}
+    modelChild: 
+    attachHeroWeapons: 0
+    heroClass: 1
+    note: UBC model of 2026-11-30, before Gemini's web model. Staff not attached
+      (the mount is set up for the new model).
+    stateNames:
+    - Idle
+    - Walk
+    - Run
+    - TakeHit
+    - DrinkPotion
+    - mage_fireball
+    - mage_frostbite
+    - mage_mana_shield
+    - mage_blink
+    - mage_arcane_chains
+    - Attack
+    - Die
+    - Victory
+    statePaths:
+    - Base Layer.Idle
+    - Base Layer.Walk
+    - Base Layer.Run
+    - Base Layer.TakeHit
+    - Base Layer.DrinkPotion
+    - Base Layer.mage_fireball
+    - Base Layer.mage_frostbite
+    - Base Layer.mage_mana_shield
+    - Base Layer.mage_blink
+    - Base Layer.mage_arcane_chains
+    - Base Layer.Attack
+    - Base Layer.Die
+    - Base Layer.Victory
+  - displayName: Elisa - NEW
+    group: 'Heroes: old vs new'
+    prefab: {fileID: 2464302212963280834, guid: 0ea933dbd7d765f43b38e91c21e47d12, type: 3}
+    modelChild: Mage_Model
+    attachHeroWeapons: 1
+    heroClass: 1
+    note: Gemini's web model (master 2026-12-06).
+    stateNames:
+    - Idle
+    - Walk
+    - Run
+    - TakeHit
+    - DrinkPotion
+    - mage_fireball
+    - mage_frostbite
+    - mage_mana_shield
+    - mage_blink
+    - mage_arcane_chains
+    - Attack
+    - Die
+    - Victory
+    statePaths:
+    - Base Layer.Idle
+    - Base Layer.Walk
+    - Base Layer.Run
+    - Base Layer.TakeHit
+    - Base Layer.DrinkPotion
+    - Base Layer.mage_fireball
+    - Base Layer.mage_frostbite
+    - Base Layer.mage_mana_shield
+    - Base Layer.mage_blink
+    - Base Layer.mage_arcane_chains
+    - Base Layer.Attack
+    - Base Layer.Die
+    - Base Layer.Victory
+  - displayName: Bram - OLD
+    group: 'Heroes: old vs new'
+    prefab: {fileID: 2778004802314123196, guid: 1b9696d80fc367e46a7b46b0cb4652c9, type: 3}
+    modelChild: 
+    attachHeroWeapons: 0
+    heroClass: 3
+    note: Model and blunderbuss before the web remodel.
+    stateNames:
+    - Idle
+    - Walk
+    - Run
+    - Attack
+    - CastSpell
+    - TakeHit
+    - Die
+    - Victory
+    - DrinkPotion
+    - PowderKeg
+    statePaths:
+    - Base Layer.Idle
+    - Base Layer.Walk
+    - Base Layer.Run
+    - Base Layer.Attack
+    - Base Layer.CastSpell
+    - Base Layer.TakeHit
+    - Base Layer.Die
+    - Base Layer.Victory
+    - Base Layer.DrinkPotion
+    - Base Layer.PowderKeg
+  - displayName: Bram - NEW
+    group: 'Heroes: old vs new'
+    prefab: {fileID: 2464302212963280834, guid: 0ea933dbd7d765f43b38e91c21e47d12, type: 3}
+    modelChild: Pirate_Model
+    attachHeroWeapons: 0
+    heroClass: 3
+    note: Baked from the 70k high poly (master 2026-12-06).
+    stateNames:
+    - Idle
+    - Walk
+    - Run
+    - Attack
+    - CastSpell
+    - TakeHit
+    - Die
+    - Victory
+    - DrinkPotion
+    - PowderKeg
+    statePaths:
+    - Base Layer.Idle
+    - Base Layer.Walk
+    - Base Layer.Run
+    - Base Layer.Attack
+    - Base Layer.CastSpell
+    - Base Layer.TakeHit
+    - Base Layer.Die
+    - Base Layer.Victory
+    - Base Layer.DrinkPotion
+    - Base Layer.PowderKeg
+  - displayName: Kestrel - OLD
+    group: 'Heroes: old vs new'
+    prefab: {fileID: 4617873040408454347, guid: 81e71d7a5fec1d34cb0dcdf57002aeb5, type: 3}
+    modelChild: 
+    attachHeroWeapons: 0
+    heroClass: 5
+    note: Gemini's UBC ranger.
+    stateNames:
+    - Idle
+    - Walk
+    - Run
+    - Attack
+    - CastSpell
+    - TakeHit
+    - Die
+    - Victory
+    - DrinkPotion
+    statePaths:
+    - Base Layer.Idle
+    - Base Layer.Walk
+    - Base Layer.Run
+    - Base Layer.Attack
+    - Base Layer.CastSpell
+    - Base Layer.TakeHit
+    - Base Layer.Die
+    - Base Layer.Victory
+    - Base Layer.DrinkPotion
+  - displayName: Kestrel - NEW
+    group: 'Heroes: old vs new'
+    prefab: {fileID: 2464302212963280834, guid: 0ea933dbd7d765f43b38e91c21e47d12, type: 3}
+    modelChild: Ranger_Model
+    attachHeroWeapons: 0
+    heroClass: 5
+    note: Live model. The ranger elf is on branch claude/ranger-elf; until it is
+      merged this is the old one.
+    stateNames:
+    - Idle
+    - Walk
+    - Run
+    - Attack
+    - CastSpell
+    - TakeHit
+    - Die
+    - Victory
+    - DrinkPotion
+    statePaths:
+    - Base Layer.Idle
+    - Base Layer.Walk
+    - Base Layer.Run
+    - Base Layer.Attack
+    - Base Layer.CastSpell
+    - Base Layer.TakeHit
+    - Base Layer.Die
+    - Base Layer.Victory
+    - Base Layer.DrinkPotion
+  - displayName: Fennick - OLD
+    group: 'Heroes: old vs new'
+    prefab: {fileID: 743142880673900146, guid: d8913611f542f344e88da52dfd9452e4, type: 3}
+    modelChild: 
+    attachHeroWeapons: 0
+    heroClass: 7
+    note: Gemini's UBC bard.
+    stateNames:
+    - Idle
+    - Walk
+    - Run
+    - Attack
+    - CastSpell
+    - TakeHit
+    - Die
+    - Victory
+    - DrinkPotion
+    statePaths:
+    - Base Layer.Idle
+    - Base Layer.Walk
+    - Base Layer.Run
+    - Base Layer.Attack
+    - Base Layer.CastSpell
+    - Base Layer.TakeHit
+    - Base Layer.Die
+    - Base Layer.Victory
+    - Base Layer.DrinkPotion
+  - displayName: Fennick - NEW
+    group: 'Heroes: old vs new'
+    prefab: {fileID: 2464302212963280834, guid: 0ea933dbd7d765f43b38e91c21e47d12, type: 3}
+    modelChild: Bard_Model
+    attachHeroWeapons: 0
+    heroClass: 7
+    note: Live model. The web bard is on branch claude/bard-webmodel; until it is
+      merged this is the old one.
+    stateNames:
+    - Idle
+    - Walk
+    - Run
+    - Attack
+    - CastSpell
+    - TakeHit
+    - Die
+    - Victory
+    - DrinkPotion
+    statePaths:
+    - Base Layer.Idle
+    - Base Layer.Walk
+    - Base Layer.Run
+    - Base Layer.Attack
+    - Base Layer.CastSpell
+    - Base Layer.TakeHit
+    - Base Layer.Die
+    - Base Layer.Victory
+    - Base Layer.DrinkPotion
+  - displayName: Maren - OLD
+    group: 'Heroes: old vs new'
+    prefab: {fileID: 4851046658489391722, guid: 12a04b3800ec4de4386ad1996659a029, type: 3}
+    modelChild: 
+    attachHeroWeapons: 0
+    heroClass: 4
+    note: Gemini's UBC cleric.
+    stateNames:
+    - Idle
+    - Walk
+    - Run
+    - Attack
+    - CastSpell
+    - TakeHit
+    - Die
+    - Victory
+    - DrinkPotion
+    statePaths:
+    - Base Layer.Idle
+    - Base Layer.Walk
+    - Base Layer.Run
+    - Base Layer.Attack
+    - Base Layer.CastSpell
+    - Base Layer.TakeHit
+    - Base Layer.Die
+    - Base Layer.Victory
+    - Base Layer.DrinkPotion
+  - displayName: Maren - NEW
+    group: 'Heroes: old vs new'
+    prefab: {fileID: 2464302212963280834, guid: 0ea933dbd7d765f43b38e91c21e47d12, type: 3}
+    modelChild: Cleric_Model
+    attachHeroWeapons: 0
+    heroClass: 4
+    note: Live model. A new Maren is being made; until it lands this is the old one.
+    stateNames:
+    - Idle
+    - Walk
+    - Run
+    - Attack
+    - CastSpell
+    - TakeHit
+    - Die
+    - Victory
+    - DrinkPotion
+    statePaths:
+    - Base Layer.Idle
+    - Base Layer.Walk
+    - Base Layer.Run
+    - Base Layer.Attack
+    - Base Layer.CastSpell
+    - Base Layer.TakeHit
+    - Base Layer.Die
+    - Base Layer.Victory
+    - Base Layer.DrinkPotion
   - displayName: Baldur the Smith
     group: NPCs
     prefab: {fileID: 8407242380456473719, guid: de1ca3d83d03ada4a81c88e2febeeb23, type: 3}

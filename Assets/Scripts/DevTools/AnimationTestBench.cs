@@ -70,7 +70,14 @@ namespace CastleOfTheD20.DevTools
         [Tooltip("Gap between characters in a row, in metres.")]
         public float gap = 1.0f;
 
-        private static readonly string[] GroupOrder = { "Heroes", "NPCs", "Enemies", "Bosses" };
+        /// <summary>
+        /// Old and new model of each remodelled hero, listed in pairs (old first). The old ones are frozen
+        /// copies in Assets/Art/_Legacy/Heroes; the new ones are the live PlayerHero models, so a model that
+        /// lands in master shows up here by itself.
+        /// </summary>
+        public const string CompareGroup = "Heroes: old vs new";
+
+        private static readonly string[] GroupOrder = { "Heroes", CompareGroup, "NPCs", "Enemies", "Bosses" };
         private static readonly Color PanelColor = new Color(0.08f, 0.07f, 0.06f, 0.88f);
         private static readonly Color ButtonColor = new Color(0.24f, 0.2f, 0.16f, 1f);
         private static readonly Color SelectedColor = new Color(0.62f, 0.45f, 0.16f, 1f);
@@ -156,6 +163,12 @@ namespace CastleOfTheD20.DevTools
                     s.root.position = new Vector3(x, 0f, rowZ);
                     x += half + gap;
                     rowDepth = Mathf.Max(rowDepth, s.bounds.size.z);
+                    // Old/new pairs stand close together with a wider gap between pairs
+                    if (GroupOrder[g] == CompareGroup)
+                    {
+                        if (i % 2 == 0) x -= gap * 0.6f;
+                        else x += gap * 1.2f;
+                    }
                 }
 
                 // Centre the row on x = 0
@@ -164,6 +177,7 @@ namespace CastleOfTheD20.DevTools
                 {
                     row[i].root.position -= new Vector3(shift, 0f, 0f);
                     stations.Add(row[i]);
+                    if (GroupOrder[g] == CompareGroup) AddWorldLabel(row[i]);
                 }
                 if (row.Count > 0) rowZ += Mathf.Max(2.5f, rowDepth) + gap * 2f;
             }
@@ -218,6 +232,42 @@ namespace CastleOfTheD20.DevTools
                 s.animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             }
             return s;
+        }
+
+        /// <summary>Floating name over a compare station, e.g. "Bram\nOLD", so screenshots read on their own.</summary>
+        private void AddWorldLabel(Station s)
+        {
+            GameObject go = new GameObject("Label");
+            go.transform.SetParent(transform, false);
+            go.transform.position = s.root.position + new Vector3(0f, s.bounds.max.y + 0.35f, 0f);
+            // The camera looks along +Z, so the text faces it unrotated
+            go.transform.rotation = Quaternion.identity;
+            TextMeshPro tmp = go.AddComponent<TextMeshPro>();
+            tmp.text = s.entry.displayName.Replace(" - ", "\n");
+            tmp.fontSize = 3f;
+            tmp.alignment = TextAlignmentOptions.Center;
+            tmp.color = s.entry.displayName.EndsWith("OLD") ? new Color(0.75f, 0.75f, 0.75f) : HeaderColor;
+            tmp.rectTransform.sizeDelta = new Vector2(3f, 1.2f);
+        }
+
+        /// <summary>Points the camera at every station of one group (used by the screenshot tests).</summary>
+        public void FrameGroup(string group)
+        {
+            bool any = false;
+            Bounds all = default;
+            for (int i = 0; i < stations.Count; i++)
+            {
+                if (stations[i].entry.group != group) continue;
+                Bounds b = new Bounds(stations[i].root.position + stations[i].bounds.center, stations[i].bounds.size);
+                if (!any) { all = b; any = true; }
+                else all.Encapsulate(b);
+            }
+            if (!any) return;
+            yaw = 0f;
+            pitch = 8f;
+            pivotTarget = all.center + new Vector3(0f, 0.3f, 0f);
+            distance = Mathf.Clamp(all.size.x * 0.62f, 4f, 60f);
+            SnapCamera();
         }
 
         /// <summary>Removes scripts, colliders, rigidbodies, audio and canvases so only meshes and the Animator remain.</summary>

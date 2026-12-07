@@ -36,6 +36,8 @@ namespace CastleOfTheD20.Editor
         private const string EnemiesV2 = "Assets/PREFABS/Characters/EnemiesV2/";
         private const string NpcUbc = "Assets/PREFABS/Characters/NPC_UBC/";
         private const string NewZones = "Assets/PREFABS/Characters/NewZones/";
+        private const string Legacy = LegacyHeroModels.Folder + "/";
+        private const string Compare = AnimationTestBench.CompareGroup;
 
         private static readonly Def[] Defs =
         {
@@ -52,6 +54,19 @@ namespace CastleOfTheD20.Editor
             new Def { name = "Vesper Hale", group = "Heroes", path = PlayerHero, child = "Warlock_Model", heroClass = CharacterClassType.Warlock },
 
             // NPCs
+            // Old vs new hero models, in pairs (old first). Old = frozen copy in Assets/Art/_Legacy/Heroes
+            // (see LegacyHeroModels), new = the live PlayerHero model. Add a pair when a hero is remodelled.
+            new Def { name = "Elisa - OLD", group = Compare, path = Legacy + "Legacy_Elisa.prefab", heroClass = CharacterClassType.Mage, note = "UBC model of 2026-11-30, before Gemini's web model. Staff not attached (the mount is set up for the new model)." },
+            new Def { name = "Elisa - NEW", group = Compare, path = PlayerHero, child = "Mage_Model", weapons = true, heroClass = CharacterClassType.Mage, note = "Gemini's web model (master 2026-12-06)." },
+            new Def { name = "Bram - OLD", group = Compare, path = Legacy + "Legacy_Bram.prefab", heroClass = CharacterClassType.Pirate, note = "Model and blunderbuss before the web remodel." },
+            new Def { name = "Bram - NEW", group = Compare, path = PlayerHero, child = "Pirate_Model", heroClass = CharacterClassType.Pirate, note = "Baked from the 70k high poly (master 2026-12-06)." },
+            new Def { name = "Kestrel - OLD", group = Compare, path = Legacy + "Legacy_Kestrel.prefab", heroClass = CharacterClassType.Ranger, note = "Gemini's UBC ranger." },
+            new Def { name = "Kestrel - NEW", group = Compare, path = PlayerHero, child = "Ranger_Model", heroClass = CharacterClassType.Ranger, note = "Live model. The ranger elf is on branch claude/ranger-elf; until it is merged this is the old one." },
+            new Def { name = "Fennick - OLD", group = Compare, path = Legacy + "Legacy_Fennick.prefab", heroClass = CharacterClassType.Bard, note = "Gemini's UBC bard." },
+            new Def { name = "Fennick - NEW", group = Compare, path = PlayerHero, child = "Bard_Model", heroClass = CharacterClassType.Bard, note = "Live model. The web bard is on branch claude/bard-webmodel; until it is merged this is the old one." },
+            new Def { name = "Maren - OLD", group = Compare, path = Legacy + "Legacy_Maren.prefab", heroClass = CharacterClassType.Cleric, note = "Gemini's UBC cleric." },
+            new Def { name = "Maren - NEW", group = Compare, path = PlayerHero, child = "Cleric_Model", heroClass = CharacterClassType.Cleric, note = "Live model. A new Maren is being made; until it lands this is the old one." },
+
             new Def { name = "Baldur the Smith", group = "NPCs", path = Npcs + "NPC_Baldur_Smith.prefab" },
             new Def { name = "Barnaby", group = "NPCs", path = Npcs + "NPC_Barnaby_3dmodel.prefab" },
             new Def { name = "Mirabel", group = "NPCs", path = Npcs + "NPC_Mirabel_3dmodel.prefab" },
@@ -195,11 +210,15 @@ namespace CastleOfTheD20.Editor
             Debug.Log($"[AnimationTest] Updated {ScenePath}: {bench.entries.Length} characters.");
         }
 
-        private static AnimationTestBench.Entry[] BuildEntries()
+        private static AnimationTestBench.Entry[] BuildEntries() => BuildEntries(null);
+
+        /// <summary>Bench entries for every Def, or only those of <paramref name="onlyGroup"/> when given.</summary>
+        internal static AnimationTestBench.Entry[] BuildEntries(string onlyGroup)
         {
             List<AnimationTestBench.Entry> list = new List<AnimationTestBench.Entry>();
             foreach (Def d in Defs)
             {
+                if (onlyGroup != null && d.group != onlyGroup) continue;
                 GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(d.path);
                 if (prefab == null)
                 {
