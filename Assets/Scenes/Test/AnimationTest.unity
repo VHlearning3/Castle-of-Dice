@@ -1040,6 +1040,62 @@ MonoBehaviour:
     - Base Layer.Die
     - Base Layer.Victory
     - Base Layer.DrinkPotion
+  - displayName: Grisa (hero) - OLD
+    group: 'Heroes: old vs new'
+    prefab: {fileID: 2464302212963280834, guid: 0ea933dbd7d765f43b38e91c21e47d12, type: 3}
+    modelChild: Barbarian_Model
+    attachHeroWeapons: 0
+    heroClass: 6
+    note: 'The barbarian hero as she is in the game. Not replaced: shown next to
+      the new orc for scale and style.'
+    stateNames:
+    - Idle
+    - Walk
+    - Run
+    - Attack
+    - CastSpell
+    - TakeHit
+    - Die
+    - Victory
+    - DrinkPotion
+    statePaths:
+    - Base Layer.Idle
+    - Base Layer.Walk
+    - Base Layer.Run
+    - Base Layer.Attack
+    - Base Layer.CastSpell
+    - Base Layer.TakeHit
+    - Base Layer.Die
+    - Base Layer.Victory
+    - Base Layer.DrinkPotion
+  - displayName: Orc Barbarian - NEW
+    group: 'Heroes: old vs new'
+    prefab: {fileID: 1920582861513507136, guid: a4cda76ca164bc74aae97f998cdeed44, type: 3}
+    modelChild: 
+    attachHeroWeapons: 0
+    heroClass: 0
+    note: New male orc (UBC Superhero_Male base, master 2026-12-07). Separate enemy
+      model, role not decided; it does not replace Grisa.
+    stateNames:
+    - Idle
+    - Walk
+    - Run
+    - Attack
+    - CastSpell
+    - TakeHit
+    - Die
+    - Victory
+    - DrinkPotion
+    statePaths:
+    - Base Layer.Idle
+    - Base Layer.Walk
+    - Base Layer.Run
+    - Base Layer.Attack
+    - Base Layer.CastSpell
+    - Base Layer.TakeHit
+    - Base Layer.Die
+    - Base Layer.Victory
+    - Base Layer.DrinkPotion
   - displayName: Baldur the Smith
     group: NPCs
     prefab: {fileID: 8407242380456473719, guid: de1ca3d83d03ada4a81c88e2febeeb23, type: 3}

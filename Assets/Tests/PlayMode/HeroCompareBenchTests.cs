@@ -88,7 +88,7 @@ namespace CastleOfTheD20.Tests.PlayMode
                     AnimationTestBench.Station newS = bench.Stations[first + p * 2 + 1];
                     FramePair(bench.viewCamera, oldS, newS);
                     yield return null;
-                    string name = oldS.entry.displayName.Replace(" - OLD", "");
+                    string name = System.Text.RegularExpressions.Regex.Replace(oldS.entry.displayName.Replace(" - OLD", ""), "[^A-Za-z0-9]+", "");
                     yield return Capture(bench.viewCamera, Path.Combine(dir, "HeroCompare_" + name + ".png"), 1200, 1000);
                 }
             }

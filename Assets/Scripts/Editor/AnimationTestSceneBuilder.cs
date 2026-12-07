@@ -67,6 +67,9 @@ namespace CastleOfTheD20.Editor
             new Def { name = "Maren - OLD", group = Compare, path = Legacy + "Legacy_Maren.prefab", heroClass = CharacterClassType.Cleric, note = "Gemini's UBC cleric." },
             new Def { name = "Maren - NEW", group = Compare, path = PlayerHero, child = "Cleric_Model", heroClass = CharacterClassType.Cleric, note = "Live model. A new Maren is being made; until it lands this is the old one." },
 
+            new Def { name = "Grisa (hero) - OLD", group = Compare, path = PlayerHero, child = "Barbarian_Model", heroClass = CharacterClassType.Barbarian, note = "The barbarian hero as she is in the game. Not replaced: shown next to the new orc for scale and style." },
+            new Def { name = "Orc Barbarian - NEW", group = Compare, path = Visuals + "Visual_Orc_Barbarian.prefab", note = "New male orc (UBC Superhero_Male base, master 2026-12-07). Separate enemy model, role not decided; it does not replace Grisa." },
+
             new Def { name = "Baldur the Smith", group = "NPCs", path = Npcs + "NPC_Baldur_Smith.prefab" },
             new Def { name = "Barnaby", group = "NPCs", path = Npcs + "NPC_Barnaby_3dmodel.prefab" },
             new Def { name = "Mirabel", group = "NPCs", path = Npcs + "NPC_Mirabel_3dmodel.prefab" },
