@@ -143,6 +143,12 @@ namespace CastleOfTheD20.Bosses
         /// <summary>Fired when the King marks where the next earthquake will strike: (boss, centre).</summary>
         public static event Action<GargoyleKingBoss, Vector2Int> OnQuakeTelegraphed;
 
+        /// <summary>Fired when the King turns his petrifying gaze on a hero (before the save is rolled).</summary>
+        public static event Action<GargoyleKingBoss, PlayerUnit> OnPetrifyingGaze;
+
+        /// <summary>Fired when Othelia's ring cracks his stone armour.</summary>
+        public static event Action<GargoyleKingBoss> OnRingShown;
+
         #endregion
 
         #region Initialization
@@ -325,6 +331,7 @@ namespace CastleOfTheD20.Bosses
             if (target == null || !target.IsAlive) return;
 
             Say($"The Gargoyle King's eyes flare grey. {target.UnitName} must resist his petrifying gaze (CON DC {GazeSaveDC})!");
+            OnPetrifyingGaze?.Invoke(this, target);
             CombatRules.RollHeroSave(target, HeroAttribute.Constitution, GazeSaveDC, "Petrifying Gaze / Constitution", save =>
             {
                 if (!target.IsAlive) return;
@@ -350,6 +357,7 @@ namespace CastleOfTheD20.Bosses
             ringUsed = true;
             ringBrokenArmorTurns = Mathf.Max(1, turns);
             Say("\"Isolde... my queen?\" The Gargoyle King stares at the ring, and his stone armour cracks away!");
+            OnRingShown?.Invoke(this);
             return true;
         }
 

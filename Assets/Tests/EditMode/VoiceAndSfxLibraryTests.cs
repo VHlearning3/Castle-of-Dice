@@ -17,12 +17,6 @@ namespace CastleOfTheD20.Tests
     /// </summary>
     public class VoiceAndSfxLibraryTests
     {
-        // Lines the speech service's content checker refused (boss threats); they stay silent until reworded
-        private static readonly HashSet<string> Unvoiced = new HashSet<string>
-        {
-            "8cdb0d98", "4cccfb26", "fc77e97b", "42bcb93d", "7ed6a4bd", "3d64660b"
-        };
-
         [Test]
         public void Key_MatchesTheGeneratorsHash()
         {
@@ -49,7 +43,6 @@ namespace CastleOfTheD20.Tests
             {
                 DialogueNodeSO node = AssetDatabase.LoadAssetAtPath<DialogueNodeSO>(AssetDatabase.GUIDToAssetPath(guid));
                 if (node == null || string.IsNullOrWhiteSpace(node.DialogueText)) continue;
-                if (Unvoiced.Contains(VoiceLines.Key(node.DialogueText))) continue;
                 if (VoiceLines.FindDialogueClip(node.DialogueText) == null) missing.Add(node.name);
             }
             Assert.IsEmpty(missing, "Dialogue nodes without a clip: " + string.Join(", ", missing));
@@ -65,6 +58,50 @@ namespace CastleOfTheD20.Tests
 
             DialogueNodeSO cultist = SurrenderDialogues.BuildCultistTalk(SurrenderDialogues.CultistSpeaker);
             Assert.IsNotNull(VoiceLines.FindDialogueClip(cultist.DialogueText), "the cultist's surrender");
+        }
+
+        [Test]
+        public void BossLines_AreAllVoiced()
+        {
+            // 2026-12-08: the boss lines fal's content checker once refused are spoken in a softer wording now
+            foreach (string text in new[]
+            {
+                "Honor is dead, as am I! My blade shall taste your blood!",
+                "Insolent worm! The mountain stone and rockslides will crush you to dust!",
+                "Blind fool! You shall never discern shadow from truth in my hall of mirrors!",
+                "My CROWN! Thief! Without it the stone listens to me less... no matter, you will die all the same!",
+                "Your fingers are clumsy, little thief. Kneel!",
+                "\"Enough... I yield. Kill me if you must, but I wrote the binding, and I am the only one who can loosen it.\""
+            })
+            {
+                Assert.IsNotNull(VoiceLines.FindDialogueClip(text), text);
+            }
+
+            DialogueNodeSO offer = ThroneRoomEnding.BuildCrownChoice(null, out DialogueNodeSO take);
+            Assert.IsNotNull(VoiceLines.FindDialogueClip(offer.DialogueText), "the King's crown offer");
+            UnityEngine.Object.DestroyImmediate(take);
+            UnityEngine.Object.DestroyImmediate(offer);
+        }
+
+        [Test]
+        public void Bosses_HaveEveryBarkTheirFightPlays()
+        {
+            foreach (string boss in new[] { "commander", "witch", "king", "twin" })
+            {
+                foreach (string what in new[] { "combat_start", "attack", "hurt", "death" })
+                {
+                    Assert.IsTrue(VoiceLines.HasBark(boss, what), boss + "/" + what);
+                }
+            }
+            Assert.IsTrue(VoiceLines.HasBark("commander", "summon"));
+            Assert.IsTrue(VoiceLines.HasBark("witch", "teleport"));
+            Assert.IsTrue(VoiceLines.HasBark("witch", "illusion"));
+            Assert.IsTrue(VoiceLines.HasBark("witch", "yield"));
+            Assert.IsTrue(VoiceLines.HasBark("king", "stone_form"));
+            Assert.IsTrue(VoiceLines.HasBark("king", "quake"));
+            Assert.IsTrue(VoiceLines.HasBark("king", "gaze"));
+            Assert.IsTrue(VoiceLines.HasBark("king", "ring"));
+            Assert.IsTrue(VoiceLines.HasBark("twin", "lightning"));
         }
 
         [Test]

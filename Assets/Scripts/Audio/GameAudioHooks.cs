@@ -56,6 +56,12 @@ namespace CastleOfTheD20.Audio
             GargoyleKingBoss.OnQuakeTelegraphed += HandleQuakeTelegraphed;
             GargoyleKingBoss.OnGroundStompTriggered -= HandleQuake;
             GargoyleKingBoss.OnGroundStompTriggered += HandleQuake;
+            GargoyleKingBoss.OnPetrifyingGaze -= HandleKingGaze;
+            GargoyleKingBoss.OnPetrifyingGaze += HandleKingGaze;
+            GargoyleKingBoss.OnRingShown -= HandleKingRing;
+            GargoyleKingBoss.OnRingShown += HandleKingRing;
+            MirrorTwinBoss.OnLightningCast -= HandleTwinLightning;
+            MirrorTwinBoss.OnLightningCast += HandleTwinLightning;
             ShadowMageMalakorBoss.OnBossTeleported -= HandleWitchTeleport;
             ShadowMageMalakorBoss.OnBossTeleported += HandleWitchTeleport;
             ShadowMageMalakorBoss.OnIllusionsSpawned -= HandleWitchIllusions;
@@ -304,6 +310,22 @@ namespace CastleOfTheD20.Audio
         private static void HandleQuake(GargoyleKingBoss boss, List<Vector2Int> tiles)
         {
             Play("Earthquake", At(boss), 1f, false);
+        }
+
+        private static void HandleKingGaze(GargoyleKingBoss boss, PlayerUnit target)
+        {
+            VoiceLines.Bark("king", "gaze", 1f, 0f, 1);
+        }
+
+        private static void HandleKingRing(GargoyleKingBoss boss)
+        {
+            // he remembers his queen: this one cuts through whatever else is being said
+            VoiceLines.Bark("king", "ring", 1f, 0f, 3);
+        }
+
+        private static void HandleTwinLightning(MirrorTwinBoss boss)
+        {
+            VoiceLines.Bark("twin", "lightning", 0.8f, 0f, 1);
         }
 
         private static void HandleWitchTeleport(ShadowMageMalakorBoss boss, Vector2Int from, Vector2Int to)

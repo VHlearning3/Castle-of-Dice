@@ -140,11 +140,15 @@ namespace CastleOfTheD20.Bosses
             });
         }
 
+        /// <summary>Fired when the twin raises her trident for chain lightning (the strike lands a moment later).</summary>
+        public static event System.Action<MirrorTwinBoss> OnLightningCast;
+
         private void CastLightning(PlayerUnit target)
         {
             FaceTowards(target.transform.position);
             if (!TrySetAnimatorTrigger("Cast")) PlayAttackAnimation();
             UI.CombatUIController.Instance?.LogCombatMessage($"{unitName} raises her trident. Lightning crackles!");
+            OnLightningCast?.Invoke(this);
             HoldAsWalking(0.85f, () =>
             {
                 if (IsAlive && target != null && target.IsAlive)
